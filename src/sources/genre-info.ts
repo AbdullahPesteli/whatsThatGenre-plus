@@ -1,6 +1,43 @@
 import { resolveLang } from "../settings/store";
 import { camelize } from "../utils";
 import { genreTrName } from "./genre-tr-names";
+import genreSeed from "../data/genres.json";
+
+const seedByName = new Map<string, string>();
+for (const row of genreSeed) {
+  const note = row.oneLiner.trim();
+  if (note && !/^(?:kaynak|source)\s*:\s*musicbrainz$/i.test(note)) {
+    seedByName.set(row.genre.trim().toLowerCase(), note);
+  }
+}
+
+const seedAliases = new Map([
+  ["ambient", "ambient music"],
+  ["progressive trance", "trance music"],
+  ["acid", "acid house"],
+]);
+
+// Dance-pop had only a source marker; Hardcore Hip-Hop had no seed entry.
+const localNotes = new Map([
+  [
+    "dance-pop",
+    "Akılda kalıcı pop nakaratlarını kulübe uygun dans ritimleriyle birleştiren tür.",
+  ],
+  [
+    "hardcore hip-hop",
+    "Agresif vokal, sert vuruşlar ve tavizsiz sözleri öne çıkaran hip hop tarzı.",
+  ],
+]);
+
+export function seedNoteFor(lang: Lang, name: string): string | undefined {
+  if (lang !== "tr") return undefined;
+  const key = name.trim().toLowerCase();
+  return (
+    seedByName.get(key) ??
+    seedByName.get(seedAliases.get(key) ?? key) ??
+    localNotes.get(key)
+  );
+}
 
 export type Lang = "tr" | "en";
 export type GenreInfoSource =

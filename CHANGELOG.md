@@ -5,6 +5,18 @@ All notable changes to **What's That Genre? Plus** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.0] - 2026-11-30
+
+### Added
+
+- The `+N` chip lists hidden genres, and each row opens that genre's card.
+- Genre tags show a one-line note on hover (Turkish when Spotify's UI is Turkish). Cards start with that note and up to six artist photos.
+
+### Fixed
+
+- The `+N` count now matches the number of hidden genres.
+- Placeholder source strings no longer appear as genre notes.
+
 ## [2.4.0] - 2026-11-23
 
 ### Added

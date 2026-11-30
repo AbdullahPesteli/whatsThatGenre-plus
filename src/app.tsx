@@ -4,6 +4,8 @@ import {
   barWidthCeiling,
   placeRowGeo,
   rowWidth,
+  fitTags,
+  popoverPosition,
   type Box,
 } from "./layout";
 import "./styles.scss";
@@ -13,6 +15,7 @@ import {
 } from "./settings/panel";
 import {
   fetchGenreInfo,
+  seedNoteFor,
   safeHttps,
   spotifyImage,
   type GenreInfo,
@@ -742,22 +745,128 @@ function layoutGenreContainer(genreContainer: HTMLDivElement) {
 
 /** Marquee: clientWidth is the measured visible width (set above), so scrollWidth-clientWidth is the real overflow. */
 function updateOverflow(genreContainer: HTMLDivElement) {
+  const existing = genreContainer.querySelector(".genre-more-chip");
+  const tags = Array.from(
+    genreContainer.querySelectorAll<HTMLElement>(".genre-tag"),
+  );
+  tags.forEach((tag) => {
+    tag.style.display = "";
+  });
+  const badge = genreContainer.querySelector<HTMLElement>(
+    ".genre-source-badge",
+  );
+  const width = genreContainer.clientWidth;
+  if (width > 0 && tags.length > 1) {
+    const badgeWidth = badge
+      ? Math.ceil(badge.getBoundingClientRect().width) + 4
+      : 0;
+    const widths = tags.map((tag) =>
+      Math.ceil(Math.max(tag.scrollWidth, tag.getBoundingClientRect().width)),
+    );
+    const fit = fitTags(width, badgeWidth, widths);
+    const visible = new Set(fit.show);
+    tags.forEach((tag, index) => {
+      tag.style.display = visible.has(index) ? "" : "none";
+    });
+    existing?.remove();
+    if (fit.hidden > 0) {
+      const hidden = tags.filter((_, index) => !visible.has(index));
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "genre-more-chip";
+      chip.textContent = `+${fit.hidden}`;
+      chip.title = `${fit.hidden} hidden genres: ${hidden.map((tag) => tag.textContent ?? "").join(", ")}`;
+      chip.setAttribute(
+        "aria-label",
+        `${chip.textContent} hidden genre${fit.hidden === 1 ? "" : "s"}`,
+      );
+      chip.setAttribute("aria-haspopup", "listbox");
+      chip.setAttribute("aria-expanded", "false");
+      chip.addEventListener("click", () => toggleHiddenGenres(chip, hidden));
+      chip.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          toggleHiddenGenres(chip, hidden);
+        }
+      });
+      genreContainer.insertBefore(chip, badge);
+    }
+  } else existing?.remove();
   try {
     const overflowPx = genreContainer.scrollWidth - genreContainer.clientWidth;
     const overflow = overflowPx > 2;
     genreContainer.classList.toggle("genres-overflow", overflow);
-    if (overflow) {
+    if (overflow)
       genreContainer.style.setProperty(
         "--genres-scroll",
         `${overflowPx + 12}px`,
       );
-      genreContainer.title = genreContainer.textContent || "";
-    } else {
-      genreContainer.style.removeProperty("--genres-scroll");
-    }
+    else genreContainer.style.removeProperty("--genres-scroll");
   } catch (error) {
     console.warn("[HermesGenre] overflow check failed", error);
   }
+}
+
+function toggleHiddenGenres(chip: HTMLButtonElement, hidden: HTMLElement[]) {
+  const previous = document.querySelector(".genre-more-popover");
+  if (previous) {
+    previous.remove();
+    chip.setAttribute("aria-expanded", "false");
+    return;
+  }
+  const list = document.createElement("div");
+  list.className = "genre-more-popover";
+  list.setAttribute("role", "listbox");
+  hidden.forEach((tag) => {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.setAttribute("role", "option");
+    item.textContent = tag.textContent ?? "";
+    item.addEventListener("click", () => {
+      list.remove();
+      chip.setAttribute("aria-expanded", "false");
+      void clickGenreTag(tag.getAttribute("genre") ?? item.textContent ?? "");
+    });
+    list.appendChild(item);
+  });
+  document.body.appendChild(list);
+  const { top, left } = popoverPosition(
+    chip.getBoundingClientRect(),
+    list.getBoundingClientRect(),
+    { width: window.innerWidth, height: window.innerHeight },
+  );
+  list.style.top = `${top}px`;
+  list.style.left = `${left}px`;
+  chip.setAttribute("aria-expanded", "true");
+  hidden[0] && list.querySelector<HTMLElement>("button")?.focus();
+  const close = (event: Event) => {
+    if (!list.contains(event.target as Node) && event.target !== chip) {
+      list.remove();
+      chip.setAttribute("aria-expanded", "false");
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", key);
+    }
+  };
+  const key = (event: KeyboardEvent) => {
+    if (event.key === "Escape") {
+      list.remove();
+      chip.setAttribute("aria-expanded", "false");
+      chip.focus();
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", key);
+    }
+  };
+  const closeOnViewportChange = (event: Event) => {
+    close(event);
+    if (!list.isConnected) {
+      window.removeEventListener("resize", closeOnViewportChange);
+      window.removeEventListener("scroll", closeOnViewportChange, true);
+    }
+  };
+  window.addEventListener("resize", closeOnViewportChange);
+  window.addEventListener("scroll", closeOnViewportChange, true);
+  document.addEventListener("pointerdown", closeOnViewportChange);
+  document.addEventListener("keydown", key);
 }
 
 async function renderGenres(
@@ -770,14 +879,15 @@ async function renderGenres(
   genreContainer.innerHTML = "";
 
   const sb = sourceBadge({ source, confidence });
-  const tooltip = sb.title;
+  const lang = currentLang(safeStorage());
   for (const genre of genres) {
     const genreTag = document.createElement("a");
     genreTag.className =
       "TextElement-marginal-textSubdued-text encore-text-marginal genre-tag";
     genreTag.textContent = camelize(genre);
     genreTag.setAttribute("genre", genre);
-    genreTag.title = tooltip;
+    const note = seedNoteFor(lang, genre);
+    genreTag.title = note ? `${note}\n${sb.title}` : sb.title;
     genreTag.addEventListener("click", () => clickGenreTag(genre));
     genreContainer.appendChild(genreTag);
   }
@@ -872,6 +982,7 @@ export async function clickGenreTag(genre: string) {
     info,
     useSpotify ? spotifyArtists : info.artists,
     useSpotify,
+    seedNoteFor(lang, genre),
   );
   waiting.replaceChildren(card);
   waiting.removeAttribute("aria-busy");
@@ -894,11 +1005,19 @@ function createInfoContent(
   info: PopupInfo,
   artists: GenreInfo["artists"],
   useSpotify: boolean,
+  oneLiner?: string,
 ): HTMLDivElement {
   const label = (key: keyof typeof genreTranslations) =>
     tr(genreTranslations[key], info.lang);
   const container = document.createElement("div");
   container.className = "genre-description-container wtg-info-card";
+  if (oneLiner?.trim()) {
+    const line = document.createElement("p");
+    line.className = "wtg-info-oneliner";
+    line.textContent = oneLiner.trim();
+    line.lang = info.lang === "tr" ? "tr" : "en";
+    container.appendChild(line);
+  }
   const desc = document.createElement("p");
   desc.className = "wtg-info-description";
   const bilingual =

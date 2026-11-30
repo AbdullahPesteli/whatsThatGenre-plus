@@ -1,0 +1,59 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { build } from "esbuild";
+import { mkdtemp, rm } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const root = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../..",
+);
+const temp = await mkdtemp(path.join(os.tmpdir(), "wtg-chip-"));
+const out = path.join(temp, "layout.mjs");
+await build({
+  entryPoints: [path.join(root, "src/layout.ts")],
+  bundle: true,
+  platform: "node",
+  format: "esm",
+  outfile: out,
+});
+const { fitTags, CHIP_WIDTH } = await import(pathToFileURL(out));
+
+const widths = (n, w) => Array.from({ length: n }, () => w);
+
+test("hidden count is the number of tags that did NOT fit", () => {
+  const fit = fitTags(120, 23, widths(6, 40));
+  assert.ok(
+    fit.show.length >= 1 && fit.show.length < 6,
+    `show=${fit.show.length}`,
+  );
+  assert.equal(fit.hidden, 6 - fit.show.length);
+  assert.equal(fit.show.length + fit.hidden, 6);
+});
+
+test("six 60px tags in a 120px row leave most of them hidden", () => {
+  const fit = fitTags(120, 23, widths(6, 60));
+  assert.equal(fit.show.length, 1);
+  assert.equal(fit.hidden, 5);
+});
+
+test("nothing is hidden when every tag fits", () => {
+  const fit = fitTags(600, 23, widths(3, 40));
+  assert.equal(fit.hidden, 0);
+  assert.deepEqual(fit.show, [0, 1, 2]);
+});
+
+test("room for the chip is reserved even when one tag would fit alone", () => {
+  const fit = fitTags(CHIP_WIDTH + 20, 0, widths(2, 20));
+  assert.equal(fit.show.length + fit.hidden, 2);
+  assert.ok(fit.hidden >= 1);
+});
+
+test("a tag that fits with the chip keeps hidden at zero", () => {
+  const fit = fitTags(CHIP_WIDTH + 60, 0, widths(1, 40));
+  assert.equal(fit.hidden, 0);
+});
+
+await rm(temp, { recursive: true, force: true });

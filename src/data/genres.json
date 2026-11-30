@@ -1,0 +1,2274 @@
+[
+  {
+    "country": "United States",
+    "era": "1987",
+    "genre": "Acid house",
+    "oneLiner": "Roland TB-303 bas sesinin kivrak \"asit\" hattiyla taninan Chicago kokenli house dali",
+    "parent": "House music",
+    "parentQid": "Q20502",
+    "qid": "Q341364"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1987",
+    "genre": "Acid jazz",
+    "oneLiner": "Jazz ve funk'i dans muzigi ritimleriyle harmanlayan 80'ler sonu Londra akimi",
+    "parent": "Club/dance music",
+    "parentQid": "Q11787389",
+    "qid": "Q221772"
+  },
+  {
+    "country": "veri yok",
+    "era": "1970",
+    "flags": ["parent_yok"],
+    "genre": "Afrobeat",
+    "oneLiner": "Fela Kuti ile ozdeslesen, jazz, funk ve Bati Afrika ritimlerini birlestiren tur",
+    "parent": null,
+    "parentQid": null,
+    "qid": "Q388296"
+  },
+  {
+    "country": "United Kingdom, United States",
+    "era": "1978",
+    "genre": "Alternative rock",
+    "oneLiner": "Ana akim rock'in disinda dogup 90'larda genis kitlelere ulasan gitar merkezli cati tur",
+    "parent": "Rock music",
+    "parentQid": "Q11399",
+    "qid": "Q11366"
+  },
+  {
+    "country": "Japan, United Kingdom",
+    "era": "1967",
+    "genre": "Ambient music",
+    "oneLiner": "Ritimden cok atmosfer ve doku one cikan, arka planda da dinlenebilen sakin tur",
+    "parent": "Popular music",
+    "parentQid": "Q373342",
+    "qid": "Q193207"
+  },
+  {
+    "country": "veri yok",
+    "era": "veri yok",
+    "flags": ["parent_yok"],
+    "genre": "Americana",
+    "oneLiner": "Country, folk ve blues kokleri bulusturan, kok ABD muzigi etiketi",
+    "parent": null,
+    "parentQid": null,
+    "qid": "Q2407862"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1968",
+    "genre": "Art rock",
+    "oneLiner": "Rock'i sanat muzigi ve konsept fikirlerle bulusturan, hirsli ve entelektuel tur",
+    "parent": "Rock music",
+    "parentQid": "Q11399",
+    "qid": "Q217467"
+  },
+  {
+    "country": "Dominican Republic",
+    "era": "1960",
+    "genre": "Bachata",
+    "oneLiner": "Dominik kokenli, romantik temali gitar agirlikli Latin dans turu",
+    "parent": "Dance music",
+    "parentQid": "Q316930",
+    "qid": "Q40461"
+  },
+  {
+    "country": "veri yok",
+    "era": "1600",
+    "genre": "Baroque music",
+    "oneLiner": "1600-1750 arasi, suslu melodiler ve basso continuo ile taninan klasik donemi",
+    "parent": "Classical music",
+    "parentQid": "Q9730",
+    "qid": "Q8361"
+  },
+  {
+    "country": "United States",
+    "era": "1945",
+    "genre": "Bebop",
+    "oneLiner": "Hizli tempo ve karmasik armonilerle 40'larda dogan, dinleyiciden cok caliciya yonelik jazz",
+    "parent": "Jazz",
+    "parentQid": "Q8341",
+    "qid": "Q105513"
+  },
+  {
+    "country": "veri yok",
+    "era": "veri yok",
+    "flags": ["parent_yok"],
+    "genre": "Bhangra",
+    "oneLiner": "Pencap'in davul yonelimli, dansla birlikte yayginlasan halk muzigi",
+    "parent": null,
+    "parentQid": null,
+    "qid": "Q854844"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1992",
+    "genre": "Big beat",
+    "oneLiner": "Sert breakbeat'leri rock enerjisiyle sample ederek kulupleri sallayan 90'lar tarzi",
+    "parent": "Breakbeat",
+    "parentQid": "Q663519",
+    "qid": "Q858579"
+  },
+  {
+    "country": "England, Finland",
+    "era": "1985",
+    "genre": "Black metal",
+    "oneLiner": "Cirpinan gitarlar, tiz vokal ve karanlik temalar kullanan, Iskandinav kokenli asiri metal",
+    "parent": "Extreme metal",
+    "parentQid": "Q465978",
+    "qid": "Q132438"
+  },
+  {
+    "country": "United States",
+    "era": "1940",
+    "genre": "Bluegrass music",
+    "oneLiner": "Banjo, keman ve mandolinle hizli calinan Appalachia kokenli akustik country dali",
+    "parent": "Country music",
+    "parentQid": "Q83440",
+    "qid": "Q213714"
+  },
+  {
+    "country": "United States",
+    "era": "1890",
+    "genre": "Blues",
+    "oneLiner": "Duygusal sozler ve on iki olcu kalibiyla Guney ABD'nin Afro-Amerikan topluluklarindan gelen kok tur",
+    "parent": "Popular music",
+    "parentQid": "Q373342",
+    "qid": "Q9759"
+  },
+  {
+    "country": "United Kingdom, United States",
+    "era": "1960",
+    "genre": "Blues rock",
+    "oneLiner": "Blues kaliplarini elektrikli gitar ve rock enerjisiyle yeniden yorumlayan tur",
+    "parent": "Rock music",
+    "parentQid": "Q11399",
+    "qid": "Q193355"
+  },
+  {
+    "country": "United States",
+    "era": "1987",
+    "genre": "Boom bap",
+    "oneLiner": "Sert davul ve sample agirlikli, 90'lar New York hip hop'unun klasik vurus kalibi",
+    "parent": "Hip-hop",
+    "parentQid": "Q11401",
+    "qid": "Q529742"
+  },
+  {
+    "country": "Brazil",
+    "era": "1958",
+    "genre": "Bossa nova",
+    "oneLiner": "Hafif gitar ritmi ve fisildar vokalle Brezilya'dan gelen samba-jazz sentezi",
+    "parent": "Popular music",
+    "parentQid": "Q373342",
+    "qid": "Q486263"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1987",
+    "genre": "Breakbeat",
+    "oneLiner": "Duz vurus yerine kirik ve sample'lanmis davul kaliplarina dayanan elektronik dans ailesi",
+    "parent": "Electronic dance music",
+    "parentQid": "Q851213",
+    "qid": "Q663519"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1991",
+    "genre": "Britpop",
+    "oneLiner": "90'lar ortasi Birlesik Krallik'in gitar merkezli, melodik ve kendinden emin rock-pop akimi",
+    "parent": "Alternative rock",
+    "parentQid": "Q11366",
+    "qid": "Q189045"
+  },
+  {
+    "country": "United States",
+    "era": "1790",
+    "flags": ["parent_yok"],
+    "genre": "Cajun music",
+    "oneLiner": "Louisiana Fransizlarindan gelen keman ve akordeonlu halk muzigi",
+    "parent": null,
+    "parentQid": null,
+    "qid": "Q1026089"
+  },
+  {
+    "country": "Trinidad and Tobago",
+    "era": "1900",
+    "flags": ["parent_yok"],
+    "genre": "Calypso",
+    "oneLiner": "Trinidad'dan, esprili ve toplumsal sozleri olan, davul agirlikli Karayip tarzi",
+    "parent": null,
+    "parentQid": null,
+    "qid": "Q752785"
+  },
+  {
+    "country": "People's Republic of China",
+    "era": "veri yok",
+    "genre": "Cantopop",
+    "oneLiner": "Kanton dilinde soylenen Hong Kong kokenli pop",
+    "parent": "Pop music",
+    "parentQid": "Q37073",
+    "qid": "Q853873"
+  },
+  {
+    "country": "veri yok",
+    "era": "veri yok",
+    "flags": ["parent_yok"],
+    "genre": "Celtic music",
+    "oneLiner": "Irlanda, Iskocya ve Galler gibi Kelt ulkelerinin geleneksel halk ezgileri",
+    "parent": null,
+    "parentQid": null,
+    "qid": "Q854451"
+  },
+  {
+    "country": "United States",
+    "era": "1920",
+    "genre": "Chicago blues",
+    "oneLiner": "Elektrikli gitar ve armonika ile Chicago'ya tasinmis kalabalik, guclu blues",
+    "parent": "Electric blues",
+    "parentQid": "Q640097",
+    "qid": "Q1071873"
+  },
+  {
+    "country": "United States",
+    "era": "1981",
+    "genre": "Chicago house",
+    "oneLiner": "Chicago kulüplerinde sekillenen ilk house'un cekirdek, davul makineli hali",
+    "parent": "House music",
+    "parentQid": "Q20502",
+    "qid": "Q1071961"
+  },
+  {
+    "country": "Europe",
+    "era": "1992",
+    "genre": "Chillout",
+    "oneLiner": "Dinlendirici, hafif ve genelde elektronik atmosferli sakin muzik",
+    "parent": "Electronic music",
+    "parentQid": "Q9778",
+    "qid": "Q757143"
+  },
+  {
+    "country": "Japan",
+    "era": "1978",
+    "genre": "Chiptune",
+    "oneLiner": "Eski oyun konsolu ve bilgisayar ses cipleriyle yapilan 8 bit muzik",
+    "parent": "Electronic music",
+    "parentQid": "Q9778",
+    "qid": "Q135637"
+  },
+  {
+    "country": "Japan",
+    "era": "1970",
+    "genre": "City pop",
+    "oneLiner": "1970-80'ler Japonya'sinda funk, disco ve soft rock'i birlestiren, sehirli ve parlak produksiyonlu pop",
+    "parent": "Pop music",
+    "parentQid": "Q37073",
+    "qid": "Q11307326"
+  },
+  {
+    "country": "veri yok",
+    "era": "0500",
+    "flags": ["parent_yok"],
+    "genre": "Classical music",
+    "oneLiner": "Notaya dayali, orkestra ve oda muzigi gelenegini kapsayan bati sanat muzigi mirasi",
+    "parent": null,
+    "parentQid": null,
+    "qid": "Q9730"
+  },
+  {
+    "country": "United States",
+    "era": "1980",
+    "genre": "Contemporary R&B",
+    "oneLiner": "Pop, hip hop ve elektronik etkileri alan modern, puruzsuz R&B",
+    "parent": "Rhythm and blues",
+    "parentQid": "Q45981",
+    "qid": "Q850412"
+  },
+  {
+    "country": "United States",
+    "era": "1948",
+    "genre": "Cool jazz",
+    "oneLiner": "Yumusak tonu ve gevsek tempolu duzenlemeleriyle bebop'a sakin bir cevap olan jazz tarzi",
+    "parent": "Jazz",
+    "parentQid": "Q8341",
+    "qid": "Q327547"
+  },
+  {
+    "country": "United States",
+    "era": "1920",
+    "genre": "Country music",
+    "oneLiner": "Hikaye anlatan sozler ve gitar, keman gibi akustik sazlarla Guney ABD'de gelisen halk kokenli tur",
+    "parent": "Popular music",
+    "parentQid": "Q373342",
+    "qid": "Q83440"
+  },
+  {
+    "country": "United States",
+    "era": "1965",
+    "genre": "Country rock",
+    "oneLiner": "Country'nin hikayeciligi ile rock'in elektrikli enerjisini bulusturan Kaliforniya tarzi",
+    "parent": "Rock music",
+    "parentQid": "Q11399",
+    "qid": "Q613408"
+  },
+  {
+    "country": "United States",
+    "era": "1997",
+    "genre": "Crunk",
+    "oneLiner": "Bagirmali vokaller ve agir bass ile Guney ABD kulup enerjisini yansitan hip hop turevi",
+    "parent": "Hip-hop",
+    "parentQid": "Q11401",
+    "qid": "Q936573"
+  },
+  {
+    "country": "Colombia, Panama",
+    "era": "veri yok",
+    "genre": "Cumbia",
+    "oneLiner": "Kolombiya kokenli, davul ve flut ritmiyle kitlesel dansa donusen Latin Amerika turu",
+    "parent": "Tropical music",
+    "parentQid": "Q3328778",
+    "qid": "Q723418"
+  },
+  {
+    "country": "Jamaica",
+    "era": "1970",
+    "genre": "Dancehall",
+    "oneLiner": "Dijital ritimler uzerine ritmik vokaller soyleyen Jamaika sokak ve dans muzigi",
+    "parent": "Reggae",
+    "parentQid": "Q9794",
+    "qid": "Q474027"
+  },
+  {
+    "country": "Europe",
+    "era": "1980",
+    "genre": "Darkwave",
+    "oneLiner": "Post-punk'in karanlik atmosferini sentezleyicilerle isleyen melankolik tur",
+    "parent": "Post-punk",
+    "parentQid": "Q598929",
+    "qid": "Q3840596"
+  },
+  {
+    "country": "Europe, United Kingdom",
+    "era": "1985",
+    "genre": "Death metal",
+    "oneLiner": "Gutural vokaller, karmasik riffler ve olum temali sozlerle bilinen asiri metal",
+    "parent": "Extreme metal",
+    "parentQid": "Q465978",
+    "qid": "Q483251"
+  },
+  {
+    "country": "Canada, United States",
+    "era": "1986",
+    "genre": "Deathcore",
+    "oneLiner": "Death metal'in teknik sertligini hardcore breakdown'lariyla birlestiren tur",
+    "parent": "Death metal",
+    "parentQid": "Q483251",
+    "qid": "Q475221"
+  },
+  {
+    "country": "United States",
+    "era": "1985",
+    "genre": "Deep house",
+    "oneLiner": "Yumusak akorlar ve sicak bas ile daha sakin, soulful bir house yorumu",
+    "parent": "House music",
+    "parentQid": "Q20502",
+    "qid": "Q874038"
+  },
+  {
+    "country": "United States",
+    "era": "1928",
+    "genre": "Delta blues",
+    "oneLiner": "Mississippi Deltasi'nda sade gitar ve ham sesle soylenmis ilk donem blues",
+    "parent": "Country blues",
+    "parentQid": "Q649823",
+    "qid": "Q1127539"
+  },
+  {
+    "country": "veri yok",
+    "era": "1972",
+    "genre": "Disco",
+    "oneLiner": "Dort vurusluk davul, yaylilar ve dans pistine yonelik uretimle 70'lerde parlayan tur",
+    "parent": "Dance music",
+    "parentQid": "Q316930",
+    "qid": "Q58339"
+  },
+  {
+    "country": "United States",
+    "era": "1910",
+    "genre": "Dixieland",
+    "oneLiner": "New Orleans'in erken donem jazz'i; coklu dogaclama yapan ufleme calgilar grubu",
+    "parent": "Jazz",
+    "parentQid": "Q8341",
+    "qid": "Q906647"
+  },
+  {
+    "country": "United States",
+    "era": "1930",
+    "genre": "Doo-wop",
+    "oneLiner": "Vokal grup uyumu, sade ritim ve \"doo-wop\" hecelerine dayanan 50'ler pop sesi",
+    "parent": "Rhythm and blues",
+    "parentQid": "Q45981",
+    "qid": "Q546359"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1980",
+    "genre": "Doom metal",
+    "oneLiner": "Yavas tempo ve agir gitar tonu ile kasvet duygusunu isleyen metal alt turu",
+    "parent": "Extreme metal",
+    "parentQid": "Q465978",
+    "qid": "Q186170"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1988",
+    "genre": "Downtempo",
+    "oneLiner": "Dusuk tempolu, rahatlatici ve dans pistinden uzak elektronik tur",
+    "parent": "Chill-out music",
+    "parentQid": "Q757143",
+    "qid": "Q251192"
+  },
+  {
+    "country": "United States",
+    "era": "1982",
+    "genre": "Dream pop",
+    "oneLiner": "Ruya gibi, yankili gitarlar ve hafif vokallerle atmosfer kuran pop dali",
+    "parent": "Indie rock",
+    "parentQid": "Q183504",
+    "qid": "Q592330"
+  },
+  {
+    "country": "United States",
+    "era": "2010",
+    "genre": "Drill",
+    "oneLiner": "Karanlik, soguk sozler ve kayan 808'lerle Chicago'dan cikan sert rap dali",
+    "parent": "Hip-hop",
+    "parentQid": "Q11401",
+    "qid": "Q15697534"
+  },
+  {
+    "country": "Jamaica, United Kingdom",
+    "era": "1992",
+    "genre": "Drum and bass",
+    "oneLiner": "Cok hizli kirik davul ritimleri ve derin bas hattini birlestiren Birlesik Krallik kokenli tur",
+    "parent": "Electronic dance music",
+    "parentQid": "Q851213",
+    "qid": "Q188994"
+  },
+  {
+    "country": "Jamaica",
+    "era": "1960",
+    "genre": "Dub music",
+    "oneLiner": "Reggae parcalarinin bas ve davul agirlikli, yankili remiks gelenegi",
+    "parent": "Popular music",
+    "parentQid": "Q373342",
+    "qid": "Q212688"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "2001",
+    "genre": "Dubstep",
+    "oneLiner": "Guney Londra kaynakli, dub ve 2-step garage temelli bass agirlikli tur",
+    "parent": "Electronic dance music",
+    "parentQid": "Q851213",
+    "qid": "Q20474"
+  },
+  {
+    "country": "United States",
+    "era": "1948",
+    "genre": "Easy listening",
+    "oneLiner": "Arka planda rahat dinlemek icin yapilan hafif orkestra ve vokal pop",
+    "parent": "Popular music",
+    "parentQid": "Q373342",
+    "qid": "Q848399"
+  },
+  {
+    "country": "Belgium, Canada",
+    "era": "1982",
+    "genre": "EBM",
+    "oneLiner": "Sert, kesik sentezleyici ritimleri ve endustriyel dansa donuk elektronik dans muzigi",
+    "parent": "Electronic dance music",
+    "parentQid": "Q851213",
+    "qid": "Q372103"
+  },
+  {
+    "country": "veri yok",
+    "era": "1945",
+    "genre": "Electric blues",
+    "oneLiner": "Gitar ve armonikanin amplifikatore baglanmasiyla yuksek sese kavusan blues",
+    "parent": "Blues",
+    "parentQid": "Q9759",
+    "qid": "Q640097"
+  },
+  {
+    "country": "veri yok",
+    "era": "1980",
+    "genre": "Electro",
+    "oneLiner": "Robotik sentezleyici sesleri ve drum machine ritimleriyle 80'lerde dogan elektronik dans turu",
+    "parent": "Electronic dance music",
+    "parentQid": "Q851213",
+    "qid": "Q217597"
+  },
+  {
+    "country": "Europe, Netherlands",
+    "era": "1997",
+    "genre": "Electro house",
+    "oneLiner": "Gur, bozuk bas sesleri ve sert synth'lerle buyuk festival sahnelerine uygun house turevi",
+    "parent": "House music",
+    "parentQid": "Q20502",
+    "qid": "Q627906"
+  },
+  {
+    "country": "veri yok",
+    "era": "1920",
+    "flags": ["parent_yok"],
+    "genre": "Electronic music",
+    "oneLiner": "Sentezleyici, bilgisayar ve elektronik cihazlarla uretilen seslerin on planda oldugu genis tur",
+    "parent": null,
+    "parentQid": null,
+    "qid": "Q9778"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1978",
+    "genre": "Electropop",
+    "oneLiner": "Elektronik ses ve sentezleyicilerle uretilmis, cogu zaman parlak ve radyo dostu pop",
+    "parent": "Pop music",
+    "parentQid": "Q37073",
+    "qid": "Q188450"
+  },
+  {
+    "country": "United States",
+    "era": "1984",
+    "genre": "Emo",
+    "oneLiner": "Duygusal ve itiraf eden sozlerle hardcore punk'in icinden cikan ictenlikli rock dali",
+    "parent": "Alternative rock",
+    "parentQid": "Q11366",
+    "qid": "Q10926"
+  },
+  {
+    "country": "Japan",
+    "era": "1950",
+    "flags": ["parent_yok"],
+    "genre": "Enka",
+    "oneLiner": "Japonya'da duygusal ve sentimental melodilerle kusaklar boyu sevilen geleneksel pop",
+    "parent": null,
+    "parentQid": null,
+    "qid": "Q873478"
+  },
+  {
+    "country": "Belgium, Germany",
+    "era": "1988",
+    "genre": "Eurodance",
+    "oneLiner": "Yuksek tempolu ritim, rap ve sarkili nakaratlarla 90'lar Avrupa pop-dans sesi",
+    "parent": "Electronic dance music",
+    "parentQid": "Q851213",
+    "qid": "Q216961"
+  },
+  {
+    "country": "United States",
+    "era": "1948",
+    "genre": "Exotica",
+    "oneLiner": "50'ler ABD'sinin uzak adalari ve tropik temalari taklit eden fantastik ortam muzigi",
+    "parent": "Easy listening",
+    "parentQid": "Q848399",
+    "qid": "Q916387"
+  },
+  {
+    "country": "Portugal",
+    "era": "1900",
+    "flags": ["parent_yok"],
+    "genre": "Fado",
+    "oneLiner": "Portekiz'in melankolik, saudade temali, gitarra eslikli sehir sarkisi",
+    "parent": null,
+    "parentQid": null,
+    "qid": "Q185676"
+  },
+  {
+    "country": "Spain",
+    "era": "1774",
+    "genre": "Flamenco",
+    "oneLiner": "Gitar, el cirpma ve duygu yuklu sarkilarla Endulus Cingenelerinden gelen Ispanyol sanati",
+    "parent": "Latin music",
+    "parentQid": "Q18345375",
+    "qid": "Q9764"
+  },
+  {
+    "country": "Europe, Germany",
+    "era": "1991",
+    "genre": "Folk metal",
+    "oneLiner": "Metalle geleneksel halk enstrumanlari ve ezgilerini bir araya getiren tur",
+    "parent": "Rock music",
+    "parentQid": "Q11399",
+    "qid": "Q484179"
+  },
+  {
+    "country": "veri yok",
+    "era": "veri yok",
+    "flags": ["parent_yok"],
+    "genre": "Folk music",
+    "oneLiner": "Kusaktan kusaga aktarilan, akustik sazlarla yoresel hikayeleri anlatan geleneksel tur",
+    "parent": null,
+    "parentQid": null,
+    "qid": "Q43343"
+  },
+  {
+    "country": "United Kingdom, United States",
+    "era": "1964",
+    "genre": "Folk rock",
+    "oneLiner": "Folk ezgilerini elektrikli enstrumanlar ve rock ritmiyle birlestiren tur",
+    "parent": "Rock music",
+    "parentQid": "Q11399",
+    "qid": "Q186472"
+  },
+  {
+    "country": "Europe, United States",
+    "era": "1960",
+    "genre": "Free jazz",
+    "oneLiner": "Sabit armoni ve olcu kuralini birakip serbest dogaclamaya yonelen deneysel jazz",
+    "parent": "Avant-garde jazz",
+    "parentQid": "Q790188",
+    "qid": "Q211781"
+  },
+  {
+    "country": "United States",
+    "era": "1965",
+    "genre": "Funk",
+    "oneLiner": "Senkoplu bas hatlari ve \"bir\" vurgusuyla dans ettirmeye odaklanan groove agirlikli tur",
+    "parent": "Popular music",
+    "parentQid": "Q373342",
+    "qid": "Q164444"
+  },
+  {
+    "country": "United States",
+    "era": "1970",
+    "genre": "Funk rock",
+    "oneLiner": "Funk ritimlerini rock gitarlariyla birlestiren, groove'lu ve enerjik tur",
+    "parent": "Rock music",
+    "parentQid": "Q11399",
+    "qid": "Q835891"
+  },
+  {
+    "country": "veri yok",
+    "era": "2010",
+    "genre": "Future bass",
+    "oneLiner": "Parlak, kesilmis synth akorlari ve yumusak drop'larla taninan modern elektronik tur",
+    "parent": "Electronic dance music",
+    "parentQid": "Q851213",
+    "qid": "Q22908553"
+  },
+  {
+    "country": "Netherlands",
+    "era": "1992",
+    "genre": "Gabber",
+    "oneLiner": "Asiri distorsiyonlu kick'ler ve cok yuksek bpm'li Rotterdam kokenli hardcore techno",
+    "parent": "Hardcore",
+    "parentQid": "Q388906",
+    "qid": "Q820049"
+  },
+  {
+    "country": "United States",
+    "era": "1985",
+    "genre": "Gangsta rap",
+    "oneLiner": "Sokak siddeti ve cete yasamini anlatan sozlerle taninan sert rap alt turu",
+    "parent": "Hardcore hip-hop",
+    "parentQid": "Q966564",
+    "qid": "Q753679"
+  },
+  {
+    "country": "United States",
+    "era": "1960",
+    "genre": "Garage rock",
+    "oneLiner": "Garajlarda calinmis gibi ham, basit ve enerjik 60'lar rock'i",
+    "parent": "Rock music",
+    "parentQid": "Q11399",
+    "qid": "Q211573"
+  },
+  {
+    "country": "United Kingdom, United States",
+    "era": "1979",
+    "genre": "Glam metal",
+    "oneLiner": "Gosterisli gorunum, buyuk nakaratlar ve parlak gitarlarla 80'ler hard rock'i",
+    "parent": "Hard rock",
+    "parentQid": "Q83270",
+    "qid": "Q188539"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1969",
+    "genre": "Glam rock",
+    "oneLiner": "Gosterisli kostumler ve eglenceli, pop ile rock arasi sarkilarla 70'lerde yukselen tur",
+    "parent": "Rock music",
+    "parentQid": "Q11399",
+    "qid": "Q76092"
+  },
+  {
+    "country": "Europe, United States",
+    "era": "1990",
+    "genre": "Glitch",
+    "oneLiner": "Hata, atlama ve dijital gurultunun malzeme olarak kullanildigi deneysel elektronik",
+    "parent": "Electronic music",
+    "parentQid": "Q9778",
+    "qid": "Q1100989"
+  },
+  {
+    "country": "India",
+    "era": "1991",
+    "genre": "Goa trance",
+    "oneLiner": "Hindistan'in Goa kumsallarinda dogan, psychedelic ve kivrak trance'in koku",
+    "parent": "Psychedelic trance",
+    "parentQid": "Q622871",
+    "qid": "Q835131"
+  },
+  {
+    "country": "United States",
+    "era": "1890",
+    "genre": "Gospel blues",
+    "oneLiner": "Dini sozleri blues formuyla birlestiren erken donem Afro-Amerikan tur",
+    "parent": "Blues",
+    "parentQid": "Q9759",
+    "qid": "Q3111428"
+  },
+  {
+    "country": "United States",
+    "era": "1600",
+    "genre": "Gospel music",
+    "oneLiner": "Kilise korolari ve dini sozlerle buyuyen, vokal yogunlugu yuksek Hristiyan muzigi",
+    "parent": "Christian music",
+    "parentQid": "Q6452410",
+    "qid": "Q180268"
+  },
+  {
+    "country": "United Kingdom, United States",
+    "era": "1979",
+    "genre": "Gothic rock",
+    "oneLiner": "Karanlik temalar ve gotik estetikle post-punk'tan filizlenen rock",
+    "parent": "Alternative rock",
+    "parentQid": "Q11366",
+    "qid": "Q485395"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "2001",
+    "genre": "Grime",
+    "oneLiner": "Dogu Londra'dan, sert elektronik zeminde hizli ve agresif rap sunan tur",
+    "parent": "Electronic dance music",
+    "parentQid": "Q851213",
+    "qid": "Q1166726"
+  },
+  {
+    "country": "United States",
+    "era": "1985",
+    "genre": "Grunge",
+    "oneLiner": "Seattle cikisli, carpik gitar ve bunalimli sozleri 90'larin basinda yayan alternatif rock dali",
+    "parent": "Alternative rock",
+    "parentQid": "Q11366",
+    "qid": "Q11365"
+  },
+  {
+    "country": "Germany, Netherlands",
+    "era": "1992",
+    "genre": "Happy hardcore",
+    "oneLiner": "Hizli tempolu, neseli piyano ve pop vokalli hardcore dans turu",
+    "parent": "Hardcore",
+    "parentQid": "Q388906",
+    "qid": "Q339906"
+  },
+  {
+    "country": "United Kingdom, United States",
+    "era": "1967",
+    "genre": "Hard rock",
+    "oneLiner": "Gitar riffleri ve guclu vokallerle blues rock'tan turemis sert rock tarzi",
+    "parent": "Rock music",
+    "parentQid": "Q11399",
+    "qid": "Q83270"
+  },
+  {
+    "country": "Belgium, Germany",
+    "era": "1992",
+    "genre": "Hard trance",
+    "oneLiner": "Trance melodilerini daha sert vurus ve hizla bulusturan dans muzigi",
+    "parent": "Trance",
+    "parentQid": "Q170435",
+    "qid": "Q832665"
+  },
+  {
+    "country": "United States",
+    "era": "1978",
+    "genre": "Hardcore punk",
+    "oneLiner": "Punk'in daha hizli, sert ve politik hali; kisa ve bagirarak soylenen sarkilar",
+    "parent": "Rock music",
+    "parentQid": "Q11399",
+    "qid": "Q10922"
+  },
+  {
+    "country": "Europe",
+    "era": "1998",
+    "genre": "Hardstyle",
+    "oneLiner": "Bozuk bas vuruslari ve hizli temposuyla Hollanda kokenli sert dans muzigi",
+    "parent": "Hard dance",
+    "parentQid": "Q1033912",
+    "qid": "Q223840"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1970",
+    "genre": "Heavy metal",
+    "oneLiner": "Agir gitar riffleri, guclu vokal ve yuksek ses uzerine kurulu sert rock dali",
+    "parent": "Rock music",
+    "parentQid": "Q11399",
+    "qid": "Q38848"
+  },
+  {
+    "country": "United Kingdom, United States",
+    "era": "1978",
+    "genre": "Hi-NRG",
+    "oneLiner": "Cok hizli tempo ve enerjik sentezleyici hatlariyla disco'dan evrilen dans turu",
+    "parent": "Disco",
+    "parentQid": "Q58339",
+    "qid": "Q606393"
+  },
+  {
+    "country": "Ghana",
+    "era": "1965",
+    "flags": ["parent_yok"],
+    "genre": "Highlife",
+    "oneLiner": "Gana ve Nijerya'da gitar ve uflemelilerle calinan neseli Bati Afrika popu",
+    "parent": null,
+    "parentQid": null,
+    "qid": "Q963061"
+  },
+  {
+    "country": "United States",
+    "era": "1973",
+    "genre": "Hip hop music",
+    "oneLiner": "Ritmik konusma, sample ve davul kaliplarina dayanan, New York sokaklarindan dogmus kultur ve muzik turu",
+    "parent": "Popular music",
+    "parentQid": "Q373342",
+    "qid": "Q11401"
+  },
+  {
+    "country": "veri yok",
+    "era": "veri yok",
+    "genre": "Honky-tonk",
+    "oneLiner": "Bar ortaminda dogan, keman ve pedal steel ile huzunlu, dansa elverisli country",
+    "parent": "Country music",
+    "parentQid": "Q83440",
+    "qid": "Q3140141"
+  },
+  {
+    "country": "United States",
+    "era": "1982",
+    "genre": "House music",
+    "oneLiner": "Duz dort vurusluk davul makinesiyle Chicago kulüplerinde dogan dans muzigi",
+    "parent": "Electronic dance music",
+    "parentQid": "Q851213",
+    "qid": "Q20502"
+  },
+  {
+    "country": "United States",
+    "era": "1998",
+    "genre": "Hyphy",
+    "oneLiner": "San Francisco koyu cevresinde dogan hareketli ve bass agirlikli Kuzey Kaliforniya rap tarzi",
+    "parent": "Hip-hop",
+    "parentQid": "Q11401",
+    "qid": "Q2043175"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1992",
+    "genre": "IDM",
+    "oneLiner": "Dans ritimlerini evde dinlemek icin karmasik ve deneysel hale getiren elektronik tur",
+    "parent": "Electronic dance music",
+    "parentQid": "Q851213",
+    "qid": "Q660984"
+  },
+  {
+    "country": "veri yok",
+    "era": "veri yok",
+    "genre": "Impressionist music",
+    "oneLiner": "Renk, atmosfer ve belirsiz armonilerle tasvirsel etki yaratan Fransiz akimi",
+    "parent": "Classical music",
+    "parentQid": "Q9730",
+    "qid": "Q105697765"
+  },
+  {
+    "country": "Europe, United Kingdom",
+    "era": "1981",
+    "genre": "Indie rock",
+    "oneLiner": "Bagimsiz etiketlerde, genelde dusuk butceyle ve kendine ozgu tavirla uretilen gitar rock'i",
+    "parent": "Alternative rock",
+    "parentQid": "Q11366",
+    "qid": "Q183504"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1975",
+    "genre": "Industrial music",
+    "oneLiner": "Fabrika gurultusu, makine sesi ve sert elektronik dokularla kurulan deneysel tur",
+    "parent": "Experimental music",
+    "parentQid": "Q1640319",
+    "qid": "Q487965"
+  },
+  {
+    "country": "Italy",
+    "era": "1978",
+    "genre": "Italo disco",
+    "oneLiner": "Sentezleyici ve drum machine ile uretilen, 80'lerde Italya'dan cikan dramatik dans muzigi",
+    "parent": "Disco",
+    "parentQid": "Q58339",
+    "qid": "Q744417"
+  },
+  {
+    "country": "Japan",
+    "era": "1988",
+    "genre": "J-pop",
+    "oneLiner": "Japon pop sahnesinin adi; Bati pop'u ve Japon melodilerini birlestirir",
+    "parent": "Popular music",
+    "parentQid": "Q373342",
+    "qid": "Q131578"
+  },
+  {
+    "country": "United States",
+    "era": "1917",
+    "genre": "Jazz",
+    "oneLiner": "Dogaclama, senkop ve swing hissiyle taninan, New Orleans'ta filizlenen Afro-Amerikan muzigi",
+    "parent": "Popular music",
+    "parentQid": "Q373342",
+    "qid": "Q8341"
+  },
+  {
+    "country": "Europe, United States",
+    "era": "1950",
+    "genre": "Jazz fusion",
+    "oneLiner": "Jazz dogaclamasini rock ve funk'in elektrikli enerjisiyle bulusturan tur",
+    "parent": "Jazz",
+    "parentQid": "Q8341",
+    "qid": "Q105527"
+  },
+  {
+    "country": "veri yok",
+    "era": "1960",
+    "genre": "Jazz rock",
+    "oneLiner": "Jazz dogaclamasini rock'in guc ve sesiyle birlestiren 60'lar sonu akimi",
+    "parent": "Rock music",
+    "parentQid": "Q11399",
+    "qid": "Q944465"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1987",
+    "genre": "Jungle",
+    "oneLiner": "Hizlandirilmis kirik davullar ve reggae kokenli bas hatlariyla Londra'dan dogan tur",
+    "parent": "Drum and bass",
+    "parentQid": "Q188994",
+    "qid": "Q1102161"
+  },
+  {
+    "country": "South Korea",
+    "era": "1990",
+    "genre": "K-pop",
+    "oneLiner": "Guney Kore'den, yetistirilmis gruplar, koreografi ve cilali uretimle bilinen pop endustrisi",
+    "parent": "Popular music",
+    "parentQid": "Q373342",
+    "qid": "Q213665"
+  },
+  {
+    "country": "veri yok",
+    "era": "veri yok",
+    "genre": "Klezmer",
+    "oneLiner": "Dogu Avrupa Yahudilerinin keman ve klarnetle calinan dugun-dans gelenegi",
+    "parent": "Jewish music",
+    "parentQid": "Q1716019",
+    "qid": "Q212944"
+  },
+  {
+    "country": "Germany",
+    "era": "1967",
+    "genre": "Krautrock",
+    "oneLiner": "60'lar sonu Almanya'sindan cikan, tekrarli ritim ve elektronikle deneysel rock",
+    "parent": "Experimental rock",
+    "parentQid": "Q1641839",
+    "qid": "Q320592"
+  },
+  {
+    "country": "Latin America",
+    "era": "1943",
+    "genre": "Latin jazz",
+    "oneLiner": "Afro-Kuba ve Latin ritimlerini jazz armonisiyle birlestiren tur",
+    "parent": "Jazz",
+    "parentQid": "Q8341",
+    "qid": "Q837389"
+  },
+  {
+    "country": "veri yok",
+    "era": "1980",
+    "flags": ["parent_yok"],
+    "genre": "Lo-fi music",
+    "oneLiner": "Kasitli olarak puruzlu, dusuk kaliteli kayit hissi veren sakin, calisma-dostu tur",
+    "parent": null,
+    "parentQid": null,
+    "qid": "Q1507298"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1950",
+    "genre": "Lounge music",
+    "oneLiner": "Kokteyl baru atmosferi icin tasarlanmis hafif, caz esintili ortam muzigi",
+    "parent": "Easy listening",
+    "parentQid": "Q848399",
+    "qid": "Q1141081"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1972",
+    "genre": "Lovers rock",
+    "oneLiner": "Britanya'da reggae'nin romantik, puruzsuz ve sarkilarla yapilan hali",
+    "parent": "Reggae",
+    "parentQid": "Q9794",
+    "qid": "Q1872505"
+  },
+  {
+    "country": "veri yok",
+    "era": "1937",
+    "genre": "Mambo",
+    "oneLiner": "Kuba kokenli big band ve perkusyonu birlestiren, 40'larin dans cilgini",
+    "parent": "Tropical music",
+    "parentQid": "Q3328778",
+    "qid": "Q1646666"
+  },
+  {
+    "country": "Japan, United States",
+    "era": "1986",
+    "genre": "Math rock",
+    "oneLiner": "Duzensiz olculer ve karmasik ritim kaliplariyla taninan teknik indie rock",
+    "parent": "Rock music",
+    "parentQid": "Q11399",
+    "qid": "Q1132152"
+  },
+  {
+    "country": "Senegal, The Gambia",
+    "era": "1972",
+    "flags": ["parent_yok"],
+    "genre": "Mbalax",
+    "oneLiner": "Senegal'in davul agirlikli ve hizli, Wolof dilinde soylenen halk popu",
+    "parent": null,
+    "parentQid": null,
+    "qid": "Q556959"
+  },
+  {
+    "country": "Jamaica",
+    "era": "1890",
+    "flags": ["parent_yok"],
+    "genre": "Mento",
+    "oneLiner": "Jamaika'nin ska ve reggae'den once gelen akustik halk muzigi",
+    "parent": null,
+    "parentQid": null,
+    "qid": "Q1262697"
+  },
+  {
+    "country": "Dominican Republic",
+    "era": "1850",
+    "genre": "Merengue",
+    "oneLiner": "Hizli iki zamanli ritim ve akordeon ile Dominik Cumhuriyeti'nden gelen dans muzigi",
+    "parent": "Popular music",
+    "parentQid": "Q373342",
+    "qid": "Q282131"
+  },
+  {
+    "country": "Canada, United States",
+    "era": "1988",
+    "genre": "Metalcore",
+    "oneLiner": "Metal riffleri ile hardcore punk'in bagirmali enerjisini harmanlayan tur",
+    "parent": "Hardcore punk",
+    "parentQid": "Q10922",
+    "qid": "Q183862"
+  },
+  {
+    "country": "veri yok",
+    "era": "veri yok",
+    "flags": ["parent_yok"],
+    "genre": "Minimal music",
+    "oneLiner": "Tekrar ve yavas degisen kaliplarla ilerleyen, sinirli malzemeli sanat muzigi",
+    "parent": null,
+    "parentQid": null,
+    "qid": "Q12183214"
+  },
+  {
+    "country": "United States",
+    "era": "veri yok",
+    "genre": "Motown",
+    "oneLiner": "Detroit'teki plak sirketinin cilali, pop'a yakin soul sesine verilen ad",
+    "parent": "Pop soul",
+    "parentQid": "Q11700065",
+    "qid": "Q9078960"
+  },
+  {
+    "country": "United States",
+    "era": "1998",
+    "genre": "Neo soul",
+    "oneLiner": "Soul'u hip hop ve jazz ile yenileyen, 90'lar sonu ruhani R&B akimi",
+    "parent": "Soul",
+    "parentQid": "Q131272",
+    "qid": "Q268253"
+  },
+  {
+    "country": "veri yok",
+    "era": "1985",
+    "genre": "New jack swing",
+    "oneLiner": "Hip hop ritimlerini R&B vokalleriyle birlestiren 80'ler sonu dans-R&B karisimi",
+    "parent": "Contemporary R&B",
+    "parentQid": "Q850412",
+    "qid": "Q840065"
+  },
+  {
+    "country": "United Kingdom, United States",
+    "era": "1976",
+    "genre": "New wave",
+    "oneLiner": "Punk sonrasi daha pop, sentezleyici ve duzenli yapilar getiren 70'ler sonu-80'ler akimi",
+    "parent": "Rock music",
+    "parentQid": "Q11399",
+    "qid": "Q187760"
+  },
+  {
+    "country": "Europe, United States",
+    "era": "1960",
+    "genre": "New-age music",
+    "oneLiner": "Huzur, ruhsallik ve meditasyon amaciyla yapilan sakin enstrumantal tur",
+    "parent": "Popular music",
+    "parentQid": "Q373342",
+    "qid": "Q213121"
+  },
+  {
+    "country": "Australia, Japan",
+    "era": "1977",
+    "genre": "Noise rock",
+    "oneLiner": "Rock'i gurultu, geri besleme ve carpik ses yogunluguyla deneyen tur",
+    "parent": "Rock music",
+    "parentQid": "Q11399",
+    "qid": "Q181861"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1968",
+    "genre": "Northern soul",
+    "oneLiner": "Kuzey Ingiltere kulüplerinde 60'lar Amerikan soul'una duyulan hayranlik hareketi",
+    "parent": "Soul",
+    "parentQid": "Q131272",
+    "qid": "Q1928583"
+  },
+  {
+    "country": "United States",
+    "era": "1995",
+    "genre": "Nu metal",
+    "oneLiner": "Metal riffleri ile hip hop, grunge ve elektronik etkileri karistiran 90'lar tarzi",
+    "parent": "Alternative metal",
+    "parentQid": "Q20378",
+    "qid": "Q263734"
+  },
+  {
+    "country": "Europe",
+    "era": "1600",
+    "genre": "Opera",
+    "oneLiner": "Sahne, orkestra ve sarki sanatini birlestiren dramatik muzikli oyun gelenegi",
+    "parent": "Classical music",
+    "parentQid": "Q9730",
+    "qid": "Q1344"
+  },
+  {
+    "country": "veri yok",
+    "era": "veri yok",
+    "genre": "Outlaw country",
+    "oneLiner": "Nashville kaliplarina karsi cikan, daha ham ve ozgur ruhlu country hareketi",
+    "parent": "Country music",
+    "parentQid": "Q83440",
+    "qid": "Q964658"
+  },
+  {
+    "country": "veri yok",
+    "era": "2010",
+    "genre": "Phonk",
+    "oneLiner": "Memphis rap kasetlerinin bozuk vokalini ve karanlik bass'ini tasiyan, 2010'larda SoundCloud'da yayilan hip-hop tarzi",
+    "parent": "Hip-hop",
+    "parentQid": "Q11401",
+    "qid": "Q90568328"
+  },
+  {
+    "country": "veri yok",
+    "era": "veri yok",
+    "genre": "Polka",
+    "oneLiner": "Hizli iki zamanli, Bohemya kokenli cok yayilmis halk dansi muzigi",
+    "parent": "Dance music",
+    "parentQid": "Q316930",
+    "qid": "Q11821889"
+  },
+  {
+    "country": "United Kingdom, United States",
+    "era": "1950",
+    "genre": "Pop music",
+    "oneLiner": "Akilda kalan melodiler ve kisa, radyo dostu sarkilarla genis kitleye seslenen ana akim tur",
+    "parent": "Popular music",
+    "parentQid": "Q373342",
+    "qid": "Q37073"
+  },
+  {
+    "country": "Canada, United Kingdom",
+    "era": "1977",
+    "genre": "Pop punk",
+    "oneLiner": "Punk'in hizini ve guc akorlarini akilda kalan pop melodileriyle birlestiren tur",
+    "parent": "Pop music",
+    "parentQid": "Q37073",
+    "qid": "Q487914"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1978",
+    "genre": "Post-punk",
+    "oneLiner": "Punk'in enerjisini daha karanlik, deneysel ve bas odakli bir tona tasiyan akim",
+    "parent": "Rock music",
+    "parentQid": "Q11399",
+    "qid": "Q598929"
+  },
+  {
+    "country": "Canada, Europe",
+    "era": "1995",
+    "genre": "Post-rock",
+    "oneLiner": "Rock enstrumanlarini sarki yapisindan cikarip dokular ve uzun kurgularla kullanan tur",
+    "parent": "Experimental rock",
+    "parentQid": "Q1641839",
+    "qid": "Q209137"
+  },
+  {
+    "country": "Europe",
+    "era": "1982",
+    "genre": "Power metal",
+    "oneLiner": "Epik sozler, hizli tempo ve yuksek tonlu vokallerle taninan melodik metal",
+    "parent": "Rock music",
+    "parentQid": "Q11399",
+    "qid": "Q57143"
+  },
+  {
+    "country": "Germany, Netherlands",
+    "era": "1990",
+    "genre": "Progressive house",
+    "oneLiner": "Yavas yavas katman ekleyen, uzun gecisli ve melodik house dali",
+    "parent": "House music",
+    "parentQid": "Q20502",
+    "qid": "Q915152"
+  },
+  {
+    "country": "United States",
+    "era": "1984",
+    "genre": "Progressive metal",
+    "oneLiner": "Karmasik yapi ve teknik virtuozlukla metal ile prog rock'i bulusturan tur",
+    "parent": "Progressive music",
+    "parentQid": "Q7248857",
+    "qid": "Q484344"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1967",
+    "genre": "Progressive rock",
+    "oneLiner": "Uzun besteler, karmasik olculer ve konsept albumlerle rock'in sinirlarini zorlayan tur",
+    "parent": "Rock music",
+    "parentQid": "Q11399",
+    "qid": "Q49451"
+  },
+  {
+    "country": "United Kingdom, United States",
+    "era": "1965",
+    "genre": "Psychedelic rock",
+    "oneLiner": "Efektli gitar ve uzun sololarla algi degisimi hallerini sese cevirmeye calisan rock",
+    "parent": "Rock music",
+    "parentQid": "Q11399",
+    "qid": "Q206159"
+  },
+  {
+    "country": "India, Israel",
+    "era": "1992",
+    "genre": "Psytrance",
+    "oneLiner": "Surekli donen bas ve psychedelic efektlerle yaratilan, Goa'dan evrilen trance",
+    "parent": "Trance",
+    "parentQid": "Q170435",
+    "qid": "Q622871"
+  },
+  {
+    "country": "veri yok",
+    "era": "veri yok",
+    "genre": "Punk rock",
+    "oneLiner": "Hizli, kisa ve ham sarkilarla kendin yap tavrini one cikaran isyankar rock akimi",
+    "parent": "Rock music",
+    "parentQid": "Q11399",
+    "qid": "Q25554481"
+  },
+  {
+    "country": "India, Pakistan",
+    "era": "1450",
+    "genre": "Qawwali",
+    "oneLiner": "Sufi dini sarkilarin koro ve el cirpisiyla sunuldugu Pakistan-Hindistan gelenegi",
+    "parent": "Hindustani classical music",
+    "parentQid": "Q1770695",
+    "qid": "Q512410"
+  },
+  {
+    "country": "United States",
+    "era": "1976",
+    "genre": "Quiet storm",
+    "oneLiner": "Gece yarisi radyo icin sakin, duygusal ve puruzsuz R&B ile soul turu",
+    "parent": "Contemporary R&B",
+    "parentQid": "Q850412",
+    "qid": "Q2746831"
+  },
+  {
+    "country": "veri yok",
+    "era": "1938",
+    "genre": "R&B",
+    "oneLiner": "Blues, gospel ve jazzdan beslenen, ritimli ve vokal odakli Afro-Amerikan pop gelenegi",
+    "parent": "Popular music",
+    "parentQid": "Q373342",
+    "qid": "Q45981"
+  },
+  {
+    "country": "United States",
+    "era": "1890",
+    "genre": "Ragtime",
+    "oneLiner": "Senkoplu piyano melodisi ve duzenli sol el kalibiyla 1900'lerin basi Amerikan salon muzigi",
+    "parent": "Popular music",
+    "parentQid": "Q373342",
+    "qid": "Q185652"
+  },
+  {
+    "country": "Algeria",
+    "era": "1920",
+    "flags": ["parent_yok"],
+    "genre": "Rai",
+    "oneLiner": "Cezayir'den cikan, sosyal temalari isleyen, modern enstrumanlarla guncellenen halk pop",
+    "parent": null,
+    "parentQid": null,
+    "qid": "Q839029"
+  },
+  {
+    "country": "Jamaica",
+    "era": "1961",
+    "flags": ["parent_yok"],
+    "genre": "Reggae",
+    "oneLiner": "Vurgusu zayif zamanlara dusen ritmi ve belirgin bas hattiyla taninan Jamaika kokenli tur",
+    "parent": null,
+    "parentQid": null,
+    "qid": "Q9794"
+  },
+  {
+    "country": "Puerto Rico",
+    "era": "1990",
+    "genre": "Reggaeton",
+    "oneLiner": "Dembow ritmi uzerine rap ve sarkiyi birlestiren Porto Riko kokenli Latin kentsel muzik",
+    "parent": "Popular music",
+    "parentQid": "Q373342",
+    "qid": "Q202930"
+  },
+  {
+    "country": "United States",
+    "era": "1949",
+    "genre": "Rock and roll",
+    "oneLiner": "Blues ve country'nin gencler icin hizlandirilmis hali; rock'in dogus noktasi",
+    "parent": "Rock music",
+    "parentQid": "Q11399",
+    "qid": "Q7749"
+  },
+  {
+    "country": "United Kingdom, United States",
+    "era": "1948",
+    "genre": "Rock music",
+    "oneLiner": "Elektrogitar, bas ve davul etrafinda sekillenen, 1950'lerden beri pop kulturunun omurgasi olan genis tur",
+    "parent": "Popular music",
+    "parentQid": "Q373342",
+    "qid": "Q11399"
+  },
+  {
+    "country": "United States",
+    "era": "1950",
+    "genre": "Rockabilly",
+    "oneLiner": "Country ile erken rock and roll'u karistiran, kontrbasli ve sert vurusla calinan 50'ler tarzi",
+    "parent": "Rock and roll",
+    "parentQid": "Q7749",
+    "qid": "Q203720"
+  },
+  {
+    "country": "Jamaica",
+    "era": "1966",
+    "flags": ["parent_yok"],
+    "genre": "Rocksteady",
+    "oneLiner": "Ska'dan yavas, daha soulful ve reggae'ye giden 60'lar Jamaika turu",
+    "parent": null,
+    "parentQid": null,
+    "qid": "Q573484"
+  },
+  {
+    "country": "veri yok",
+    "era": "veri yok",
+    "genre": "Romantic music",
+    "oneLiner": "19. yuzyilda duygu ve bireysel ifadeyi on plana cikaran klasik muzik donemi",
+    "parent": "Classical music",
+    "parentQid": "Q9730",
+    "qid": "Q207591"
+  },
+  {
+    "country": "Jamaica",
+    "era": "1968",
+    "genre": "Roots reggae",
+    "oneLiner": "Rastafari temalari, sosyal adalet ve ruhani sozleri isleyen Jamaika reggae'si",
+    "parent": "Reggae",
+    "parentQid": "Q9794",
+    "qid": "Q1299260"
+  },
+  {
+    "country": "Latin America, United States",
+    "era": "1920",
+    "genre": "Salsa music",
+    "oneLiner": "Kuba kokenli ritimlerin New York'ta sekillenmis, dansa dayali Latin turu",
+    "parent": "Dance music",
+    "parentQid": "Q316930",
+    "qid": "Q208239"
+  },
+  {
+    "country": "Brazil",
+    "era": "1914",
+    "genre": "Samba",
+    "oneLiner": "Brezilya karnavalinin kalbi olan, perkusyon yogun ve senkoplu ritim turu",
+    "parent": "Latin music",
+    "parentQid": "Q18345375",
+    "qid": "Q11403"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1987",
+    "genre": "Shoegaze",
+    "oneLiner": "Gitar efektleri duvari ve fisildar vokallerle 90'lar basi Britanya sesi",
+    "parent": "Alternative rock",
+    "parentQid": "Q11366",
+    "qid": "Q272167"
+  },
+  {
+    "country": "Australia, Europe",
+    "era": "1958",
+    "genre": "Ska",
+    "oneLiner": "Zayif zamanlara vurulan gitarlar ve uflemeli calgilarla Jamaika'da dogan hizli ritim",
+    "parent": "Popular music",
+    "parentQid": "Q373342",
+    "qid": "Q54365"
+  },
+  {
+    "country": "United States",
+    "era": "1992",
+    "genre": "Sludge metal",
+    "oneLiner": "Doom'un agirligi ile hardcore'un ofkesini birlestiren kirli ve cirkin sesli tur",
+    "parent": "Extreme metal",
+    "parentQid": "Q465978",
+    "qid": "Q720959"
+  },
+  {
+    "country": "United States",
+    "era": "1983",
+    "genre": "Smooth jazz",
+    "oneLiner": "Puruzsuz, melodik ve radyo dostu, genelde enstrumantal cagdas jazz",
+    "parent": "Jazz",
+    "parentQid": "Q8341",
+    "qid": "Q831354"
+  },
+  {
+    "country": "Trinidad and Tobago",
+    "era": "1970",
+    "flags": ["parent_yok"],
+    "genre": "Soca",
+    "oneLiner": "Calypso'nun hizlandirilmis, dansa yonelik ve elektronik kaydirilmis Karayip kuzeni",
+    "parent": null,
+    "parentQid": null,
+    "qid": "Q1051735"
+  },
+  {
+    "country": "Europe, United States",
+    "era": "1960",
+    "genre": "Soft rock",
+    "oneLiner": "Yumusak sesler ve melodik pop yapilarla sert rock'tan uzaklasan radyo dostu rock",
+    "parent": "Pop rock",
+    "parentQid": "Q484641",
+    "qid": "Q217191"
+  },
+  {
+    "country": "Democratic Republic of the Congo, Republic of the Congo",
+    "era": "1968",
+    "genre": "Soukous",
+    "oneLiner": "Kongo rumbasindan gelisen, akici gitar hatlariyla taninan Orta Afrika dans muzigi",
+    "parent": "Congolese rumba",
+    "parentQid": "Q3453150",
+    "qid": "Q1752683"
+  },
+  {
+    "country": "United States",
+    "era": "1955",
+    "genre": "Soul music",
+    "oneLiner": "Gospel ve ritim-blues'u bulusturan, vokal gucunu one cikaran Afro-Amerikan muzigi",
+    "parent": "Rhythm and blues",
+    "parentQid": "Q45981",
+    "qid": "Q131272"
+  },
+  {
+    "country": "United States",
+    "era": "1968",
+    "genre": "Southern rock",
+    "oneLiner": "Guney ABD'nin blues, country ve rock'i harmanlayan, cift gitar solosuyla taninan sesi",
+    "parent": "Rock music",
+    "parentQid": "Q11399",
+    "qid": "Q852767"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1968",
+    "genre": "Space rock",
+    "oneLiner": "Uzay temalari, uzun enstrumantal kisimlar ve psychedelic dokulara dayanan rock",
+    "parent": "Psychedelic rock",
+    "parentQid": "Q206159",
+    "qid": "Q236913"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1978",
+    "genre": "Speed metal",
+    "oneLiner": "Heavy metal'in temposunu arttiran, thrash'in habercisi olan sert dal",
+    "parent": "Heavy metal music",
+    "parentQid": "Q38848",
+    "qid": "Q211723"
+  },
+  {
+    "country": "United States",
+    "era": "1988",
+    "genre": "Stoner rock",
+    "oneLiner": "Kalin, fuzz'li gitarlar ve yavas psychedelic groove'lariyla taninan rock",
+    "parent": "Heavy metal music",
+    "parentQid": "Q38848",
+    "qid": "Q617240"
+  },
+  {
+    "country": "United States",
+    "era": "1957",
+    "genre": "Surf music",
+    "oneLiner": "Islak, yankili gitar sesi ve hizli enstrumantal parcalarla sorf kulturunden gelen tur",
+    "parent": "Rock music",
+    "parentQid": "Q11399",
+    "qid": "Q220830"
+  },
+  {
+    "country": "veri yok",
+    "era": "1930",
+    "genre": "Swing music",
+    "oneLiner": "Buyuk orkestralar ve dans ettiren ritimle 30'lar-40'lar Amerika'sinin populer jazz'i",
+    "parent": "Jazz",
+    "parentQid": "Q8341",
+    "qid": "Q203775"
+  },
+  {
+    "country": "Europe",
+    "era": "1995",
+    "genre": "Symphonic metal",
+    "oneLiner": "Metal gruplarina orkestra ve koro unsurlarini ekleyen gosterisli alt tur",
+    "parent": "Rock music",
+    "parentQid": "Q11399",
+    "qid": "Q486415"
+  },
+  {
+    "country": "Germany, Japan",
+    "era": "1972",
+    "genre": "Synth-pop",
+    "oneLiner": "Ana enstruman olarak sentezleyiciyi kullanan, melodik pop",
+    "parent": "Pop music",
+    "parentQid": "Q37073",
+    "qid": "Q1298934"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "2005",
+    "genre": "Synthwave",
+    "oneLiner": "80'ler film ve oyun muzigini sentezleyici ve neon estetigiyle hatirlatan modern tur",
+    "parent": "Electronic music",
+    "parentQid": "Q9778",
+    "qid": "Q19938910"
+  },
+  {
+    "country": "veri yok",
+    "era": "veri yok",
+    "genre": "Tango",
+    "oneLiner": "Arjantin ve Uruguay'in bandoneon eslikli, tutkulu cift dansi muzigi",
+    "parent": "Dance music",
+    "parentQid": "Q316930",
+    "qid": "Q14390274"
+  },
+  {
+    "country": "Spain, United States",
+    "era": "1993",
+    "genre": "Tech house",
+    "oneLiner": "House'un groove'u ile techno'nun minimal sertligini birlestiren melez tur",
+    "parent": "House music",
+    "parentQid": "Q20502",
+    "qid": "Q598593"
+  },
+  {
+    "country": "United States",
+    "era": "1984",
+    "genre": "Techno",
+    "oneLiner": "Detroit'te dogmus, tekrarli ve makinemsi vurusa dayanan futuristik dans muzigi",
+    "parent": "Electronic dance music",
+    "parentQid": "Q851213",
+    "qid": "Q170611"
+  },
+  {
+    "country": "United States",
+    "era": "1945",
+    "flags": ["parent_yok"],
+    "genre": "Tejano music",
+    "oneLiner": "Meksikali-Amerikali Teksas toplulugunun akordeon ve polka etkili muzigi",
+    "parent": null,
+    "parentQid": null,
+    "qid": "Q431415"
+  },
+  {
+    "country": "Canada, Germany",
+    "era": "1980",
+    "genre": "Thrash metal",
+    "oneLiner": "Cok hizli riffler ve agresif vokalle heavy metal'i sertlestiren 80'ler akimi",
+    "parent": "Extreme metal",
+    "parentQid": "Q465978",
+    "qid": "Q483352"
+  },
+  {
+    "country": "Germany",
+    "era": "1988",
+    "genre": "Trance music",
+    "oneLiner": "Uzun yukselisler ve tekrarli melodilerle trans hali yaratmayi hedefleyen elektronik dans turu",
+    "parent": "Electronic dance music",
+    "parentQid": "Q851213",
+    "qid": "Q170435"
+  },
+  {
+    "country": "veri yok",
+    "era": "1990",
+    "genre": "Trap music",
+    "oneLiner": "Guney ABD'den cikan, hi-hat roll'leri ve agir 808 bas ile taninan hip hop ve elektronik tur",
+    "parent": "Hip-hop",
+    "parentQid": "Q11401",
+    "qid": "Q2913982"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1992",
+    "genre": "Trip hop",
+    "oneLiner": "Yavas, hisli breakbeat ve atmosferik vokallerle Bristol'dan cikan karanlik elektronik tur",
+    "parent": "Downtempo",
+    "parentQid": "Q251192",
+    "qid": "Q205560"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1998",
+    "genre": "Two-step garage",
+    "oneLiner": "Dort vurus yerine kirik ve atlayan ritmi olan UK garage alt dali",
+    "parent": "UK garage",
+    "parentQid": "Q1165777",
+    "qid": "Q1751409"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1993",
+    "genre": "UK garage",
+    "oneLiner": "Ziplayan ritim ve sarkili vokallerle house'tan dogan Birlesik Krallik kulup sesi",
+    "parent": "Electronic dance music",
+    "parentQid": "Q851213",
+    "qid": "Q1165777"
+  },
+  {
+    "country": "veri yok",
+    "era": "1996",
+    "genre": "Uplifting trance",
+    "oneLiner": "Duygusal, yukselen melodi ve buyuk duygusal ani sunan trance dali",
+    "parent": "Trance",
+    "parentQid": "Q170435",
+    "qid": "Q1136765"
+  },
+  {
+    "country": "United States",
+    "era": "2009",
+    "genre": "Vaporwave",
+    "oneLiner": "90'lar reklam ve asansor muzigini yavaslatip nostaljik ironiye ceviren internet tarzi",
+    "parent": "Popular music",
+    "parentQid": "Q373342",
+    "qid": "Q15733887"
+  },
+  {
+    "country": "veri yok",
+    "era": "2007",
+    "genre": "Witch house",
+    "oneLiner": "Yavaslatilmis ritimler, okultik gorsel dil ve karanlik elektronik dokular",
+    "parent": "Electronic music",
+    "parentQid": "Q9778",
+    "qid": "Q1840167"
+  },
+  {
+    "country": "United States",
+    "era": "1971",
+    "genre": "Yacht rock",
+    "oneLiner": "Puruzsuz uretim, jazz armonileri ve rahat sozleriyle 70'ler sonu-80'ler baslarinin kiyi rock'i",
+    "parent": "Soft rock",
+    "parentQid": "Q217191",
+    "qid": "Q28401124"
+  },
+  {
+    "country": "United States",
+    "era": "1936",
+    "flags": ["parent_yok"],
+    "genre": "Zydeco",
+    "oneLiner": "Louisiana Kreollerinin akordeon ve fircalik ile calinan blues-R&B dans muzigi",
+    "parent": null,
+    "parentQid": null,
+    "qid": "Q245296"
+  },
+  {
+    "country": "",
+    "era": "1600",
+    "genre": "Symphony",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "composed musical work",
+    "parentQid": "",
+    "qid": "Q9734"
+  },
+  {
+    "country": "Europe",
+    "era": "1560",
+    "genre": "Musical",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "play",
+    "parentQid": "",
+    "qid": "Q2743"
+  },
+  {
+    "country": "",
+    "era": "",
+    "genre": "Lullaby",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "nursery rhyme",
+    "parentQid": "",
+    "qid": "Q193605"
+  },
+  {
+    "country": "",
+    "era": "1850",
+    "genre": "Operetta",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "opéra comique",
+    "parentQid": "",
+    "qid": "Q170384"
+  },
+  {
+    "country": "Europe",
+    "era": "1600",
+    "genre": "Sonata",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "classical music",
+    "parentQid": "",
+    "qid": "Q131269"
+  },
+  {
+    "country": "",
+    "era": "1600",
+    "genre": "Cantata",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "classical music",
+    "parentQid": "",
+    "qid": "Q174873"
+  },
+  {
+    "country": "Italy",
+    "era": "1700",
+    "genre": "Oratorio",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "composed musical work",
+    "parentQid": "",
+    "qid": "Q85477"
+  },
+  {
+    "country": "",
+    "era": "",
+    "genre": "Sermon",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "discourse",
+    "parentQid": "",
+    "qid": "Q60797"
+  },
+  {
+    "country": "United States",
+    "era": "1965",
+    "genre": "Pop rock",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "rock music",
+    "parentQid": "",
+    "qid": "Q484641"
+  },
+  {
+    "country": "Europe",
+    "era": "900",
+    "genre": "Gregorian chant",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "monody",
+    "parentQid": "",
+    "qid": "Q26473"
+  },
+  {
+    "country": "Indonesia",
+    "era": "",
+    "genre": "Gamelan",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "Southeast Asian classical music",
+    "parentQid": "",
+    "qid": "Q194492"
+  },
+  {
+    "country": "United States",
+    "era": "1985",
+    "genre": "Alternative metal",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "alternative music",
+    "parentQid": "",
+    "qid": "Q20378"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1990",
+    "genre": "Gothic metal",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "metal music",
+    "parentQid": "",
+    "qid": "Q178145"
+  },
+  {
+    "country": "United States",
+    "era": "1988",
+    "genre": "Industrial metal",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "post-industrial music",
+    "parentQid": "",
+    "qid": "Q208494"
+  },
+  {
+    "country": "",
+    "era": "1400",
+    "genre": "Renaissance",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "classical music",
+    "parentQid": "",
+    "qid": "Q201405"
+  },
+  {
+    "country": "",
+    "era": "",
+    "genre": "Audio drama",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "drama",
+    "parentQid": "",
+    "qid": "Q2635894"
+  },
+  {
+    "country": "",
+    "era": "1977",
+    "genre": "Edm",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "electronic music",
+    "parentQid": "",
+    "qid": "Q851213"
+  },
+  {
+    "country": "Sweden",
+    "era": "1990",
+    "genre": "Melodic death metal",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "death metal",
+    "parentQid": "",
+    "qid": "Q253918"
+  },
+  {
+    "country": "",
+    "era": "500",
+    "genre": "Medieval",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "early music",
+    "parentQid": "",
+    "qid": "Q163775"
+  },
+  {
+    "country": "",
+    "era": "",
+    "genre": "Romantic classical",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "classical music",
+    "parentQid": "",
+    "qid": "Q207591"
+  },
+  {
+    "country": "",
+    "era": "1450",
+    "genre": "Chanson française",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "song",
+    "parentQid": "",
+    "qid": "Q1062400"
+  },
+  {
+    "country": "United States",
+    "era": "1985",
+    "genre": "Grindcore",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "hardcore punk",
+    "parentQid": "",
+    "qid": "Q188534"
+  },
+  {
+    "country": "",
+    "era": "",
+    "genre": "Concerto",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "composed musical work",
+    "parentQid": "",
+    "qid": "Q9748"
+  },
+  {
+    "country": "",
+    "era": "1730",
+    "genre": "Classical period",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "classical music",
+    "parentQid": "",
+    "qid": "Q17723"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1980",
+    "genre": "Indie pop",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "pop music",
+    "parentQid": "",
+    "qid": "Q842324"
+  },
+  {
+    "country": "United States",
+    "era": "1990",
+    "genre": "Groove metal",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "extreme metal",
+    "parentQid": "",
+    "qid": "Q241662"
+  },
+  {
+    "country": "",
+    "era": "",
+    "genre": "Indian classical",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "art music",
+    "parentQid": "",
+    "qid": "Q1323698"
+  },
+  {
+    "country": "",
+    "era": "",
+    "genre": "Mass",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "choral music",
+    "parentQid": "",
+    "qid": "Q217295"
+  },
+  {
+    "country": "United States",
+    "era": "1790",
+    "genre": "Spirituals",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "African-American music",
+    "parentQid": "",
+    "qid": "Q212024"
+  },
+  {
+    "country": "",
+    "era": "",
+    "genre": "Instrumental",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "music",
+    "parentQid": "",
+    "qid": "Q639197"
+  },
+  {
+    "country": "Mexico",
+    "era": "1800",
+    "genre": "Mariachi",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "regional Mexican",
+    "parentQid": "",
+    "qid": "Q464129"
+  },
+  {
+    "country": "Europe",
+    "era": "1874",
+    "genre": "Schlager",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "pop music",
+    "parentQid": "",
+    "qid": "Q959583"
+  },
+  {
+    "country": "United States",
+    "era": "1980",
+    "genre": "Dance-pop",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "pop music",
+    "parentQid": "",
+    "qid": "Q211756"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1978",
+    "genre": "Nwobhm",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "heavy metal music",
+    "parentQid": "",
+    "qid": "Q370515"
+  },
+  {
+    "country": "United States",
+    "era": "1964",
+    "genre": "Minimalism",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "minimal music",
+    "parentQid": "",
+    "qid": "Q572901"
+  },
+  {
+    "country": "United States",
+    "era": "1980",
+    "genre": "Post-hardcore",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "punk music",
+    "parentQid": "",
+    "qid": "Q377910"
+  },
+  {
+    "country": "Europe",
+    "era": "1985",
+    "genre": "Avant-garde metal",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "metal music",
+    "parentQid": "",
+    "qid": "Q641357"
+  },
+  {
+    "country": "United States",
+    "era": "1982",
+    "genre": "Rap rock",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "rapping",
+    "parentQid": "",
+    "qid": "Q877693"
+  },
+  {
+    "country": "Greece",
+    "era": "1850",
+    "genre": "Rebetiko",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "Greek folk music",
+    "parentQid": "",
+    "qid": "Q220528"
+  },
+  {
+    "country": "United States",
+    "era": "1985",
+    "genre": "Funk metal",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "alternative metal",
+    "parentQid": "",
+    "qid": "Q667659"
+  },
+  {
+    "country": "Germany",
+    "era": "1990",
+    "genre": "Neue deutsche härte",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "alternative metal",
+    "parentQid": "",
+    "qid": "Q213572"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1977",
+    "genre": "Oi",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "",
+    "parentQid": "",
+    "qid": "Q274401"
+  },
+  {
+    "country": "United States",
+    "era": "1994",
+    "genre": "Post-grunge",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "alternative rock",
+    "parentQid": "",
+    "qid": "Q379671"
+  },
+  {
+    "country": "Algeria",
+    "era": "1920",
+    "genre": "Raï",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "music of Algeria",
+    "parentQid": "",
+    "qid": "Q839029"
+  },
+  {
+    "country": "United States",
+    "era": "1900",
+    "genre": "Boogie-woogie",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "blues",
+    "parentQid": "",
+    "qid": "Q212952"
+  },
+  {
+    "country": "United States",
+    "era": "1985",
+    "genre": "Christian metal",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "heavy metal music",
+    "parentQid": "",
+    "qid": "Q822914"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1965",
+    "genre": "Electronic rock",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "electronic music",
+    "parentQid": "",
+    "qid": "Q325504"
+  },
+  {
+    "country": "United States",
+    "era": "1966",
+    "genre": "Experimental rock",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "rock music",
+    "parentQid": "",
+    "qid": "Q1641839"
+  },
+  {
+    "country": "United States",
+    "era": "1990",
+    "genre": "Riot grrrl",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "",
+    "parentQid": "",
+    "qid": "Q677542"
+  },
+  {
+    "country": "United States",
+    "era": "1967",
+    "genre": "Rock opera",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "musical play",
+    "parentQid": "",
+    "qid": "Q253137"
+  },
+  {
+    "country": "United States",
+    "era": "1968",
+    "genre": "Christian rock",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "rock music",
+    "parentQid": "",
+    "qid": "Q753520"
+  },
+  {
+    "country": "",
+    "era": "1991",
+    "genre": "Electronica",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "electronic music",
+    "parentQid": "",
+    "qid": "Q817138"
+  },
+  {
+    "country": "Canada",
+    "era": "1960",
+    "genre": "Experimental",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "music",
+    "parentQid": "",
+    "qid": "Q1640319"
+  },
+  {
+    "country": "Germany",
+    "era": "1989",
+    "genre": "Hardcore techno",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "electronic dance music",
+    "parentQid": "",
+    "qid": "Q388906"
+  },
+  {
+    "country": "Spain",
+    "era": "1970",
+    "genre": "Latin pop",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "pop music",
+    "parentQid": "",
+    "qid": "Q547137"
+  },
+  {
+    "country": "United Kingdom",
+    "era": "1963",
+    "genre": "Beat music",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "pop rock",
+    "parentQid": "",
+    "qid": "Q546264"
+  },
+  {
+    "country": "United States",
+    "era": "1986",
+    "genre": "Crust punk",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "hardcore punk",
+    "parentQid": "",
+    "qid": "Q825769"
+  },
+  {
+    "country": "",
+    "era": "1948",
+    "genre": "Musique concrète",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "electroacoustic music",
+    "parentQid": "",
+    "qid": "Q823560"
+  },
+  {
+    "country": "Canada",
+    "era": "1978",
+    "genre": "Neoclassical metal",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "metal music",
+    "parentQid": "",
+    "qid": "Q725011"
+  },
+  {
+    "country": "United States",
+    "era": "1960",
+    "genre": "Power pop",
+    "oneLiner": "Kaynak: MusicBrainz",
+    "parent": "pop rock",
+    "parentQid": "",
+    "qid": "Q837837"
+  }
+]

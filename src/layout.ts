@@ -1,3 +1,44 @@
+/** Whole genre labels and hidden-count chip fit. */
+export const CHIP_WIDTH = 24;
+const TAG_GAP = 8;
+export function fitTags(width: number, badgeWidth: number, widths: number[]) {
+  if (!widths.length) return { show: [] as number[], hidden: 0 };
+  const room = width - badgeWidth;
+  const total = widths.reduce((sum, item) => sum + item + TAG_GAP, 0);
+  if (total <= room) return { show: widths.map((_, i) => i), hidden: 0 };
+  const show: number[] = [];
+  let used = CHIP_WIDTH;
+  widths.forEach((item, i) => {
+    if (used + item + TAG_GAP <= room) {
+      show.push(i);
+      used += item + TAG_GAP;
+    }
+  });
+  if (!show.length) show.push(widths.indexOf(Math.min(...widths)));
+  return { show, hidden: widths.length - show.length };
+}
+
+/** Anchor a fixed-position list to its chip; flip above when needed. */
+export function popoverPosition(
+  chip: Pick<DOMRect, "left" | "top" | "bottom">,
+  list: Pick<DOMRect, "width" | "height">,
+  viewport: { width: number; height: number },
+) {
+  const inset = 8;
+  const gap = 6;
+  const below = chip.bottom + gap;
+  return {
+    top:
+      below + list.height <= viewport.height
+        ? below
+        : Math.max(inset, chip.top - list.height - gap),
+    left: Math.max(
+      inset,
+      Math.min(chip.left, viewport.width - list.width - inset),
+    ),
+  };
+}
+
 /** Gap kept between the genre row and the progress bar, px. */
 export const ROW_GAP = 4;
 
