@@ -4,6 +4,7 @@ import {
   withinDiscoveryBudget,
   type DiscoveryGraphQL,
 } from "./genre-discovery";
+import { spotifyImage } from "./genre-info";
 
 const mapUrl =
   "https://raw.githubusercontent.com/hoeci/sort-play/main/assets/genre_playlist_ids.json";
@@ -141,10 +142,31 @@ export function similarArtists(
         continue;
       rows.push({ id: relatedId, name: name.trim() });
       seen.add(relatedId);
-      if (rows.length === 6) break;
     }
     return rows;
   });
+}
+
+export async function similarArtistPhoto(
+  api: DiscoveryGraphQL | undefined,
+  artist: { id: string; name: string },
+  signal: AbortSignal,
+) {
+  const response: any = await searchGenre(api, "artists", artist.name, signal);
+  if (signal.aborted || response?.errors?.length) return;
+  for (const item of list(response?.data?.searchV2?.artists?.items)) {
+    const data = item?.data;
+    if (
+      data?.__typename !== "Artist" ||
+      entityId(data.uri, "artist") !== artist.id ||
+      clean(data.profile?.name) !== clean(artist.name)
+    )
+      continue;
+    for (const source of list(data.visuals?.avatarImage?.sources)) {
+      const url = spotifyImage(source?.url);
+      if (url) return url;
+    }
+  }
 }
 
 interface RadioRequest {

@@ -1,0 +1,20 @@
+{
+  "tabOrder": [
+    "spotify:artist:0000000000000000000801",
+    "spotify:artist:0000000000000000000802",
+    "spotify:artist:0000000000000000000803",
+    "spotify:artist:0000000000000000000804",
+    "spotify:artist:0000000000000000000805",
+    "spotify:artist:0000000000000000000806",
+    "spotify:artist:0000000000000000000807",
+    "spotify:artist:0000000000000000000808"
+  ],
+  "enterRoute": "/artist/0000000000000000000808",
+  "clickRoute": "/artist/0000000000000000000801",
+  "emptyProfileRoute": "/artist/0000000000000000000101",
+  "rerendered": 8,
+  "locales": [
+    "tr",
+    "en"
+  ]
+}

@@ -1,4 +1,30 @@
-# Tür paneli 2.6.1 — yerel aday
+# Tür paneli 2.7.0 — Benzer sanatçılar (yerel aday)
+
+**226 taban testi + 3 yeni test = 229/229 yeşil. Kartın 4 mutantı ve mevcut 9 mutant KIRMIZI.** Kurulum, canlı Spotify testi, push veya merge yapılmadı.
+
+| Durum | Kanıt | Sonuç |
+|---|---|---|
+| Önce, `76c65d4` | [420 px kare](qa/evidence-270/before.png) · [DOM](qa/evidence-270/before.json) | Altı altı çizili bağlantı; profil eylemi listenin üstünde. |
+| Sonra, aynı Syd Barrett fikstürü | [420 px kare](qa/evidence-270/after.png) · [DOM ve ölçümler](qa/evidence-270/after.json) | 2 sütun, 6 × 40 px hücre, 28 px avatar, 4/12 px boşluk; 20 px çekirdek avatarı ve sağ altta 32 px profil eylemi. Ana sanatçı ve Radyo etiket/sıraları aynı. |
+| Klavye, fare ve açma | [Odak karesi](qa/evidence-270/focus.png) · [DOM](qa/evidence-270/focus.json) · [Eylemler](qa/evidence-270/actions.json) | Altı hücre doğal Tab sırasıyla odaklanır; 2 px yeşil halka ve chevron görünür. `+2 daha` Enter ile 8'e çıkar, odak yeni ilk hücreye geçer. Son hücre Enter ve ilk hücre fare ile doğru profili açar. İngilizce etiketler de doğrulandı. |
+| 0 sonuç | [Kare](qa/evidence-270/empty.png) · [DOM](qa/evidence-270/empty.json) | `Benzer sanatçı bulunamadı`; ızgara yok, profil eylemi çalışıyor. |
+
+Spotify araması fotoğraf için tam ad (büyük/küçük harf, NFC ve boşluk normalizasyonuyla) **ve** aynı sanatçı kimliğini şart koşar. Arama ve görsel yükleme birlikte en fazla 6 sn beklenir. Fikstürde yakın adlı kayıt kabul edilmedi (`KA`), 6001 ms'de iptal edilen aramanın 6305 ms'de gelen yanıtı `TH` dairesini değiştirmedi. Kırık görselde baş harflerin kaldığı birim testinde ayrıca doğrulandı. Karelerdeki görseller gerçek sanatçı fotoğrafı değil; sentetik CDN yanıtlarıdır.
+
+| Mutant | Bozulma | Sonuç |
+|---|---|---|
+| m1 `related-name` | Tam ad yerine önek kabulü | KIRMIZI: yanlış görsel seçildi. |
+| m2 `related-limit` | İlk yükte 6 sınırı kaldırıldı | KIRMIZI: fazladan hücre çizildi. |
+| m3 `related-empty-grid` | 0 sonuçta boş ızgara çizildi | KIRMIZI: ızgara DOM'da bulundu. |
+| m4 `related-no-navigation` | Hücre gezinme dinleyicisi kaldırıldı | KIRMIZI: tıklama bağlantısı çalışmadı. |
+
+`npm test`, `npm run typecheck`, `npm run lint`, `npm run build-local` ve `node qa/discovery-mutants.mjs` çıkış kodu 0. Derleyici, mevcut Sass legacy-JS API uyarısını veriyor. Başsız eski keşif regresyonu: 7/7 senaryo, 19 Tab+Enter ve 1 Space, 700/826 px kaydırma. Chrome koşuları `--headless=new --mute-audio`; yeni fikstürde medya öğesi ve oynatma API'si yok. **Görünür pencere: 0 · ses: 0.**
+
+Tekrar üretme: `git show 76c65d4:dist/whatsThatGenre-plus.js > baseline-270.js`, ardından `WTG_QA_RELATED=baseline WTG_QA_DIST=baseline-270.js node qa/discovery-headless.mjs qa/evidence-270` ve `WTG_QA_RELATED=candidate node qa/discovery-headless.mjs qa/evidence-270`. Paket: `dist/whatsThatGenre-plus.js` · SHA-256 `58936c31a10548d6ccba7693c6cdc0fb1d974b74145a976cad7b973df85e14c1`.
+
+---
+
+# Tür paneli 2.6.1 — yerel aday (arşiv)
 
 **Taban 203/203 → aday 209/209 · 9/9 mutant KIRMIZI · 7/7 başsız senaryo.** v2.6.0 yayın commit’i `a5fcaa9c2ecc4b88c4a0ceb0d033f9187519bec6` taban alındı. Aday, özgün çalışma ağacından ayrı `_tmp/v261` klonunda. Spotify’a kurulum, canlı oturum testi, push, merge ve yayın yapılmadı.
 

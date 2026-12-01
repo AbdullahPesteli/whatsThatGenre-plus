@@ -16,10 +16,12 @@ export function installFixture(mode, labels, lists, genre = 'House') {
   const artist = (n, name, monthlyListeners) => ({__typename:'Artist', uri:`spotify:artist:${id(n)}`, profile:{name}, visuals:{avatarImage:{sources:[art(n)]}}, stats:{monthlyListeners}});
   const playlist = (n, name, type = 'playlist') => ({__typename:'Playlist', uri:`spotify:${type}:${id(n)}`, name, images:{items:[{sources:[art(n)]}]}, ownerV2:{data:{__typename:'User',name:'Fixture Music'}}});
   const relevance = mode.startsWith('relevance-');
+  const relatedMode = mode.startsWith('related-');
+  const relatedNames = ['The Mothers Of Invention', 'The Pretty Things', 'Kaleidoscope', 'Captain Beefheart', 'The Incredible String Band', 'The Soft Machine', 'Tomorrow', 'Kevin Ayers'];
   window.qa = { calls: [], routes: [], external: [], errors: [], replies: [], radios: [], hides: 0 };
   addEventListener('error', (e) => { if (e.message) qa.errors.push(e.message); });
   addEventListener('unhandledrejection', (e) => qa.errors.push(String(e.reason)));
-  document.documentElement.lang = mode === "english" ? "en" : "tr";
+  document.documentElement.lang = ['english', 'related-en'].includes(mode) ? "en" : "tr";
   for (const key of Object.keys(localStorage)) if (key.startsWith("wtg:genre:v1:")) localStorage.removeItem(key);
   localStorage.removeItem("wtg:everynoise-playlists:v1");
   localStorage.setItem("whatsthatgenre:manual", JSON.stringify({ "spotify:track:fixture": genre }));
@@ -53,8 +55,22 @@ export function installFixture(mode, labels, lists, genre = 'House') {
     },
     GraphQL: {
       Definitions: Object.fromEntries(["searchArtists", "searchPlaylists", "searchGenres", "queryArtistRelated"].map((name) => [name, { name }])),
-      async Request({ name }, vars) {
+      async Request({ name }, vars, _params, _headers, signal) {
         qa.calls.push({ name, vars });
+        if (relatedMode && name === 'queryArtistRelated') return { data:{ artistUnion:{ relatedContent:{ relatedArtists:{ items: mode === 'related-empty' ? [] : relatedNames.map((name, i) => artist(801+i,name)) } } } } };
+        if (relatedMode && name === 'searchArtists') {
+          const term = vars.searchTerm;
+          const i = relatedNames.indexOf(term);
+          if (i < 0) return response('artists', [artist(101,'Syd Barrett'), ...artists.slice(1,4)]);
+          if (i === 5) {
+            signal?.addEventListener('abort', () => qa.replies.push(['photo-abort', performance.now()]));
+            qa.photoStarted = performance.now();
+            await new Promise(resolve => setTimeout(resolve, 6300));
+            qa.replies.push(['photo-late', performance.now()]);
+          }
+          const similar = artist(801+i, `${term} Tribute`);
+          return response('artists', [similar, ...(i === 2 ? [] : [artist(801+i, term)])]);
+        }
         if (name === 'queryArtistRelated') return { data:{ artistUnion:{ relatedContent:{ relatedArtists:{ items:Array.from({length:8},(_,i)=>({uri:`spotify:artist:${id(801+i)}`,profile:{name:`Related Artist ${i+1}`}})) } } } } };
         const curated = vars.searchTerm === 'The Sound of House';
         const near = vars.searchTerm === "Deep House";

@@ -1,0 +1,136 @@
+{
+  "html": "<div class=\"spicetify-popup-container\"><div class=\"spicetify-popup-header\"><h1 class=\"spicetify-popup-title\">House</h1><button class=\"spicetify-popup-closeBtn\" aria-label=\"Close\">×</button></div><div class=\"spicetify-popup-content\"><main><div class=\"wtg-info-card\"><header><div><p class=\"wtg-info-description\" lang=\"tr\" tabindex=\"0\" title=\"House, dört dörtlük ritimleriyle tanınan bir elektronik dans müziği türüdür.\">House, dört dörtlük ritimleriyle tanınan bir elektronik dans müziği türüdür.</p><small class=\"wtg-info-attribution\">Kaynak: <a href=\"https://tr.wikipedia.org/wiki/House\" target=\"_blank\" rel=\"noopener noreferrer\">Vikipedi · CC BY-SA 4.0</a> · <a href=\"https://lucasoe.github.io/spicetify-genres/\" target=\"_blank\" rel=\"noopener noreferrer\">Musicalyst (EveryNoise)</a> · <a href=\"https://www.wikidata.org/\" target=\"_blank\" rel=\"noopener noreferrer\">Wikidata (CC0)</a></small></div></header><section><h3>Öne çıkan sanatçılar</h3><div><div class=\"wtg-info-artists\"><div class=\"wtg-info-artist-tile\"><a href=\"spotify:artist:0000000000000000000101\" class=\"wtg-tasting-avatar-link\" aria-label=\"Syd Barrett · Sanatçı profilini aç\"><div class=\"wtg-info-avatar\" aria-hidden=\"true\">S<img alt=\"\" draggable=\"false\" src=\"https://i.scdn.co/image/fixture-101\"></div></a><button class=\"wtg-info-artist\" title=\"Syd Barrett\" aria-label=\"Syd Barrett\" type=\"button\" aria-controls=\"wtg-related-1\" aria-expanded=\"true\"><span>Syd Barrett</span></button><button type=\"button\" class=\"wtg-info-radio\" aria-label=\"Radyo · Syd Barrett\">Radyo</button><p class=\"wtg-info-radio-status\" role=\"status\"></p></div><div class=\"wtg-info-artist-tile\"><a href=\"spotify:artist:0000000000000000000102\" class=\"wtg-tasting-avatar-link\" aria-label=\"Écho du Club · Sanatçı profilini aç\"><div class=\"wtg-info-avatar\" aria-hidden=\"true\">É</div></a><button class=\"wtg-info-artist\" title=\"Écho du Club\" aria-label=\"Écho du Club\" type=\"button\" aria-controls=\"wtg-related-1\" aria-expanded=\"false\"><span>Écho du Club</span></button><button type=\"button\" class=\"wtg-info-radio\" aria-label=\"Radyo · Écho du Club\">Radyo</button><p class=\"wtg-info-radio-status\" role=\"status\"></p></div><div class=\"wtg-info-artist-tile\"><a href=\"spotify:artist:0000000000000000000103\" class=\"wtg-tasting-avatar-link\" aria-label=\"Signal Room · Sanatçı profilini aç\"><div class=\"wtg-info-avatar\" aria-hidden=\"true\">S<img alt=\"\" draggable=\"false\" src=\"https://i.scdn.co/image/fixture-2\"></div></a><button class=\"wtg-info-artist\" title=\"Signal Room\" aria-label=\"Signal Room\" type=\"button\" aria-controls=\"wtg-related-1\" aria-expanded=\"false\"><span>Signal Room</span></button><button type=\"button\" class=\"wtg-info-radio\" aria-label=\"Radyo · Signal Room\">Radyo</button><p class=\"wtg-info-radio-status\" role=\"status\"></p></div><div class=\"wtg-info-artist-tile\"><a href=\"spotify:artist:0000000000000000000104\" class=\"wtg-tasting-avatar-link\" aria-label=\"Narrow Groove · Sanatçı profilini aç\"><div class=\"wtg-info-avatar\" aria-hidden=\"true\">N<img alt=\"\" draggable=\"false\" src=\"https://i.scdn.co/image/fixture-3\"></div></a><button class=\"wtg-info-artist\" title=\"Narrow Groove\" aria-label=\"Narrow Groove\" type=\"button\" aria-controls=\"wtg-related-1\" aria-expanded=\"false\"><span>Narrow Groove</span></button><button type=\"button\" class=\"wtg-info-radio\" aria-label=\"Radyo · Narrow Groove\">Radyo</button><p class=\"wtg-info-radio-status\" role=\"status\"></p></div></div><div class=\"wtg-info-artist-panel\" id=\"wtg-related-1\"><h4>Benzer sanatçılar · Syd Barrett</h4><a href=\"spotify:artist:0000000000000000000101\">Sanatçı profilini aç</a><div class=\"wtg-info-artist-related-list\"><a href=\"spotify:artist:0000000000000000000801\" class=\"wtg-info-related-artist\">The Mothers Of Invention</a><a href=\"spotify:artist:0000000000000000000802\" class=\"wtg-info-related-artist\">The Pretty Things</a><a href=\"spotify:artist:0000000000000000000803\" class=\"wtg-info-related-artist\">Kaleidoscope</a><a href=\"spotify:artist:0000000000000000000804\" class=\"wtg-info-related-artist\">Captain Beefheart</a><a href=\"spotify:artist:0000000000000000000805\" class=\"wtg-info-related-artist\">The Incredible String Band</a><a href=\"spotify:artist:0000000000000000000806\" class=\"wtg-info-related-artist\">The Soft Machine</a></div></div></div></section><section><h3>Topluluk çalma listeleri</h3><div class=\"wtg-info-playlists\"><div class=\"wtg-tasting-playlist-row\"><a href=\"spotify:playlist:0000000000000000000201\" class=\"wtg-info-playlist\" title=\"House After Dark\" aria-label=\"House After Dark\"><div class=\"wtg-info-cover\" aria-hidden=\"true\">♫<img alt=\"\" draggable=\"false\" src=\"https://i.scdn.co/image/fixture-8\"></div><div><span class=\"wtg-info-playlist-name\">House After Dark</span><small class=\"wtg-info-playlist-meta\">Floor Archives · 12,3B takipçi</small></div></a></div><div class=\"wtg-tasting-playlist-row\"><a href=\"spotify:playlist:0000000000000000000202\" class=\"wtg-info-playlist\" title=\"Warehouse Cuts\" aria-label=\"Warehouse Cuts\"><div class=\"wtg-info-cover\" aria-hidden=\"true\">♫<img alt=\"\" draggable=\"false\" src=\"https://i.scdn.co/image/fixture-9\"></div><div><span class=\"wtg-info-playlist-name\">Warehouse Cuts</span><small class=\"wtg-info-playlist-meta\">Room 909 · 7,2B takipçi</small></div></a></div><div class=\"wtg-tasting-playlist-row\"><a href=\"spotify:playlist:0000000000000000000203\" class=\"wtg-info-playlist\" title=\"Warm Floors\" aria-label=\"Warm Floors\"><div class=\"wtg-info-cover\" aria-hidden=\"true\">♫<img alt=\"\" draggable=\"false\" src=\"https://i.scdn.co/image/fixture-10\"></div><div><span class=\"wtg-info-playlist-name\">Warm Floors</span><small class=\"wtg-info-playlist-meta\">Spotify</small></div></a></div><div class=\"wtg-tasting-playlist-row\"><a href=\"spotify:playlist:0000000000000000000204\" class=\"wtg-info-playlist\" title=\"Groove Exchange\" aria-label=\"Groove Exchange\"><div class=\"wtg-info-cover\" aria-hidden=\"true\">♫<img alt=\"\" draggable=\"false\" src=\"https://i.scdn.co/image/fixture-11\"></div><div><span class=\"wtg-info-playlist-name\">Groove Exchange</span><small class=\"wtg-info-playlist-meta\">Groove Club · 1 takipçi</small></div></a></div><div class=\"wtg-tasting-playlist-row\"><a href=\"spotify:playlist:0000000000000000000205\" class=\"wtg-info-playlist\" title=\"Late Night Selections\" aria-label=\"Late Night Selections\"><div class=\"wtg-info-cover\" aria-hidden=\"true\">♫<img alt=\"\" draggable=\"false\" src=\"https://i.scdn.co/image/fixture-12\"></div><div><span class=\"wtg-info-playlist-name\">Late Night Selections</span><small class=\"wtg-info-playlist-meta\">Night Shift</small></div></a></div></div></section><section><h3>Keşfet</h3><div class=\"wtg-info-links\"><a href=\"https://open.spotify.com/search/House/playlists\"><span aria-hidden=\"true\">♫</span>Tür listelerini ara</a><a href=\"https://open.spotify.com/genre/house-fixture\"><span aria-hidden=\"true\">▦</span>Tür sayfası</a><a href=\"https://tr.wikipedia.org/wiki/Special:Search?search=House\" target=\"_blank\" rel=\"noopener noreferrer\"><span aria-hidden=\"true\">W</span>Vikipedi</a><a href=\"https://www.discogs.com/search/?q=House&amp;type=all\" target=\"_blank\" rel=\"noopener noreferrer\"><span aria-hidden=\"true\">◉</span>Discogs</a><a href=\"https://open.spotify.com/search/House\"><span aria-hidden=\"true\">⌕</span>Spotify’da ara</a></div><div class=\"wtg-info-related\" aria-label=\"İlgili türler\"><button type=\"button\">Deep House</button><button type=\"button\">Acid House</button></div></section></div></main></div></div>",
+  "clip": {
+    "x": 290,
+    "y": 97.484375,
+    "width": 420,
+    "height": 905.015625,
+    "scale": 1
+  },
+  "media": 0,
+  "canPlay": false,
+  "topArtists": [
+    "Syd Barrett",
+    "Écho du Club",
+    "Signal Room",
+    "Narrow Groove"
+  ],
+  "radios": [],
+  "related": [
+    [
+      "The Mothers Of Invention",
+      "spotify:artist:0000000000000000000801"
+    ],
+    [
+      "The Pretty Things",
+      "spotify:artist:0000000000000000000802"
+    ],
+    [
+      "Kaleidoscope",
+      "spotify:artist:0000000000000000000803"
+    ],
+    [
+      "Captain Beefheart",
+      "spotify:artist:0000000000000000000804"
+    ],
+    [
+      "The Incredible String Band",
+      "spotify:artist:0000000000000000000805"
+    ],
+    [
+      "The Soft Machine",
+      "spotify:artist:0000000000000000000806"
+    ]
+  ],
+  "calls": [
+    {
+      "name": "searchPlaylists",
+      "vars": {
+        "searchTerm": "The Sound of House",
+        "offset": 0,
+        "limit": 5,
+        "includeAudiobooks": true,
+        "includeAuthors": false,
+        "includePreReleases": false,
+        "numberOfTopResults": 20
+      }
+    },
+    {
+      "name": "searchPlaylists",
+      "vars": {
+        "searchTerm": "House",
+        "offset": 0,
+        "limit": 5,
+        "includeAudiobooks": true,
+        "includeAuthors": false,
+        "includePreReleases": false,
+        "numberOfTopResults": 20
+      }
+    },
+    {
+      "name": "searchGenres",
+      "vars": {
+        "searchTerm": "House",
+        "offset": 0,
+        "limit": 10,
+        "includeAudiobooks": true,
+        "includeAuthors": false,
+        "includePreReleases": false,
+        "numberOfTopResults": 20
+      }
+    },
+    {
+      "name": "searchArtists",
+      "vars": {
+        "searchTerm": "House",
+        "offset": 0,
+        "limit": 8,
+        "includeAudiobooks": true,
+        "includeAuthors": false,
+        "includePreReleases": false,
+        "numberOfTopResults": 20
+      }
+    },
+    {
+      "name": "queryArtistOverview",
+      "vars": {
+        "uri": "spotify:artist:0000000000000000000101",
+        "locale": ""
+      }
+    },
+    {
+      "name": "queryArtistOverview",
+      "vars": {
+        "uri": "spotify:artist:0000000000000000000102",
+        "locale": ""
+      }
+    },
+    {
+      "name": "queryArtistOverview",
+      "vars": {
+        "uri": "spotify:artist:0000000000000000000103",
+        "locale": ""
+      }
+    },
+    {
+      "name": "queryArtistOverview",
+      "vars": {
+        "uri": "spotify:artist:0000000000000000000104",
+        "locale": ""
+      }
+    },
+    {
+      "name": "queryArtistRelated",
+      "vars": {
+        "uri": "spotify:artist:0000000000000000000101"
+      }
+    }
+  ],
+  "routes": [],
+  "external": [],
+  "errors": [],
+  "replies": [],
+  "hides": 0,
+  "opened": 92.30000001192093,
+  "checks": {}
+}

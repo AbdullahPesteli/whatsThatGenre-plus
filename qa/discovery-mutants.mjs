@@ -9,7 +9,10 @@ const cases = {
   "official-match": "official exact match",
   "official-ttl": "official map expires",
   "curator-owner": "curator uses",
+  "related-name": "related photo requires",
   "related-limit": "artist click",
+  "related-empty-grid": "empty related panel",
+  "related-no-navigation": "artist click",
   "radio-target": "radio uses",
   "radio-error-hidden": "radio rejection",
 };

@@ -18,7 +18,7 @@ const site = createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
   if (url.pathname === '/dist.js') return res.writeHead(200, {'Content-Type':'text/javascript'}).end(dist);
   const mode = url.searchParams.get('mode');
-  if (!['normal','empty','error','slow','english','no-id','radio-error','tasting'].includes(mode) && !(mode in relevanceGenres)) return res.writeHead(404).end();
+  if (!['normal','empty','error','slow','english','no-id','radio-error','tasting','related-tr','related-en','related-empty'].includes(mode) && !(mode in relevanceGenres)) return res.writeHead(404).end();
   res.writeHead(200, {'Content-Type':'text/html; charset=utf-8'}).end(`<!doctype html><meta charset="utf-8"><style>
   * { box-sizing:border-box; } body{margin:0;background:#191919;color:#fff;font:14px system-ui,sans-serif;--spice-text:#fff;--spice-main:#191919;--spice-highlight:#292929;--spice-button:#1ed760;--spice-rgb-selected-row:255,255,255}
   .app-name{margin:24px;font-size:17px;font-weight:700}.scene{position:absolute;bottom:0;width:100%;padding:18px;background:#0e0e0e}.main-nowPlayingWidget-trackInfo{width:420px}.genre-tag{cursor:pointer}
@@ -90,7 +90,114 @@ try {
   async function ready(mode) {
     await poll(() => evaluate(`document.querySelector('.wtg-info-attribution') && !document.querySelector('.wtg-info-card [aria-busy]') && (location.search.includes('empty') || location.search.includes('slow') || location.search.includes('error') || !!document.querySelector('.wtg-info-playlist-meta')) ? true : false`),mode==='slow'?8000:5500);
   }
-  if (process.env.WTG_QA_RELEVANCE) {
+  if (process.env.WTG_QA_RELATED) {
+    const baseline = process.env.WTG_QA_RELATED === 'baseline';
+    const panel = '.wtg-info-artist-panel';
+    const cell = '.wtg-info-related-artist';
+    const seed = '.wtg-info-artist[aria-label="Syd Barrett"]';
+    const profile = '.wtg-info-related-profile';
+    const more = '.wtg-info-related-more';
+    const q = JSON.stringify;
+    await send('Emulation.setDeviceMetricsOverride',{width:1000,height:1100,deviceScaleFactor:1,mobile:false});
+    async function open(mode) {
+      await load(mode); await mouse(tag);
+      await poll(()=>evaluate(`!!document.querySelector(${q(seed)}) && !document.querySelector('.wtg-info-card [aria-busy]')`));
+      await evaluate(`document.querySelector(${q(seed)}).scrollIntoView({block:'center'})`);
+      await mouse(seed);
+      await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:0,y:0});
+      await poll(()=>evaluate(`!document.querySelector(${q(panel)})?.hidden && !document.querySelector(${q(panel)})?.textContent.match(/yükleniyor|loading/i)`));
+    }
+    async function snapshot(name, checks = {}) {
+      const dom = await evaluate(`(() => {
+        const card=document.querySelector('.wtg-info-card');
+        const popup=card.closest('.spicetify-popup-container');
+        const r=popup.getBoundingClientRect();
+        const panel=card.querySelector(${q(panel)});
+        const media=document.querySelectorAll('audio,video').length;
+        return {html:popup.outerHTML, clip:{x:r.x,y:r.y,width:r.width,height:r.height,scale:1}, media,
+          canPlay:typeof Spicetify.Player.playUri==='function',
+          topArtists:[...card.querySelectorAll('.wtg-info-artist')].map(e=>e.ariaLabel),
+          radios:[...card.querySelectorAll('.wtg-info-radio')].map(e=>e.ariaLabel),
+          related:[...panel.querySelectorAll(${q(cell)})].map(e=>[e.textContent,e.getAttribute('href')]), ...qa};
+      })()`);
+      assert.equal(dom.clip.width,420);
+      assert.deepEqual(dom.errors,[]);
+      assert.equal(dom.media,0);
+      assert.equal(dom.canPlay,false);
+      await writeFile(join(dest,`${name}.json`),JSON.stringify({...dom,checks},null,2)+'\n');
+      const {data}=await send('Page.captureScreenshot',{format:'png',clip:dom.clip,captureBeyondViewport:true});
+      await writeFile(join(dest,`${name}.png`),Buffer.from(data,'base64'));
+      return dom;
+    }
+    await open('related-tr');
+    const hrefs = Array.from({length:8},(_,i)=>`spotify:artist:${id(801+i)}`);
+    const links = () => evaluate(`[...document.querySelectorAll(${q(cell)})].map(e=>e.getAttribute('href'))`);
+    assert.deepEqual(await links(),hrefs.slice(0,6));
+    if (baseline) await snapshot('before');
+    else {
+      await poll(()=>evaluate(`qa.replies.some(([event])=>event==='photo-late') && document.querySelectorAll(${q(panel+' img:not([hidden])')}).length===5`),7500);
+      const geometry = await evaluate(`(() => {
+        const grid=document.querySelector('.wtg-info-artist-related-list');
+        const bounds=el=>el.getBoundingClientRect();
+        const style=el=>getComputedStyle(el);
+        const rects=[...grid.querySelectorAll(${q(cell)})].map(el=>({x:bounds(el).x,y:bounds(el).y,h:bounds(el).height,font:style(el).fontSize,padding:style(el).padding,border:style(el).borderRadius,avatar:bounds(el.firstElementChild).width,icon:bounds(el.lastElementChild).width,idle:style(el.lastElementChild).visibility,decoration:style(el).textDecorationLine,ellipsis:style(el.children[1]).textOverflow}));
+        const h=document.querySelector(${q(panel+' h4')});
+        const chip=document.querySelector('.wtg-info-related-seed');
+        const p=document.querySelector(${q(profile)});
+        const [abort,late]=qa.replies.map(([,t])=>t-qa.photoStarted);
+        return {rects,gap:style(grid).gap,header:[style(h).fontSize,style(h).textTransform,style(h.parentElement).gap],chip:[style(chip).fontSize,bounds(chip.firstElementChild).width],profile:[p.textContent,bounds(p).height,style(p).textDecorationLine,bounds(grid).right-bounds(p).right],more:document.querySelector(${q(more)}).textContent, fallback:[...grid.querySelectorAll('.wtg-info-related-avatar:not(:has(img))')].map(e=>[e.textContent,style(e).backgroundColor]), photoAbort:abort,photoLate:late,queries:qa.calls.filter(c=>c.name==='searchArtists').map(c=>c.vars.searchTerm)};
+      })()`);
+      assert.equal(geometry.gap,'4px 12px');
+      assert.deepEqual(geometry.header,['11px','uppercase','8px']);
+      assert.deepEqual(geometry.chip,['12px',20]);
+      assert.deepEqual(geometry.profile,['Profilini aç',32,'none',0]);
+      assert.equal(geometry.more,'+2 daha');
+      assert.equal(geometry.queries.length,7);
+      assert.deepEqual(geometry.fallback.map(([text])=>text),['KA','TH']);
+      assert.ok(geometry.fallback.every(([,color])=>color!=='rgba(0, 0, 0, 0)'));
+      assert.ok(geometry.photoAbort>=5950 && geometry.photoAbort<6250 && geometry.photoLate>=6250);
+      for (const [i,r] of geometry.rects.entries()) {
+        assert.equal(r.x,geometry.rects[i%2].x);
+        assert.equal(r.y,geometry.rects[0].y+44*Math.floor(i/2));
+        assert.deepEqual([r.h,r.font,r.padding,r.border,r.avatar,r.icon,r.idle,r.decoration,r.ellipsis],[40,'13px','6px 8px','8px',28,12,'hidden','none','ellipsis']);
+      }
+      assert.ok(geometry.rects[1].x>geometry.rects[0].x);
+      await snapshot('after',geometry);
+      const [x,y]=await evaluate(`(() => {const r=document.querySelector(${q(cell)}).getBoundingClientRect();return [r.x+4,r.y+20]})()`);
+      await send('Input.dispatchMouseEvent',{type:'mouseMoved',x,y});
+      assert.deepEqual(await evaluate(`(() => {const e=document.querySelector(${q(cell)});return [getComputedStyle(e).backgroundColor,getComputedStyle(e.lastElementChild).visibility]})()`),['rgb(42, 42, 42)','visible']);
+      await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:0,y:0});
+      await evaluate(`document.querySelector(${q('.wtg-info-artist-tile:last-child .wtg-info-radio')}).focus()`);
+      for (const [index,href] of hrefs.slice(0,6).entries()) {
+        await key('Tab','Tab',9);
+        assert.deepEqual(await evaluate("[document.activeElement.getAttribute('href'),getComputedStyle(document.activeElement).outlineWidth,getComputedStyle(document.activeElement).outlineColor,getComputedStyle(document.activeElement.lastElementChild).visibility]"),[href,'2px','rgb(30, 215, 96)','visible']);
+        if (index===0) await snapshot('focus');
+      }
+      await key('Tab','Tab',9);
+      assert.equal(await evaluate('document.activeElement.className'),'wtg-info-related-more');
+      await key('Enter','Enter',13,'\r');
+      assert.deepEqual(await links(),hrefs);
+      assert.equal(await evaluate("document.activeElement.getAttribute('href')"),hrefs[6]);
+      await key('Tab','Tab',9);
+      assert.equal(await evaluate("document.activeElement.getAttribute('href')"),hrefs[7]);
+      await key('Enter','Enter',13,'\r');
+      assert.deepEqual(await evaluate('qa.routes'),[`/artist/${id(808)}`]);
+      await open('related-en');
+      assert.equal(await evaluate(`document.querySelector(${q(more)}).textContent`),'+2 more');
+      assert.equal(await evaluate(`document.querySelector(${q(profile)}).textContent`),'Open profile');
+      await mouse(cell);
+      assert.deepEqual(await evaluate('qa.routes'),[`/artist/${id(801)}`]);
+      await open('related-empty');
+      assert.deepEqual(await links(),[]);
+      assert.equal(await evaluate(`!!document.querySelector('.wtg-info-artist-related-list')`),false);
+      assert.equal(await evaluate(`document.querySelector(${q(panel+' [role=status]')}).textContent`),'Benzer sanatçı bulunamadı');
+      await snapshot('empty');
+      await mouse(profile);
+      assert.deepEqual(await evaluate('qa.routes'),[`/artist/${id(101)}`]);
+      await writeFile(join(dest,'actions.json'),JSON.stringify({tabOrder:hrefs,enterRoute:`/artist/${id(808)}`,clickRoute:`/artist/${id(801)}`,emptyProfileRoute:`/artist/${id(101)}`,rerendered:8,locales:['tr','en']},null,2)+'\n');
+    }
+    console.log(`Related ${baseline?'baseline':'candidate'}: 420 px; --headless=new --mute-audio; no playback API/media; visible windows: 0 / audio output: 0`);
+  } else if (process.env.WTG_QA_RELEVANCE) {
     const baseline = process.env.WTG_QA_RELEVANCE === 'baseline';
     const expectations = {
       'relevance-a': baseline ? [[['Breakbeat',711],['Breakbeat Mix',712],['Breakbeat Remix',713]],[]] : [[],[]],
@@ -301,7 +408,7 @@ try {
       if (act.artist === 0) {
         const {data}=await send('Page.captureScreenshot',{format:'png'}); await writeFile(join(dest,'related.png'),Buffer.from(data,'base64'));
       }
-      await evaluate("document.querySelector('.wtg-info-artist-panel a').focus()");
+      await evaluate("document.querySelector('.wtg-info-related-profile').focus()");
       await key('Enter','Enter',13,'\r');
       assert.deepEqual(await evaluate('[qa.routes.length,qa.routes.at(-1),qa.hides]'),[previous[0]+1,`/artist/${id(101+act.artist)}`,previous[2]+1]);
     } else if (act.path) assert.deepEqual(await evaluate('[qa.routes.length,qa.routes.at(-1),qa.hides]'),[previous[0]+1,act.path,previous[2]+1]);

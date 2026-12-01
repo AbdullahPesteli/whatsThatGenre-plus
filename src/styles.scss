@@ -1,3 +1,5 @@
+@use "sass:list";
+
 .main-trackInfo-genres {
   display: flex;
   align-items: center;
@@ -503,24 +505,149 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     margin: 6px 0 0;
     padding: 8px;
     border-radius: 6px;
-    background: #292929;
+    background: #181818;
+    display: grid;
+    gap: 8px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wtg-info-related-header,
+  .wtg-info-related-seed,
+  .wtg-info-related-profile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .wtg-info-related-header {
+    justify-content: space-between;
     h4 {
-      margin: 0 0 4px;
-      font-size: 12px;
+      margin: 0;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #b3b3b3;
     }
-    a {
-      color: #fff;
-      font-size: 12px;
+  }
+  .wtg-info-related-seed {
+    min-width: 0;
+    padding: 2px 8px 2px 2px;
+    border-radius: 999px;
+    background: #262626;
+    font-size: 12px;
+    .wtg-info-related-avatar {
+      width: 20px;
+      height: 20px;
+      font-size: 9px;
+    }
+  }
+  .wtg-info-related-avatar {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    overflow: hidden;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    $colors: #4b4173, #713e50, #294d68, #2b5345, #68492e, #4e5059;
+    @for $index from 1 through list.length($colors) {
+      &[data-color="#{$index - 1}"] {
+        background: list.nth($colors, $index);
+      }
+    }
+    img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    img[hidden] {
+      display: none;
     }
   }
   .wtg-info-artist-related-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 3px 8px;
-    margin-top: 5px;
-    a {
-      padding: 4px;
-      border-radius: 4px;
+    gap: 4px 12px;
+  }
+  .wtg-info-related-artist,
+  .wtg-info-related-profile {
+    box-sizing: border-box;
+    color: #fff;
+    text-decoration: none;
+    &:hover {
+      background: #2a2a2a;
+    }
+  }
+  .wtg-info-related-artist {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) 12px;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    font-size: 13px;
+    .wtg-info-related-icon {
+      visibility: hidden;
+    }
+    &:is(:hover, :focus-visible) .wtg-info-related-icon {
+      visibility: visible;
+    }
+  }
+  .wtg-info-related-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  button.wtg-info-related-more {
+    grid-column: 1 / -1;
+    justify-self: start;
+    border: 0;
+    font-size: 12px;
+  }
+  .wtg-info-related-profile {
+    justify-self: end;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid #ffffff26;
+    border-radius: 999px;
+    font-size: 12px;
+  }
+  .wtg-info-related-icon {
+    position: relative;
+    flex: none;
+    width: 12px;
+    height: 12px;
+    color: #b3b3b3;
+    &::before {
+      content: "";
+      position: absolute;
+    }
+  }
+  .wtg-info-related-icon-chevron::before {
+    inset: 3px 4px 3px 2px;
+    border: solid currentColor;
+    border-width: 1.5px 1.5px 0 0;
+    transform: rotate(45deg);
+  }
+  .wtg-info-related-icon-profile {
+    &::before {
+      inset: 0 3px auto;
+      height: 6px;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      box-sizing: border-box;
+    }
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 7px 1px 0;
+      border: 1px solid currentColor;
+      border-radius: 5px 5px 2px 2px;
     }
   }
   button {

@@ -36,6 +36,7 @@ import {
   curatorPlaylist,
   officialPlaylist,
   radioPlaylist,
+  similarArtistPhoto,
   similarArtists,
 } from "./sources/discovery-extras";
 import { currentLang, loadSettings, tr, type Lang } from "./settings/store";
@@ -1318,6 +1319,164 @@ function rowImage(
   return circle;
 }
 
+function relatedIcon(kind: "chevron" | "profile") {
+  const icon = document.createElement("span");
+  icon.className = `wtg-info-related-icon wtg-info-related-icon-${kind}`;
+  icon.setAttribute("aria-hidden", "true");
+  return icon;
+}
+
+function relatedName(name: string) {
+  const label = document.createElement("span");
+  label.className = "wtg-info-related-name";
+  label.textContent = name;
+  return label;
+}
+
+function relatedAvatar(
+  name: string,
+  lang: Lang,
+  getPhoto: (
+    signal: AbortSignal,
+  ) => string | undefined | Promise<string | undefined>,
+  current: () => boolean,
+) {
+  const circle = document.createElement("span");
+  circle.className = "wtg-info-related-avatar";
+  circle.setAttribute("aria-hidden", "true");
+  const letters = document.createElement("span");
+  letters.textContent =
+    (name.normalize("NFC").match(/\p{L}\p{M}*/gu) ?? Array.from(name))
+      .slice(0, 2)
+      .join("")
+      .toLocaleUpperCase(lang) || "?";
+  let hash = 0;
+  for (const char of name.normalize("NFC").toLowerCase())
+    hash = (Math.imul(hash, 31) + char.codePointAt(0)!) >>> 0;
+  circle.dataset.color = String(hash % 6);
+  circle.appendChild(letters);
+  // Keep initials painted until the CDN image loads, within the same budget
+  // as the lookup. Late or failed responses cannot replace the fallback.
+  void withinDiscoveryBudget(async (signal) => {
+    const url = await getPhoto(signal);
+    if (!url || signal.aborted || !current()) return;
+    await new Promise<void>((resolve) => {
+      const img = document.createElement("img");
+      img.alt = "";
+      img.hidden = true;
+      img.draggable = false;
+      const discard = () => {
+        img.remove();
+        finish();
+      };
+      const finish = () => {
+        signal.removeEventListener("abort", discard);
+        resolve();
+      };
+      signal.addEventListener("abort", discard, { once: true });
+      img.addEventListener("error", discard, { once: true });
+      img.addEventListener(
+        "load",
+        () => {
+          if (signal.aborted || !current()) return discard();
+          img.hidden = false;
+          finish();
+        },
+        { once: true },
+      );
+      circle.appendChild(img);
+      img.src = url;
+    });
+  });
+  return circle;
+}
+
+async function renderRelatedArtists(
+  panel: HTMLElement,
+  artist: Awaited<ReturnType<typeof findArtists>>[number],
+  lang: Lang,
+  current: () => boolean,
+) {
+  const id = artist.spotifyId;
+  const header = document.createElement("div");
+  header.className = "wtg-info-related-header";
+  const heading = document.createElement("h4");
+  heading.textContent = tr("Similar artists", lang);
+  const seed = document.createElement("span");
+  seed.className = "wtg-info-related-seed";
+  seed.title = artist.name;
+  seed.append(
+    relatedAvatar(artist.name, lang, () => artist.image, current),
+    relatedName(artist.name),
+  );
+  header.append(heading, seed);
+
+  const profile = infoLink("", `spotify:artist:${id}`, `/artist/${id}`);
+  profile.className = "wtg-info-related-profile";
+  profile.append(relatedIcon("profile"), tr("Open profile", lang));
+  const status = document.createElement("p");
+  status.setAttribute("role", "status");
+  status.textContent = tr("Loading similar artists…", lang);
+  const body = document.createElement("div");
+  body.appendChild(status);
+  panel.append(header, body, profile);
+
+  const api = Spicetify.GraphQL;
+  const rows = (await similarArtists(api, id)) ?? [];
+  if (!current()) return;
+  if (!rows.length) {
+    status.textContent = tr("No similar artists available", lang);
+    return;
+  }
+  const related = document.createElement("div");
+  related.className = "wtg-info-artist-related-list";
+  function appendRows(batch: typeof rows) {
+    let first: HTMLAnchorElement | undefined;
+    for (const row of batch) {
+      const link = infoLink(
+        "",
+        `spotify:artist:${row.id}`,
+        `/artist/${row.id}`,
+      );
+      link.className = "wtg-info-related-artist";
+      link.title = row.name;
+      link.setAttribute("aria-label", row.name);
+      link.replaceChildren(
+        relatedAvatar(
+          row.name,
+          lang,
+          (signal) => similarArtistPhoto(api, row, signal),
+          current,
+        ),
+        relatedName(row.name),
+        relatedIcon("chevron"),
+      );
+      related.appendChild(link);
+      first ??= link;
+    }
+    return first;
+  }
+  const initialLimit = 6;
+  appendRows(rows.slice(0, initialLimit));
+  if (rows.length > initialLimit) {
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "wtg-info-related-more";
+    more.textContent = tr("+{count} more", lang).replace(
+      "{count}",
+      String(rows.length - initialLimit),
+    );
+    more.addEventListener("click", () => {
+      const hadFocus = document.activeElement === more;
+      more.remove();
+      const first = appendRows(rows.slice(initialLimit));
+      if (hadFocus) first?.focus();
+    });
+    related.appendChild(more);
+  }
+  body.replaceChildren(related);
+}
+
 function discoveryLocale() {
   try {
     const locale = Spicetify.Locale?.getUrlLocale?.();
@@ -1408,36 +1567,12 @@ function renderArtists(
         expanded = button;
         a.setAttribute("aria-expanded", "true");
         panel.hidden = false;
-        const heading = document.createElement("h4");
-        heading.textContent = `${tr("Similar artists", lang)} · ${artist.name}`;
-        const profile = infoLink(
-          tr("Open artist profile", lang),
-          `spotify:artist:${id}`,
-          `/artist/${id}`,
+        await renderRelatedArtists(
+          panel,
+          artist,
+          lang,
+          () => current() && token === selection,
         );
-        const status = document.createElement("p");
-        status.setAttribute("role", "status");
-        status.textContent = tr("Loading similar artists…", lang);
-        panel.append(heading, profile, status);
-        const rows = await similarArtists(Spicetify.GraphQL, id);
-        if (!current() || token !== selection) return;
-        if (!rows?.length) {
-          status.textContent = tr("No similar artists available", lang);
-          return;
-        }
-        status.remove();
-        const related = document.createElement("div");
-        related.className = "wtg-info-artist-related-list";
-        for (const artist of rows) {
-          const link = infoLink(
-            artist.name,
-            `spotify:artist:${artist.id}`,
-            `/artist/${artist.id}`,
-          );
-          link.className = "wtg-info-related-artist";
-          related.appendChild(link);
-        }
-        panel.appendChild(related);
       });
     }
     if (

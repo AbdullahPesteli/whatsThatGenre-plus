@@ -246,6 +246,8 @@ const TR: Record<string, string> = {
   "Search genre playlists": "Tür listelerini ara",
   "Spotify curator": "Spotify küratörü",
   "Similar artists": "Benzer sanatçılar",
+  "Open profile": "Profilini aç",
+  "+{count} more": "+{count} daha",
   "Open artist profile": "Sanatçı profilini aç",
   "Loading similar artists…": "Benzer sanatçılar yükleniyor…",
   "No similar artists available": "Benzer sanatçı bulunamadı",
