@@ -1,4 +1,5 @@
 import {
+  entityId,
   searchGenre,
   withinDiscoveryBudget,
   type DiscoveryGraphQL,
@@ -15,10 +16,6 @@ const clean = (value: unknown) =>
 const id = (value: unknown) =>
   typeof value === "string" && /^[A-Za-z0-9]{22}$/.test(value)
     ? value
-    : undefined;
-const uriId = (value: unknown, kind: "playlist" | "artist") =>
-  typeof value === "string" && value.startsWith(`spotify:${kind}:`)
-    ? id(value.slice(kind.length + 9))
     : undefined;
 const list = (value: unknown): any[] => (Array.isArray(value) ? value : []);
 type Catalog = { saved: number; ids: Map<string, string> };
@@ -92,7 +89,7 @@ export function curatorPlaylist(
     for (const { data } of list(
       response?.data?.searchV2?.playlists?.items,
     ).filter(Boolean)) {
-      const playlistId = uriId(data?.uri, "playlist");
+      const playlistId = entityId(data?.uri, "playlist");
       const owner = data?.ownerV2?.data;
       if (
         data?.__typename === "Playlist" &&
@@ -133,7 +130,7 @@ export function similarArtists(
     for (const item of list(
       response?.data?.artistUnion?.relatedContent?.relatedArtists?.items,
     )) {
-      const relatedId = uriId(item?.uri, "artist");
+      const relatedId = entityId(item?.uri, "artist");
       const name = item?.profile?.name;
       if (
         !relatedId ||
@@ -175,6 +172,6 @@ export function radioPlaylist(builder: RadioBuilder, artistId: string) {
       .withoutMarket()
       .send();
     if (response.status === 200)
-      return uriId(response.body?.mediaItems?.[0]?.uri, "playlist");
+      return entityId(response.body?.mediaItems?.[0]?.uri, "playlist");
   });
 }

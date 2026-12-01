@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 const cases = {
+  "m1-genre-name": "fallback independently rejects",
+  "m2-exact-name": "B: headings are immediate",
+  "m3-listener-floor": "C: Deep House accepts",
+  "m4-uri-kind": "D: an album URI",
+
   "official-match": "official exact match",
   "official-ttl": "official map expires",
   "curator-owner": "curator uses",

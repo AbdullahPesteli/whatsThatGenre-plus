@@ -68,8 +68,45 @@ const normalize = (value: unknown) =>
     .toLowerCase()
     .replace(/ı/g, "i")
     .replace(/[-\s]+/g, " ");
-const entityId = (uri: unknown, kind: "artist" | "playlist") =>
-  text(uri).match(new RegExp(`^spotify:${kind}:([a-zA-Z0-9]{22})$`))?.[1];
+const recommendationName = (value: unknown) =>
+  normalize(value)
+    .replace(/[\p{P}\s]+/gu, " ")
+    .trim();
+const versionLabels =
+  /^(remix|edit|mix|remaster|album|playlist|radio|records)( |$)/;
+function genreNameOrVersion(name: string, genre: string) {
+  const label = recommendationName(name),
+    term = recommendationName(genre);
+  if (!term) return false;
+  if (label === term) return true;
+  const padded = ` ${label} `,
+    token = ` ${term} `;
+  for (
+    let i = padded.indexOf(token);
+    i !== -1;
+    i = padded.indexOf(token, i + 1)
+  ) {
+    if (versionLabels.test(padded.slice(i + token.length))) return true;
+  }
+  return false;
+}
+export const entityId = (uri: unknown, kind: "artist" | "playlist") =>
+  typeof uri === "string"
+    ? uri.match(new RegExp(`^spotify:${kind}:([a-zA-Z0-9]{22})$`))?.[1]
+    : undefined;
+
+export const artistOverview = {
+  name: "queryArtistOverview",
+  operation: "query",
+  value: null,
+  sha256Hash:
+    "446130b4a0aa6522a686aafccddb0ae849165b5e0436fd802f96e0243617b5d8",
+};
+
+const listenerCount = (value: unknown) =>
+  typeof value === "number" && Number.isSafeInteger(value) && value >= 0
+    ? value
+    : undefined;
 function items(raw: unknown, kind: Kind) {
   const response = raw as any;
   if (response?.errors?.length) return [];
@@ -91,13 +128,28 @@ function image(sources: unknown[]) {
       return url;
   }
 }
-export function artistRows(raw: unknown): GenreInfo["artists"] {
+type ArtistRow = {
+  name: string;
+  spotifyId: string;
+  image?: string;
+  monthlyListeners?: number;
+};
+export function artistRows(
+  raw: unknown,
+  accept = (_name: string) => true,
+): ArtistRow[] {
   const seen = new Set<string>();
   return items(raw, "artists")
     .flatMap((item) => {
       const id = entityId(item?.uri, "artist"),
         name = text(item?.profile?.name);
-      if (item?.__typename !== "Artist" || !id || !name || seen.has(id))
+      if (
+        item?.__typename !== "Artist" ||
+        !id ||
+        !name ||
+        !accept(name) ||
+        seen.has(id)
+      )
         return [];
       seen.add(id);
       return [
@@ -105,18 +157,95 @@ export function artistRows(raw: unknown): GenreInfo["artists"] {
           name,
           spotifyId: id,
           image: image(list(item.visuals?.avatarImage?.sources)),
+          ...(listenerCount(
+            item.stats?.monthlyListeners ?? item.monthlyListeners,
+          ) !== undefined
+            ? {
+                monthlyListeners: listenerCount(
+                  item.stats?.monthlyListeners ?? item.monthlyListeners,
+                ),
+              }
+            : {}),
         },
       ];
     })
     .slice(0, limits.artists);
 }
+export async function findArtists(
+  api: DiscoveryGraphQL | undefined,
+  genre: string,
+  curated: GenreInfo["artists"],
+  locale: string,
+  signal: AbortSignal,
+) {
+  const read = async (term: string, accept: (name: string) => boolean) => {
+    try {
+      return artistRows(
+        await searchGenre(api, "artists", term, signal),
+        accept,
+      );
+    } catch {
+      return [];
+    }
+  };
+  if (curated.length) {
+    const names = new Map<string, string>();
+    for (const artist of curated) {
+      const key = recommendationName(artist.name);
+      if (key && !genreNameOrVersion(artist.name, genre) && !names.has(key))
+        names.set(key, artist.name);
+    }
+    const matches = await Promise.all(
+      Array.from(
+        names,
+        async ([key, name]) =>
+          (
+            await read(
+              name,
+              (candidate) => recommendationName(candidate) === key,
+            )
+          )[0],
+      ),
+    );
+    const distinct = new Map<string, ArtistRow>();
+    for (const row of matches)
+      if (row && !distinct.has(row.spotifyId)) distinct.set(row.spotifyId, row);
+    return Array.from(distinct.values()).slice(0, limits.artists);
+  }
+  const rows = await read(genre, (name) => !genreNameOrVersion(name, genre));
+  const accepted = await Promise.all(
+    rows.map(async (row) => {
+      // Search does not always return listener counts; Artist Overview exposes stats.
+      const count =
+        row.monthlyListeners ??
+        (signal.aborted
+          ? undefined
+          : await withinDiscoveryBudget(async (statsSignal) => {
+              const response: any = await api?.Request?.(
+                api.Definitions?.queryArtistOverview ?? artistOverview,
+                { uri: `spotify:artist:${row.spotifyId}`, locale },
+                undefined,
+                undefined,
+                AbortSignal.any([signal, statsSignal]),
+              );
+              if (!response?.errors?.length)
+                return listenerCount(
+                  response?.data?.artistUnion?.stats?.monthlyListeners,
+                );
+            }, 1500));
+      return count === undefined || count >= 1000 ? row : undefined;
+    }),
+  );
+  return accepted.filter((row) => row !== undefined);
+}
+
 export interface PlaylistRow {
   id: string;
   name: string;
   owner: string;
   image?: string;
 }
-export function playlistRows(raw: unknown): PlaylistRow[] {
+export function playlistRows(raw: unknown, ...genres: string[]): PlaylistRow[] {
   const seen = new Set<string>();
   return items(raw, "playlists")
     .flatMap((item) => {
@@ -126,6 +255,7 @@ export function playlistRows(raw: unknown): PlaylistRow[] {
         item?.__typename !== "Playlist" ||
         !id ||
         !name ||
+        genres.some((genre) => genreNameOrVersion(name, genre)) ||
         seen.has(`playlist:${id}`)
       )
         return [];
@@ -183,7 +313,7 @@ export async function findPlaylists(
 ): Promise<{ rows: PlaylistRow[]; near?: string }> {
   const read = async (term: string) => {
     try {
-      return playlistRows(await search(term));
+      return playlistRows(await search(term), query, term);
     } catch {
       return [];
     }
@@ -191,7 +321,8 @@ export async function findPlaylists(
   const rows = await read(query);
   if (rows.length || signal.aborted) return { rows };
   const near = (await related).find(
-    ({ name }) => text(name) && normalize(name) !== normalize(query),
+    ({ name }) =>
+      text(name) && recommendationName(name) !== recommendationName(query),
   );
   return near && !signal.aborted
     ? { rows: await read(near.name), near: near.name }

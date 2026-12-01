@@ -5,7 +5,7 @@ import { once } from 'node:events';
 import { readFile, writeFile, mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { installFixture, labels, lists, id } from './discovery-fixture.mjs';
+import { installFixture, labels, lists, id, relevanceGenres } from './discovery-fixture.mjs';
 
 const scratch = resolve('.scratch');
 await mkdir(scratch, { recursive:true });
@@ -18,12 +18,12 @@ const site = createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
   if (url.pathname === '/dist.js') return res.writeHead(200, {'Content-Type':'text/javascript'}).end(dist);
   const mode = url.searchParams.get('mode');
-  if (!['normal','empty','error','slow','english','no-id','radio-error'].includes(mode)) return res.writeHead(404).end();
+  if (!['normal','empty','error','slow','english','no-id','radio-error','tasting'].includes(mode) && !(mode in relevanceGenres)) return res.writeHead(404).end();
   res.writeHead(200, {'Content-Type':'text/html; charset=utf-8'}).end(`<!doctype html><meta charset="utf-8"><style>
   * { box-sizing:border-box; } body{margin:0;background:#191919;color:#fff;font:14px system-ui,sans-serif;--spice-text:#fff;--spice-main:#191919;--spice-highlight:#292929;--spice-button:#1ed760;--spice-rgb-selected-row:255,255,255}
   .app-name{margin:24px;font-size:17px;font-weight:700}.scene{position:absolute;bottom:0;width:100%;padding:18px;background:#0e0e0e}.main-nowPlayingWidget-trackInfo{width:420px}.genre-tag{cursor:pointer}
   generic-modal .GenericModal__overlay{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:100}generic-modal .GenericModal{max-height:100vh;display:flex;border-radius:8px;overflow:hidden}generic-modal :where(.spicetify-popup-container){display:flex;flex-direction:column;width:524px;min-height:0}generic-modal :where(.spicetify-popup-header){display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px}generic-modal :where(.spicetify-popup-title){margin:0;font-size:24px}generic-modal :where(.spicetify-popup-content){overflow:hidden;padding:0 24px 24px}generic-modal :where(.spicetify-popup-closeBtn){width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:#b3b3b3;font-size:23px;cursor:pointer}
-  </style><div class="app-name">Spotify · Genre discovery QA</div><div class="scene"><div class="main-nowPlayingWidget-trackInfo"><b>After Hours</b><div>Weekend Frequency</div></div></div><script>(${installFixture.toString()})(${JSON.stringify(mode)},${JSON.stringify(labels)},${JSON.stringify(lists)});</script><script src="/dist.js"></script>`);
+  </style><div class="app-name">Spotify · Genre discovery QA</div><div class="scene"><div class="main-nowPlayingWidget-trackInfo"><b>After Hours</b><div>Weekend Frequency</div></div></div><script>(${installFixture.toString()})(${JSON.stringify(mode)},${JSON.stringify(labels)},${JSON.stringify(lists)},${JSON.stringify(relevanceGenres[mode] ?? 'House')});</script><script src="/dist.js"></script>`);
 });
 site.listen(0, '127.0.0.1'); await once(site,'listening');
 const base = `http://127.0.0.1:${site.address().port}`;
@@ -85,11 +85,57 @@ try {
   const tag = '.main-trackInfo-genres .genre-tag';
   async function load(mode) {
     await send('Page.navigate',{url:`${base}/?mode=${mode}`});
-    await poll(() => evaluate(`document.querySelector(${JSON.stringify(tag)})?.textContent === 'House'`).catch(()=>false));
+    await poll(() => evaluate(`document.querySelector(${JSON.stringify(tag)})?.textContent === ${JSON.stringify(relevanceGenres[mode] ?? 'House')}`).catch(()=>false));
   }
   async function ready(mode) {
     await poll(() => evaluate(`document.querySelector('.wtg-info-attribution') && !document.querySelector('.wtg-info-card [aria-busy]') && (location.search.includes('empty') || location.search.includes('slow') || location.search.includes('error') || !!document.querySelector('.wtg-info-playlist-meta')) ? true : false`),mode==='slow'?8000:5500);
   }
+  if (process.env.WTG_QA_RELEVANCE) {
+    const baseline = process.env.WTG_QA_RELEVANCE === 'baseline';
+    const expectations = {
+      'relevance-a': baseline ? [[['Breakbeat',711],['Breakbeat Mix',712],['Breakbeat Remix',713]],[]] : [[],[]],
+      'relevance-b': [[['Disclosure',722],['Fisher',723]],[]],
+      'relevance-c': [[['Kerri Chandler',732],['Miguel Migs',734]],[]],
+      'relevance-d': [[],[]],
+    };
+    for (const mode of baseline ? ['relevance-a'] : Object.keys(relevanceGenres)) {
+      await load(mode); await mouse(tag);
+      await poll(() => evaluate("!!document.querySelector('.wtg-info-description') && !document.querySelector('.wtg-info-card [aria-busy]')"));
+      const dom = await evaluate(`(() => {
+        const card = document.querySelector('.wtg-info-card');
+        const selector = (q) => Array.from(card.querySelectorAll(q));
+        return {
+          html:card.outerHTML,
+          genre:card.closest('[role=dialog]').getAttribute('aria-label'),
+          headings:selector('section h3').map(el=>el.textContent),
+          artists:selector('.wtg-info-artist-tile').map(tile=>[tile.querySelector('.wtg-info-artist').ariaLabel, tile.querySelector('a').getAttribute('href')]),
+          playlists:selector('.wtg-info-playlist').map(el=>[el.ariaLabel,el.getAttribute('href')]),
+          radioButtons:selector('.wtg-info-radio').length,
+          media:document.querySelectorAll('audio,video').length,
+          playbackSupported:typeof Spicetify.Player.playUri === 'function',
+          ...qa,
+        };
+      })()`);
+      const [artists, playlists] = expectations[mode];
+      assert.equal(dom.genre,relevanceGenres[mode]);
+      assert.deepEqual(dom.artists,artists.map(([name,n])=>[name,`spotify:artist:${id(n)}`]));
+      assert.deepEqual(dom.playlists,playlists);
+      assert.equal(dom.radioButtons, artists.length);
+      assert.equal(dom.headings.length, artists.length ? 2 : 1);
+      assert.equal(dom.playbackSupported,false);
+      assert.equal(dom.media,0);
+      assert.deepEqual(dom.errors,[]);
+      assert.deepEqual(dom.calls.filter(c=>c.name === 'searchArtists').map(c=>c.vars.searchTerm),
+        mode === 'relevance-b' ? ['Disclosure','Fisher'] : [relevanceGenres[mode]]);
+      await poll(()=>evaluate("[...document.querySelectorAll('.wtg-info-card img')].every(img=>img.complete && img.naturalWidth>0)"));
+      const { data } = await send('Page.captureScreenshot',{format:'png'});
+      const label = baseline ? `${mode}-before` : mode;
+      await writeFile(join(dest,`${label}.png`),Buffer.from(data,'base64'));
+      await writeFile(join(dest,`${label}.json`),JSON.stringify(dom,null,2)+'\n');
+      console.log(`${label}: ${dom.artists.length} artists / ${dom.playlists.length} playlists / ${dom.radioButtons} radios / ${dom.media} media elements`);
+    }
+    console.log('Chrome --headless=new --mute-audio; mock player without playback; visible windows: 0 / audio output: 0');
+  } else {
   const checks = [];
   for (const mode of ['normal','empty','error','slow','english','no-id','radio-error']) {
     await load(mode); await mouse(tag);
@@ -152,6 +198,72 @@ try {
     await writeFile(join(dest,`${mode}.png`),Buffer.from(data,'base64'));
     await writeFile(join(dest,`${mode}.json`),JSON.stringify(dom,null,2)+'\n');
     console.log(`${mode}: ${dom.artists.length} artists / ${dom.playlists.length} playlists / ${dom.links.length} actions`);
+  }
+  if (process.env.WTG_QA_TASTING) {
+    await load('tasting'); await mouse(tag); await ready('tasting');
+    const artist = '.wtg-tasting-overlay-artist .wtg-tasting';
+    const first = `.wtg-info-artist-tile:nth-child(1) ${artist}`, second = `.wtg-info-artist-tile:nth-child(2) ${artist}`;
+    const playlist = '.wtg-tasting-overlay-playlist .wtg-tasting';
+    const pressed = selector => evaluate(`document.querySelector(${JSON.stringify(selector)})?.getAttribute('aria-pressed')`);
+    const snapshot = async name => {
+      const {data} = await send('Page.captureScreenshot',{format:'png'});
+      await writeFile(join(dest,`tasting-${name}.png`),Buffer.from(data,'base64'));
+    };
+    await poll(() => evaluate("qa.calls.some(c => c.name === 'searchTracks' && c.vars.searchTerm === 'Mira Bloom')"));
+    assert.equal(await evaluate(`document.querySelectorAll('${artist}').length`),7);
+    assert.equal(await evaluate(`document.querySelectorAll('${playlist}').length`),5);
+    assert.equal(await evaluate("!!document.querySelector('.wtg-info-artist-tile:last-child .wtg-tasting')"),false);
+    assert.deepEqual(await evaluate('qa.playback'),[]);
+    const geometry = await evaluate(`(() => {
+      const b=document.querySelector('${first}'), a=b.closest('.wtg-info-artist-tile').querySelector('.wtg-info-avatar');
+      const r=b.getBoundingClientRect(), p=a.getBoundingClientRect(), s=getComputedStyle(b);
+      return {width:r.width,height:r.height,right:r.right-p.right,bottom:r.bottom-p.bottom,color:s.backgroundColor,label:b.getAttribute('aria-label')};
+    })()`);
+    assert.deepEqual(geometry,{width:22,height:22,right:0,bottom:0,color:'rgba(0, 0, 0, 0.75)',label:`${labels[0]} · 30 saniye dinle`});
+    await snapshot('idle');
+    await mouse(first);
+    await poll(async () => await pressed(first)==='true');
+    assert.deepEqual(await evaluate('qa.playback'),[[`spotify:track:${id(501)}`,0]]);
+    assert.deepEqual(await evaluate('qa.routes'),[]);
+    assert.equal(await evaluate(`getComputedStyle(document.querySelector('${first}'),'::after').borderLeftWidth`),'2px');
+    assert.equal(await evaluate(`getComputedStyle(document.querySelector('${first}').parentNode,'::before').animationDuration`),'30s');
+    await evaluate(`document.querySelector('${first}').parentNode.getAnimations({subtree:true}).forEach(a => {a.pause();a.currentTime=11000;})`);
+    await snapshot('playing');
+    await evaluate('fastForwardTasting()');
+    assert.equal(await pressed(first),'false');
+    assert.equal(await evaluate(`getComputedStyle(document.querySelector('${first}'),'::after').borderLeftWidth`),'8px');
+    assert.deepEqual(await evaluate('qa.playback.at(-1)'),['pause']);
+    await evaluate("document.querySelector('.spicetify-popup-closeBtn').focus()");
+    for(let step=0; step<12;step++) {
+      await key('Tab','Tab',9);
+      if(await evaluate(`document.activeElement === document.querySelector('${first}')`)) break;
+    }
+    assert.equal(await evaluate(`document.activeElement === document.querySelector('${first}') && getComputedStyle(document.activeElement).outlineWidth`),'2px');
+    await snapshot('focus');
+    await key('Enter','Enter',13,'\r'); await poll(async () => await pressed(first)==='true');
+    await mouse(second); await poll(async () => await pressed(second)==='true');
+    assert.deepEqual(await evaluate('qa.playback.slice(-2)'),[['pause'],[`spotify:track:${id(502)}`,0]]);
+    assert.equal(await pressed(first),'false');
+    await key(' ','Space',32,' '); assert.equal(await pressed(second),'false');
+    await mouse(second); await poll(async () => await pressed(second)==='true');
+    await mouse('.spicetify-popup-closeBtn');
+    assert.deepEqual(await evaluate('[qa.playback.at(-1), Object.keys(qa.tastingTimers).length]'),[['pause'],0]);
+    const artistProof = await evaluate('qa');
+    await load('tasting'); await mouse(tag); await ready('tasting');
+    await evaluate(`document.querySelector('${playlist}').scrollIntoView({block:'center'})`);
+    await mouse(playlist); await poll(async () => await pressed(playlist)==='true');
+    assert.deepEqual(await evaluate('qa.playback.at(-1)'),[`spotify:playlist:${id(201)}`,0]);
+    await snapshot('playlist');
+    await mouse('.wtg-info-playlists:has(.wtg-tasting) .wtg-info-playlist-name');
+    assert.deepEqual(await evaluate('[qa.routes.at(-1),qa.playback.at(-1)]'),[`/playlist/${id(201)}`,['pause']]);
+    const playlistProof = await evaluate('qa');
+    await load('tasting'); await mouse(tag); await ready('tasting');
+    await mouse('.wtg-tasting-avatar-link');
+    assert.equal(await evaluate('qa.routes.at(-1)'),`/artist/${id(101)}`);
+    const profileProof = await evaluate('qa');
+    for (const proof of [artistProof, playlistProof, profileProof]) assert.deepEqual(proof.errors,[]);
+    await writeFile(join(dest,'tasting.json'),JSON.stringify({geometry,artistProof,playlistProof,profileProof},null,2)+'\n');
+    console.log('Tadımlık: a–e geçti; Tab/Enter/Space, profil, liste, halka, ses 0 / görünür pencere 0.');
   }
   const interactions = [
     ...labels.map((label,i)=>({label,artist:i})),
@@ -234,6 +346,7 @@ try {
   await writeFile(join(dest,'actions.json'),JSON.stringify(checks,null,2)+'\n');
   assert.equal(checks.length,20);
   console.log('7/7 scenarios; 19/19 Tab + Enter + 1 Space; 700/826 scroll; visible windows: 0; audio output: 0');
+  }
 } catch(error) { console.error(diagnostics.split('\n').slice(0,4).join('\n')); throw error; }
 finally {
   await send('Browser.close').catch(()=>{}); ws?.close();

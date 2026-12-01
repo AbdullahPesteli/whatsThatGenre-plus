@@ -9,6 +9,8 @@ import {
   type Box,
 } from "./layout";
 import "./styles.scss";
+import "./tasting.scss";
+import { artistTastingUri, createTasting, mountTastingButton } from "./tasting";
 import {
   attachSettingsGestures,
   registerSettingsButton,
@@ -20,7 +22,7 @@ import {
   type GenreInfo,
 } from "./sources/genre-info";
 import {
-  artistRows,
+  findArtists,
   discoveryTargets,
   encodeDiscoveryTerm,
   findPlaylists,
@@ -76,6 +78,7 @@ let forceRefreshHook: (() => void) | undefined;
 const T = (text: string) => tr(text, currentLang(safeStorage()));
 let retryTimer: ReturnType<typeof setTimeout> | undefined;
 let genreRequestId = 0;
+let disposeGenreTasting: (() => void) | undefined;
 
 export default async function main() {
   teardownPrevious?.();
@@ -991,6 +994,7 @@ const spotifyId = (id: unknown): id is string =>
   typeof id === "string" && /^[a-zA-Z0-9]{22}$/.test(id);
 
 export async function clickGenreTag(genre: string) {
+  disposeGenreTasting?.();
   const requestId = ++genreRequestId;
   const title = camelize(genre);
   const lang = currentLang(safeStorage());
@@ -1028,6 +1032,28 @@ export async function clickGenreTag(genre: string) {
   });
   const current = () =>
     requestId === genreRequestId && card.isConnected !== false;
+  const player = Spicetify.Player;
+  const tasting =
+    typeof player?.playUri === "function" && typeof player?.pause === "function"
+      ? createTasting(player, current)
+      : undefined;
+  if (tasting && typeof MutationObserver !== "undefined") {
+    const changed = () => tasting.check();
+    const observer = new MutationObserver(() => {
+      if (!current()) dispose();
+    });
+    const dispose = () => {
+      observer.disconnect();
+      player.removeEventListener?.("songchange", changed);
+      player.removeEventListener?.("onplaypause", changed);
+      tasting.stop();
+      if (disposeGenreTasting === dispose) disposeGenreTasting = undefined;
+    };
+    disposeGenreTasting = dispose;
+    observer.observe(document.body, { childList: true, subtree: true });
+    player.addEventListener?.("songchange", changed);
+    player.addEventListener?.("onplaypause", changed);
+  }
   const api = Spicetify.GraphQL;
   const description = fetchGenreInfo(genre, lang).catch(() => undefined);
   const updateIntro = description.then((found) => {
@@ -1049,17 +1075,20 @@ export async function clickGenreTag(genre: string) {
     }
   });
   const updateArtists = withinDiscoveryBudget(async (signal) => {
-    let rows: GenreInfo["artists"] = [];
-    try {
-      rows = artistRows(await searchGenre(api, "artists", genre, signal));
-    } catch {}
-    if (rows.length) return rows;
-    return (await description)?.artists ?? [];
+    const info = await description;
+    if (signal.aborted || !current()) return;
+    return findArtists(
+      api,
+      genre,
+      info?.artists ?? [],
+      discoveryLocale(),
+      signal,
+    );
   }).then((rows) => {
     if (!current()) return;
     artists.group.removeAttribute("aria-busy");
     if (rows?.length)
-      artists.group.appendChild(renderArtists(rows, lang, current));
+      artists.group.appendChild(renderArtists(rows, lang, current, tasting));
     else artists.group.remove();
   });
   const curated = targets.length
@@ -1108,7 +1137,9 @@ export async function clickGenreTag(genre: string) {
       )
         .replace("{genre}", () => title)
         .replace("{near}", () => result.near!);
-    playlists.group.appendChild(renderPlaylists(rows, lang, current));
+    playlists.group.appendChild(
+      renderPlaylists(rows, lang, current, false, tasting),
+    );
   });
   const updateGenre = withinDiscoveryBudget(async (signal) =>
     genrePath(await searchGenre(api, "genres", genre, signal), genre),
@@ -1287,10 +1318,19 @@ function rowImage(
   return circle;
 }
 
+function discoveryLocale() {
+  try {
+    const locale = Spicetify.Locale?.getUrlLocale?.();
+    if (locale) return `intl-${locale}`;
+  } catch {}
+  return "";
+}
+
 function renderArtists(
-  artists: GenreInfo["artists"],
+  artists: Awaited<ReturnType<typeof findArtists>>,
   lang: Lang,
   current: () => boolean,
+  tasting?: ReturnType<typeof createTasting>,
 ) {
   const block = document.createElement("div");
   const panel = document.createElement("div");
@@ -1304,21 +1344,13 @@ function renderArtists(
   const row = document.createElement("div");
   row.className = "wtg-info-artists";
   for (const artist of artists.slice(0, 8)) {
-    const id = spotifyId(artist.spotifyId) ? artist.spotifyId : undefined;
+    const id = artist.spotifyId;
     const button =
-      id &&
       typeof history?.push === "function" &&
       typeof Spicetify.GraphQL?.Request === "function"
         ? document.createElement("button")
         : undefined;
-    const a =
-      button ??
-      (id
-        ? infoLink("", `spotify:artist:${id}`, `/artist/${id}`)
-        : infoLink(
-            "",
-            `https://open.spotify.com/search/${encodeDiscoveryTerm(artist.name)}/artists`,
-          ));
+    const a = button ?? infoLink("", `spotify:artist:${id}`, `/artist/${id}`);
 
     a.className = "wtg-info-artist";
     a.title = artist.name;
@@ -1330,11 +1362,36 @@ function renderArtists(
     );
     const name = document.createElement("span");
     name.textContent = artist.name;
-    a.append(circle, name);
     const tile = document.createElement("div");
     tile.className = "wtg-info-artist-tile";
+    if (button) {
+      const avatar = infoLink("", `spotify:artist:${id}`, `/artist/${id}`);
+      avatar.className = "wtg-tasting-avatar-link";
+      avatar.setAttribute(
+        "aria-label",
+        `${artist.name} · ${tr("Open artist profile", lang)}`,
+      );
+      avatar.appendChild(circle);
+      tile.appendChild(avatar);
+      a.appendChild(name);
+    } else {
+      a.append(circle, name);
+    }
     tile.appendChild(a);
-    if (id && button) {
+    if (tasting) {
+      const overlay = document.createElement("div");
+      overlay.className = "wtg-tasting-overlay wtg-tasting-overlay-artist";
+      tile.appendChild(overlay);
+      void mountTastingButton(
+        overlay,
+        artistTastingUri(Spicetify.GraphQL, artist, discoveryLocale()),
+        artist.name,
+        lang,
+        tasting,
+        current,
+      );
+    }
+    if (button) {
       button.type = "button";
       a.setAttribute("aria-controls", panel.id);
       a.setAttribute("aria-expanded", "false");
@@ -1428,6 +1485,7 @@ function renderPlaylists(
   lang: Lang,
   current: () => boolean,
   curated = false,
+  tasting?: ReturnType<typeof createTasting>,
 ) {
   const list = document.createElement("div");
   list.className = "wtg-info-playlists";
@@ -1470,7 +1528,23 @@ function renderPlaylists(
       });
     }
     a.append(cover, body);
-    list.appendChild(a);
+    const wrapper = document.createElement("div");
+    wrapper.className = "wtg-tasting-playlist-row";
+    wrapper.appendChild(a);
+    if (tasting && spotifyId(row.id)) {
+      const overlay = document.createElement("div");
+      overlay.className = "wtg-tasting-overlay wtg-tasting-overlay-playlist";
+      wrapper.appendChild(overlay);
+      void mountTastingButton(
+        overlay,
+        `spotify:playlist:${row.id}`,
+        row.name,
+        lang,
+        tasting,
+        current,
+      );
+    }
+    list.appendChild(wrapper);
   }
   return list;
 }

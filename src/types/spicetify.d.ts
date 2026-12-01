@@ -22,6 +22,13 @@ declare namespace Spicetify {
   }
 
   namespace Player {
+    function playUri(
+      uri: string,
+      origin?: Record<string, never>,
+      options?: { seekTo: number },
+    ): Promise<unknown>;
+    function pause(): void;
+    function removeEventListener(event: string, handler: () => void): void;
     function getData(): PlayerData;
     const data: PlayerData;
     function addEventListener(
@@ -35,6 +42,8 @@ declare namespace Spicetify {
     isError?: boolean,
     durationMs?: number,
   ): void;
+
+  const Locale: { getUrlLocale?: () => string } | undefined;
 
   namespace PopupModal {
     function display(options: {

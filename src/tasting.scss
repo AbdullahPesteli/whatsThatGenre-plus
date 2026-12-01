@@ -1,0 +1,111 @@
+@property --wtg-tasting-progress {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.wtg-info-card {
+  .wtg-info-artist-tile,
+  .wtg-tasting-playlist-row {
+    position: relative;
+  }
+
+  .wtg-tasting-avatar-link {
+    display: block;
+    width: 56px;
+    margin: 4px auto 0;
+    border-radius: 50%;
+  }
+
+  .wtg-tasting-overlay {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .wtg-tasting-overlay-artist {
+    width: 56px;
+    height: 56px;
+    left: calc(50% - 28px);
+    top: 4px;
+    border-radius: 50%;
+  }
+
+  .wtg-tasting-overlay-playlist {
+    width: 48px;
+    height: 48px;
+    left: 4px;
+    top: 4px;
+    border-radius: 4px;
+  }
+
+  .wtg-tasting-overlay[data-tasting="playing"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 2px;
+    background: conic-gradient(#1ed760 var(--wtg-tasting-progress), #0005 0);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    animation: wtg-tasting-progress 30s linear forwards;
+  }
+
+  button.wtg-tasting {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 22px;
+    height: 22px;
+    min-height: 0;
+    min-width: 0;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    background: rgb(0 0 0 / 75%);
+    pointer-events: auto;
+
+    &:hover {
+      background: #000;
+    }
+
+    &::after {
+      content: "";
+      width: 0;
+      height: 0;
+      margin-left: 2px;
+      border: 5px solid transparent;
+      border-left: 8px solid #fff;
+      border-right: 0;
+    }
+
+    &[aria-pressed="true"]::after {
+      width: 8px;
+      height: 10px;
+      margin-left: 0;
+      box-sizing: border-box;
+      border: solid #fff;
+      border-width: 0 2px;
+    }
+  }
+}
+
+@keyframes wtg-tasting-progress {
+  0% {
+    --wtg-tasting-progress: 0deg;
+  }
+  99% {
+    opacity: 1;
+  }
+  100% {
+    --wtg-tasting-progress: 360deg;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wtg-info-card .wtg-tasting-overlay[data-tasting="playing"]::before {
+    animation-timing-function: steps(3, end);
+  }
+}

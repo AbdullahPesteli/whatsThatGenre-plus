@@ -7,6 +7,26 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const mutant = process.env.WTG_MUTANT;
 const mutations = {
+  "m1-genre-name": [
+    "sources/genre-discovery.ts",
+    "  if (label === term) return true;",
+    "",
+  ],
+  "m2-exact-name": [
+    "sources/genre-discovery.ts",
+    "recommendationName(candidate) === key",
+    "recommendationName(candidate).startsWith(key)",
+  ],
+  "m3-listener-floor": [
+    "sources/genre-discovery.ts",
+    "count === undefined || count >= 1000 ? row : undefined",
+    "row",
+  ],
+  "m4-uri-kind": [
+    "sources/genre-discovery.ts",
+    "^spotify:${kind}:([a-zA-Z0-9]{22})$",
+    "^spotify:[a-z]+:([a-zA-Z0-9]{22})$",
+  ],
   "official-match": [
     "sources/discovery-extras.ts",
     "?.ids.get(key)",
@@ -74,7 +94,11 @@ const mutations = {
 };
 const { outputFiles } = await build({
   absWorkingDir: root,
-  entryPoints: ["src/app.tsx"],
+  stdin: {
+    contents: `export {clickGenreTag, fetchSpotifyPlaylistURI} from './src/app.tsx';
+      export {resetGenreInfoStateForTests} from './src/sources/genre-info.ts';`,
+    resolveDir: root,
+  },
   bundle: true,
   platform: "node",
   format: "esm",
@@ -116,10 +140,13 @@ const { outputFiles } = await build({
     },
   ],
 });
-const { clickGenreTag, fetchSpotifyPlaylistURI } = await import(
-  "data:text/javascript;base64," +
-    Buffer.from(outputFiles[0].text).toString("base64")
-);
+const { clickGenreTag, fetchSpotifyPlaylistURI, resetGenreInfoStateForTests } =
+  await import(
+    "data:text/javascript;base64," +
+      Buffer.from(outputFiles[0].text).toString("base64")
+  );
+
+test.beforeEach(() => resetGenreInfoStateForTests());
 
 // Only the host boundary is stubbed. The DOM double keeps literal text and markup
 // operations distinct. The independent Chrome harness exercises the native DOM.
@@ -393,45 +420,41 @@ test("variants: normalized Musicalyst probes stop at first reply and stay bounde
   assert.equal(probes[0].pathname.split("/").at(-1), "dance-pop.json");
   assert.ok(h.latest().textContent.includes("Normalized mirror result"));
 });
-test("live discovery starts with headings and prefers GraphQL to source artists", async () => {
-  let release;
-  const h = setup({
-    fetch: async (url) =>
-      musicalyst(url)
-        ? song("House music", { topArtists: [{ name: "Mirror Artist" }] })
-        : ok({}),
-    graphql: {
-      Request: ({ name }) =>
-        name === "searchArtists"
-          ? new Promise((resolve) => {
-              release = resolve;
-            })
-          : Promise.resolve({}),
+test("B: headings are immediate; only exact Spotify matches for curated artists appear in curator order", async () => {
+  const queries = [];
+  const h = relevanceHost({
+    topArtists: [
+      { name: "Disclosure", id: pid(900) },
+      { name: "FÍSHER!" },
+      { name: "Missing", id: pid(901) },
+    ],
+    artists: (term) => {
+      queries.push(term);
+      return {
+        Disclosure: [
+          artistFixture(11, "Disclosure Tribute"),
+          {
+            ...artistFixture(12, "Disclosure"),
+            uri: `spotify:album:${pid(12)}`,
+          },
+          artistFixture(13, "Disclosure"),
+        ],
+        "FÍSHER!": [artistFixture(14, "Fisher")],
+        Missing: [artistFixture(15, "Missing Remixes")],
+        House: [artistFixture(16, "Uncurated Artist")],
+      }[term];
     },
   });
-  const pending = clickGenreTag("house");
+  const pending = clickGenreTag("House");
   assert.ok(h.latest().textContent.includes("Top Artists"));
   assert.ok(h.latest().textContent.includes("Community playlists"));
-  release({
-    data: {
-      searchV2: {
-        artists: {
-          items: [
-            {
-              data: {
-                __typename: "Artist",
-                profile: { name: "Live Artist" },
-                uri: "spotify:artist:1234567890123456789012",
-              },
-            },
-          ],
-        },
-      },
-    },
-  });
+  assert.deepEqual(queries, []);
   await pending;
-  assert.ok(h.latest().textContent.includes("Live Artist"));
-  assert.ok(!h.latest().textContent.includes("Mirror Artist"));
+  assert.deepEqual(artistLinks(h), [
+    ["Disclosure", `spotify:artist:${pid(13)}`],
+    ["Fisher", `spotify:artist:${pid(14)}`],
+  ]);
+  assert.deepEqual(queries.sort(), ["Disclosure", "FÍSHER!", "Missing"]);
   assert.ok(!h.latest().textContent.includes("Community playlists"));
 });
 
@@ -592,6 +615,148 @@ const artistFixture = (n, name) => ({
   uri: `spotify:artist:${pid(n)}`,
   profile: { name },
 });
+const artistLinks = (h) =>
+  h
+    .nodes()
+    .filter((n) => n.className === "wtg-info-artist")
+    .map((n) => [n.attrs["aria-label"], n.href]);
+
+function relevanceHost({
+  topArtists = [],
+  relatedGenres = [],
+  artists = () => [],
+  playlists = () => [],
+  stats = () => undefined,
+}) {
+  return setup({
+    fetch: async (url) =>
+      musicalyst(url)
+        ? song("Fixture genre", { topArtists, relatedGenres })
+        : (wdFixture(url) ?? (wiki(url) ? miss() : ok({}))),
+    graphql: {
+      Request: async ({ name }, vars) => {
+        if (name === "searchArtists")
+          return searchResponse("artists", artists(vars.searchTerm) ?? []);
+        if (name === "searchPlaylists")
+          return searchResponse("playlists", playlists(vars.searchTerm));
+        if (name === "queryArtistOverview")
+          return {
+            data: {
+              artistUnion: { stats: { monthlyListeners: stats(vars.uri) } },
+            },
+          };
+        return {};
+      },
+    },
+  });
+}
+
+test("A: Breakbeat junk hides the artist section and does not create a radio button", async () => {
+  const h = relevanceHost({
+    artists: () => [
+      { ...artistFixture(1, "Breakbeat"), stats: { monthlyListeners: 7 } },
+      artistFixture(2, "Breakbeat Mix"),
+      artistFixture(3, "Breakbeat Remix"),
+    ],
+  });
+  await clickGenreTag("Breakbeat");
+  assert.deepEqual(artistLinks(h), []);
+  assert.ok(!h.latest().textContent.includes("Top Artists"));
+  assert.ok(!h.nodes().some((n) => n.className === "wtg-info-radio"));
+});
+
+test("fallback independently rejects normalized genre matches and version labels even above the listener threshold", async () => {
+  const names = [
+    "DÉEP—HOUSE!",
+    "Deep House Remix",
+    "Deep House Edit",
+    "Deep House Mix",
+    "Deep House Remaster",
+    "Deep House Album",
+    "Deep House Playlist",
+    "Deep House Radio",
+    "Deep House Records",
+  ];
+  const h = relevanceHost({
+    artists: () =>
+      names.map((name, n) => ({
+        ...artistFixture(n + 1, name),
+        monthlyListeners: 1000,
+      })),
+  });
+  await clickGenreTag("Deep House");
+  assert.deepEqual(artistLinks(h), []);
+});
+
+test("C: Deep House accepts 1000 and larger counts; drops low or zero but not unknown", async () => {
+  const h = relevanceHost({
+    artists: () => [
+      { ...artistFixture(21, "Low Artist"), monthlyListeners: 999 },
+      { ...artistFixture(22, "At the Boundary"), monthlyListeners: 1000 },
+      { ...artistFixture(23, "Zero Artist"), stats: { monthlyListeners: 0 } },
+      artistFixture(24, "Kerri Chandler"),
+      artistFixture(25, "Unknown Artist"),
+      artistFixture(26, "Overview Low"),
+    ],
+    stats: (uri) => ({ [pid(24)]: 7190, [pid(26)]: 9 })[uri.split(":").at(-1)],
+  });
+  await clickGenreTag("Deep House");
+  assert.deepEqual(
+    artistLinks(h).map(([name]) => name),
+    ["At the Boundary", "Kerri Chandler", "Unknown Artist"],
+  );
+});
+
+test("D: an album URI cannot be rendered as a playlist; a filtered primary search uses the near genre", async () => {
+  const queries = [];
+  const h = relevanceHost({
+    relatedGenres: [{ genre: "Deep House" }],
+    playlists: (term) => {
+      queries.push(term);
+      if (term === "House")
+        return [
+          {
+            ...playlist(31, "House Classics"),
+            uri: `spotify:album:${pid(31)}`,
+          },
+          playlist(32, "HÓUSE!"),
+          playlist(33, "The House Remix Collection"),
+        ];
+      if (term === "Deep House")
+        return [playlist(34, "Deep House Mix"), playlist(35, "Deep Classics")];
+      return [];
+    },
+  });
+  await clickGenreTag("House");
+  assert.deepEqual(
+    h
+      .nodes()
+      .filter((n) => n.className === "wtg-info-playlist")
+      .map((n) => n.attrs["aria-label"]),
+    ["Deep Classics"],
+  );
+  assert.deepEqual(queries.sort(), [
+    "Deep House",
+    "House",
+    "The Sound of House",
+  ]);
+});
+
+test("a nonempty curator list with no exact URI match hides the section without genre search", async () => {
+  const queries = [];
+  const h = relevanceHost({
+    topArtists: [{ name: "Missing" }],
+    artists: (term) => {
+      queries.push(term);
+      return [artistFixture(40, "Missing Tribute")];
+    },
+  });
+  await clickGenreTag("House");
+  assert.deepEqual(queries, ["Missing"]);
+  assert.deepEqual(artistLinks(h), []);
+  assert.ok(!h.latest().textContent.includes("Top Artists"));
+});
+
 function artistHost({ related, platform }) {
   return setup({
     platform,
