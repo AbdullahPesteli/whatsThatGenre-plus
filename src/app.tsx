@@ -1017,7 +1017,13 @@ export async function clickGenreTag(genre: string) {
   header.appendChild(intro);
   const artists = discoverySection(tr(genreTranslations.topArtists, lang));
   const playlists = discoverySection(tr("Community playlists", lang));
-  artists.group.setAttribute("aria-busy", "true");
+  const artistBody = document.createElement("div");
+  artists.group.appendChild(artistBody);
+  const showArtistLoading = () => {
+    artists.group.setAttribute("aria-busy", "true");
+    artistBody.replaceChildren(artistSkeleton());
+  };
+  showArtistLoading();
   playlists.group.setAttribute("aria-busy", "true");
   const discovery = discoverySection(tr("Explore", lang));
   const links = document.createElement("div");
@@ -1078,25 +1084,52 @@ export async function clickGenreTag(genre: string) {
       discovery.group.appendChild(related);
     }
   });
-  const updateArtists = withinDiscoveryBudget(async (signal) => {
-    const info = await description;
-    if (signal.aborted || !current()) return;
-    return findArtists(
-      api,
-      genre,
-      info?.artists ?? [],
-      discoveryLocale(),
-      signal,
-    );
-  }).then((rows) => {
+  const loadArtists = async () => {
+    const rows = await withinDiscoveryBudget(async (signal) => {
+      const info = await description;
+      if (signal.aborted || !current()) return;
+      return findArtists(
+        api,
+        genre,
+        info?.artists ?? [],
+        discoveryLocale(),
+        signal,
+      );
+    }, 8000);
     if (!current()) return;
     artists.group.removeAttribute("aria-busy");
-    if (rows?.length)
-      artists.group.appendChild(
+    if (rows?.length) {
+      artistBody.replaceChildren(
         renderArtists(card, rows, lang, current, tasting),
       );
-    else artists.group.remove();
-  });
+      return;
+    }
+    const row = document.createElement("div");
+    row.className = "wtg-info-artists-state";
+    const status = document.createElement("span");
+    status.setAttribute("role", "status");
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "wtg-info-artists-retry";
+    retry.textContent =
+      lang === "tr" ? tr("Retry artist search", lang) : "Try again";
+    retry.addEventListener(
+      "click",
+      () => {
+        if (!current()) return;
+        showArtistLoading();
+        void loadArtists();
+      },
+      { once: true },
+    );
+    row.append(status, retry);
+    artistBody.replaceChildren(row);
+    status.textContent = tr(
+      rows ? "No artists found for this genre" : "Could not load artists",
+      lang,
+    );
+  };
+  const updateArtists = loadArtists();
   const curated = targets.length
     ? curatorPlaylist(api, genre)
     : Promise.resolve(undefined);
@@ -1177,6 +1210,23 @@ function discoverySection(label: string) {
   heading.textContent = label;
   group.appendChild(heading);
   return { group, heading };
+}
+
+function artistSkeleton() {
+  const grid = document.createElement("div");
+  grid.className = "wtg-info-artists";
+  grid.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 3; i++) {
+    const cell = document.createElement("div");
+    cell.className = "wtg-info-artist-skeleton";
+    const circle = document.createElement("span");
+    circle.className = "wtg-info-avatar";
+    const bar = document.createElement("span");
+    bar.className = "wtg-info-artist-skeleton-bar";
+    cell.append(circle, bar);
+    grid.appendChild(cell);
+  }
+  return grid;
 }
 
 function infoLink(name: string, href: string, path?: string) {

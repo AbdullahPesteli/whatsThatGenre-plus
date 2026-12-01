@@ -1,3 +1,52 @@
+# 2.12.1 — Sanatçı ızgarası ve kaynak kontrastı
+
+**Yerel aday hazır.** Sanatçı bölümü üç iskeletle açılıyor; hata, zaman aşımı veya boş sonuçta yerinde kalıyor. **Yeniden dene** yalnız sanatçı aramasını tekrar başlatıyor. Kurulum, push ve merge yapılmadı.
+
+## CDP kabulü
+
+Başsız/sessiz Chrome (`--headless=new --mute-audio`), localhost Spotify fikstürü ve gerçek CDP fare olayları kullanıldı. Canlı Spotify penceresine dokunulmadı.
+
+| Senaryo | Gözlenen sonuç |
+| --- | --- |
+| Açılış | Başlık görünür; `aria-busy="true"`; üç adet 40×40 px daire ve 12 px çubuk. Normal harekette hafif opaklık nabzı, azaltılmış harekette statik. |
+| Yanıt yok | 8.016,4 ms sonra «Sanatçılar yüklenemedi» + «Yeniden dene». Bölüm yerinde, 5 topluluk listesi görünür. |
+| Arama reddi / GraphQL hata yanıtı | İkisinde de aynı hata satırı ve düğme; boş sonuç olarak gösterilmiyor. |
+| Geçerli boş yanıt | «Bu türde sanatçı bulunamadı» + «Yeniden dene». |
+| Gerçek düğme tıklaması | Dört durumda da sanatçı istek sayısı **1→2**, liste arama sayısı **2→2**; üç iskelet → sekiz sanatçı. Zaman aşımına uğrayan ilk isteğin geç yanıtı yeni yüklemeyi değiştirmedi. |
+| Liste araması reddi | Sekiz sanatçı görünür; liste yok, sanatçı yüklemesi etkilenmedi. Ayrı yavaş senaryoda listenin 6 sn bütçesi korunuyor. |
+
+## Kontrast (WCAG)
+
+Hesap: Chrome `getComputedStyle` rengi gerçek zeminle alfa bileştirildi; bağıl parlaklıklardan kontrast hesaplandı.
+
+| Metin | Boyut | Hesaplanan ön renk | Zemin | Oran |
+| --- | ---: | --- | --- | ---: |
+| Kaynak (taban) | 11 px | `rgba(255, 255, 255, 0.55)` | `rgb(24, 24, 24)` | 6,08:1 |
+| Kaynak (aday) | 11 px | `rgba(255, 255, 255, 0.65)` | `rgb(24, 24, 24)` | **8,02:1** |
+| Hata/boş metni | 13 px | `rgba(255, 255, 255, 0.85)` | `rgb(31, 31, 31)` | 12,18:1 |
+| Yeniden dene | 12 px | `rgba(255, 255, 255, 0.75)` | `rgb(31, 31, 31)` | 9,75:1 |
+
+Mevcut 20 rolün tipografi kapısı artık tüm ölçülen rollerde 7:1 eşiğini denetliyor; en düşük ölçüm panel bölüm etiketinde **7,59:1**.
+
+## Taban, mutant ve regresyon
+
+Taban commit `18e2d07d1299fc6d0cee7a7fdb572a1912d488a2`, dist SHA-256 `3ece67a99b78f75fc677400d2cd39fc9366e1421a730fd4237778c47bbe1d5fc`. Aynı CDP testi tabanda üç kez beklenen iddiada çıkış **1** verdi: başlık bu fikstürde mevcuttu ama iskelet **0/3**, redden sonra bölüm yok, kaynak **6,08:1**. Aday çıkış **0**.
+
+| İzole mutant | Hedef iddia | Çıkış |
+| --- | --- | ---: |
+| İskelet kaldırıldı | Üç görünür 40/40/12 hücre | 1 |
+| Hata sonrası bölüm silindi | Sanatçı başlığı ve bölümü yerinde | 1 |
+| Düğme istek başlatmıyor | Gerçek tıklamadan sonra yeni istek | 1 |
+| Kaynak %55 | Kontrast en az 7:1 | 1 |
+
+- `npm test` **230/230**; `npm run typecheck`, `npm run lint`, `npm run build-local`, `git diff --check`: **0**. Derlemede mevcut Sass legacy API uyarısı var. `python3 scripts/generic-veri-tara.py`: **43 dosya, 0 eşleşme**.
+- Başsız regresyon: genel keşif **7/7**, uygunluk **4/4**, fare/tekerlek **26/26**, panel geçmişi **11 ileri / 10 geri** (900/320 px), tipografi **20 rol**, 696/760 px kartta **0 px** yatay taşma. Dört önceki tipografi mutantı da beklenen iddiada kırmızı.
+- Aday dist SHA-256: `23621de4ce5b8b6fc7ae94b82047cf9f101ede000c26814edff0053e979466ec`. İzole kontrol derlemesi bayt bayt aynı.
+- Tekrar: `WTG_QA_ARTIST_STATES=1 node qa/discovery-headless.mjs <çıktı-dizini>`; mutantlar: `node qa/artist-states-mutants.mjs`.
+- Kareler: [İskelet](qa/evidence-2121/01-iskelet.png) · [Hata ve Yeniden dene](qa/evidence-2121/02-hata-yeniden-dene.png) · [Dolu ızgara](qa/evidence-2121/03-dolu.png). [Ham ölçüm](qa/evidence-2121/artist-states.json).
+
+---
+
 # 2.11.1 — Sanatçı panelinde geri dönüş
 
 **Yerel aday hazır.** Benzer sanatçı aynı panelde açılır; profil yalnız ayrı **Profili aç** eylemiyle açılır. ←, Alt+Sol ve Backspace önceki sanatçıya döner. Son 10 geri adımı panel kapanana kadar saklanır.

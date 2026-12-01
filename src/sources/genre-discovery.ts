@@ -179,14 +179,13 @@ export async function findArtists(
   signal: AbortSignal,
 ) {
   const read = async (term: string, accept: (name: string) => boolean) => {
-    try {
-      return artistRows(
-        await searchGenre(api, "artists", term, signal),
-        accept,
-      );
-    } catch {
-      return [];
-    }
+    const raw: any = await searchGenre(api, "artists", term, signal);
+    if (
+      raw?.errors?.length ||
+      !Array.isArray(raw?.data?.searchV2?.artists?.items)
+    )
+      throw new Error("Artist search failed");
+    return artistRows(raw, accept);
   };
   if (curated.length) {
     const names = new Map<string, string>();

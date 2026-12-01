@@ -22,7 +22,7 @@ const roles = [
   ['İlgili türler', '.wtg-info-related button', 5, 12, 16, 500, .75],
   ['Sol bölüm etiketleri', '.wtg-info-main h3', 6, 11, 16, 700, .65],
   ['Panel bölüm etiketleri', '.wtg-artist-content h5', 6, 11, 16, 700, .65],
-  ['Kaynak', '.wtg-info-attribution, .wtg-info-attribution a', 6, 11, 16, 400, .55],
+  ['Kaynak', '.wtg-info-attribution, .wtg-info-attribution a', 6, 11, 16, 400, .65],
 ];
 
 export async function testTypography({send, evaluate: ev, poll, load, tag, dest, key}) {
@@ -136,12 +136,12 @@ export async function testTypography({send, evaluate: ev, poll, load, tag, dest,
     assert.ok(role.measured.length, 'Öğe bulunamadı');
     for (const s of role.measured) {
       assert.deepEqual([s.size,s.line,s.weight,s.effectiveOpacity],[role.size,role.line,role.weight,role.alpha]);
-      if (role.alpha === .65) {
+      if (role.tier === 6 && role.weight === 700) {
         assert.equal(s.transform,'uppercase');
         assert.equal(s.spacing,.88);
       }
     }
-    if (role.alpha === .65) assert.ok(role.contrast >= 7, `Kontrast ${role.contrast}`);
+    assert.ok(role.contrast >= 7, `Kontrast ${role.contrast}`);
   });
   check('Kolonlar taşmıyor', () => {
     for (const w of widths) {

@@ -22,7 +22,7 @@ const site = createServer((req, res) => {
   if (url.pathname === '/dist.js') return res.writeHead(200, {'Content-Type':'text/javascript'}).end(dist);
   const mode = url.searchParams.get('mode');
   const genre = url.searchParams.get('genre') ?? relevanceGenres[mode] ?? 'House';
-  if (!mode?.startsWith('pointer-') && !['normal','empty','error','slow','english','no-id','radio-error','tasting','related-tr','related-en','related-empty','related-40'].includes(mode) && !(mode in relevanceGenres)) return res.writeHead(404).end();
+  if (!mode?.startsWith('artist-state-') && !mode?.startsWith('pointer-') && !['normal','empty','error','slow','english','no-id','radio-error','tasting','related-tr','related-en','related-empty','related-40'].includes(mode) && !(mode in relevanceGenres)) return res.writeHead(404).end();
   res.writeHead(200, {'Content-Type':'text/html; charset=utf-8'}).end(`<!doctype html><meta charset="utf-8"><style>
   * { box-sizing:border-box; } body{margin:0;background:#191919;color:#fff;font:14px system-ui,sans-serif;--spice-text:#fff;--spice-main:#191919;--spice-highlight:#292929;--spice-button:#1ed760;--spice-rgb-selected-row:255,255,255}
   .main-nowPlayingWidget-trackInfo{max-width:100%}
@@ -95,9 +95,12 @@ try {
     await poll(() => evaluate(`document.querySelector(${JSON.stringify(tag)})?.textContent.toLowerCase() === ${JSON.stringify(genre.toLowerCase())}`).catch(()=>false));
   }
   async function ready(mode) {
-    await poll(() => evaluate(`document.querySelector('.wtg-info-attribution') && !document.querySelector('.wtg-info-card [aria-busy]') && (location.search.includes('empty') || location.search.includes('slow') || location.search.includes('error') || !!document.querySelector('.wtg-info-playlist-meta')) ? true : false`),mode==='slow'?8000:5500);
+    await poll(() => evaluate(`document.querySelector('.wtg-info-attribution') && !document.querySelector('.wtg-info-card [aria-busy]') && (location.search.includes('empty') || location.search.includes('slow') || location.search.includes('error') || !!document.querySelector('.wtg-info-playlist-meta')) ? true : false`),mode==='slow'?9800:5500);
   }
-  if (process.env.WTG_QA_GENRE_MAP) {
+  if (process.env.WTG_QA_ARTIST_STATES) {
+    const { testArtistStates } = await import('./artist-states.mjs');
+    await testArtistStates({send,evaluate,poll,load,tag,dest,mouse});
+  } else if (process.env.WTG_QA_GENRE_MAP) {
     const { measureGenreMap } = await import('./genre-map.mjs');
     await measureGenreMap({send,evaluate,poll,load,tag,dest,mouse});
   } else if (process.env.WTG_QA_PANEL_HISTORY) {
@@ -262,7 +265,8 @@ try {
       assert.deepEqual(dom.artists,artists.map(([name,n])=>[name,`spotify:artist:${id(n)}`]));
       assert.deepEqual(dom.playlists,playlists);
       assert.equal(dom.radioButtons, artists.length);
-      assert.equal(dom.headings.length, artists.length ? 2 : 1);
+      assert.equal(dom.headings.length, baseline ? 1 : 2);
+      if (!baseline && !artists.length) assert.ok(dom.html.includes('Bu türde sanatçı bulunamadı'));
       assert.equal(dom.playbackSupported,false);
       assert.equal(dom.media,0);
       assert.deepEqual(dom.errors,[]);
@@ -284,10 +288,15 @@ try {
       assert.equal(await evaluate("document.querySelectorAll('.wtg-info-card [aria-busy]').length"),2);
       const {data}=await send('Page.captureScreenshot',{format:'png'}); await writeFile(join(dest,'slow-pending.png'),Buffer.from(data,'base64'));
     }
+    if (mode === 'slow') {
+      await poll(() => evaluate("document.querySelectorAll('.wtg-info-card [aria-busy]').length === 1"), 6900);
+      const elapsed = await evaluate('performance.now()-qa.opened');
+      assert.ok(elapsed >= 5950 && elapsed < 6900, `expected playlist drop at six seconds, got ${elapsed}`);
+    }
     await ready(mode);
     if (mode === 'slow') {
       const elapsed = await evaluate('performance.now()-qa.opened');
-      assert.ok(elapsed >= 5950 && elapsed < 6900, `expected drop at six seconds, got ${elapsed}`);
+      assert.ok(elapsed >= 7950 && elapsed < 9000, `expected artist error at eight seconds, got ${elapsed}`);
       await poll(() => evaluate('qa.replies.length===4'),2500);
     }
     const dom = await evaluate(`(() => {
@@ -316,7 +325,10 @@ try {
       assert.ok(dom.headings.includes('House için sonuç yok — Deep House listeleri'));
       assert.deepEqual(dom.calls.filter(c=>c.name==='searchPlaylists').map(c=>c.vars.searchTerm),['The Sound of House','House','Deep House']);
     }
-    if(mode==='error'||mode==='slow') assert.deepEqual(dom.headings,['Keşfet']);
+    if(mode==='error'||mode==='slow') {
+      assert.deepEqual(dom.headings,['Öne çıkan sanatçılar','Keşfet']);
+      assert.match(dom.text,/Sanatçılar yüklenemediYeniden dene/);
+    }
     if(mode==='english') assert.doesNotMatch(dom.text,/Kaynak|takipçi|Keşfet/);
     if(full) await poll(()=>evaluate("(() => {const imgs=[...document.querySelectorAll('.wtg-info-card img')]; return imgs.length===12 && imgs.every(img=>img.complete && img.naturalWidth>0);})()"));
     if (full) {

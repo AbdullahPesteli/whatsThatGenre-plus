@@ -1,0 +1,83 @@
+{
+  "loading": {
+    "heading": "ÖNE ÇIKAN SANATÇILAR",
+    "busy": "true",
+    "cells": [
+      [
+        40,
+        40,
+        12,
+        "wtg-artist-pulse"
+      ],
+      [
+        40,
+        40,
+        12,
+        "wtg-artist-pulse"
+      ],
+      [
+        40,
+        40,
+        12,
+        "wtg-artist-pulse"
+      ]
+    ],
+    "message": null,
+    "retry": null,
+    "artists": [],
+    "lists": [
+      "House After Dark",
+      "Warehouse Cuts",
+      "Warm Floors",
+      "Groove Exchange",
+      "Late Night Selections"
+    ],
+    "calls": 0
+  },
+  "timeout": {
+    "ms": 8016.400000035763,
+    "before": 1,
+    "after": 2,
+    "playlistsBefore": 2,
+    "playlistsAfter": 2
+  },
+  "reject": {
+    "ms": 1017.8000000119209,
+    "before": 1,
+    "after": 2,
+    "playlistsBefore": 2,
+    "playlistsAfter": 2
+  },
+  "graphql": {
+    "ms": 1016.6999999880791,
+    "before": 1,
+    "after": 2,
+    "playlistsBefore": 2,
+    "playlistsAfter": 2
+  },
+  "empty": {
+    "ms": 1019.5,
+    "before": 1,
+    "after": 2,
+    "playlistsBefore": 2,
+    "playlistsAfter": 2
+  },
+  "playlistError": true,
+  "contrast": {
+    "source": {
+      "color": "rgba(255, 255, 255, 0.65)",
+      "background": "rgb(24, 24, 24)",
+      "ratio": 8.01701316958429
+    },
+    "status": {
+      "color": "rgba(255, 255, 255, 0.85)",
+      "background": "rgb(31, 31, 31)",
+      "ratio": 12.181895067575878
+    },
+    "retry": {
+      "color": "rgba(255, 255, 255, 0.75)",
+      "background": "rgb(31, 31, 31)",
+      "ratio": 9.750463403273276
+    }
+  }
+}

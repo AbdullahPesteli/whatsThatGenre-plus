@@ -104,7 +104,21 @@ export function installFixture(mode, labels, lists, genre = 'House') {
         }
         const kind = { searchArtists: "artists", searchPlaylists: "playlists", searchGenres: "genres" }[name];
         let entries = kind === "artists" ? artists : kind === "playlists" ? playlists : [{ __typename: "Genre", name: "House", uri: "spotify:genre:house-fixture" }];
-        if (mode === "slow") { await new Promise((r) => setTimeout(r, 7000)); qa.replies.push(name); }
+        if (mode === "slow") { await new Promise((r) => setTimeout(r, name === 'searchArtists' ? 9000 : 7000)); qa.replies.push(name); }
+        if (mode.startsWith('artist-state-')) {
+          if (kind === 'artists') {
+            const attempt = qa.calls.filter(call => call.name === name).length;
+            if (attempt === 1 && mode === 'artist-state-timeout') {
+              await new Promise(resolve => { qa.releaseLateArtist = resolve; });
+              return response(kind, [artist(799, 'Late Artist')]);
+            }
+            if (attempt === 1 && mode === 'artist-state-reject') throw Error('fixture artist failure');
+            if (attempt === 1 && mode === 'artist-state-graphql') return {errors:[{message:'fixture GraphQL failure'}]};
+            if (attempt === 1 && mode === 'artist-state-empty') return response(kind, []);
+            if (attempt > 1) await new Promise(resolve => { qa.releaseRetry = resolve; });
+          }
+          if (kind === 'playlists' && mode === 'artist-state-playlist-error') throw Error('fixture playlist failure');
+        }
         if (mode === "error") throw Error("fixture failure");
         if (curated) entries = (mode === 'pointer-full' || ['normal','english','radio-error','no-id','tasting'].includes(mode))
           ? [{__typename:'Playlist', name:'The Sound of House',uri:`spotify:playlist:${id(302)}`,ownerV2:{data:{__typename:'User',username:'thesoundsofspotify'}}}] : [];

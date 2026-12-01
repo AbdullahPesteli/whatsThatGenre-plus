@@ -309,7 +309,7 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
   --wtg-info-prose: rgb(255 255 255 / 85%);
   --wtg-info-meta: rgb(255 255 255 / 75%);
   --wtg-info-label: rgb(255 255 255 / 65%);
-  --wtg-info-source: rgb(255 255 255 / 55%);
+  --wtg-info-source: var(--wtg-info-label);
   box-sizing: border-box;
   overflow: hidden;
 
@@ -414,6 +414,47 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     display: grid;
     grid-template-columns: repeat(auto-fill, 88px);
     gap: 8px;
+  }
+  .wtg-info-artist-skeleton {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 5px;
+    height: 92px;
+    animation: wtg-artist-pulse 1.6s ease-in-out infinite alternate;
+    .wtg-info-avatar,
+    .wtg-info-artist-skeleton-bar {
+      background: #404040;
+    }
+    .wtg-info-artist-skeleton-bar {
+      width: 58px;
+      height: 12px;
+      border-radius: 4px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+  @keyframes wtg-artist-pulse {
+    from {
+      opacity: 0.7;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .wtg-info-artists-state {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--wtg-info-prose);
+    font-size: 13px;
+    line-height: 18px;
+    button {
+      min-height: 32px;
+      flex: none;
+    }
   }
   .wtg-info-artist,
   .wtg-info-playlist,

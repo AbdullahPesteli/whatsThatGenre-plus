@@ -687,7 +687,7 @@ function relevanceHost({
   });
 }
 
-test("A: Breakbeat junk hides the artist section and does not create a radio button", async () => {
+test("A: Breakbeat junk produces an empty artist state and no radio button", async () => {
   const h = relevanceHost({
     artists: () => [
       { ...artistFixture(1, "Breakbeat"), stats: { monthlyListeners: 7 } },
@@ -697,7 +697,10 @@ test("A: Breakbeat junk hides the artist section and does not create a radio but
   });
   await clickGenreTag("Breakbeat");
   assert.deepEqual(artistLinks(h), []);
-  assert.ok(!h.latest().textContent.includes("Top Artists"));
+  assert.match(
+    h.latest().textContent,
+    /Top ArtistsNo artists found for this genreTry again/,
+  );
   assert.ok(!h.nodes().some((n) => n.className === "wtg-info-radio"));
 });
 
@@ -778,7 +781,7 @@ test("D: an album URI cannot be rendered as a playlist; a filtered primary searc
   ]);
 });
 
-test("a nonempty curator list with no exact URI match hides the section without genre search", async () => {
+test("a nonempty curator list with no exact URI match shows empty without genre search", async () => {
   const queries = [];
   const h = relevanceHost({
     topArtists: [{ name: "Missing" }],
@@ -790,7 +793,10 @@ test("a nonempty curator list with no exact URI match hides the section without 
   await clickGenreTag("House");
   assert.deepEqual(queries, ["Missing"]);
   assert.deepEqual(artistLinks(h), []);
-  assert.ok(!h.latest().textContent.includes("Top Artists"));
+  assert.match(
+    h.latest().textContent,
+    /Top ArtistsNo artists found for this genreTry again/,
+  );
 });
 
 function artistHost({ related, platform, photoSearch = () => [], lang }) {
