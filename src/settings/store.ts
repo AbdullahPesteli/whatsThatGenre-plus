@@ -242,6 +242,15 @@ const TR: Record<string, string> = {
   "Find artists on Spotify": "Spotify’da sanatçı ara",
   "Open genre playlist": "Tür çalma listesini aç",
   "Top Artists": "Öne çıkan sanatçılar",
+  "Community playlists": "Topluluk çalma listeleri",
+  "No results for {genre} — {near} playlists":
+    "{genre} için sonuç yok — {near} listeleri",
+  Explore: "Keşfet",
+  "Genre page": "Tür sayfası",
+  Wikipedia: "Vikipedi",
+  "Search on Spotify": "Spotify’da ara",
+  follower: "takipçi",
+  followers: "takipçi",
   "Search again": "Tekrar ara",
 };
 

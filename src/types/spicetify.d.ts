@@ -51,6 +51,15 @@ declare namespace Spicetify {
     }
   }
 
+  const GraphQL:
+    import("../sources/genre-discovery").DiscoveryGraphQL | undefined;
+  const Platform:
+    | {
+        History?: { push?: (path: string) => void };
+        PlaylistAPI?: import("../sources/genre-discovery").DiscoveryPlaylistAPI;
+      }
+    | undefined;
+
   namespace CosmosAsync {
     function get<T = unknown>(url: string): Promise<T>;
   }

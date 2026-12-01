@@ -19,7 +19,7 @@ await build({
   format: "esm",
   outfile: out,
 });
-const { fitTags, CHIP_WIDTH } = await import(pathToFileURL(out));
+const { fitTags, CHIP_WIDTH, rowCeiling } = await import(pathToFileURL(out));
 
 const widths = (n, w) => Array.from({ length: n }, () => w);
 
@@ -57,3 +57,27 @@ test("a tag that fits with the chip keeps hidden at zero", () => {
 });
 
 await rm(temp, { recursive: true, force: true });
+
+const box = (left, right) => ({ left, right, top: 0, bottom: 10 });
+
+test("row stops before the elapsed-time label when it is outside the bar", () => {
+  const host = box(100, 400);
+  const position = { ...box(300, 330), width: 30 };
+  const bar = box(355, 900);
+  // 300 - BAR_GAP(8?) - host.left(100); must be strictly less than the bar ceiling
+  const ceiling = rowCeiling(host, position, bar);
+  assert.ok(ceiling !== null);
+  assert.ok(
+    ceiling < 355 - 100,
+    `ceiling ${ceiling} should stop before the bar`,
+  );
+});
+
+test("falls back to the progress bar when the time label is absent", () => {
+  const host = box(100, 400);
+  const bar = box(355, 900);
+  const withBar = rowCeiling(host, null, bar);
+  const withZero = rowCeiling(host, { ...box(300, 330), width: 0 }, bar);
+  assert.equal(withBar, withZero);
+  assert.ok(withBar !== null && withBar > 0);
+});

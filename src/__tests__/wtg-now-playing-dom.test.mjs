@@ -81,6 +81,9 @@ class Element extends EventTarget {
   appendChild(el) {
     return this.insertBefore(el, null);
   }
+  prepend(el) {
+    this.insertBefore(el, this.children[0] ?? null);
+  }
   insertBefore(el, before) {
     el.remove();
     const index = before ? this.children.indexOf(before) : this.children.length;
@@ -277,7 +280,7 @@ function open(row) {
 }
 async function cardReady(modal) {
   // Click handlers start async work but do not return the promise to the DOM.
-  for (let i = 0; i < 5 && !modal.querySelector(".wtg-info-card"); i++) {
+  for (let i = 0; i < 5 && !modal.querySelector(".wtg-info-description"); i++) {
     await new Promise(setImmediate);
   }
   const card = modal.querySelector(".wtg-info-card");

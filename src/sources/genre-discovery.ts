@@ -1,0 +1,237 @@
+import type { Lang } from "../settings/store";
+import { spotifyImage, type GenreInfo } from "./genre-info";
+
+const limits = { artists: 8, playlists: 5, genres: 10 };
+type Kind = keyof typeof limits;
+const operationNames = {
+  artists: "searchArtists",
+  playlists: "searchPlaylists",
+  genres: "searchGenres",
+} as const;
+// These definitions live in Spotify 1.2.74's lazy search route. On a cold
+// startup the registry may not contain them yet. Prefer the host's definition.
+const definitions = Object.fromEntries(
+  Object.entries({
+    searchArtists:
+      "0e6f9020a66fe15b93b3bb5c7e6484d1d8cb3775963996eaede72bac4d97e909",
+    searchPlaylists:
+      "fc3a690182167dbad20ac7a03f842b97be4e9737710600874cb903f30112ad58",
+    searchGenres:
+      "9e1c0e056c46239dd1956ea915b988913c87c04ce3dadccdb537774490266f46",
+  }).map(([name, sha256Hash]) => [
+    name,
+    { name, sha256Hash, operation: "query", value: null },
+  ]),
+);
+
+export interface DiscoveryGraphQL {
+  Definitions?: Record<string, unknown>;
+  Request?: (
+    definition: unknown,
+    variables: Record<string, unknown>,
+    params?: undefined,
+    headers?: undefined,
+    signal?: AbortSignal,
+  ) => Promise<unknown>;
+}
+export function searchGenre(
+  api: DiscoveryGraphQL | undefined,
+  kind: Kind,
+  term: string,
+  signal?: AbortSignal,
+) {
+  const name = operationNames[kind];
+  return api?.Request?.(
+    api.Definitions?.[name] ?? definitions[name],
+    {
+      searchTerm: term,
+      offset: 0,
+      limit: limits[kind],
+      includeAudiobooks: true,
+      includeAuthors: false,
+      includePreReleases: false,
+      numberOfTopResults: 20,
+    },
+    undefined,
+    undefined,
+    signal,
+  );
+}
+
+const list = (value: unknown): any[] => (Array.isArray(value) ? value : []);
+const text = (value: unknown): string =>
+  typeof value === "string" ? value.trim() : "";
+const normalize = (value: unknown) =>
+  text(value)
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/ı/g, "i")
+    .replace(/[-\s]+/g, " ");
+const entityId = (uri: unknown, kind: "artist" | "playlist") =>
+  text(uri).match(new RegExp(`^spotify:${kind}:([a-zA-Z0-9]{22})$`))?.[1];
+function items(raw: unknown, kind: Kind) {
+  const response = raw as any;
+  if (response?.errors?.length) return [];
+  return list(response?.data?.searchV2?.[kind]?.items).map(
+    (item) => item?.data,
+  );
+}
+function image(sources: unknown[]) {
+  for (const source of sources) {
+    const url = (source as { url?: unknown } | null)?.url;
+    const cdn = spotifyImage(url);
+    if (cdn) return cdn;
+    if (
+      typeof url === "string" &&
+      /^https:\/\/(?:mosaic\.scdn\.co|image-cdn-[a-z0-9]+\.spotifycdn\.com)\//.test(
+        url,
+      )
+    )
+      return url;
+  }
+}
+export function artistRows(raw: unknown): GenreInfo["artists"] {
+  const seen = new Set<string>();
+  return items(raw, "artists")
+    .flatMap((item) => {
+      const id = entityId(item?.uri, "artist"),
+        name = text(item?.profile?.name);
+      if (item?.__typename !== "Artist" || !id || !name || seen.has(id))
+        return [];
+      seen.add(id);
+      return [
+        {
+          name,
+          spotifyId: id,
+          image: image(list(item.visuals?.avatarImage?.sources)),
+        },
+      ];
+    })
+    .slice(0, limits.artists);
+}
+export interface PlaylistRow {
+  id: string;
+  name: string;
+  owner: string;
+  image?: string;
+}
+export function playlistRows(raw: unknown): PlaylistRow[] {
+  const seen = new Set<string>();
+  return items(raw, "playlists")
+    .flatMap((item) => {
+      const id = entityId(item?.uri, "playlist"),
+        name = text(item?.name);
+      if (
+        item?.__typename !== "Playlist" ||
+        !id ||
+        !name ||
+        seen.has(`playlist:${id}`)
+      )
+        return [];
+      seen.add(`playlist:${id}`);
+      const owner = item.ownerV2?.data;
+      return [
+        {
+          id,
+          name,
+          owner:
+            owner?.__typename === "User"
+              ? text(owner.name) || text(owner.username)
+              : "",
+          image: image(
+            list(item.images?.items).flatMap((i) => list(i?.sources)),
+          ),
+        },
+      ];
+    })
+    .slice(0, limits.playlists);
+}
+export function genrePath(raw: unknown, query: string) {
+  for (const item of items(raw, "genres")) {
+    if (item?.__typename !== "Genre") continue;
+    if (normalize(item.name) !== normalize(query)) continue;
+    const id = text(item.uri).replace(/^spotify:genre:/, "");
+    if (!/^[a-zA-Z0-9_-]+$/.test(id)) continue;
+    return `/genre/${id}`;
+  }
+}
+export const encodeDiscoveryTerm = (term: string) =>
+  encodeURIComponent(term.replace(/[\uD800-\uDFFF]/gu, "\uFFFD"));
+export function discoveryTargets(term: string, lang: Lang, path?: string) {
+  const query = term.trim();
+  if (!query) return [];
+  const q = encodeDiscoveryTerm(query);
+  return [
+    ...(path && /^\/genre\/[a-zA-Z0-9_-]+$/.test(path)
+      ? [{ key: "genre", href: path }]
+      : []),
+    {
+      key: "wiki",
+      href: `https://${lang}.wikipedia.org/wiki/Special:Search?search=${q}`,
+    },
+    { key: "discogs", href: `https://www.discogs.com/search/?q=${q}&type=all` },
+    { key: "search", href: `/search/${q}` },
+  ];
+}
+
+export async function findPlaylists(
+  search: (term: string) => Promise<unknown> | undefined,
+  query: string,
+  related: Promise<GenreInfo["related"]>,
+  signal: AbortSignal,
+): Promise<{ rows: PlaylistRow[]; near?: string }> {
+  const read = async (term: string) => {
+    try {
+      return playlistRows(await search(term));
+    } catch {
+      return [];
+    }
+  };
+  const rows = await read(query);
+  if (rows.length || signal.aborted) return { rows };
+  const near = (await related).find(
+    ({ name }) => text(name) && normalize(name) !== normalize(query),
+  );
+  return near && !signal.aborted
+    ? { rows: await read(near.name), near: near.name }
+    : { rows: [] };
+}
+
+export async function withinDiscoveryBudget<T>(
+  work: (signal: AbortSignal) => Promise<T>,
+  duration = 6000,
+): Promise<T | undefined> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const expiry = new Promise<undefined>((resolve) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      resolve(undefined);
+    }, duration);
+  });
+  try {
+    return await Promise.race([work(controller.signal), expiry]);
+  } catch {
+    return undefined;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export interface DiscoveryPlaylistAPI {
+  getMetadata?: (uri: string) => Promise<{ totalLikes?: number | null }>;
+}
+export async function playlistFollowers(
+  api: DiscoveryPlaylistAPI | undefined,
+  id: string,
+) {
+  try {
+    const count = (await api?.getMetadata?.(`spotify:playlist:${id}`))
+      ?.totalLikes;
+    if (typeof count === "number" && Number.isSafeInteger(count) && count >= 0)
+      return count;
+  } catch {
+    /* Optional metadata must not delay the playlist row. */
+  }
+}

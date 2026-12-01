@@ -9,18 +9,18 @@ const mutant = process.env.WTG_MUTANT;
 const mutations = {
   fallback: [
     "app.tsx",
-    "const info = found ??",
-    "if (!found?.description) return; const info = found ??",
+    "const info = found ?? fallback;",
+    "if (!found?.description) return; const info = found ?? fallback;",
   ],
   language: [
     "app.tsx",
-    "const lang = currentLang(safeStorage());",
-    'const lang = "en";',
+    "const lang = currentLang(safeStorage());\n  const oneLiner",
+    'const lang = "en";\n  const oneLiner',
   ],
   thrown: ["sources/genre-info.ts", "blocked = true;", "throw error;"],
   literal: ["app.tsx", "desc.textContent =", "desc.innerHTML ="],
   cache: ["sources/genre-info.ts", "if (raw) {", "if (false && raw) {"],
-  stale: ["app.tsx", "if (requestId !== genreRequestId) return;", ""],
+  stale: ["app.tsx", "requestId === genreRequestId &&", ""],
   playlist: [
     "app.tsx",
     "for (const item of search?.playlists?.items ?? []) {",
@@ -36,7 +36,11 @@ const mutations = {
     "const variants = [",
     "return [raw]; const variants = [",
   ],
-  initials: ["app.tsx", "circle.textContent =", "circle.dataset.initial ="],
+  initials: [
+    "app.tsx",
+    "circle.textContent = fallback;",
+    "circle.dataset.initial = fallback;",
+  ],
 };
 const { outputFiles } = await build({
   absWorkingDir: root,
@@ -112,6 +116,8 @@ class Node {
     this.children = [];
   }
   append(...children) {
+    for (const child of children)
+      if (child instanceof Node) child.parentNode = this;
     this.children.push(...children);
   }
   appendChild(child) {
@@ -119,7 +125,18 @@ class Node {
     return child;
   }
   replaceChildren(...children) {
-    this.children = children;
+    this.children = [];
+    this.append(...children);
+  }
+  prepend(child) {
+    child.parentNode = this;
+    this.children.unshift(child);
+  }
+  remove() {
+    if (this.parentNode)
+      this.parentNode.children = this.parentNode.children.filter(
+        (child) => child !== this,
+      );
   }
   setAttribute(k, v) {
     this.attrs[k] = v;
@@ -143,6 +160,7 @@ function setup({
   lang = "en",
   fetch = async () => miss(),
   cosmos = async () => ({ artists: { items: [] }, playlists: { items: [] } }),
+  graphql,
 } = {}) {
   const calls = [],
     alerts = [],
@@ -163,6 +181,7 @@ function setup({
     Locale: { getLocale: () => lang },
     PopupModal: { display: (modal) => modals.push(modal), hide: () => hides++ },
     CosmosAsync: { get: cosmos },
+    GraphQL: graphql,
     showNotification: (...args) => alerts.push(args),
   };
   globalThis.fetch = async (url, opts) => {
@@ -339,14 +358,75 @@ test("variants: normalized Musicalyst probes stop at first reply and stay bounde
   assert.equal(probes[0].pathname.split("/").at(-1), "dance-pop.json");
   assert.ok(h.latest().textContent.includes("Normalized mirror result"));
 });
+test("live discovery starts with headings and prefers GraphQL to source artists", async () => {
+  let release;
+  const h = setup({
+    fetch: async (url) =>
+      musicalyst(url)
+        ? song("House music", { topArtists: [{ name: "Mirror Artist" }] })
+        : ok({}),
+    graphql: {
+      Request: ({ name }) =>
+        name === "searchArtists"
+          ? new Promise((resolve) => {
+              release = resolve;
+            })
+          : Promise.resolve({}),
+    },
+  });
+  const pending = clickGenreTag("house");
+  assert.ok(h.latest().textContent.includes("Top Artists"));
+  assert.ok(h.latest().textContent.includes("Community playlists"));
+  release({
+    data: {
+      searchV2: {
+        artists: {
+          items: [
+            {
+              data: {
+                __typename: "Artist",
+                profile: { name: "Live Artist" },
+                uri: "spotify:artist:1234567890123456789012",
+              },
+            },
+          ],
+        },
+      },
+    },
+  });
+  await pending;
+  assert.ok(h.latest().textContent.includes("Live Artist"));
+  assert.ok(!h.latest().textContent.includes("Mirror Artist"));
+  assert.ok(!h.latest().textContent.includes("Community playlists"));
+});
+
 test("initials: Spotify artist lookup uses a genre query and a missing photo gets an initial", async () => {
   const id = "1234567890123456789012";
   const queries = [];
   const h = setup({
     fetch: async () => ok({}),
-    cosmos: async (u) => {
-      queries.push(new URL(u));
-      return { artists: { items: [{ id, name: "Édith" }] } };
+    graphql: {
+      Request: async ({ name }, variables) => {
+        if (name !== "searchArtists") return {};
+        queries.push(variables);
+        return {
+          data: {
+            searchV2: {
+              artists: {
+                items: [
+                  {
+                    data: {
+                      __typename: "Artist",
+                      uri: `spotify:artist:${id}`,
+                      profile: { name: "Édith" },
+                    },
+                  },
+                ],
+              },
+            },
+          },
+        };
+      },
     },
   });
   await clickGenreTag(h.name);
@@ -355,7 +435,10 @@ test("initials: Spotify artist lookup uses a genre query and a missing photo get
     .find((x) => x.className.includes("wtg-info-artist") && x.tag === "a");
   assert.equal(a?.href, `spotify:artist:${id}`);
   assert.ok(a.textContent.startsWith("ÉÉdith"));
-  assert.equal(queries[0].searchParams.get("q"), `genre:"${h.name}"`);
+  assert.deepEqual(
+    queries.map(({ searchTerm, limit }) => [searchTerm, limit]),
+    [[h.name, 8]],
+  );
   a.events.click();
   assert.equal(h.hides(), 1);
 });

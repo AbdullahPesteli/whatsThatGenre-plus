@@ -173,6 +173,32 @@ export function barWidthCeiling(host: Box, bar: Box | null): number | null {
   return bar ? bar.left - BAR_GAP - host.left : null;
 }
 
+/**
+ * Right limit for the genre row: prefer the elapsed-time label
+ * (`playback-position`) over the progress bar when it is present, so the row
+ * never paints over the time text on players that place the label outside the
+ * bar (Spotify 1.2.x). Falls back to the bar, then to the anchor box.
+ */
+export function rowCeiling(
+  host: Box,
+  position: (Box & { width?: number }) | null,
+  bar: (Box & { width?: number }) | null,
+  timeLabels: Box[] = [],
+): number | null {
+  const target = position && (position.width ?? 0) > 0 ? position : bar;
+  const base = barWidthCeiling(host, target);
+  let ceiling = base;
+  // Any clock label ("0:00", "-3:36") that sits right of the row start is a
+  // hard wall: the row must stop before it even when the player draws the
+  // label outside the progress bar (Spotify 1.2.x).
+  for (const label of timeLabels) {
+    if (label.left <= host.left || label.right <= label.left) continue;
+    const limit = label.left - BAR_GAP - host.left;
+    ceiling = ceiling === null ? limit : Math.min(ceiling, limit);
+  }
+  return ceiling;
+}
+
 /** How many leading tags fit fully in `avail` (tags ellipsize beyond that). */
 export function fullyVisibleTags(
   avail: number,
