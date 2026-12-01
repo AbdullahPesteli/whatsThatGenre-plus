@@ -1,0 +1,13 @@
+{
+  "data": {
+    "searchV2": {
+      "genres": {
+        "totalCount": 2,
+        "items": [
+          { "data": { "__typename": "Genre", "name": "Deep House", "uri": "spotify:genre:deep" } },
+          { "data": { "__typename": "Genre", "name": "House", "uri": "spotify:genre:house" } }
+        ]
+      }
+    }
+  }
+}

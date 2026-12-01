@@ -1,0 +1,427 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { build } from "esbuild";
+import { fileURLToPath } from "node:url";
+import { readFile } from "node:fs/promises";
+
+// Exercise the real rendering and event handlers, without starting the player.
+const { outputFiles } = await build({
+  absWorkingDir: fileURLToPath(new URL("../../", import.meta.url)),
+  entryPoints: ["src/app.tsx"],
+  plugins: [
+    {
+      name: "expose-render-entry",
+      setup(builder) {
+        builder.onLoad({ filter: /\/src\/app\.tsx$/ }, async ({ path }) => ({
+          loader: "tsx",
+          contents:
+            (await readFile(path, "utf8")) + "\nexport { renderGenres };",
+        }));
+      },
+    },
+  ],
+  bundle: true,
+  format: "esm",
+  platform: "node",
+  write: false,
+  loader: { ".scss": "text" },
+});
+const { renderGenres } = await import(
+  "data:text/javascript;base64," +
+    Buffer.from(outputFiles[0].text).toString("base64")
+);
+
+const rect = (left, top, width, height) => ({
+  left,
+  top,
+  width,
+  height,
+  right: left + width,
+  bottom: top + height,
+});
+
+// Only host/DOM primitives are stubbed; layout decisions and event registration
+// are the production code. Element measurements are deterministic inputs.
+class Element extends EventTarget {
+  children = [];
+  parentElement = null;
+  dataset = {};
+  attrs = new Map();
+  className = "";
+  style = { setProperty() {}, removeProperty() {} };
+  classList = { toggle() {} };
+  #text = "";
+  constructor(tagName) {
+    super();
+    this.tagName = tagName;
+  }
+  get textContent() {
+    return this.#text + this.children.map((el) => el.textContent).join("");
+  }
+  set textContent(text) {
+    this.replaceChildren();
+    this.#text = String(text);
+  }
+  set innerHTML(html) {
+    // Represent tag markup separately from literal text (no script execution).
+    this.textContent = html.replace(/<[^>]*>/g, "");
+    for (const match of html.matchAll(/<([a-z][\w-]*)\b[^>]*>/gi)) {
+      this.appendChild(new Element(match[1].toLowerCase()));
+    }
+  }
+  append(...items) {
+    for (const item of items) {
+      if (typeof item === "string") {
+        const text = new Element("#text");
+        text.textContent = item;
+        this.appendChild(text);
+      } else this.appendChild(item);
+    }
+  }
+  appendChild(el) {
+    return this.insertBefore(el, null);
+  }
+  prepend(el) {
+    this.insertBefore(el, this.children[0] ?? null);
+  }
+  insertBefore(el, before) {
+    el.remove();
+    const index = before ? this.children.indexOf(before) : this.children.length;
+    assert.notEqual(index, -1);
+    this.children.splice(index, 0, el);
+    el.parentElement = this;
+    return el;
+  }
+  remove() {
+    const parent = this.parentElement;
+    if (!parent) return;
+    parent.children.splice(parent.children.indexOf(this), 1);
+    this.parentElement = null;
+  }
+  replaceChildren(...items) {
+    for (const child of [...this.children]) child.remove();
+    this.#text = "";
+    this.append(...items);
+  }
+  setAttribute(name, value) {
+    this.attrs.set(name, String(value));
+  }
+  getAttribute(name) {
+    return this.attrs.get(name) ?? null;
+  }
+  removeAttribute(name) {
+    this.attrs.delete(name);
+  }
+  matches(selector) {
+    return selector.startsWith(".")
+      ? this.className.split(/\s+/).includes(selector.slice(1))
+      : selector === "*" || selector === this.tagName;
+  }
+  closest(selector) {
+    return this.matches(selector)
+      ? this
+      : (this.parentElement?.closest(selector) ?? null);
+  }
+  *descendants() {
+    for (const child of this.children) {
+      yield child;
+      yield* child.descendants();
+    }
+  }
+  querySelectorAll(selector) {
+    return [...this.descendants()].filter((el) => el.matches(selector));
+  }
+  querySelector(selector) {
+    return this.querySelectorAll(selector)[0] ?? null;
+  }
+  contains(el) {
+    return el === this || [...this.descendants()].includes(el);
+  }
+  get isConnected() {
+    return document.body.contains(this);
+  }
+  getBoundingClientRect() {
+    return this.bounds ?? rect(0, 0, 0, 0);
+  }
+  get clientWidth() {
+    return parseFloat(this.style.width) || this.getBoundingClientRect().width;
+  }
+  get offsetHeight() {
+    return this.getBoundingClientRect().height;
+  }
+  get scrollWidth() {
+    return this.clientWidth;
+  }
+  focus() {
+    document.activeElement = this;
+  }
+  fire(type, fields) {
+    const event = Object.assign(new Event(type, { cancelable: true }), fields);
+    this.dispatchEvent(event);
+    return event;
+  }
+  click() {
+    this.fire("click");
+  }
+}
+
+const CHIP = ".genre-more-chip";
+const LIST = ".genre-more-popover";
+const LINE = ".wtg-info-oneliner";
+const ordinary = [
+  "Downtempo",
+  "Electro",
+  "Ambient",
+  "Acid",
+  "Synth-pop",
+  "Dance-pop",
+];
+const downtempo =
+  "Dusuk tempolu, rahatlatici ve dans pistinden uzak elektronik tur";
+
+async function setup({
+  lang = "tr",
+  genres = ordinary,
+  width = 172,
+  chipTop = 690,
+  chipLeft = 150,
+} = {}) {
+  const body = new Element("body");
+  const host = new Element("div");
+  host.className = "main-nowPlayingWidget-trackInfo";
+  host.bounds = rect(90, 640, width, 40);
+  body.appendChild(host);
+  const modal = new Element("div");
+  body.appendChild(modal);
+  const row = new Element("div");
+  row.bounds = rect(90, 684, width, 16);
+  const createElement = (tag) => {
+    const el = new Element(tag);
+    if (tag === "a") el.bounds = rect(0, 0, 60, 16);
+    if (tag === "span") el.bounds = rect(0, 0, 34, 12);
+    if (tag === "button") el.bounds = rect(chipLeft, chipTop, 24, 16);
+    if (tag === "div") el.bounds = rect(0, 0, 130, 114);
+    return el;
+  };
+  const store = new Map();
+  const localStorage = {
+    getItem: (key) => store.get(key) ?? null,
+    setItem: (key, value) => store.set(key, value),
+    removeItem: (key) => store.delete(key),
+  };
+  // Warm card metadata so tests are independent of source throttling and timers.
+  const queries = [];
+  for (const genre of genres) {
+    localStorage.setItem(
+      `wtg:genre:v1:${lang}:${genre.toLowerCase()}`,
+      JSON.stringify({
+        revision: lang === "tr" ? 4 : 3,
+        until: Date.now() + 60_000,
+        value: {
+          lang,
+          artists: [],
+          related: [],
+          attribution: [],
+          description: "Fixture description.",
+        },
+      }),
+    );
+  }
+  globalThis.document = Object.assign(new Element("document"), {
+    body,
+    createElement,
+  });
+  document.appendChild(body);
+  globalThis.window = Object.assign(new Element("window"), {
+    innerWidth: 1000,
+    innerHeight: 720,
+    localStorage,
+  });
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: localStorage,
+  });
+  globalThis.getComputedStyle = () => ({
+    position: "relative",
+    overflow: "visible",
+  });
+  globalThis.requestAnimationFrame = () => 0; // mount already ran the first layout
+  globalThis.fetch = async (url) => {
+    queries.push(String(url));
+    return new Response(null, { status: 404 });
+  };
+  globalThis.Spicetify = {
+    Locale: { getLocale: () => lang },
+    CosmosAsync: {
+      get: async (url) => {
+        queries.push(url);
+        return { artists: { items: [] } };
+      },
+    },
+    PopupModal: {
+      display: ({ title, content }) => {
+        modal.title = title;
+        modal.replaceChildren(content);
+      },
+    },
+  };
+  await renderGenres(row, genres, "Discogs");
+  return { row, modal, queries };
+}
+
+const tags = (row) => row.querySelectorAll(".genre-tag");
+function open(row) {
+  const chip = row.querySelector(CHIP);
+  assert.ok(chip, "overflow renders the +N button");
+  chip.click();
+  const list = document.querySelector(LIST);
+  assert.ok(list, "clicking +N opens the popover");
+  return { chip, list, items: list.querySelectorAll("button") };
+}
+async function cardReady(modal) {
+  // Click handlers start async work but do not return the promise to the DOM.
+  for (let i = 0; i < 5 && !modal.querySelector(".wtg-info-description"); i++) {
+    await new Promise(setImmediate);
+  }
+  const card = modal.querySelector(".wtg-info-card");
+  assert.ok(
+    card?.querySelector(".wtg-info-description"),
+    "click renders the card, not only a loading modal",
+  );
+  return card;
+}
+
+test("172 px row: +N matches actual hidden tags and popover rows in order", async () => {
+  const { row } = await setup();
+  assert.equal(tags(row).length, 6);
+  const hidden = tags(row).filter((tag) => tag.style.display === "none");
+  assert.equal(hidden.length, 5);
+  const { chip, items } = open(row);
+  assert.equal(chip.textContent, `+${hidden.length}`);
+  assert.equal(chip.getAttribute("aria-expanded"), "true");
+  assert.deepEqual(
+    items.map((item) => item.textContent),
+    hidden.map((tag) => tag.textContent),
+  );
+  assert.equal(document.activeElement === items[0], true);
+});
+
+test("wide row: all tags fit without a +N button", async () => {
+  const { row } = await setup({ width: 640 });
+  assert.equal(
+    tags(row).filter((tag) => tag.style.display !== "none").length,
+    6,
+  );
+  assert.equal(Boolean(row.querySelector(CHIP)), false);
+});
+
+for (const [chipTop, chipLeft, expectedTop, expectedLeft] of [
+  [690, 150, 570, 150],
+  [250, 955, 272, 862],
+]) {
+  test(`popover anchors to chip at ${chipLeft},${chipTop} within the viewport`, async () => {
+    const { row } = await setup({ chipTop, chipLeft });
+    const { list } = open(row);
+    assert.equal(list.style.top, `${expectedTop}px`);
+    assert.equal(list.style.left, `${expectedLeft}px`);
+  });
+}
+
+test("selecting a hidden genre closes the list and opens that genre's card", async () => {
+  const { row, modal } = await setup();
+  const { chip, items } = open(row);
+  items[0].click();
+  assert.equal(Boolean(document.querySelector(LIST)), false);
+  assert.equal(chip.getAttribute("aria-expanded"), "false");
+  assert.equal(modal.title, items[0].textContent);
+  await cardReady(modal);
+});
+
+test("pointerdown outside closes the list and resets the chip", async () => {
+  const { row } = await setup();
+  const { chip } = open(row);
+  document.fire("pointerdown");
+  assert.equal(Boolean(document.querySelector(LIST)), false);
+  assert.equal(chip.getAttribute("aria-expanded"), "false");
+});
+
+test("Space opens the list; Escape closes it and restores chip focus", async () => {
+  const { row } = await setup();
+  const chip = row.querySelector(CHIP);
+  assert.ok(chip);
+  assert.equal(chip.fire("keydown", { key: " " }).defaultPrevented, true);
+  assert.equal(Boolean(document.querySelector(LIST)), true);
+  document.fire("keydown", { key: "Escape" });
+  assert.equal(Boolean(document.querySelector(LIST)), false);
+  assert.equal(chip.getAttribute("aria-expanded"), "false");
+  assert.equal(document.activeElement === chip, true);
+});
+
+test("hidden label markup is displayed literally, not as a child element", async () => {
+  const { row } = await setup({
+    genres: [...ordinary.slice(0, 5), "<em>literal</em>"],
+  });
+  const hidden = tags(row).at(-1);
+  assert.equal(hidden.style.display, "none");
+  const { items } = open(row);
+  assert.equal(items.at(-1).textContent, hidden.textContent);
+  assert.equal(items.at(-1).children.length, 0);
+});
+
+for (const lang of ["tr", "en"]) {
+  test(`${lang}: tag hover keeps the source and makes no network requests`, async () => {
+    const { row, queries } = await setup({ lang, genres: ["Downtempo"] });
+    const [tag] = tags(row);
+    tag.fire("pointerover");
+    tag.fire("mouseover");
+    tag.fire("mouseenter");
+    await new Promise(setImmediate);
+    assert.deepEqual(queries, []);
+    assert.equal(
+      tag.title,
+      lang === "tr" ? `${downtempo}\nSource: Discogs` : "Source: Discogs",
+    );
+  });
+}
+
+test("English card never renders a Turkish seed note even for a known genre", async () => {
+  const { row, modal } = await setup({ lang: "en", genres: ["Downtempo"] });
+  tags(row)[0].click();
+  const card = await cardReady(modal);
+  assert.equal(Boolean(card.querySelector(LINE)), false);
+  assert.equal(card.textContent.includes(downtempo), false);
+});
+
+for (const genre of ["Pop rock", "Zorbling Core"]) {
+  test(`${genre}: missing or source-only note does not draw a line or tooltip`, async () => {
+    const { row, modal } = await setup({ genres: [genre] });
+    const [tag] = tags(row);
+    tag.click();
+    const card = await cardReady(modal);
+    assert.equal(Boolean(card.querySelector(LINE)), false);
+    assert.equal(tag.title, "Source: Discogs");
+  });
+}
+
+for (const [genre, expected] of [
+  ["Ambient", /^Ritimden cok atmosfer ve doku/],
+  ["Progressive Trance", /^Uzun yukselisler ve tekrarli melodilerle/],
+  ["Downtempo", /^Dusuk tempolu, rahatlatici/],
+  ["Hardcore Hip-Hop", /sert vuruşlar/],
+  ["Dance-Pop", /dans ritimleri/],
+  ["Electro", /^Robotik sentezleyici sesleri/],
+  ["Acid", /^Roland TB-303/],
+  ["Synth-Pop", /^Ana enstruman olarak sentezleyiciyi/],
+]) {
+  test(`${genre}: Turkish note is shown in the card and on the tag`, async () => {
+    const { row, modal } = await setup({ genres: [genre] });
+    const [tag] = tags(row);
+    tag.click();
+    const card = await cardReady(modal);
+    const line = card.querySelector(LINE);
+    assert.ok(line, `missing Turkish note for ${genre}`);
+    assert.equal(line.lang, "tr");
+    assert.match(line.textContent, expected);
+    assert.equal(tag.title, `${line.textContent}\nSource: Discogs`);
+  });
+}

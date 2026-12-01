@@ -1,0 +1,10 @@
+{
+  "data": {
+    "searchV2": {
+      "genres": {
+        "totalCount": 1,
+        "items": [{ "data": { "__typename": "Genre", "name": "Jazz", "uri": "spotify:genre:matched" } }]
+      }
+    }
+  }
+}

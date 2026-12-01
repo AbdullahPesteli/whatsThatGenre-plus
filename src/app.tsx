@@ -1,0 +1,1978 @@
+import { findTrackInfoHost } from "./host";
+import {
+  anchorTop,
+  rowCeiling,
+  placeRowGeo,
+  rowWidth,
+  fitTags,
+  popoverPosition,
+  type Box,
+} from "./layout";
+import "./styles.scss";
+import "./tasting.scss";
+import "./artist-panel.scss";
+import { readArtistPanel, type PanelArtist } from "./sources/artist-panel";
+import { artistTastingUri, createTasting, mountTastingButton } from "./tasting";
+import {
+  attachSettingsGestures,
+  registerSettingsButton,
+} from "./settings/panel";
+import {
+  fetchGenreInfo,
+  seedNoteFor,
+  safeHttps,
+  type GenreInfo,
+} from "./sources/genre-info";
+import {
+  findArtists,
+  discoveryTargets,
+  encodeDiscoveryTerm,
+  findPlaylists,
+  pathForGenreUri,
+  resolveGenreUri,
+  playlistFollowers,
+  searchGenre,
+  withinDiscoveryBudget,
+  type PlaylistRow,
+} from "./sources/genre-discovery";
+import {
+  curatorPlaylist,
+  officialPlaylist,
+  radioPlaylist,
+} from "./sources/discovery-extras";
+import { currentLang, loadSettings, tr, type Lang } from "./settings/store";
+import {
+  MSG_LOOKING,
+  MSG_RETRY,
+  camelize,
+  flushCacheIndex,
+  debounce,
+  lookupGenres,
+  runCanary,
+  sourceBadge,
+  replaceAll,
+  waitForElement,
+  type GenreResult,
+  type LookupOutcome,
+} from "./utils";
+
+// https://developer.spotify.com/documentation/web-api
+// https://github.com/DefinitelyTyped/DefinitelyTyped/blob/master/types/spotify-api/index.d.ts
+
+let cachedGenres: string[] = [];
+let lastTrackKey = "";
+
+/** Upper bound for the genre row, in px. The real width is measured from the host (see layoutGenreContainer). */
+const MAX_GENRE_WIDTH = 640;
+const MIN_GENRE_WIDTH = 120;
+
+let hasWarnedAboutMissingHost = false;
+
+/** Tears down the previous main() so a second call never leaves duplicate listeners/timers. */
+let teardownPrevious: (() => void) | undefined;
+
+/** Inline `position` the host had before we forced it to "relative" (restored on cleanup). */
+let hostRestore: { host: HTMLElement; position: string } | undefined;
+let disposed = false;
+let settingsButtonRegistered = false;
+/** Set by injectGenres: re-search the current track, ignoring the cache. */
+let forceRefreshHook: (() => void) | undefined;
+const T = (text: string) => tr(text, currentLang(safeStorage()));
+let retryTimer: ReturnType<typeof setTimeout> | undefined;
+let genreRequestId = 0;
+let disposeGenreTasting: (() => void) | undefined;
+
+export default async function main() {
+  teardownPrevious?.();
+  teardownPrevious = undefined;
+  disposed = false;
+
+  while (
+    !Spicetify?.Player ||
+    !Spicetify?.CosmosAsync ||
+    !Spicetify?.showNotification
+  ) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  if (disposed) return;
+
+  const genreContainer = document.createElement("div");
+  genreContainer.className = "main-trackInfo-genres";
+
+  const panelHooks = {
+    storage: safeStorage,
+    refreshNow: () => forceRefreshHook?.(),
+    changed: () => void refresh(),
+  };
+  attachSettingsGestures(genreContainer, panelHooks);
+  if (!settingsButtonRegistered)
+    settingsButtonRegistered = registerSettingsButton(panelHooks);
+
+  const refresh = async () => {
+    if (disposed) return;
+    try {
+      await injectGenres(genreContainer);
+    } catch (error) {
+      console.error("[HermesGenre] render failed", error);
+    }
+  };
+
+  const onResize = debounce(() => {
+    if (!disposed && genreContainer.parentElement)
+      layoutGenreContainer(genreContainer);
+  });
+
+  Spicetify.Player.addEventListener("songchange", refresh);
+  window.addEventListener("resize", onResize);
+  // Back online: re-validate the current track (offline/stale records).
+  window.addEventListener("online", refresh);
+
+  // Spotify can restore a playing track without emitting songchange.
+  const restoreTimer = setTimeout(refresh, 1200);
+
+  teardownPrevious = () => {
+    disposed = true;
+    // Present at runtime (spicetify-cli Player) but missing from the bundled typings.
+    (
+      Spicetify.Player as unknown as {
+        removeEventListener(t: string, f: () => void): void;
+      }
+    ).removeEventListener("songchange", refresh);
+    window.removeEventListener("resize", onResize);
+    onResize.cancel();
+    disposeGenreLayoutWatch();
+    clearTimeout(restoreTimer);
+    window.removeEventListener("online", refresh);
+    flushCacheIndex(safeStorage());
+    if (retryTimer) clearTimeout(retryTimer);
+    retryTimer = undefined;
+    genreContainer.remove();
+    if (hostRestore) {
+      hostRestore.host.style.position = hostRestore.position;
+      hostRestore = undefined;
+    }
+  };
+
+  await refresh();
+}
+
+async function injectGenres(genreContainer: HTMLDivElement) {
+  if (retryTimer) clearTimeout(retryTimer);
+  retryTimer = undefined;
+
+  const data = Spicetify.Player.data;
+  if (!data?.item) {
+    if (!disposed)
+      retryTimer = setTimeout(() => injectGenres(genreContainer), 1000);
+    return;
+  }
+
+  const metadata =
+    data.item.metadata || ({} as Spicetify.PlayerTrack["metadata"]);
+  const title = data.item.name || metadata.title || "";
+  let artist =
+    data.item.artists?.[0]?.name ||
+    metadata.artist_name ||
+    metadata.album_artist_name ||
+    "";
+  if (!artist && String(metadata.title || "").includes(" • ")) {
+    artist = String(metadata.title).split(" • ").at(-1) || "";
+  }
+  const album = data.item.album?.name || metadata.album_title || "";
+  const durationMs =
+    data.item.duration?.milliseconds || Number(metadata.duration || 0);
+  const artistId = metadata.artist_uri?.split(":")[2] || "";
+  const trackUri = data.item.uri;
+  const trackKey = `${data.item.uri}|${title}|${artist}|${album}`;
+  lastTrackKey = trackKey;
+
+  genreContainer.className = "main-trackInfo-genres";
+  genreContainer.innerHTML = `<span class="genre-loading">${T(MSG_LOOKING)}</span>`;
+  await mountGenreContainer(genreContainer);
+  // daily self-test (max 1/day, 2 fixed requests, no user data)
+  void runCanary({
+    fetch: (url, init) => fetch(url, init),
+    storage: safeStorage(),
+  }).catch(() => undefined);
+
+  const run = async (force = false) => {
+    const outcome = await lookupGenres(
+      { artistId, title, artist, album, durationMs, uri: trackUri },
+      {
+        fetch: (url, init) => fetch(url, init),
+        storage: safeStorage(),
+        force,
+        sourceOrder: loadSettings(safeStorage()).sourceOrder,
+      },
+    );
+    if (disposed || lastTrackKey !== trackKey) return;
+    await showOutcome(genreContainer, outcome, () => {
+      genreContainer.innerHTML = `<span class="genre-loading">${T(MSG_LOOKING)}</span>`;
+      void run(true);
+    });
+  };
+  forceRefreshHook = () => {
+    if (disposed || lastTrackKey !== trackKey) return;
+    genreContainer.innerHTML = `<span class="genre-loading">${T(MSG_LOOKING)}</span>`;
+    void run(true);
+  };
+  await run();
+}
+
+async function showOutcome(
+  genreContainer: HTMLDivElement,
+  outcome: LookupOutcome,
+  retry: () => void,
+) {
+  if (outcome.status === "ok") {
+    cachedGenres = outcome.result.genres;
+    await renderGenres(
+      genreContainer,
+      outcome.result.genres,
+      outcome.result.source,
+      outcome.result.confidence,
+    );
+    if (outcome.label) {
+      const note = document.createElement("span");
+      note.className = "genre-state-note";
+      note.textContent = T(outcome.label);
+      genreContainer.appendChild(note);
+    }
+    if (outcome.canRetry)
+      genreContainer.appendChild(retryButton(outcome, retry));
+    if (outcome.refresh) {
+      const trackKey = lastTrackKey;
+      const next = await outcome.refresh;
+      if (disposed || lastTrackKey !== trackKey) return;
+      await showOutcome(genreContainer, next, retry);
+    }
+    return;
+  }
+
+  cachedGenres = [];
+  genreContainer.innerHTML = "";
+  const span = document.createElement("span");
+  span.className =
+    outcome.status === "error" ? "genre-error" : "genre-unavailable";
+  span.textContent = T(outcome.message);
+  genreContainer.appendChild(span);
+  genreContainer.appendChild(retryButton(outcome, retry));
+  layoutGenreContainer(genreContainer);
+}
+
+function retryButton(
+  outcome: { retryLabel?: string } | object,
+  retry: () => void,
+): HTMLElement {
+  const button = document.createElement("a");
+  button.className = "genre-retry";
+  button.textContent = T(
+    (outcome as { retryLabel?: string }).retryLabel ?? MSG_RETRY,
+  );
+  button.setAttribute("role", "button");
+  button.addEventListener("click", retry);
+  return button;
+}
+
+function safeStorage() {
+  try {
+    return window.localStorage;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The byline column is a grid, so a child added to it would trigger implicit
+ * placement into a new column and squeeze the title and artist to one character
+ * each. The row is therefore taken out of flow (absolute) and positioned from
+ * measurements, see layoutGenreContainer.
+ */
+async function mountGenreContainer(genreContainer: HTMLDivElement) {
+  const host = (await waitForElement(
+    findTrackInfoHost,
+    5000,
+  )) as HTMLElement | null;
+  if (!host) {
+    if (!hasWarnedAboutMissingHost) {
+      hasWarnedAboutMissingHost = true;
+      console.warn("[WTG] host: none of the selectors matched");
+      Spicetify.showNotification(
+        "What's That Genre? Plus: could not find the now-playing track info.",
+        true,
+      );
+    }
+    return;
+  }
+  if (disposed) return;
+
+  if (genreContainer.parentElement !== host) {
+    // Undo a previous host's forced positioning before moving on.
+    if (hostRestore && hostRestore.host !== host) {
+      hostRestore.host.style.position = hostRestore.position;
+      hostRestore = undefined;
+    }
+    if (getComputedStyle(host).position === "static") {
+      if (!hostRestore) hostRestore = { host, position: host.style.position };
+      host.style.position = "relative";
+    }
+    genreContainer.style.position = "absolute";
+    genreContainer.style.left = "0";
+    genreContainer.style.flex = "";
+    genreContainer.style.order = "";
+    genreContainer.style.margin = "0";
+    host.appendChild(genreContainer);
+  }
+  layoutGenreContainer(genreContainer);
+}
+
+/** Gap kept between the cover's right edge and the row's left start, px. */
+const COVER_GAP = 8;
+
+/** Content boundary the row anchors to, in viewport coordinates. */
+interface ContentAnchor {
+  /** Vertical gap under `.bottom`; lift floor at `.top`. `.left` is the row's left start. */
+  box: Box;
+  /** Elements whose resize must re-trigger the layout (host + byline). */
+  watch: Element[];
+}
+
+/**
+ * The row must not collide with the cover or the full title+artist byline:
+ *  - host contains title+artist and is not widget/bar-wide (legacy trackInfo,
+ *    byline wrapper) -> the host box itself is the boundary (unchanged legacy
+ *    placement);
+ *  - host is as wide as the widget/bar scope (cover included) -> the real
+ *    track/byline rect is the boundary, and when the cover rect is included
+ *    the row's left start never stays left of cover.right + COVER_GAP.
+ */
+function resolveContentAnchor(host: HTMLElement): ContentAnchor {
+  const scope =
+    host.closest<HTMLElement>(
+      '[data-testid="now-playing-widget"], [data-testid="now-playing-bar"]',
+    ) ?? host;
+  const pick = (sel: string): HTMLElement | null => {
+    const local = host.matches(sel)
+      ? host
+      : host.querySelector<HTMLElement>(sel);
+    if (local) return local;
+    return scope === host ? null : scope.querySelector<HTMLElement>(sel);
+  };
+  const title = pick('a[href*="/track/"]');
+  let artist = pick('a[href*="/artist/"]');
+  const cover = pick('[data-testid^="CoverSlot"]');
+  if (!artist && title) {
+    // A non-link byline can be a sibling of the title or of its wrapper.
+    // Only accept a unique text leaf below the title in that content branch;
+    // controls elsewhere in the widget and our own row are not boundaries.
+    const titleBox = title.getBoundingClientRect();
+    for (let branch: Element = title; branch.parentElement;) {
+      const parent = branch.parentElement;
+      const candidates: HTMLElement[] = [];
+      for (const sibling of Array.from(parent.children)) {
+        if (
+          sibling === branch ||
+          (cover && sibling.contains(cover)) ||
+          sibling.closest(".main-trackInfo-genres")
+        )
+          continue;
+        const leaves = [
+          ...(sibling.matches("span, button") ? [sibling] : []),
+          ...Array.from(sibling.querySelectorAll("span, button")),
+        ];
+        for (const leaf of leaves) {
+          if (
+            leaf.children.length ||
+            !leaf.textContent?.trim() ||
+            leaf.closest(".main-trackInfo-genres")
+          )
+            continue;
+          const rect = leaf.getBoundingClientRect();
+          if (
+            rect.width > 0 &&
+            rect.height > 0 &&
+            rect.top >= titleBox.bottom - 1 &&
+            rect.left < titleBox.right &&
+            rect.right > titleBox.left
+          )
+            candidates.push(leaf as HTMLElement);
+        }
+      }
+      if (candidates.length) {
+        if (candidates.length === 1) artist = candidates[0];
+        break; // Ambiguous text must retain the existing fallback.
+      }
+      if (parent === scope) break;
+      branch = parent;
+    }
+  }
+
+  const hostRect = host.getBoundingClientRect();
+  const wide =
+    scope === host || hostRect.width >= scope.getBoundingClientRect().width - 1;
+  const bylineInHost =
+    !!title && !!artist && host.contains(title) && host.contains(artist);
+
+  let box: Box;
+  const watch: Element[] = [host];
+  if (bylineInHost && !wide) {
+    box = hostRect;
+  } else if (title || artist) {
+    for (const el of [title, artist]) if (el) watch.push(el);
+    const parent = title && artist ? title.parentElement : null;
+    if (parent && parent !== host && artist && parent.contains(artist)) {
+      box = parent.getBoundingClientRect();
+      watch.push(parent);
+    } else {
+      const rects = [title, artist]
+        .filter((el): el is HTMLElement => !!el)
+        .map((el) => el.getBoundingClientRect());
+      box = {
+        left: Math.min(...rects.map((r) => r.left)),
+        right: Math.max(...rects.map((r) => r.right)),
+        top: Math.min(...rects.map((r) => r.top)),
+        bottom: Math.max(...rects.map((r) => r.bottom)),
+      };
+    }
+  } else {
+    box = hostRect;
+  }
+
+  if (cover && host.contains(cover)) {
+    // Cover rect included in the host: keep the row's left start clear of it.
+    box = {
+      ...box,
+      left: Math.max(box.left, cover.getBoundingClientRect().right + COVER_GAP),
+    };
+  }
+  return { box, watch };
+}
+
+/** Debounced relayout watcher for byline re-flows without a window.resize. */
+interface AnchorWatch {
+  observer: ResizeObserver;
+  mutations?: MutationObserver;
+  relayout: { (): void; cancel(): void };
+  targets: Set<Element>;
+  dead: boolean;
+}
+let anchorWatch: AnchorWatch | undefined;
+
+function localTextScope(host: HTMLElement): HTMLElement {
+  const widget = host.closest<HTMLElement>(
+    '[data-testid="now-playing-widget"]',
+  );
+  const bar = host.closest<HTMLElement>('[data-testid="now-playing-bar"]');
+  if (bar) return bar;
+  const shell = widget?.parentElement;
+  // Older clients can attach the widget and progress bar to an unnamed shell.
+  // Never fall back to a document-wide scan or observer.
+  if (
+    shell &&
+    shell !== document.body &&
+    shell !== document.documentElement &&
+    shell.querySelector(':scope > [data-testid="playback-progressbar"]')
+  )
+    return shell;
+  return widget ?? host;
+}
+
+function watchAnchor(
+  genreContainer: HTMLDivElement,
+  els: Element[],
+  scope: HTMLElement,
+): void {
+  if (typeof ResizeObserver === "undefined") return;
+  if (!anchorWatch) {
+    const watch: AnchorWatch = {
+      observer: undefined as unknown as ResizeObserver,
+      relayout: debounce(() => {
+        if (!disposed && genreContainer.parentElement)
+          layoutGenreContainer(genreContainer);
+      }),
+      targets: new Set<Element>(),
+      dead: false,
+    };
+    watch.observer = new ResizeObserver(() => {
+      // The row itself is never observed, so this cannot feed back into it.
+      if (!watch.dead) watch.relayout();
+    });
+    if (typeof MutationObserver !== "undefined") {
+      watch.mutations = new MutationObserver((records) => {
+        if (watch.dead) return;
+        // Ignore all our own row/marquee DOM writes to avoid feedback.
+        if (
+          records.some((record) => {
+            if (genreContainer.contains(record.target)) return false;
+            if (record.type !== "childList") return true;
+            return [
+              ...Array.from(record.addedNodes),
+              ...Array.from(record.removedNodes),
+            ].some(
+              (node) =>
+                node !== genreContainer && !genreContainer.contains(node),
+            );
+          })
+        )
+          watch.relayout();
+      });
+      watch.mutations.observe(scope, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+        attributes: true,
+        attributeFilter: ["class", "style", "hidden", "aria-hidden"],
+      });
+    }
+    anchorWatch = watch;
+  }
+  const watch = anchorWatch;
+  for (const el of els) {
+    if (el && !watch.targets.has(el)) {
+      watch.targets.add(el);
+      watch.observer.observe(el);
+    }
+  }
+}
+
+/** Tears down the reflow watcher (disconnect + pending debounce cancel). */
+function disposeGenreLayoutWatch(): void {
+  const watch = anchorWatch;
+  anchorWatch = undefined;
+  if (!watch) return;
+  watch.dead = true;
+  watch.observer.disconnect();
+  watch.mutations?.disconnect();
+  watch.relayout.cancel();
+}
+
+/**
+ * Size and place the row from live measurements:
+ *  - width: the space between the row's left start (content boundary, clear of
+ *    the cover) and the now-playing widget's right edge, clamped to
+ *    [MIN_GENRE_WIDTH, MAX_GENRE_WIDTH];
+ *  - top: directly under the content boundary (host bottom, or the byline's
+ *    real rect for a widget/bar-wide host), but only if the row fits above the
+ *    seek bar. If it would overlap the progress bar (or be clipped by an
+ *    overflow:hidden ancestor) it is hidden and the genres go to the host's
+ *    tooltip instead.
+ */
+/** Reserve rendered local text, including Spotify's optional quality line.
+ * No client-specific quality class or translated label is required. Only text
+ * intersecting the proposed row matters; unrelated controls stay out of scope.
+ */
+function hasEmptyTextClip(element: HTMLElement, style: CSSStyleDeclaration) {
+  // Range and element rects still have area when an inset clips all paint.
+  // Handle simple insets (including zero) and legacy rects; do not guess at
+  // arbitrary clip shapes, calc(), or non-default reference boxes.
+  const inset = /^inset\(([^()]*)\)$/.exec(style.clipPath);
+  if (inset) {
+    const sides = inset[1].split(" round ")[0].trim().split(/\s+/);
+    if (
+      sides.length <= 4 &&
+      sides.every((side) => /^-?(?:\d*\.)?\d+(?:px|%)?$/.test(side))
+    ) {
+      const [top, right = top, bottom = top, left = right] = sides;
+      const rect = element.getBoundingClientRect();
+      const px = (side: string, size: number) =>
+        parseFloat(side) * (side.endsWith("%") ? size / 100 : 1);
+      // CSS normalizes over-constrained inset pairs down to zero extent.
+      return (
+        (rect.height > 0 &&
+          px(top, rect.height) + px(bottom, rect.height) >= rect.height) ||
+        (rect.width > 0 &&
+          px(left, rect.width) + px(right, rect.width) >= rect.width)
+      );
+    }
+  }
+  const legacy = /^rect\(([^()]*)\)$/.exec(style.clip);
+  if (legacy && (style.position === "absolute" || style.position === "fixed")) {
+    const [top, right, bottom, left] = legacy[1].split(/,\s*/);
+    return (
+      parseFloat(right) <= parseFloat(left) ||
+      parseFloat(bottom) <= parseFloat(top)
+    );
+  }
+  return false;
+}
+
+function avoidLocalText(
+  scope: HTMLElement,
+  row: HTMLElement,
+  box: Box,
+  height: number,
+): Box {
+  const obstacles: DOMRect[] = [];
+  for (const parent of Array.from(scope.querySelectorAll<HTMLElement>("*"))) {
+    if (
+      parent.children.length ||
+      row.contains(parent) ||
+      !parent.textContent?.trim()
+    )
+      continue;
+    if (parent.closest("script, style")) continue;
+    const style = getComputedStyle(parent);
+    if (style.visibility === "hidden" || style.visibility === "collapse")
+      continue;
+    const rect = parent.getBoundingClientRect();
+    // Ignore clock controls, not translated quality labels. All other visible
+    // local text uses horizontal intersection, not an x-start tolerance.
+    if (/^\d{1,2}:\d{2}$/.test(parent.textContent.trim())) continue;
+    if (
+      rect.width < 4 ||
+      rect.height < 4 ||
+      rect.height > Math.max(height * 2, box.bottom - box.top) ||
+      rect.right <= box.left ||
+      rect.left >= box.right
+    )
+      continue;
+    // Accessibility and pointer targeting do not determine whether text paints.
+    let unpainted = false;
+    for (let el: HTMLElement | null = parent; el; el = el.parentElement) {
+      const css = el === parent ? style : getComputedStyle(el);
+      if (
+        css.display === "none" ||
+        Number(css.opacity) === 0 ||
+        hasEmptyTextClip(el, css)
+      ) {
+        unpainted = true;
+        break;
+      }
+    }
+    // Reserve the complete rendered label line, not just its glyph bounds.
+    if (!unpainted) obstacles.push(rect);
+  }
+  let bottom = box.bottom;
+  for (let pass = 0; pass <= obstacles.length; pass++) {
+    const top = anchorTop({ ...box, bottom }, 0);
+    const hits = obstacles.filter(
+      (r) =>
+        r.width > 0 &&
+        r.height > 0 &&
+        r.left < box.right &&
+        r.right > box.left &&
+        r.top < top + height &&
+        r.bottom > top,
+    );
+    const next = Math.max(bottom, ...hits.map((r) => r.bottom));
+    if (next === bottom) break;
+    bottom = next;
+  }
+  return bottom === box.bottom ? box : { ...box, top: bottom, bottom };
+}
+
+/** Clock labels inside the now-playing bar ("0:00", "-3:36"); the row must not cover them. */
+function clockLabels(host: HTMLElement): DOMRect[] {
+  const scope =
+    host.closest<HTMLElement>('[data-testid="now-playing-bar"]') ??
+    document.body;
+  const out: DOMRect[] = [];
+  for (const el of Array.from(scope.querySelectorAll("span, div"))) {
+    if (el.children.length) continue;
+    const text = (el.textContent ?? "").trim();
+    if (!/^-?\d{1,2}:\d{2}$/.test(text)) continue;
+    if (el.closest(".main-trackInfo-genres") !== null) continue;
+    const rect = el.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) out.push(rect);
+    if (out.length >= 4) break;
+  }
+  return out;
+}
+
+const clockTimers = new WeakMap<HTMLDivElement, number>();
+
+/**
+ * The elapsed-time label widens as playback advances ("0:02" -> "12:59"), so a
+ * row that fit at zero can start covering the clock minutes later. Re-measure
+ * the ceiling once a second and re-lay out only when it really moved.
+ */
+function scheduleClockRefit(genreContainer: HTMLDivElement, host: HTMLElement) {
+  if (typeof window === "undefined" || typeof window.setInterval !== "function")
+    return;
+  if (clockTimers.has(genreContainer)) return;
+  const id = window.setInterval(() => {
+    if (!genreContainer.isConnected) {
+      window.clearInterval(id);
+      clockTimers.delete(genreContainer);
+      return;
+    }
+    const { box } = resolveContentAnchor(host);
+    const barEl = document.querySelector(
+      '[data-testid="playback-progressbar"]',
+    );
+    const barRect = barEl ? barEl.getBoundingClientRect() : null;
+    const positionEl = document.querySelector(
+      '[data-testid="playback-position"]',
+    );
+    const positionRect = positionEl ? positionEl.getBoundingClientRect() : null;
+    const ceiling = rowCeiling(box, positionRect, barRect, clockLabels(host));
+    if (ceiling === null) return;
+    const current = Number.parseFloat(genreContainer.style.width || "0");
+    if (Math.abs(Math.floor(ceiling) - current) > 2) {
+      layoutGenreContainer(genreContainer);
+    }
+  }, 1000);
+  clockTimers.set(genreContainer, id);
+}
+
+function layoutGenreContainer(genreContainer: HTMLDivElement) {
+  const host = genreContainer.parentElement as HTMLElement | null;
+  if (!host) return;
+
+  const { box, watch } = resolveContentAnchor(host);
+  // Re-measure on byline/host reflow (title/artist re-wrap) without a
+  // window.resize; the watcher dedupes targets and never observes the row.
+  const scope = localTextScope(host);
+  watchAnchor(genreContainer, watch, scope);
+  const widget = host.closest(
+    '[data-testid="now-playing-widget"], [data-testid="now-playing-bar"]',
+  );
+  const limitRight = widget ? widget.getBoundingClientRect().right : box.right;
+  const barEl = document.querySelector('[data-testid="playback-progressbar"]');
+  const barRect = barEl ? barEl.getBoundingClientRect() : null;
+  const positionEl = document.querySelector(
+    '[data-testid="playback-position"]',
+  );
+  const positionRect = positionEl ? positionEl.getBoundingClientRect() : null;
+  const ceiling = rowCeiling(box, positionRect, barRect, clockLabels(host));
+  const available = Math.floor(
+    ceiling !== null
+      ? ceiling
+      : Math.max(box.right - box.left, limitRight - box.left),
+  );
+  const badgeEl = genreContainer.querySelector(
+    ".genre-source-badge",
+  ) as HTMLElement | null;
+  const badgeW = badgeEl
+    ? Math.ceil(badgeEl.getBoundingClientRect().width) + 4
+    : 0;
+  const { width } = rowWidth(
+    available,
+    badgeW,
+    MIN_GENRE_WIDTH,
+    MAX_GENRE_WIDTH,
+  );
+  genreContainer.style.width = `${width}px`;
+  genreContainer.style.maxWidth = `${width}px`;
+  const anchorParent =
+    (genreContainer.offsetParent as HTMLElement | null) || host;
+  const parentRect = anchorParent.getBoundingClientRect();
+  const parentTop = parentRect.top + (anchorParent.clientTop || 0);
+  const parentLeft = parentRect.left + (anchorParent.clientLeft || 0);
+  const defaultTop = anchorTop(box, parentTop);
+  genreContainer.style.top = `${defaultTop}px`;
+
+  const rowHeight = genreContainer.offsetHeight;
+  const barTop = barRect ? barRect.top : Number.POSITIVE_INFINITY;
+  let clipBottom = Number.POSITIVE_INFINITY;
+  for (
+    let el = host.parentElement;
+    el && el !== document.body;
+    el = el.parentElement
+  ) {
+    if (getComputedStyle(el).overflow !== "visible") {
+      clipBottom = el.getBoundingClientRect().bottom;
+      break;
+    }
+  }
+  // placeRowGeo anchors below `bottom`, lifts no higher than `top`, and runs
+  // the progress-bar x-test against the box given here: hand it the row's REAL
+  // x-range so a full-width host never fakes a bar collision.
+  const rowBox: Box = {
+    top: box.top,
+    bottom: box.bottom,
+    left: box.left,
+    right: box.left + width,
+  };
+  const geo = placeRowGeo({
+    host: avoidLocalText(scope, genreContainer, rowBox, rowHeight),
+    bar: barRect,
+    rowHeight,
+    clipBottom,
+  });
+  const placed = {
+    left: box.left - parentLeft,
+    top: geo.top - parentTop,
+    hidden: geo.hidden,
+    action: geo.action,
+    overlaps: geo.overlaps,
+  };
+  console.info("[WTG] layout", {
+    height: rowHeight,
+    left: placed.left,
+    top: placed.top,
+    barTop,
+    overlaps: placed.overlaps,
+    action: placed.action,
+  });
+  genreContainer.style.left = `${placed.left}px`;
+  genreContainer.style.top = `${placed.top}px`;
+  if (placed.hidden) {
+    // LAST RESORT: row cannot fit even after shifting up; fall back to tooltip.
+    genreContainer.style.visibility = "hidden";
+    genreContainer.setAttribute("data-wtg-hidden", "1");
+    host.title = genreContainer.textContent || "";
+  } else {
+    genreContainer.style.visibility = "";
+    genreContainer.removeAttribute("data-wtg-hidden");
+    if (host.title && host.title === (genreContainer.textContent || "")) {
+      host.removeAttribute("title");
+    }
+  }
+  updateOverflow(genreContainer);
+  scheduleClockRefit(genreContainer, host);
+}
+
+/** Marquee: clientWidth is the measured visible width (set above), so scrollWidth-clientWidth is the real overflow. */
+function updateOverflow(genreContainer: HTMLDivElement) {
+  const existing = genreContainer.querySelector(".genre-more-chip");
+  const tags = Array.from(
+    genreContainer.querySelectorAll<HTMLElement>(".genre-tag"),
+  );
+  tags.forEach((tag) => {
+    tag.style.display = "";
+  });
+  const badge = genreContainer.querySelector<HTMLElement>(
+    ".genre-source-badge",
+  );
+  const width = genreContainer.clientWidth;
+  if (width > 0 && tags.length > 1) {
+    const badgeWidth = badge
+      ? Math.ceil(badge.getBoundingClientRect().width) + 4
+      : 0;
+    const widths = tags.map((tag) =>
+      Math.ceil(Math.max(tag.scrollWidth, tag.getBoundingClientRect().width)),
+    );
+    const fit = fitTags(width, badgeWidth, widths);
+    const visible = new Set(fit.show);
+    tags.forEach((tag, index) => {
+      tag.style.display = visible.has(index) ? "" : "none";
+    });
+    existing?.remove();
+    if (fit.hidden > 0) {
+      const hidden = tags.filter((_, index) => !visible.has(index));
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "genre-more-chip";
+      chip.textContent = `+${fit.hidden}`;
+      chip.title = `${fit.hidden} hidden genres: ${hidden.map((tag) => tag.textContent ?? "").join(", ")}`;
+      chip.setAttribute(
+        "aria-label",
+        `${chip.textContent} hidden genre${fit.hidden === 1 ? "" : "s"}`,
+      );
+      chip.setAttribute("aria-haspopup", "listbox");
+      chip.setAttribute("aria-expanded", "false");
+      chip.addEventListener("click", () => toggleHiddenGenres(chip, hidden));
+      chip.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          toggleHiddenGenres(chip, hidden);
+        }
+      });
+      genreContainer.insertBefore(chip, badge);
+    }
+  } else existing?.remove();
+  try {
+    const overflowPx = genreContainer.scrollWidth - genreContainer.clientWidth;
+    const overflow = overflowPx > 2;
+    genreContainer.classList.toggle("genres-overflow", overflow);
+    if (overflow)
+      genreContainer.style.setProperty(
+        "--genres-scroll",
+        `${overflowPx + 12}px`,
+      );
+    else genreContainer.style.removeProperty("--genres-scroll");
+  } catch (error) {
+    console.warn("[HermesGenre] overflow check failed", error);
+  }
+}
+
+function toggleHiddenGenres(chip: HTMLButtonElement, hidden: HTMLElement[]) {
+  const previous = document.querySelector(".genre-more-popover");
+  if (previous) {
+    previous.remove();
+    chip.setAttribute("aria-expanded", "false");
+    return;
+  }
+  const list = document.createElement("div");
+  list.className = "genre-more-popover";
+  list.setAttribute("role", "listbox");
+  hidden.forEach((tag) => {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.setAttribute("role", "option");
+    item.textContent = tag.textContent ?? "";
+    item.addEventListener("click", () => {
+      list.remove();
+      chip.setAttribute("aria-expanded", "false");
+      void clickGenreTag(tag.getAttribute("genre") ?? item.textContent ?? "");
+    });
+    list.appendChild(item);
+  });
+  document.body.appendChild(list);
+  const { top, left } = popoverPosition(
+    chip.getBoundingClientRect(),
+    list.getBoundingClientRect(),
+    { width: window.innerWidth, height: window.innerHeight },
+  );
+  list.style.top = `${top}px`;
+  list.style.left = `${left}px`;
+  chip.setAttribute("aria-expanded", "true");
+  hidden[0] && list.querySelector<HTMLElement>("button")?.focus();
+  const close = (event: Event) => {
+    if (!list.contains(event.target as Node) && event.target !== chip) {
+      list.remove();
+      chip.setAttribute("aria-expanded", "false");
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", key);
+    }
+  };
+  const key = (event: KeyboardEvent) => {
+    if (event.key === "Escape") {
+      list.remove();
+      chip.setAttribute("aria-expanded", "false");
+      chip.focus();
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", key);
+    }
+  };
+  const closeOnViewportChange = (event: Event) => {
+    close(event);
+    if (!list.isConnected) {
+      window.removeEventListener("resize", closeOnViewportChange);
+      window.removeEventListener("scroll", closeOnViewportChange, true);
+    }
+  };
+  window.addEventListener("resize", closeOnViewportChange);
+  window.addEventListener("scroll", closeOnViewportChange, true);
+  document.addEventListener("pointerdown", closeOnViewportChange);
+  document.addEventListener("keydown", key);
+}
+
+async function renderGenres(
+  genreContainer: HTMLDivElement,
+  genres: string[],
+  source: GenreResult["source"],
+  confidence = 1,
+) {
+  genreContainer.className = "main-trackInfo-genres";
+  genreContainer.innerHTML = "";
+
+  const sb = sourceBadge({ source, confidence });
+  const lang = currentLang(safeStorage());
+  for (const genre of genres) {
+    const genreTag = document.createElement("a");
+    genreTag.className =
+      "TextElement-marginal-textSubdued-text encore-text-marginal genre-tag";
+    genreTag.textContent = camelize(genre);
+    genreTag.setAttribute("genre", genre);
+    const note = seedNoteFor(lang, genre);
+    genreTag.title = note ? `${note}\n${sb.title}` : sb.title;
+    genreTag.addEventListener("click", () => clickGenreTag(genre));
+    genreContainer.appendChild(genreTag);
+  }
+
+  const badge = document.createElement("span");
+  badge.className = "genre-source-badge";
+  badge.textContent = sb.text.toUpperCase();
+  badge.title = sb.title;
+  genreContainer.appendChild(badge);
+
+  await mountGenreContainer(genreContainer);
+  requestAnimationFrame(() => {
+    if (!disposed) layoutGenreContainer(genreContainer);
+  });
+}
+
+const genreTranslations = {
+  englishSource: "English source",
+  source: "Source",
+  topArtists: "Top Artists",
+  related: "Related genres",
+} as const;
+
+const spotifyId = (id: unknown): id is string =>
+  typeof id === "string" && /^[a-zA-Z0-9]{22}$/.test(id);
+
+export async function clickGenreTag(genre: string) {
+  disposeGenreTasting?.();
+  const requestId = ++genreRequestId;
+  const title = camelize(genre);
+  const lang = currentLang(safeStorage());
+  const oneLiner = seedNoteFor(lang, genre);
+  const fallback: PopupInfo = {
+    query: genre,
+    lang,
+    description: null,
+    fallbackNote: false,
+    attribution: [],
+  };
+  const card = document.createElement("div");
+  card.className = "wtg-info-card";
+  const main = document.createElement("div");
+  main.className = "wtg-info-main";
+  const header = document.createElement("header");
+  const intro = document.createElement("div");
+  if (oneLiner) renderIntro(intro, fallback, oneLiner);
+  header.appendChild(intro);
+  const artists = discoverySection(tr(genreTranslations.topArtists, lang));
+  const playlists = discoverySection(tr("Community playlists", lang));
+  artists.group.setAttribute("aria-busy", "true");
+  playlists.group.setAttribute("aria-busy", "true");
+  const discovery = discoverySection(tr("Explore", lang));
+  const links = document.createElement("div");
+  links.className = "wtg-info-links";
+  const targets = discoveryTargets(genre, lang);
+  targets.forEach((target) => links.appendChild(discoveryLink(target, lang)));
+  discovery.group.appendChild(links);
+  const curator = document.createElement("div");
+  main.append(header, artists.group, curator, playlists.group);
+  if (targets.length) main.appendChild(discovery.group);
+  card.append(main);
+  // The host interpolates the title into HTML and an attribute.
+  Spicetify.PopupModal.display({
+    title: title.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`),
+    content: card,
+  });
+  const current = () =>
+    requestId === genreRequestId && card.isConnected !== false;
+  const player = Spicetify.Player;
+  const tasting =
+    typeof player?.playUri === "function" && typeof player?.pause === "function"
+      ? createTasting(player, current)
+      : undefined;
+  if (tasting && typeof MutationObserver !== "undefined") {
+    const changed = () => tasting.check();
+    const observer = new MutationObserver(() => {
+      if (!current()) dispose();
+    });
+    const dispose = () => {
+      observer.disconnect();
+      player.removeEventListener?.("songchange", changed);
+      player.removeEventListener?.("onplaypause", changed);
+      tasting.stop();
+      if (disposeGenreTasting === dispose) disposeGenreTasting = undefined;
+    };
+    disposeGenreTasting = dispose;
+    observer.observe(document.body, { childList: true, subtree: true });
+    player.addEventListener?.("songchange", changed);
+    player.addEventListener?.("onplaypause", changed);
+  }
+  const api = Spicetify.GraphQL;
+  const description = fetchGenreInfo(genre, lang).catch(() => undefined);
+  const updateIntro = description.then((found) => {
+    if (!current()) return;
+    const info = found ?? fallback;
+    renderIntro(intro, info, oneLiner);
+    if (found?.related.length && targets.length) {
+      const related = document.createElement("div");
+      related.className = "wtg-info-related";
+      related.setAttribute("aria-label", tr(genreTranslations.related, lang));
+      for (const item of found.related) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.textContent = item.name;
+        chip.addEventListener("click", () => void clickGenreTag(item.name));
+        related.appendChild(chip);
+      }
+      discovery.group.appendChild(related);
+    }
+  });
+  const updateArtists = withinDiscoveryBudget(async (signal) => {
+    const info = await description;
+    if (signal.aborted || !current()) return;
+    return findArtists(
+      api,
+      genre,
+      info?.artists ?? [],
+      discoveryLocale(),
+      signal,
+    );
+  }).then((rows) => {
+    if (!current()) return;
+    artists.group.removeAttribute("aria-busy");
+    if (rows?.length)
+      artists.group.appendChild(
+        renderArtists(card, rows, lang, current, tasting),
+      );
+    else artists.group.remove();
+  });
+  const curated = targets.length
+    ? curatorPlaylist(api, genre)
+    : Promise.resolve(undefined);
+  const updateCurator = curated.then((row) => {
+    if (row && current())
+      curator.appendChild(renderPlaylists([row], lang, current, true));
+    else curator.remove();
+  });
+  const updateOfficial = (
+    targets.length
+      ? officialPlaylist(genre, safeStorage())
+      : Promise.resolve(undefined)
+  ).then((id) => {
+    if (!current() || !targets.length) return;
+    links.prepend(
+      discoveryLink(
+        id
+          ? { key: "official", href: `/playlist/${id}` }
+          : {
+              key: "playlistSearch",
+              href: `/search/${encodeDiscoveryTerm(genre.trim())}/playlists`,
+            },
+        lang,
+      ),
+    );
+  });
+  const updatePlaylists = withinDiscoveryBudget((signal) =>
+    findPlaylists(
+      (term) => searchGenre(api, "playlists", term, signal),
+      genre,
+      description.then((info) => info?.related ?? []),
+      signal,
+    ),
+  ).then(async (result) => {
+    const curatedRow = await curated;
+    if (!current()) return;
+    playlists.group.removeAttribute("aria-busy");
+    const rows = result?.rows.filter((row) => row.id !== curatedRow?.id) ?? [];
+    if (!rows.length) return playlists.group.remove();
+    if (result?.near)
+      playlists.heading.textContent = tr(
+        "No results for {genre} — {near} playlists",
+        lang,
+      )
+        .replace("{genre}", () => title)
+        .replace("{near}", () => result.near!);
+    playlists.group.appendChild(
+      renderPlaylists(rows, lang, current, false, tasting),
+    );
+  });
+  const updateGenre = resolveGenreUri(api, genre, safeStorage()).then((uri) => {
+    const path = pathForGenreUri(uri);
+    if (!current() || !path || !targets.length) return;
+    const target = discoveryTargets(genre, lang, path).find(
+      (item) => item.key === "genre",
+    );
+    if (target) links.prepend(discoveryLink(target, lang));
+  });
+  await Promise.all([
+    updateIntro,
+    updateArtists,
+    updatePlaylists,
+    updateGenre,
+    updateOfficial,
+    updateCurator,
+  ]);
+}
+
+type PopupInfo = Pick<
+  GenreInfo,
+  "query" | "lang" | "description" | "fallbackNote" | "attribution"
+> &
+  Partial<Pick<GenreInfo, "descUrl" | "descSource" | "descLang">>;
+
+function discoverySection(label: string) {
+  const group = document.createElement("section");
+  const heading = document.createElement("h3");
+  heading.textContent = label;
+  group.appendChild(heading);
+  return { group, heading };
+}
+
+function infoLink(name: string, href: string, path?: string) {
+  const a = document.createElement("a");
+  a.textContent = name;
+  a.href = href;
+  if (path) {
+    a.addEventListener("click", (event) => {
+      if (
+        event?.defaultPrevented ||
+        event?.metaKey ||
+        event?.ctrlKey ||
+        event?.altKey ||
+        event?.shiftKey
+      )
+        return;
+      const history = Spicetify.Platform?.History;
+      if (typeof history?.push === "function") {
+        try {
+          history.push(path);
+          event?.preventDefault();
+        } catch {
+          /* Keep the native link as a fallback. */
+        }
+      }
+      Spicetify.PopupModal.hide();
+    });
+  } else {
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+  }
+  return a;
+}
+
+const discoveryActions: Record<string, [string, string]> = {
+  official: ["Genre’s official playlist", "♫"],
+  playlistSearch: ["Search genre playlists", "♫"],
+  genre: ["Genre page", "▦"],
+  wiki: ["Wikipedia", "W"],
+  discogs: ["Discogs", "◉"],
+  search: ["Search on Spotify", "⌕"],
+};
+
+function discoveryLink(target: { key: string; href: string }, lang: Lang) {
+  const [label, glyph] = discoveryActions[target.key];
+  const path = target.href.startsWith("/") ? target.href : undefined;
+  const a = infoLink(
+    tr(label, lang),
+    path ? `https://open.spotify.com${path}` : target.href,
+    path,
+  );
+  const icon = document.createElement("span");
+  icon.setAttribute("aria-hidden", "true");
+  icon.textContent = glyph;
+  a.prepend(icon);
+  return a;
+}
+
+function renderIntro(
+  container: HTMLElement,
+  info: PopupInfo,
+  oneLiner?: string,
+) {
+  container.replaceChildren();
+  const label = (key: keyof typeof genreTranslations) =>
+    tr(genreTranslations[key], info.lang);
+  if (oneLiner?.trim()) {
+    const line = document.createElement("p");
+    line.className = "wtg-info-oneliner";
+    line.textContent = oneLiner.trim();
+    line.lang = info.lang === "tr" ? "tr" : "en";
+    container.appendChild(line);
+  }
+  if (!info.description && !info.attribution.length && !info.fallbackNote)
+    return;
+  const desc = document.createElement("p");
+  desc.className = "wtg-info-description";
+  const bilingual =
+    info.lang === "tr" && info.descLang === "tr" && info.fallbackNote;
+  const split = bilingual ? (info.description?.indexOf("\n") ?? -1) : -1;
+  if (split >= 0 && info.description) {
+    const lead = document.createElement("p");
+    lead.className = "wtg-info-lead";
+    lead.lang = "tr";
+    lead.textContent = info.description.slice(0, split);
+    container.appendChild(lead);
+  }
+  desc.lang = split >= 0 ? "en" : (info.descLang ?? info.lang);
+  if (info.description) {
+    desc.textContent = info.description.slice(split + 1);
+    desc.tabIndex = 0;
+    desc.title = desc.textContent;
+    container.appendChild(desc);
+  }
+  if (info.attribution.length || info.fallbackNote) {
+    const attribution = document.createElement("small");
+    attribution.className = "wtg-info-attribution";
+    attribution.append(`${label("source")}: `);
+    const credits = [
+      ...info.attribution.map((name) => [
+        info.lang === "tr" && name.startsWith("Wikipedia")
+          ? name.replace("Wikipedia", "Vikipedi")
+          : name,
+        name.startsWith("Wikipedia")
+          ? safeHttps(info.descUrl)
+          : name.startsWith("Wikidata")
+            ? info.descSource === "wikidata"
+              ? safeHttps(info.descUrl)
+              : "https://www.wikidata.org/"
+            : name.startsWith("Musicalyst")
+              ? info.descSource === "musicalyst"
+                ? safeHttps(info.descUrl)
+                : "https://lucasoe.github.io/spicetify-genres/"
+              : "https://musicbrainz.org/",
+      ]),
+    ];
+    credits.forEach(([name, href], index) => {
+      if (!name) return;
+      if (index) attribution.append(" · ");
+      if (href) attribution.appendChild(infoLink(name, href));
+      else attribution.append(name);
+    });
+    if (info.fallbackNote) attribution.append(` · ${label("englishSource")}`);
+    container.appendChild(attribution);
+  }
+}
+
+function rowImage(
+  image: string | undefined,
+  fallback: string,
+  className: string,
+) {
+  const circle = document.createElement("div");
+  circle.className = className;
+  circle.setAttribute("aria-hidden", "true");
+  circle.textContent = fallback;
+  if (image) {
+    const img = document.createElement("img");
+    img.alt = "";
+    img.draggable = false;
+    img.addEventListener("error", () => img.remove(), { once: true });
+    img.src = image;
+    circle.appendChild(img);
+  }
+  return circle;
+}
+
+function relatedIcon(kind: "chevron" | "profile") {
+  const icon = document.createElement("span");
+  icon.className = `wtg-info-related-icon wtg-info-related-icon-${kind}`;
+  icon.setAttribute("aria-hidden", "true");
+  return icon;
+}
+
+function relatedName(name: string) {
+  const label = document.createElement("span");
+  label.className = "wtg-info-related-name";
+  label.textContent = name;
+  return label;
+}
+
+function relatedAvatar(
+  name: string,
+  lang: Lang,
+  getPhoto: (
+    signal: AbortSignal,
+  ) => string | undefined | Promise<string | undefined>,
+  current: () => boolean,
+) {
+  const circle = document.createElement("span");
+  circle.className = "wtg-info-related-avatar";
+  circle.setAttribute("aria-hidden", "true");
+  const letters = document.createElement("span");
+  letters.textContent =
+    (name.normalize("NFC").match(/\p{L}\p{M}*/gu) ?? Array.from(name))
+      .slice(0, 2)
+      .join("")
+      .toLocaleUpperCase(lang) || "?";
+  let hash = 0;
+  for (const char of name.normalize("NFC").toLowerCase())
+    hash = (Math.imul(hash, 31) + char.codePointAt(0)!) >>> 0;
+  circle.dataset.color = String(hash % 6);
+  circle.appendChild(letters);
+  // Keep initials painted until the CDN image loads, within the same budget
+  // as the lookup. Late or failed responses cannot replace the fallback.
+  void withinDiscoveryBudget(async (signal) => {
+    const url = await getPhoto(signal);
+    if (!url || signal.aborted || !current()) return;
+    await new Promise<void>((resolve) => {
+      const img = document.createElement("img");
+      img.alt = "";
+      img.hidden = true;
+      img.draggable = false;
+      const discard = () => {
+        img.remove();
+        finish();
+      };
+      const finish = () => {
+        signal.removeEventListener("abort", discard);
+        resolve();
+      };
+      signal.addEventListener("abort", discard, { once: true });
+      img.addEventListener("error", discard, { once: true });
+      img.addEventListener(
+        "load",
+        () => {
+          if (signal.aborted || !current()) return discard();
+          img.hidden = false;
+          finish();
+        },
+        { once: true },
+      );
+      circle.appendChild(img);
+      img.src = url;
+    });
+  });
+  return circle;
+}
+
+function renderRelatedArtists(
+  panel: HTMLElement,
+  rows: PanelArtist[],
+  lang: Lang,
+  current: () => boolean,
+  select: (artist: PanelArtist) => void,
+) {
+  const body = document.createElement("div");
+  body.className = "wtg-info-related-body";
+  const heading = document.createElement("h5");
+  heading.textContent = tr("Similar artists", lang);
+  const related = document.createElement("div");
+  related.className = "wtg-info-artist-related-list";
+  function createRow(row: PanelArtist) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "wtg-info-related-artist";
+    button.title = row.name;
+    button.setAttribute("aria-label", row.name);
+    button.setAttribute("aria-controls", panel.id);
+    button.dataset.artistUri = `spotify:artist:${row.spotifyId}`;
+    button.append(
+      relatedAvatar(row.name, lang, () => row.image, current),
+      relatedName(row.name),
+      relatedIcon("chevron"),
+    );
+    button.addEventListener("click", () => select(row));
+    return button;
+  }
+  const initialLimit = 6;
+  related.append(...rows.slice(0, initialLimit).map(createRow));
+  body.append(heading, related);
+  if (rows.length > initialLimit) {
+    const more = document.createElement("button");
+    const collapsedLabel = tr("+{count} more", lang).replace(
+      "{count}",
+      String(rows.length - initialLimit),
+    );
+    related.id = `${panel.id}-list`;
+    more.type = "button";
+    more.className = "wtg-info-related-more";
+    more.textContent = collapsedLabel;
+    more.setAttribute("aria-controls", related.id);
+    more.setAttribute("aria-expanded", "false");
+    let expanded = false;
+    let extra: HTMLButtonElement[] | undefined;
+    more.addEventListener("click", () => {
+      expanded = !expanded;
+      more.setAttribute("aria-expanded", String(expanded));
+      more.textContent = expanded ? tr("Show less", lang) : collapsedLabel;
+      if (expanded) {
+        extra ??= rows.slice(initialLimit).map(createRow);
+        related.append(...extra);
+        const first = extra[0];
+        first.focus({ preventScroll: true });
+        first.scrollIntoView({ block: "nearest" });
+      } else {
+        extra?.forEach((link) => link.remove());
+        more.focus({ preventScroll: true });
+        more.scrollIntoView({ block: "nearest" });
+      }
+    });
+    body.append(more);
+  }
+  return body;
+}
+
+function artistRadio(
+  artist: PanelArtist,
+  lang: Lang,
+  current: () => boolean,
+  className: string,
+) {
+  const builder = Spicetify.Platform?.RequestBuilder;
+  const history = Spicetify.Platform?.History;
+  if (!builder?.build || !history?.push) return;
+  const radio = document.createElement("button");
+  radio.type = "button";
+  radio.className = className;
+  radio.textContent = tr("Radio", lang);
+  radio.setAttribute("aria-label", `${tr("Radio", lang)} · ${artist.name}`);
+  const status = document.createElement("p");
+  status.className = "wtg-info-radio-status";
+  status.setAttribute("role", "status");
+  radio.addEventListener("click", async () => {
+    if (radio.disabled) return;
+    radio.disabled = true;
+    status.textContent = tr("Opening artist radio…", lang);
+    const playlist = await radioPlaylist(builder, artist.spotifyId);
+    if (!current()) return;
+    radio.disabled = false;
+    if (playlist) {
+      try {
+        history.push!(`/playlist/${playlist}`);
+        status.textContent = "";
+        Spicetify.PopupModal.hide();
+        return;
+      } catch {
+        /* A host navigation failure is recoverable. */
+      }
+    }
+    status.textContent = tr("Could not open artist radio", lang);
+  });
+  return [radio, status] as const;
+}
+
+function mountArtistPanel(
+  panel: HTMLElement,
+  backdrop: HTMLElement,
+  lang: Lang,
+  current: () => boolean,
+  tasting?: ReturnType<typeof createTasting>,
+) {
+  const player = Spicetify.Player;
+  let opener: HTMLButtonElement | undefined;
+  const gridButtons = new Map<string, HTMLButtonElement>();
+  let selected: string | undefined;
+  let request: AbortController | undefined;
+  let owned:
+    | {
+        artist: string;
+        track: string;
+        playbackId?: string | null;
+        sessionId?: string;
+      }
+    | undefined;
+  let pendingPlayback = false;
+  let detach: (() => void) | undefined;
+  const header = document.createElement("header");
+  header.className = "wtg-artist-header";
+  const heading = document.createElement("h4");
+  heading.className = "wtg-artist-heading";
+  heading.tabIndex = -1;
+  const content = document.createElement("div");
+  content.className = "wtg-artist-content";
+  const scroll = document.createElement("div");
+  scroll.className = "wtg-artist-scroll";
+  scroll.append(content);
+  const syncHeader = () => {
+    header.className =
+      scroll.scrollTop > 0
+        ? "wtg-artist-header wtg-artist-header-scrolled"
+        : "wtg-artist-header";
+  };
+  scroll.addEventListener("scroll", syncHeader, { passive: true });
+  const actions = document.createElement("div");
+  actions.className = "wtg-artist-actions";
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "wtg-artist-close";
+  close.textContent = "×";
+  close.setAttribute("aria-label", tr("Close artist panel", lang));
+  panel.setAttribute("role", "complementary");
+  header.append(heading);
+  panel.append(header, scroll, actions, close);
+
+  function dismiss(restore: boolean) {
+    request?.abort();
+    request = undefined;
+    detach?.();
+    detach = undefined;
+    if (selected) gridButtons.get(selected)?.removeAttribute("aria-current");
+    selected = undefined;
+    panel.hidden = true;
+    backdrop.hidden = true;
+    document.removeEventListener?.("keydown", onPanelKey, true);
+    content.replaceChildren();
+    actions.replaceChildren();
+    opener?.setAttribute("aria-expanded", "false");
+    if (restore) opener?.focus();
+    opener = undefined;
+  }
+  close.addEventListener("click", () => dismiss(true));
+  backdrop.addEventListener("click", () => dismiss(true));
+  function onPanelKey(event: KeyboardEvent) {
+    if (panel.hidden) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      dismiss(true);
+    } else if (event.key === "Tab") {
+      const controls = Array.from(
+        panel.querySelectorAll<HTMLElement>("button:not(:disabled), a[href]"),
+      );
+      const first = controls[0];
+      const last = controls.at(-1);
+      const active = document.activeElement;
+      const outside = !panel.contains(active);
+      if (
+        outside ||
+        (event.shiftKey
+          ? active === first || active === heading
+          : active === last)
+      ) {
+        event.preventDefault();
+        (event.shiftKey ? last : first)?.focus();
+      }
+    }
+  }
+
+  function headerFor(artist: PanelArtist, active: () => boolean) {
+    const name = document.createElement("span");
+    name.className = "wtg-artist-name";
+    name.textContent = artist.name;
+    name.title = artist.name;
+    panel.setAttribute(
+      "aria-label",
+      tr("{artist} panel", lang).replace("{artist}", () => artist.name),
+    );
+    heading.replaceChildren(name);
+    if (artist.monthlyListeners !== undefined) {
+      const listeners = document.createElement("span");
+      listeners.className = "wtg-artist-listeners";
+      listeners.textContent = `${new Intl.NumberFormat(lang).format(artist.monthlyListeners)} ${tr("monthly listeners", lang)}`;
+      heading.append(listeners);
+    }
+    const avatar = relatedAvatar(artist.name, lang, () => artist.image, active);
+    header.querySelector(".wtg-info-related-avatar")?.remove();
+    heading.before(avatar);
+  }
+
+  async function select(artist: PanelArtist, from?: HTMLButtonElement) {
+    if (!current()) return;
+    if (from && from !== opener) {
+      opener?.setAttribute("aria-expanded", "false");
+      opener = from;
+      opener.setAttribute("aria-expanded", "true");
+    }
+    if (selected === artist.spotifyId) {
+      heading.focus();
+      return;
+    }
+    request?.abort();
+    detach?.();
+    const controller = new AbortController();
+    request = controller;
+    if (selected) gridButtons.get(selected)?.removeAttribute("aria-current");
+    selected = artist.spotifyId;
+    gridButtons.get(selected)?.setAttribute("aria-current", "true");
+    const active = () => current() && !controller.signal.aborted;
+    const observer =
+      typeof MutationObserver !== "undefined"
+        ? new MutationObserver(() => {
+            if (!current()) dismiss(false);
+          })
+        : undefined;
+    observer?.observe(document.body, { childList: true, subtree: true });
+    let unlisten: (() => void) | undefined;
+    detach = () => {
+      observer?.disconnect();
+      unlisten?.();
+    };
+    headerFor(artist, active);
+    content.replaceChildren();
+    actions.replaceChildren();
+    const radio = artistRadio(artist, lang, active, "wtg-artist-radio");
+    if (radio) actions.append(...radio);
+    const profile = infoLink(
+      "",
+      `spotify:artist:${artist.spotifyId}`,
+      `/artist/${artist.spotifyId}`,
+    );
+    profile.className = "wtg-info-related-profile";
+    profile.append(relatedIcon("profile"), tr("Open profile", lang));
+    actions.append(profile);
+    panel.hidden = false;
+    backdrop.hidden = false;
+    document.addEventListener?.("keydown", onPanelKey, true);
+    scroll.scrollTop = 0;
+    syncHeader();
+    heading.focus({ preventScroll: true });
+    const result = await readArtistPanel(
+      Spicetify.GraphQL,
+      artist,
+      discoveryLocale(),
+      controller.signal,
+    );
+    if (!result || !active()) return;
+    const artistUri = `spotify:artist:${artist.spotifyId}`;
+    headerFor(result.artist, active);
+    if (result.biography) {
+      const bio = document.createElement("p");
+      bio.className = "wtg-artist-bio";
+      bio.textContent = result.biography;
+      content.append(bio);
+    }
+    if (result.tracks.length) {
+      const tracks = document.createElement("div");
+      tracks.className = "wtg-artist-tracks";
+      const title = document.createElement("h5");
+      title.textContent = tr("Top tracks", lang);
+      const status = document.createElement("p");
+      status.setAttribute("role", "status");
+      tracks.append(title);
+      function playing(uri: string) {
+        const data = player?.data;
+        return (
+          data?.item?.uri === uri &&
+          data.context?.uri === artistUri &&
+          data.isPaused === false
+        );
+      }
+      const renderers = result.tracks.map((track, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "wtg-artist-track";
+        button.title = track.name;
+        const rank = document.createElement("span");
+        rank.className = "wtg-artist-rank";
+        rank.textContent = String(index + 1);
+        rank.setAttribute("aria-hidden", "true");
+        const label = relatedName(track.name);
+        const duration = document.createElement("span");
+        duration.className = "wtg-artist-duration";
+        if (track.duration !== undefined) {
+          const seconds = Math.floor(track.duration / 1000);
+          duration.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+        }
+        const paint = () => {
+          const active = playing(track.uri);
+          button.setAttribute("aria-pressed", String(active));
+          button.setAttribute(
+            "aria-label",
+            `${tr(active ? "Pause track" : "Play track", lang)} · ${track.name}`,
+          );
+        };
+        button.append(
+          rank,
+          rowImage(track.image, "♫", "wtg-info-cover"),
+          label,
+          duration,
+        );
+        button.addEventListener("click", async () => {
+          if (!active() || pendingPlayback) return;
+          const data = player?.data;
+          status.textContent = "";
+          pendingPlayback = true;
+          try {
+            const own = owned;
+            if (
+              playing(track.uri) &&
+              own?.artist === artistUri &&
+              own.track === track.uri &&
+              own.playbackId === data?.playbackId &&
+              own.sessionId === data?.sessionId
+            ) {
+              await player.pause();
+            } else {
+              tasting?.relinquish();
+              owned = undefined;
+              await player.playUri(
+                artistUri,
+                {},
+                { seekTo: 0, skipTo: { uri: track.uri } },
+              );
+              // Spotify updates Player.data asynchronously after the command.
+              const started = await withinDiscoveryBudget(async (signal) => {
+                while (!signal.aborted) {
+                  const observed = player.data;
+                  if (observed !== data && playing(track.uri)) return observed;
+                  await new Promise<void>((resolve) => setTimeout(resolve, 50));
+                }
+              });
+              if (
+                started?.item?.uri === track.uri &&
+                started.context?.uri === artistUri
+              ) {
+                owned = {
+                  artist: artistUri,
+                  track: track.uri,
+                  playbackId: started.playbackId,
+                  sessionId: started.sessionId,
+                };
+              }
+            }
+          } catch {
+            status.textContent = tr("Could not play track", lang);
+          } finally {
+            pendingPlayback = false;
+            paintAll();
+          }
+        });
+        tracks.append(button);
+        paint();
+        return paint;
+      });
+      const paintAll = () => renderers.forEach((paint) => paint());
+      for (const event of ["songchange", "onplaypause"])
+        player?.addEventListener?.(event, paintAll);
+      unlisten = () => {
+        for (const event of ["songchange", "onplaypause"])
+          player?.removeEventListener?.(event, paintAll);
+      };
+      tracks.append(status);
+      content.append(tracks);
+    }
+    if (result.related.length)
+      content.append(
+        renderRelatedArtists(panel, result.related, lang, active, select),
+      );
+  }
+  return { select, gridButtons };
+}
+
+function discoveryLocale() {
+  try {
+    const locale = Spicetify.Locale?.getUrlLocale?.();
+    if (locale) return `intl-${locale}`;
+  } catch {}
+  return "";
+}
+
+function renderArtists(
+  card: HTMLElement,
+  artists: Awaited<ReturnType<typeof findArtists>>,
+  lang: Lang,
+  current: () => boolean,
+  tasting?: ReturnType<typeof createTasting>,
+) {
+  const backdrop = document.createElement("div");
+  backdrop.className = "wtg-artist-backdrop";
+  backdrop.hidden = true;
+  backdrop.setAttribute("aria-hidden", "true");
+  const panel = document.createElement("div");
+  panel.className = "wtg-info-artist-panel";
+  panel.hidden = true;
+  panel.id = `wtg-related-${genreRequestId}`;
+  const row = document.createElement("div");
+  row.className = "wtg-info-artists";
+  const { select, gridButtons } = mountArtistPanel(
+    panel,
+    backdrop,
+    lang,
+    current,
+    tasting,
+  );
+  card.append(backdrop, panel);
+  const radioStatuses: HTMLElement[] = [];
+  for (const artist of artists.slice(0, 8)) {
+    const a = document.createElement("button");
+    a.type = "button";
+    a.className = "wtg-info-artist";
+    a.title = artist.name;
+    a.dataset.artistUri = `spotify:artist:${artist.spotifyId}`;
+    a.setAttribute("aria-label", artist.name);
+    a.setAttribute("aria-controls", panel.id);
+    a.setAttribute("aria-expanded", "false");
+    gridButtons.set(artist.spotifyId, a);
+    const circle = rowImage(
+      artist.image,
+      Array.from(artist.name)[0]?.toLocaleUpperCase(lang) ?? "?",
+      "wtg-info-avatar",
+    );
+    const photo = document.createElement("span");
+    photo.className = "wtg-artist-photo";
+    photo.append(circle);
+    const name = document.createElement("span");
+    name.textContent = artist.name;
+    a.append(photo, name);
+    a.addEventListener("click", () => select(artist, a));
+    const tile = document.createElement("div");
+    tile.className = "wtg-info-artist-tile";
+    tile.append(a);
+    if (tasting) {
+      const overlay = document.createElement("div");
+      overlay.className = "wtg-tasting-overlay wtg-tasting-overlay-artist";
+      void mountTastingButton(
+        overlay,
+        artistTastingUri(Spicetify.GraphQL, artist, discoveryLocale()),
+        artist.name,
+        lang,
+        tasting,
+        current,
+        tile,
+      );
+    }
+    const radio = artistRadio(artist, lang, current, "wtg-info-radio");
+    if (radio) {
+      tile.append(radio[0]);
+      radioStatuses.push(radio[1]);
+    }
+    row.appendChild(tile);
+  }
+  row.append(...radioStatuses);
+  return row;
+}
+
+function renderPlaylists(
+  rows: PlaylistRow[],
+  lang: Lang,
+  current: () => boolean,
+  curated = false,
+  tasting?: ReturnType<typeof createTasting>,
+) {
+  const list = document.createElement("div");
+  list.className = "wtg-info-playlists";
+  const format = new Intl.NumberFormat(lang, {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  });
+  for (const row of rows) {
+    const a = infoLink("", `spotify:playlist:${row.id}`, `/playlist/${row.id}`);
+    a.className = "wtg-info-playlist";
+    a.title = row.name;
+    a.setAttribute("aria-label", row.name);
+    const cover = rowImage(row.image, "♫", "wtg-info-cover");
+    const body = document.createElement("div");
+    const name = document.createElement("span");
+    name.className = "wtg-info-playlist-name";
+    name.textContent = row.name;
+    body.appendChild(name);
+    const meta = document.createElement("small");
+    meta.className = "wtg-info-playlist-meta";
+    const showMeta = (count?: number) => {
+      const countLabel = !count
+        ? ""
+        : `${format.format(count).replace(/\s+(?=[BMK]$)/, "")} ${tr(count === 1 ? "follower" : "followers", lang)}`;
+      const text = [row.owner, countLabel].filter(Boolean).join(" · ");
+      if (text) {
+        meta.textContent = text;
+        body.appendChild(meta);
+      }
+    };
+    if (curated) {
+      meta.textContent = tr("Spotify curator", lang);
+      body.appendChild(meta);
+    } else {
+      showMeta();
+      void withinDiscoveryBudget(async () =>
+        playlistFollowers(Spicetify.Platform?.PlaylistAPI, row.id),
+      ).then((count) => {
+        if (current() && count !== undefined) showMeta(count);
+      });
+    }
+    a.append(cover, body);
+    const wrapper = document.createElement("div");
+    wrapper.className = "wtg-tasting-playlist-row";
+    wrapper.appendChild(a);
+    if (tasting && spotifyId(row.id)) {
+      const overlay = document.createElement("div");
+      overlay.className = "wtg-tasting-overlay wtg-tasting-overlay-playlist";
+      void mountTastingButton(
+        overlay,
+        `spotify:playlist:${row.id}`,
+        row.name,
+        lang,
+        tasting,
+        current,
+        wrapper,
+      );
+    }
+    list.appendChild(wrapper);
+  }
+  return list;
+}
+
+// Legacy API helper; the discovery card does not call it.
+export async function fetchSpotifyPlaylistURI(
+  genre: string,
+): Promise<SpotifyApi.SinglePlaylistResponse | undefined> {
+  const name = `The Sound of ${camelize(genre)}`;
+  try {
+    const search: SpotifyApi.PlaylistSearchResponse =
+      await Spicetify.CosmosAsync.get(
+        `https://api.spotify.com/v1/search?q=${encodeURIComponent(name)}&type=playlist&limit=10`,
+      );
+    for (const item of search?.playlists?.items ?? []) {
+      if (
+        item?.owner?.id === "thesoundsofspotify" &&
+        item.name.toLowerCase() === name.toLowerCase()
+      ) {
+        return await Spicetify.CosmosAsync.get(
+          `https://api.spotify.com/v1/playlists/${encodeURIComponent(item.id)}`,
+        );
+      }
+    }
+  } catch {
+    /* No playlist is an ordinary absence. */
+  }
+}
