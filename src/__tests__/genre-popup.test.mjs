@@ -848,8 +848,11 @@ test("artist click opens six valid, distinct related artists; related selection 
     .nodes()
     .filter((n) => n.className === "wtg-info-related-artist");
   assert.deepEqual(
-    links.map((n) => n.attrs["aria-label"]),
-    Array.from({ length: 6 }, (_, i) => `Related ${i + 1}`),
+    links.map((n) => [n.attrs["aria-label"], n.title]),
+    Array.from({ length: 6 }, (_, i) => {
+      const action = `Open Related ${i + 1} panel`;
+      return [action, action];
+    }),
   );
   assert.deepEqual(
     links.map((n) => n.children[1].textContent),

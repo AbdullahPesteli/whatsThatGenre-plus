@@ -92,7 +92,9 @@ export function installFixture(mode, labels, lists, genre = 'House') {
           }
           const empty = mode === 'pointer-panel-empty' || mode === 'related-empty';
           const name = labels[i-101] ?? relatedNames[i-801];
-          const similar = empty || i >= 801 ? [] : relatedNames.map((name,j)=>j===2 ? {uri:`spotify:artist:${id(801+j)}`,profile:{name}} : artist(801+j,name));
+          const similar = mode === 'pointer-panel-history'
+            ? [artist(i, name), ...(i < 811 ? [artist(i === 101 ? 801 : i + 1, relatedNames[i === 101 ? 0 : i - 800])] : [])]
+            : empty || i >= 801 ? [] : relatedNames.map((name,j)=>j===2 ? {uri:`spotify:artist:${id(801+j)}`,profile:{name}} : artist(801+j,name));
           const top = empty || i === 102 || i === 108 ? [] : Array.from({length:7},(_,j)=>({track:{uri:`spotify:track:${id(i+400+j*100)}`,name:`${['Afterglow','Night Transit','Out of Phase','Slow Orbit','First Light','Sixth','Seventh'][j]}`,playability:{playable:true},duration:{totalMilliseconds:185_000+j*10_000},albumOfTrack:{coverArt:{sources:[art(501+j)]}}}}));
           return {data:{artistUnion:{uri:vars.uri,profile:{name:relatedMode && i===101 ? 'Syd Barrett' : name,biography:{text:'A biography from the overview.'}},stats:{monthlyListeners:123456},visuals:{avatarImage:{sources:[art(i)]}},discography:{topTracks:{items:isPanel ? top : items}},relatedContent:{relatedArtists:{items:similar}}}}};
         }

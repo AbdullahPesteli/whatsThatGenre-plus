@@ -34,10 +34,24 @@
     &.wtg-artist-header-scrolled {
       box-shadow: 0 1px rgba(255, 255, 255, 0.1);
     }
-    .wtg-info-related-avatar {
+    > .wtg-info-related-avatar {
+      flex: none;
+      order: -1;
       width: 48px;
       height: 48px;
       font-size: 13px;
+    }
+  }
+  button.wtg-artist-back {
+    order: -2;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    font-size: 20px;
+    line-height: 1;
+    &[hidden] {
+      display: none;
     }
   }
   .wtg-artist-heading {

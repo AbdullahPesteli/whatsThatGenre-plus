@@ -251,6 +251,8 @@ const TR: Record<string, string> = {
   "Top tracks": "En iyi parçalar",
   "{artist} panel": "{artist} paneli",
   "Close artist panel": "Sanatçı panelini kapat",
+  "Previous artist": "Önceki sanatçı",
+  "Open {artist} panel": "{artist} panelini aç",
   "Play track": "Parçayı çal",
   "Pause track": "Parçayı duraklat",
   "Could not play track": "Parça çalınamadı",

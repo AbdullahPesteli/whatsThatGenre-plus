@@ -1324,7 +1324,7 @@ function rowImage(
   return circle;
 }
 
-function relatedIcon(kind: "chevron" | "profile") {
+function relatedIcon(kind: "panel" | "profile") {
   const icon = document.createElement("span");
   icon.className = `wtg-info-related-icon wtg-info-related-icon-${kind}`;
   icon.setAttribute("aria-hidden", "true");
@@ -1413,14 +1413,17 @@ function renderRelatedArtists(
     const button = document.createElement("button");
     button.type = "button";
     button.className = "wtg-info-related-artist";
-    button.title = row.name;
-    button.setAttribute("aria-label", row.name);
+    button.title = tr("Open {artist} panel", lang).replace(
+      "{artist}",
+      () => row.name,
+    );
+    button.setAttribute("aria-label", button.title);
     button.setAttribute("aria-controls", panel.id);
     button.dataset.artistUri = `spotify:artist:${row.spotifyId}`;
     button.append(
       relatedAvatar(row.name, lang, () => row.image, current),
       relatedName(row.name),
-      relatedIcon("chevron"),
+      relatedIcon("panel"),
     );
     button.addEventListener("click", () => select(row));
     return button;
@@ -1512,7 +1515,9 @@ function mountArtistPanel(
   const player = Spicetify.Player;
   let opener: HTMLButtonElement | undefined;
   const gridButtons = new Map<string, HTMLButtonElement>();
-  let selected: string | undefined;
+  const history: PanelArtist[] = [];
+  const historyLimit = 10;
+  let selected: PanelArtist | undefined;
   let request: AbortController | undefined;
   let owned:
     | {
@@ -1529,6 +1534,14 @@ function mountArtistPanel(
   const heading = document.createElement("h4");
   heading.className = "wtg-artist-heading";
   heading.tabIndex = -1;
+  const back = document.createElement("button");
+  back.type = "button";
+  back.className = "wtg-artist-back";
+  back.textContent = "←";
+  back.title = tr("Previous artist", lang);
+  back.setAttribute("aria-label", back.title);
+  back.setAttribute("aria-keyshortcuts", "Alt+ArrowLeft Backspace");
+  back.hidden = true;
   const content = document.createElement("div");
   content.className = "wtg-artist-content";
   const scroll = document.createElement("div");
@@ -1549,7 +1562,8 @@ function mountArtistPanel(
   close.textContent = "×";
   close.setAttribute("aria-label", tr("Close artist panel", lang));
   panel.setAttribute("role", "complementary");
-  header.append(heading);
+  // DOM order gives Tab heading → back; CSS places back on the left.
+  header.append(heading, back);
   panel.append(header, scroll, actions, close);
 
   function dismiss(restore: boolean) {
@@ -1557,8 +1571,11 @@ function mountArtistPanel(
     request = undefined;
     detach?.();
     detach = undefined;
-    if (selected) gridButtons.get(selected)?.removeAttribute("aria-current");
+    if (selected)
+      gridButtons.get(selected.spotifyId)?.removeAttribute("aria-current");
     selected = undefined;
+    history.length = 0;
+    back.hidden = true;
     panel.hidden = true;
     backdrop.hidden = true;
     document.removeEventListener?.("keydown", onPanelKey, true);
@@ -1568,6 +1585,11 @@ function mountArtistPanel(
     if (restore) opener?.focus();
     opener = undefined;
   }
+  function goBack() {
+    const previous = history.pop();
+    if (previous) void select(previous, undefined, false);
+  }
+  back.addEventListener("click", goBack);
   close.addEventListener("click", () => dismiss(true));
   backdrop.addEventListener("click", () => dismiss(true));
   function onPanelKey(event: KeyboardEvent) {
@@ -1576,9 +1598,28 @@ function mountArtistPanel(
       event.preventDefault();
       event.stopPropagation();
       dismiss(true);
+    } else if (
+      history.length &&
+      !event.defaultPrevented &&
+      !event.isComposing &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.shiftKey &&
+      (event.altKey ? event.key === "ArrowLeft" : event.key === "Backspace") &&
+      !(
+        event.target instanceof HTMLElement &&
+        (event.target.isContentEditable ||
+          event.target.matches("input, textarea, select"))
+      )
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) goBack();
     } else if (event.key === "Tab") {
       const controls = Array.from(
-        panel.querySelectorAll<HTMLElement>("button:not(:disabled), a[href]"),
+        panel.querySelectorAll<HTMLElement>(
+          "button:not(:disabled):not([hidden]), a[href]",
+        ),
       );
       const first = controls[0];
       const last = controls.at(-1);
@@ -1617,24 +1658,34 @@ function mountArtistPanel(
     heading.before(avatar);
   }
 
-  async function select(artist: PanelArtist, from?: HTMLButtonElement) {
+  async function select(
+    artist: PanelArtist,
+    from?: HTMLButtonElement,
+    remember = true,
+  ) {
     if (!current()) return;
     if (from && from !== opener) {
       opener?.setAttribute("aria-expanded", "false");
       opener = from;
       opener.setAttribute("aria-expanded", "true");
     }
-    if (selected === artist.spotifyId) {
-      heading.focus();
+    if (selected?.spotifyId === artist.spotifyId) {
+      heading.focus({ preventScroll: true });
       return;
     }
+    if (remember && selected) {
+      history.push(selected);
+      if (history.length > historyLimit) history.shift();
+    }
+    back.hidden = history.length === 0;
     request?.abort();
     detach?.();
     const controller = new AbortController();
     request = controller;
-    if (selected) gridButtons.get(selected)?.removeAttribute("aria-current");
-    selected = artist.spotifyId;
-    gridButtons.get(selected)?.setAttribute("aria-current", "true");
+    if (selected)
+      gridButtons.get(selected.spotifyId)?.removeAttribute("aria-current");
+    selected = artist;
+    gridButtons.get(artist.spotifyId)?.setAttribute("aria-current", "true");
     const active = () => current() && !controller.signal.aborted;
     const observer =
       typeof MutationObserver !== "undefined"

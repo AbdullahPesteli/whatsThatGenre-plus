@@ -675,11 +675,17 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
       position: absolute;
     }
   }
-  .wtg-info-related-icon-chevron::before {
-    inset: 3px 4px 3px 2px;
-    border: solid currentColor;
-    border-width: 1.5px 1.5px 0 0;
-    transform: rotate(45deg);
+  .wtg-info-related-icon-panel::before {
+    inset: 1px 0;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+  }
+  .wtg-info-related-icon-panel::after {
+    content: "";
+    position: absolute;
+    inset: 2px 1px 2px auto;
+    width: 3px;
+    background: currentColor;
   }
   .wtg-info-related-icon-profile {
     &::before {

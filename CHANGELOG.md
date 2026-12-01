@@ -5,6 +5,10 @@ All notable changes to **What's That Genre? Plus** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.11.1] - 2026-12-01
+
+- Benzer sanatçılar profil yerine aynı panelde açılır. Önceki sanatçıya ←, Alt+Sol veya Backspace ile dönülür; panel son 10 geri adımını saklar ve kapanınca geçmişi siler.
+
 ## [2.11.0] - 2026-12-01
 
 - Tür keşfinde altı kademeli yazı ölçeği; sanatçı panelinde daha büyük başlık, fotoğraf ve okunabilir biyografi.
