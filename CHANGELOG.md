@@ -5,6 +5,11 @@ All notable changes to **What's That Genre? Plus** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] — 2.6.1
+
+- Türün doğrudan listesi, Spotify küratör satırı, benzer sanatçılar ve sanatçı radyosu.
+- Tür kartı küçük pencerelerde kaydırılabilir; sıfır takipçi sayısı gösterilmez.
+
 ## [2.6.0] - 2026-12-01
 
 2.6.0 — canlı sanatçı önerileri, topluluk çalma listeleri, boş-sonuç yedeği, düğme sözleşmesi

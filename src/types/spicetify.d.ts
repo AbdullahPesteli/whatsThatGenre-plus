@@ -56,6 +56,7 @@ declare namespace Spicetify {
   const Platform:
     | {
         History?: { push?: (path: string) => void };
+        RequestBuilder?: import("../sources/discovery-extras").RadioBuilder;
         PlaylistAPI?: import("../sources/genre-discovery").DiscoveryPlaylistAPI;
       }
     | undefined;

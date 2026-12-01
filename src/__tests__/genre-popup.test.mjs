@@ -7,6 +7,36 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const mutant = process.env.WTG_MUTANT;
 const mutations = {
+  "official-match": [
+    "sources/discovery-extras.ts",
+    "?.ids.get(key)",
+    "?.ids.values().next().value",
+  ],
+  "official-ttl": [
+    "sources/discovery-extras.ts",
+    "7 * 86400_000",
+    "8 * 86400_000",
+  ],
+  "curator-owner": [
+    "sources/discovery-extras.ts",
+    '["spotify", "thesoundsofspotify"].includes(',
+    '["unrelated"].includes(',
+  ],
+  "related-limit": [
+    "sources/discovery-extras.ts",
+    "rows.length === 6",
+    "rows.length === 7",
+  ],
+  "radio-target": [
+    "app.tsx",
+    "history.push!(`/playlist/${playlist}`)",
+    "history.push!(`/artist/${id}`)",
+  ],
+  "radio-error-hidden": [
+    "app.tsx",
+    'status.textContent = tr("Could not open artist radio", lang);',
+    'status.textContent = "";',
+  ],
   fallback: [
     "app.tsx",
     "const info = found ?? fallback;",
@@ -161,6 +191,8 @@ function setup({
   fetch = async () => miss(),
   cosmos = async () => ({ artists: { items: [] }, playlists: { items: [] } }),
   graphql,
+  platform,
+  official = () => ok([]),
 } = {}) {
   const calls = [],
     alerts = [],
@@ -182,9 +214,12 @@ function setup({
     PopupModal: { display: (modal) => modals.push(modal), hide: () => hides++ },
     CosmosAsync: { get: cosmos },
     GraphQL: graphql,
+    Platform: platform,
     showNotification: (...args) => alerts.push(args),
   };
   globalThis.fetch = async (url, opts) => {
+    if (url.startsWith("https://raw.githubusercontent.com/hoeci/sort-play/"))
+      return official(url, opts);
     calls.push(new URL(url));
     return fetch(url, opts);
   };
@@ -441,4 +476,246 @@ test("initials: Spotify artist lookup uses a genre query and a missing photo get
   );
   a.events.click();
   assert.equal(h.hides(), 1);
+});
+
+const pid = (n) => String(n).padStart(22, "0");
+const searchResponse = (kind, rows) => ({
+  data: { searchV2: { [kind]: { items: rows.map((data) => ({ data })) } } },
+});
+const playlist = (n, name, username = "test-community") => ({
+  __typename: "Playlist",
+  uri: `spotify:playlist:${pid(n)}`,
+  name,
+  ownerV2: { data: { __typename: "User", username } },
+});
+const host = (routes) => ({ History: { push: (path) => routes.push(path) } });
+
+test("official exact match opens its playlist; unknown/invalid IDs yield playlist search", async () => {
+  const routes = [];
+  const h = setup({
+    platform: host(routes),
+    official: (url, opts) => {
+      assert.ok(url.endsWith("/assets/genre_playlist_ids.json"));
+      assert.equal(opts.credentials, "omit");
+      return ok([
+        { genre: "warm house", uri: pid(300) },
+        { genre: "house", uri: pid(301) },
+        { genre: "vapor", uri: "bad" },
+      ]);
+    },
+  });
+  await clickGenreTag(" HOUSE ");
+  const direct = h
+    .nodes()
+    .find(
+      (n) => n.textContent === "♫Genre’s official playlist" && n.tag === "a",
+    );
+  assert.equal(direct?.href, `https://open.spotify.com/playlist/${pid(301)}`);
+  direct.events.click();
+  assert.deepEqual(routes, [`/playlist/${pid(301)}`]);
+  await clickGenreTag("vapor");
+  assert.equal(
+    h.nodes().some((n) => n.tag === "a" && n.href.includes("/playlist/")),
+    false,
+  );
+  assert.ok(
+    h
+      .nodes()
+      .some(
+        (n) => n.href === "https://open.spotify.com/search/vapor/playlists",
+      ),
+  );
+});
+
+test("official map expires after seven days and concurrent cards share one request", async (t) => {
+  let calls = 0;
+  let now = Date.now() + 7 * 86400_000;
+  t.mock.method(Date, "now", () => now);
+  const h = setup({
+    official: () => ok([{ genre: "house", uri: pid(++calls) }]),
+  });
+  await Promise.all([clickGenreTag("techno"), clickGenreTag("house")]);
+  assert.equal(calls, 1);
+  now += 7 * 86400_000 - 1;
+  await clickGenreTag("house");
+  assert.equal(calls, 1);
+  assert.ok(h.nodes().some((n) => n.href?.endsWith(`/playlist/${pid(1)}`)));
+  now++;
+  await clickGenreTag("house");
+  assert.equal(calls, 2);
+  assert.ok(h.nodes().some((n) => n.href?.endsWith(`/playlist/${pid(2)}`)));
+});
+
+test("curator uses name plus Spotify ownership and precedes community; duplicates are omitted", async () => {
+  const spoof = playlist(401, "The Sound of House", "unrelated");
+  const official = playlist(402, "The Sound of House", "thesoundsofspotify");
+  const queries = [];
+  const routes = [];
+  const h = setup({
+    platform: host(routes),
+    graphql: {
+      Request: async ({ name }, vars) => {
+        if (name !== "searchPlaylists") return {};
+        queries.push(vars.searchTerm);
+        return searchResponse(
+          "playlists",
+          vars.searchTerm === "The Sound of House"
+            ? [
+                spoof,
+                playlist(403, "Other playlist", "spotify"),
+                official,
+                playlist(404, "The Sound of House", "spotify"),
+              ]
+            : [official, playlist(405, "House at night")],
+        );
+      },
+    },
+  });
+  await clickGenreTag("House");
+  const rows = h.nodes().filter((n) => n.className === "wtg-info-playlist");
+  assert.deepEqual(queries.sort(), ["House", "The Sound of House"]);
+  assert.deepEqual(
+    rows.map((n) => n.attrs["aria-label"]),
+    ["The Sound of House", "House at night"],
+  );
+  assert.match(rows[0].textContent, /Spotify curator/);
+  assert.ok(
+    h.latest().textContent.indexOf("Spotify curator") <
+      h.latest().textContent.indexOf("Community playlists"),
+  );
+  rows[0].events.click();
+  assert.deepEqual(routes, [`/playlist/${pid(402)}`]);
+});
+
+const artistFixture = (n, name) => ({
+  __typename: "Artist",
+  uri: `spotify:artist:${pid(n)}`,
+  profile: { name },
+});
+function artistHost({ related, platform }) {
+  return setup({
+    platform,
+    fetch: async (url) => (musicalyst(url) ? song("Fixture genre") : ok({})),
+    graphql: {
+      Definitions: { queryArtistRelated: { name: "queryArtistRelated" } },
+      Request: async ({ name }, vars) => {
+        if (name === "searchArtists")
+          return searchResponse("artists", [artistFixture(500, "Seed Artist")]);
+        if (name === "queryArtistRelated") return related(vars);
+        return {};
+      },
+    },
+  });
+}
+const relatedResponse = (items) => ({
+  data: { artistUnion: { relatedContent: { relatedArtists: { items } } } },
+});
+
+test("artist click opens six valid, distinct related artists; each navigates to its profile", async () => {
+  const routes = [];
+  const h = artistHost({
+    platform: host(routes),
+    related: (vars) => {
+      assert.deepEqual(vars, { uri: `spotify:artist:${pid(500)}` });
+      return relatedResponse([
+        {},
+        artistFixture(500, "Seed"),
+        artistFixture(501, "Related 1"),
+        ...Array.from({ length: 8 }, (_, i) =>
+          artistFixture(501 + i, `Related ${i + 1}`),
+        ),
+      ]);
+    },
+  });
+  await clickGenreTag("House");
+  const seed = h.nodes().find((n) => n.attrs["aria-label"] === "Seed Artist");
+  await seed.events.click({ preventDefault() {} });
+  assert.deepEqual(routes, []);
+  const links = h
+    .nodes()
+    .filter((n) => n.className === "wtg-info-related-artist");
+  assert.deepEqual(
+    links.map((n) => n.textContent),
+    Array.from({ length: 6 }, (_, i) => `Related ${i + 1}`),
+  );
+  links.forEach((n) => n.events.click());
+  assert.deepEqual(
+    routes,
+    Array.from({ length: 6 }, (_, i) => `/artist/${pid(501 + i)}`),
+  );
+});
+
+function radioHost(reply) {
+  const requests = [];
+  const routes = [];
+  const request = Object.fromEntries(
+    [
+      "withHost",
+      "withPath",
+      "withEndpointIdentifier",
+      "withQueryParameters",
+      "withoutMarket",
+    ].map((key) => [
+      key,
+      (...args) => {
+        requests.push([key, ...args]);
+        return request;
+      },
+    ]),
+  );
+  request.send = reply;
+  const h = artistHost({
+    related: async () => relatedResponse([]),
+    platform: { ...host(routes), RequestBuilder: { build: () => request } },
+  });
+  return { ...h, requests, routes };
+}
+
+test("radio uses the artist seed and opens only the returned playlist", async () => {
+  const h = radioHost(async () => ({
+    status: 200,
+    body: { mediaItems: [{ uri: `spotify:playlist:${pid(601)}` }] },
+  }));
+  await clickGenreTag("House");
+  const radio = h.nodes().find((n) => n.className === "wtg-info-radio");
+  assert.equal(radio?.tag, "button");
+  await radio.events.click();
+  assert.ok(
+    h.requests.some(
+      ([method, arg]) =>
+        method === "withHost" &&
+        arg === "https://spclient.wg.spotify.com/inspiredby-mix/v2",
+    ),
+  );
+  assert.ok(
+    h.requests.some(
+      ([method, arg]) =>
+        method === "withPath" &&
+        arg === `/seed_to_playlist/spotify:artist:${pid(500)}`,
+    ),
+  );
+  assert.ok(
+    h.requests.some(
+      ([method, arg]) =>
+        method === "withQueryParameters" && arg["response-format"] === "json",
+    ),
+  );
+  assert.deepEqual(h.routes, [`/playlist/${pid(601)}`]);
+});
+
+test("radio rejection is visible, retryable and never navigates", async () => {
+  let calls = 0;
+  const h = radioHost(async () => {
+    calls++;
+    throw Error("radio unavailable");
+  });
+  await clickGenreTag("House");
+  const radio = h.nodes().find((n) => n.className === "wtg-info-radio");
+  assert.ok(radio);
+  await Promise.all([radio.events.click(), radio.events.click()]);
+  assert.equal(calls, 1);
+  assert.deepEqual(h.routes, []);
+  assert.match(h.latest().textContent, /Could not open artist radio/);
+  await radio.events.click();
+  assert.equal(calls, 2);
 });

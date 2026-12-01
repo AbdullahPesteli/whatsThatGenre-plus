@@ -295,8 +295,20 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     font-size: 20px;
     overflow-wrap: anywhere;
   }
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: calc(100vh - 48px);
+
+  .spicetify-popup-header {
+    flex: 0 0 auto;
+  }
   .spicetify-popup-content {
     padding: 0;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
   }
 }
 
@@ -466,6 +478,49 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     font-size: 13px;
     span {
       color: #b3b3b3;
+    }
+  }
+  .wtg-info-artist-tile {
+    min-width: 0;
+    text-align: center;
+  }
+  button.wtg-info-artist {
+    width: 100%;
+    padding: 4px 0;
+    border: 0;
+    border-radius: 6px;
+    color: #fff;
+  }
+  .wtg-info-radio {
+    margin-bottom: 3px;
+  }
+  .wtg-info-radio-status,
+  .wtg-info-artist-panel [role="status"] {
+    color: #e4caa0;
+    font-size: 11px;
+  }
+  .wtg-info-artist-panel:not([hidden]) {
+    margin: 6px 0 0;
+    padding: 8px;
+    border-radius: 6px;
+    background: #292929;
+    h4 {
+      margin: 0 0 4px;
+      font-size: 12px;
+    }
+    a {
+      color: #fff;
+      font-size: 12px;
+    }
+  }
+  .wtg-info-artist-related-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px 8px;
+    margin-top: 5px;
+    a {
+      padding: 4px;
+      border-radius: 4px;
     }
   }
   button {

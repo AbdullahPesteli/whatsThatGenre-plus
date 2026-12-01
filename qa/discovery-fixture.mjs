@@ -1,0 +1,81 @@
+// Field paths transcribed from Spotify 1.2.74's search adapters (modules
+// 38705, 79058, 92751). Entry values are synthetic and never enter the dist.
+export const id = (n) => String(n).padStart(22, "0");
+export const labels = ["Midnight Circuit", "Écho du Club", "Signal Room", "Narrow Groove", "Southbound", "Parallel Press", "After Hours Ensemble", "Mira Bloom"];
+export const lists = ["House After Dark", "Warehouse Cuts", "Warm Floors", "Groove Exchange", "Late Night Selections"];
+export function installFixture(mode, labels, lists) {
+  const id = (n) => String(n).padStart(22, "0");
+  const response = (kind, entries) => ({ data: { searchV2: { [kind]: { items: entries.map((data) => ({ data })), totalCount: entries.length, pagingInfo: { nextOffset: null } } } } });
+  const art = (n) => ({ url: `https://i.scdn.co/image/fixture-${n}`, width: 64, height: 64 });
+  const artists = labels.map((name, i) => ({ __typename: "Artist", uri: `spotify:artist:${id(101+i)}`, profile: { name }, visuals: i === 1 ? {} : { avatarImage: { sources: [art(i)] } } }));
+  const playlists = lists.map((name, i) => ({ __typename: "Playlist", uri: `spotify:playlist:${id(201+i)}`, name, images: { items: [{ sources: [art(8+i)] }] }, ownerV2: { data: { __typename: "User", name: ["Floor Archives", "Room 909", "Spotify", "Groove Club", "Night Shift"][i] } } }));
+  window.qa = { calls: [], routes: [], external: [], errors: [], replies: [], radios: [], hides: 0 };
+  addEventListener('error', (e) => { if (e.message) qa.errors.push(e.message); });
+  addEventListener('unhandledrejection', (e) => qa.errors.push(String(e.reason)));
+  document.documentElement.lang = mode === "english" ? "en" : "tr";
+  for (const key of Object.keys(localStorage)) if (key.startsWith("wtg:genre:v1:")) localStorage.removeItem(key);
+  localStorage.removeItem("wtg:everynoise-playlists:v1");
+  localStorage.setItem("whatsthatgenre:manual", JSON.stringify({ "spotify:track:fixture": "House" }));
+  const shell = document.createElement("generic-modal");
+  const display = ({ title, content }) => {
+    shell.innerHTML = `<div class="GenericModal__overlay"><div class="GenericModal spicetify-popup" role="dialog" aria-label="${title}" tabindex="-1"><div class="spicetify-popup-container"><div class="spicetify-popup-header"><h1 class="spicetify-popup-title">${title}</h1><button class="spicetify-popup-closeBtn" aria-label="Close">×</button></div><div class="spicetify-popup-content"><main></main></div></div></div></div>`;
+    shell.querySelector("button").addEventListener("click", hide);
+    shell.querySelector("main").append(content);
+    document.body.append(shell);
+    qa.opened = performance.now();
+  };
+  function hide() { qa.hides++; shell.remove(); }
+  document.addEventListener("click", (event) => {
+    const a = event.target.closest?.('.wtg-info-links a[target="_blank"]');
+    if (a) { qa.external.push({ href: a.href, trusted: event.isTrusted, target: a.target }); event.preventDefault(); }
+  });
+  window.Spicetify = {
+    React: {}, ReactDOM: {}, Locale: { getLocale: () => document.documentElement.lang },
+    PopupModal: { display, hide },
+    Player: { data: { item: { uri: "spotify:track:fixture", name: "After Hours", artists: [{ name: "Weekend Frequency" }], metadata: {} } }, addEventListener() {} },
+    CosmosAsync: { get: async () => ({}) }, showNotification() {},
+    Platform: {
+      History: { push: (path) => qa.routes.push(path) },
+      RequestBuilder: { build() {
+        const args = {};
+        const builder = Object.fromEntries(['withHost','withPath','withEndpointIdentifier','withQueryParameters','withoutMarket'].map(key => [key, value => { args[key] = value; return builder; }]));
+        builder.send = async () => { qa.radios.push(args); if (mode === 'radio-error') throw Error('fixture radio failure'); return { status:200, body:{mediaItems:[{uri:`spotify:playlist:${id(700)}`}]}}; };
+        return builder;
+      } },
+      PlaylistAPI: { getMetadata: async (uri) => ({ totalLikes: [12300, 7200, 0, 1, null][Number(uri.slice(-3))-201] }) },
+    },
+    GraphQL: {
+      Definitions: Object.fromEntries(["searchArtists", "searchPlaylists", "searchGenres", "queryArtistRelated"].map((name) => [name, { name }])),
+      async Request({ name }, vars) {
+        qa.calls.push({ name, vars });
+        if (name === 'queryArtistRelated') return { data:{ artistUnion:{ relatedContent:{ relatedArtists:{ items:Array.from({length:8},(_,i)=>({uri:`spotify:artist:${id(801+i)}`,profile:{name:`Related Artist ${i+1}`}})) } } } } };
+        const curated = vars.searchTerm === 'The Sound of House';
+        const near = vars.searchTerm === "Deep House";
+        const kind = { searchArtists: "artists", searchPlaylists: "playlists", searchGenres: "genres" }[name];
+        let entries = kind === "artists" ? artists : kind === "playlists" ? playlists : [{ __typename: "Genre", name: "House", uri: "spotify:genre:house-fixture" }];
+        if (mode === "slow") { await new Promise((r) => setTimeout(r, 7000)); qa.replies.push(name); }
+        if (mode === "error") throw Error("fixture failure");
+        if (curated) entries = ['normal','english','radio-error','no-id'].includes(mode)
+          ? [{__typename:'Playlist', name:'The Sound of House',uri:`spotify:playlist:${id(302)}`,ownerV2:{data:{__typename:'User',username:'thesoundsofspotify'}}}] : [];
+        if (mode === "empty") entries = near && kind === "playlists" ? playlists.slice(0, 2) : [];
+        return response(kind, entries);
+      },
+    },
+  };
+  window.fetch = async (url) => {
+    const raw = String(url);
+    const ok = (data) => new Response(JSON.stringify(data));
+    if (raw.includes('raw.githubusercontent.com/hoeci/sort-play/')) {
+      return ok(['normal','english','radio-error'].includes(mode) ? [{genre:'house',uri:id(301)}] : [{genre:'deep house',uri:id(303)}]);
+    }
+    if (raw.includes("wbsearchentities")) return ok({ search: [{ id: "Q1" }] });
+    if (raw.includes("wbgetentities")) return ok({ entities: { Q1: {
+      claims: { P31: [{ mainsnak: { datavalue: { value: { id: "Q188451" } } } }] },
+      sitelinks: { trwiki: { title: "House" }, enwiki: { title: "House music" } },
+    } } });
+    if (raw.includes("wikipedia.org")) return ok({ type: "standard", title: "House", extract: document.documentElement.lang === "tr" ? "House, dört dörtlük ritimleriyle tanınan bir elektronik dans müziği türüdür." : "House is a genre of electronic dance music built on a steady four-on-the-floor beat." });
+    if (raw.includes("lucasoe.github.io")) return ok({ pageProps: { relatedGenres: mode === "error" ? [] : [{ genre: "Deep House" }, { genre: "Acid House" }] } });
+    if (raw.includes("musicbrainz.org/ws/2/artist") && mode === "empty") return ok({ artists: [{ name: "Source Artist" }] });
+    return new Response(null, { status: 404 });
+  };
+}
