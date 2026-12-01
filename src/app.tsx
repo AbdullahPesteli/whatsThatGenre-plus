@@ -10,6 +10,8 @@ import {
 } from "./layout";
 import "./styles.scss";
 import "./tasting.scss";
+import "./artist-panel.scss";
+import { readArtistPanel, type PanelArtist } from "./sources/artist-panel";
 import { artistTastingUri, createTasting, mountTastingButton } from "./tasting";
 import {
   attachSettingsGestures,
@@ -36,8 +38,6 @@ import {
   curatorPlaylist,
   officialPlaylist,
   radioPlaylist,
-  similarArtistPhoto,
-  similarArtists,
 } from "./sources/discovery-extras";
 import { currentLang, loadSettings, tr, type Lang } from "./settings/store";
 import {
@@ -1009,6 +1009,8 @@ export async function clickGenreTag(genre: string) {
   };
   const card = document.createElement("div");
   card.className = "wtg-info-card";
+  const main = document.createElement("div");
+  main.className = "wtg-info-main";
   const header = document.createElement("header");
   const intro = document.createElement("div");
   if (oneLiner) renderIntro(intro, fallback, oneLiner);
@@ -1024,8 +1026,9 @@ export async function clickGenreTag(genre: string) {
   targets.forEach((target) => links.appendChild(discoveryLink(target, lang)));
   discovery.group.appendChild(links);
   const curator = document.createElement("div");
-  card.append(header, artists.group, curator, playlists.group);
-  if (targets.length) card.appendChild(discovery.group);
+  main.append(header, artists.group, curator, playlists.group);
+  if (targets.length) main.appendChild(discovery.group);
+  card.append(main);
   // The host interpolates the title into HTML and an attribute.
   Spicetify.PopupModal.display({
     title: title.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`),
@@ -1089,7 +1092,9 @@ export async function clickGenreTag(genre: string) {
     if (!current()) return;
     artists.group.removeAttribute("aria-busy");
     if (rows?.length)
-      artists.group.appendChild(renderArtists(rows, lang, current, tasting));
+      artists.group.appendChild(
+        renderArtists(card, rows, lang, current, tasting),
+      );
     else artists.group.remove();
   });
   const curated = targets.length
@@ -1391,67 +1396,38 @@ function relatedAvatar(
   return circle;
 }
 
-async function renderRelatedArtists(
+function renderRelatedArtists(
   panel: HTMLElement,
-  artist: Awaited<ReturnType<typeof findArtists>>[number],
+  rows: PanelArtist[],
   lang: Lang,
   current: () => boolean,
+  select: (artist: PanelArtist) => void,
 ) {
-  const id = artist.spotifyId;
-  const header = document.createElement("div");
-  header.className = "wtg-info-related-header";
-  const heading = document.createElement("h4");
-  heading.textContent = tr("Similar artists", lang);
-  const seed = document.createElement("span");
-  seed.className = "wtg-info-related-seed";
-  seed.title = artist.name;
-  seed.append(
-    relatedAvatar(artist.name, lang, () => artist.image, current),
-    relatedName(artist.name),
-  );
-  header.append(heading, seed);
-
-  const profile = infoLink("", `spotify:artist:${id}`, `/artist/${id}`);
-  profile.className = "wtg-info-related-profile";
-  profile.append(relatedIcon("profile"), tr("Open profile", lang));
-  const status = document.createElement("p");
-  status.setAttribute("role", "status");
-  status.textContent = tr("Loading similar artists…", lang);
   const body = document.createElement("div");
-  body.appendChild(status);
   body.className = "wtg-info-related-body";
-  panel.append(header, body, profile);
-
-  const api = Spicetify.GraphQL;
-  const rows = (await similarArtists(api, id)) ?? [];
-  if (!current()) return;
-  if (!rows.length) {
-    status.textContent = tr("No similar artists available", lang);
-    return;
-  }
+  const heading = document.createElement("h5");
+  heading.textContent = tr("Similar artists", lang);
   const related = document.createElement("div");
   related.className = "wtg-info-artist-related-list";
-  if (rows.length > 16) related.className += " wtg-info-related-scroll";
-  function createRow(row: (typeof rows)[number]) {
-    const link = infoLink("", `spotify:artist:${row.id}`, `/artist/${row.id}`);
-    link.className = "wtg-info-related-artist";
-    link.title = row.name;
-    link.setAttribute("aria-label", row.name);
-    link.replaceChildren(
-      relatedAvatar(
-        row.name,
-        lang,
-        (signal) => similarArtistPhoto(api, row, signal),
-        current,
-      ),
+  function createRow(row: PanelArtist) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "wtg-info-related-artist";
+    button.title = row.name;
+    button.setAttribute("aria-label", row.name);
+    button.setAttribute("aria-controls", panel.id);
+    button.dataset.artistUri = `spotify:artist:${row.spotifyId}`;
+    button.append(
+      relatedAvatar(row.name, lang, () => row.image, current),
       relatedName(row.name),
       relatedIcon("chevron"),
     );
-    return link;
+    button.addEventListener("click", () => select(row));
+    return button;
   }
   const initialLimit = 6;
   related.append(...rows.slice(0, initialLimit).map(createRow));
-  body.replaceChildren(related);
+  body.append(heading, related);
   if (rows.length > initialLimit) {
     const more = document.createElement("button");
     const collapsedLabel = tr("+{count} more", lang).replace(
@@ -1465,7 +1441,7 @@ async function renderRelatedArtists(
     more.setAttribute("aria-controls", related.id);
     more.setAttribute("aria-expanded", "false");
     let expanded = false;
-    let extra: HTMLAnchorElement[] | undefined;
+    let extra: HTMLButtonElement[] | undefined;
     more.addEventListener("click", () => {
       expanded = !expanded;
       more.setAttribute("aria-expanded", String(expanded));
@@ -1478,13 +1454,338 @@ async function renderRelatedArtists(
         first.scrollIntoView({ block: "nearest" });
       } else {
         extra?.forEach((link) => link.remove());
-        related.scrollTop = 0;
         more.focus({ preventScroll: true });
         more.scrollIntoView({ block: "nearest" });
       }
     });
-    profile.before(more);
+    body.append(more);
   }
+  return body;
+}
+
+function artistRadio(
+  artist: PanelArtist,
+  lang: Lang,
+  current: () => boolean,
+  className: string,
+) {
+  const builder = Spicetify.Platform?.RequestBuilder;
+  const history = Spicetify.Platform?.History;
+  if (!builder?.build || !history?.push) return;
+  const radio = document.createElement("button");
+  radio.type = "button";
+  radio.className = className;
+  radio.textContent = tr("Radio", lang);
+  radio.setAttribute("aria-label", `${tr("Radio", lang)} · ${artist.name}`);
+  const status = document.createElement("p");
+  status.className = "wtg-info-radio-status";
+  status.setAttribute("role", "status");
+  radio.addEventListener("click", async () => {
+    if (radio.disabled) return;
+    radio.disabled = true;
+    status.textContent = tr("Opening artist radio…", lang);
+    const playlist = await radioPlaylist(builder, artist.spotifyId);
+    if (!current()) return;
+    radio.disabled = false;
+    if (playlist) {
+      try {
+        history.push!(`/playlist/${playlist}`);
+        status.textContent = "";
+        Spicetify.PopupModal.hide();
+        return;
+      } catch {
+        /* A host navigation failure is recoverable. */
+      }
+    }
+    status.textContent = tr("Could not open artist radio", lang);
+  });
+  return [radio, status] as const;
+}
+
+function mountArtistPanel(
+  panel: HTMLElement,
+  backdrop: HTMLElement,
+  lang: Lang,
+  current: () => boolean,
+  tasting?: ReturnType<typeof createTasting>,
+) {
+  const player = Spicetify.Player;
+  let opener: HTMLButtonElement | undefined;
+  let selected: string | undefined;
+  let request: AbortController | undefined;
+  let owned:
+    | {
+        artist: string;
+        track: string;
+        playbackId?: string | null;
+        sessionId?: string;
+      }
+    | undefined;
+  let pendingPlayback = false;
+  let detach: (() => void) | undefined;
+  const header = document.createElement("header");
+  header.className = "wtg-artist-header";
+  const heading = document.createElement("h4");
+  heading.className = "wtg-artist-heading";
+  heading.tabIndex = -1;
+  const content = document.createElement("div");
+  content.className = "wtg-artist-content";
+  const scroll = document.createElement("div");
+  scroll.className = "wtg-artist-scroll";
+  scroll.append(content);
+  const actions = document.createElement("div");
+  actions.className = "wtg-artist-actions";
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "wtg-artist-close";
+  close.textContent = "×";
+  close.setAttribute("aria-label", tr("Close artist panel", lang));
+  panel.setAttribute("role", "complementary");
+  header.append(heading);
+  panel.append(header, scroll, actions, close);
+
+  function dismiss(restore: boolean) {
+    request?.abort();
+    request = undefined;
+    detach?.();
+    detach = undefined;
+    selected = undefined;
+    panel.hidden = true;
+    backdrop.hidden = true;
+    document.removeEventListener?.("keydown", onPanelKey, true);
+    content.replaceChildren();
+    actions.replaceChildren();
+    opener?.setAttribute("aria-expanded", "false");
+    if (restore) opener?.focus();
+    opener = undefined;
+  }
+  close.addEventListener("click", () => dismiss(true));
+  backdrop.addEventListener("click", () => dismiss(true));
+  function onPanelKey(event: KeyboardEvent) {
+    if (panel.hidden) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      dismiss(true);
+    } else if (event.key === "Tab") {
+      const controls = Array.from(
+        panel.querySelectorAll<HTMLElement>("button:not(:disabled), a[href]"),
+      );
+      const first = controls[0];
+      const last = controls.at(-1);
+      const active = document.activeElement;
+      const outside = !panel.contains(active);
+      if (
+        outside ||
+        (event.shiftKey
+          ? active === first || active === heading
+          : active === last)
+      ) {
+        event.preventDefault();
+        (event.shiftKey ? last : first)?.focus();
+      }
+    }
+  }
+
+  function headerFor(artist: PanelArtist, active: () => boolean) {
+    const name = document.createElement("span");
+    name.className = "wtg-artist-name";
+    name.textContent = artist.name;
+    name.title = artist.name;
+    panel.setAttribute(
+      "aria-label",
+      tr("{artist} panel", lang).replace("{artist}", () => artist.name),
+    );
+    heading.replaceChildren(name);
+    if (artist.monthlyListeners !== undefined) {
+      const listeners = document.createElement("span");
+      listeners.className = "wtg-artist-listeners";
+      listeners.textContent = `${new Intl.NumberFormat(lang).format(artist.monthlyListeners)} ${tr("monthly listeners", lang)}`;
+      heading.append(listeners);
+    }
+    const avatar = relatedAvatar(artist.name, lang, () => artist.image, active);
+    header.querySelector(".wtg-info-related-avatar")?.remove();
+    heading.before(avatar);
+  }
+
+  async function select(artist: PanelArtist, from?: HTMLButtonElement) {
+    if (!current()) return;
+    if (from && from !== opener) {
+      opener?.setAttribute("aria-expanded", "false");
+      opener = from;
+      opener.setAttribute("aria-expanded", "true");
+    }
+    if (selected === artist.spotifyId) {
+      heading.focus();
+      return;
+    }
+    request?.abort();
+    detach?.();
+    const controller = new AbortController();
+    request = controller;
+    selected = artist.spotifyId;
+    const active = () => current() && !controller.signal.aborted;
+    const observer =
+      typeof MutationObserver !== "undefined"
+        ? new MutationObserver(() => {
+            if (!current()) dismiss(false);
+          })
+        : undefined;
+    observer?.observe(document.body, { childList: true, subtree: true });
+    let unlisten: (() => void) | undefined;
+    detach = () => {
+      observer?.disconnect();
+      unlisten?.();
+    };
+    headerFor(artist, active);
+    content.replaceChildren();
+    actions.replaceChildren();
+    const radio = artistRadio(artist, lang, active, "wtg-artist-radio");
+    if (radio) actions.append(...radio);
+    const profile = infoLink(
+      "",
+      `spotify:artist:${artist.spotifyId}`,
+      `/artist/${artist.spotifyId}`,
+    );
+    profile.className = "wtg-info-related-profile";
+    profile.append(relatedIcon("profile"), tr("Open profile", lang));
+    actions.append(profile);
+    panel.hidden = false;
+    backdrop.hidden = false;
+    document.addEventListener?.("keydown", onPanelKey, true);
+    scroll.scrollTop = 0;
+    heading.focus({ preventScroll: true });
+    const result = await readArtistPanel(
+      Spicetify.GraphQL,
+      artist,
+      discoveryLocale(),
+      controller.signal,
+    );
+    if (!result || !active()) return;
+    const artistUri = `spotify:artist:${artist.spotifyId}`;
+    headerFor(result.artist, active);
+    if (result.biography) {
+      const bio = document.createElement("p");
+      bio.className = "wtg-artist-bio";
+      bio.textContent = result.biography;
+      content.append(bio);
+    }
+    if (result.tracks.length) {
+      const tracks = document.createElement("div");
+      tracks.className = "wtg-artist-tracks";
+      const title = document.createElement("h5");
+      title.textContent = tr("Top tracks", lang);
+      const status = document.createElement("p");
+      status.setAttribute("role", "status");
+      tracks.append(title);
+      function playing(uri: string) {
+        const data = player?.data;
+        return (
+          data?.item?.uri === uri &&
+          data.context?.uri === artistUri &&
+          data.isPaused === false
+        );
+      }
+      const renderers = result.tracks.map((track, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "wtg-artist-track";
+        button.title = track.name;
+        const rank = document.createElement("span");
+        rank.className = "wtg-artist-rank";
+        rank.textContent = String(index + 1);
+        rank.setAttribute("aria-hidden", "true");
+        const label = relatedName(track.name);
+        const duration = document.createElement("span");
+        duration.className = "wtg-artist-duration";
+        if (track.duration !== undefined) {
+          const seconds = Math.floor(track.duration / 1000);
+          duration.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+        }
+        const paint = () => {
+          const active = playing(track.uri);
+          button.setAttribute("aria-pressed", String(active));
+          button.setAttribute(
+            "aria-label",
+            `${tr(active ? "Pause track" : "Play track", lang)} · ${track.name}`,
+          );
+        };
+        button.append(
+          rank,
+          rowImage(track.image, "♫", "wtg-info-cover"),
+          label,
+          duration,
+        );
+        button.addEventListener("click", async () => {
+          if (!active() || pendingPlayback) return;
+          const data = player?.data;
+          status.textContent = "";
+          pendingPlayback = true;
+          try {
+            const own = owned;
+            if (
+              playing(track.uri) &&
+              own?.artist === artistUri &&
+              own.track === track.uri &&
+              own.playbackId === data?.playbackId &&
+              own.sessionId === data?.sessionId
+            ) {
+              await player.pause();
+            } else {
+              tasting?.relinquish();
+              owned = undefined;
+              await player.playUri(
+                artistUri,
+                {},
+                { seekTo: 0, skipTo: { uri: track.uri } },
+              );
+              // Spotify updates Player.data asynchronously after the command.
+              const started = await withinDiscoveryBudget(async (signal) => {
+                while (!signal.aborted) {
+                  const observed = player.data;
+                  if (observed !== data && playing(track.uri)) return observed;
+                  await new Promise<void>((resolve) => setTimeout(resolve, 50));
+                }
+              });
+              if (
+                started?.item?.uri === track.uri &&
+                started.context?.uri === artistUri
+              ) {
+                owned = {
+                  artist: artistUri,
+                  track: track.uri,
+                  playbackId: started.playbackId,
+                  sessionId: started.sessionId,
+                };
+              }
+            }
+          } catch {
+            status.textContent = tr("Could not play track", lang);
+          } finally {
+            pendingPlayback = false;
+            paintAll();
+          }
+        });
+        tracks.append(button);
+        paint();
+        return paint;
+      });
+      const paintAll = () => renderers.forEach((paint) => paint());
+      for (const event of ["songchange", "onplaypause"])
+        player?.addEventListener?.(event, paintAll);
+      unlisten = () => {
+        for (const event of ["songchange", "onplaypause"])
+          player?.removeEventListener?.(event, paintAll);
+      };
+      tracks.append(status);
+      content.append(tracks);
+    }
+    if (result.related.length)
+      content.append(
+        renderRelatedArtists(panel, result.related, lang, active, select),
+      );
+  }
+  return { select };
 }
 
 function discoveryLocale() {
@@ -1496,61 +1797,51 @@ function discoveryLocale() {
 }
 
 function renderArtists(
+  card: HTMLElement,
   artists: Awaited<ReturnType<typeof findArtists>>,
   lang: Lang,
   current: () => boolean,
   tasting?: ReturnType<typeof createTasting>,
 ) {
-  const block = document.createElement("div");
+  const backdrop = document.createElement("div");
+  backdrop.className = "wtg-artist-backdrop";
+  backdrop.hidden = true;
+  backdrop.setAttribute("aria-hidden", "true");
   const panel = document.createElement("div");
   panel.className = "wtg-info-artist-panel";
   panel.hidden = true;
   panel.id = `wtg-related-${genreRequestId}`;
-  let expanded: HTMLButtonElement | undefined;
-  let selection = 0;
-  const radioBuilder = Spicetify.Platform?.RequestBuilder;
-  const history = Spicetify.Platform?.History;
   const row = document.createElement("div");
   row.className = "wtg-info-artists";
+  const { select } = mountArtistPanel(panel, backdrop, lang, current, tasting);
+  card.append(backdrop, panel);
   for (const artist of artists.slice(0, 8)) {
-    const id = artist.spotifyId;
-    const button =
-      typeof history?.push === "function" &&
-      typeof Spicetify.GraphQL?.Request === "function"
-        ? document.createElement("button")
-        : undefined;
-    const a = button ?? infoLink("", `spotify:artist:${id}`, `/artist/${id}`);
-
+    const a = document.createElement("button");
+    a.type = "button";
     a.className = "wtg-info-artist";
     a.title = artist.name;
+    a.dataset.artistUri = `spotify:artist:${artist.spotifyId}`;
     a.setAttribute("aria-label", artist.name);
+    a.setAttribute("aria-controls", panel.id);
+    a.setAttribute("aria-expanded", "false");
     const circle = rowImage(
       artist.image,
       Array.from(artist.name)[0]?.toLocaleUpperCase(lang) ?? "?",
       "wtg-info-avatar",
     );
+    const photo = document.createElement("span");
+    photo.className = "wtg-artist-photo";
+    photo.append(circle);
     const name = document.createElement("span");
     name.textContent = artist.name;
+    a.append(photo, name);
+    a.addEventListener("click", () => select(artist, a));
     const tile = document.createElement("div");
     tile.className = "wtg-info-artist-tile";
-    if (button) {
-      const avatar = infoLink("", `spotify:artist:${id}`, `/artist/${id}`);
-      avatar.className = "wtg-tasting-avatar-link";
-      avatar.setAttribute(
-        "aria-label",
-        `${artist.name} · ${tr("Open artist profile", lang)}`,
-      );
-      avatar.appendChild(circle);
-      tile.appendChild(avatar);
-      a.appendChild(name);
-    } else {
-      a.append(circle, name);
-    }
-    tile.appendChild(a);
+    tile.append(a);
     if (tasting) {
       const overlay = document.createElement("div");
       overlay.className = "wtg-tasting-overlay wtg-tasting-overlay-artist";
-      tile.appendChild(overlay);
       void mountTastingButton(
         overlay,
         artistTastingUri(Spicetify.GraphQL, artist, discoveryLocale()),
@@ -1558,71 +1849,14 @@ function renderArtists(
         lang,
         tasting,
         current,
+        tile,
       );
     }
-    if (button) {
-      button.type = "button";
-      a.setAttribute("aria-controls", panel.id);
-      a.setAttribute("aria-expanded", "false");
-      a.addEventListener("click", async () => {
-        const token = ++selection;
-        const wasExpanded = expanded === a;
-        expanded?.setAttribute("aria-expanded", "false");
-        panel.replaceChildren();
-        if (wasExpanded) {
-          expanded = undefined;
-          panel.hidden = true;
-          return;
-        }
-        expanded = button;
-        a.setAttribute("aria-expanded", "true");
-        panel.hidden = false;
-        await renderRelatedArtists(
-          panel,
-          artist,
-          lang,
-          () => current() && token === selection,
-        );
-      });
-    }
-    if (
-      id &&
-      typeof radioBuilder?.build === "function" &&
-      typeof history?.push === "function"
-    ) {
-      const radio = document.createElement("button");
-      radio.type = "button";
-      radio.className = "wtg-info-radio";
-      radio.textContent = tr("Radio", lang);
-      radio.setAttribute("aria-label", `${tr("Radio", lang)} · ${artist.name}`);
-      const status = document.createElement("p");
-      status.className = "wtg-info-radio-status";
-      status.setAttribute("role", "status");
-      radio.addEventListener("click", async () => {
-        if (radio.disabled) return;
-        radio.disabled = true;
-        status.textContent = tr("Opening artist radio…", lang);
-        const playlist = await radioPlaylist(radioBuilder, id);
-        if (!current()) return;
-        radio.disabled = false;
-        if (playlist) {
-          try {
-            history.push!(`/playlist/${playlist}`);
-            status.textContent = "";
-            Spicetify.PopupModal.hide();
-            return;
-          } catch {
-            /* A host navigation failure is recoverable. */
-          }
-        }
-        status.textContent = tr("Could not open artist radio", lang);
-      });
-      tile.append(radio, status);
-    }
+    const radio = artistRadio(artist, lang, current, "wtg-info-radio");
+    if (radio) tile.append(...radio);
     row.appendChild(tile);
   }
-  block.append(row, panel);
-  return block;
+  return row;
 }
 
 function renderPlaylists(
@@ -1679,7 +1913,6 @@ function renderPlaylists(
     if (tasting && spotifyId(row.id)) {
       const overlay = document.createElement("div");
       overlay.className = "wtg-tasting-overlay wtg-tasting-overlay-playlist";
-      wrapper.appendChild(overlay);
       void mountTastingButton(
         overlay,
         `spotify:playlist:${row.id}`,
@@ -1687,6 +1920,7 @@ function renderPlaylists(
         lang,
         tasting,
         current,
+        wrapper,
       );
     }
     list.appendChild(wrapper);

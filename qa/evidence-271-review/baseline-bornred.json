@@ -1,0 +1,225 @@
+{
+  "before": {
+    "rows": 6,
+    "hrefs": [
+      "spotify:artist:0000000000000000000801",
+      "spotify:artist:0000000000000000000802",
+      "spotify:artist:0000000000000000000803",
+      "spotify:artist:0000000000000000000804",
+      "spotify:artist:0000000000000000000805",
+      "spotify:artist:0000000000000000000806"
+    ],
+    "firstNew": null,
+    "firstNewInCard": null,
+    "visibleNew": 0,
+    "label": "+34 daha",
+    "expanded": null,
+    "controls": false,
+    "moreHit": true,
+    "moreRect": {
+      "x": 319,
+      "y": 453.234375,
+      "width": 71.859375,
+      "height": 26
+    },
+    "activeMore": false,
+    "activeHref": null,
+    "focusVisible": false,
+    "grid": {
+      "maxHeight": "none",
+      "overflowY": "visible",
+      "clientHeight": 158,
+      "scrollHeight": 158,
+      "scrollTop": 0,
+      "gap": "4px 12px",
+      "rect": {
+        "x": 319,
+        "y": 321.234375,
+        "width": 362,
+        "height": 158,
+        "top": 321.234375,
+        "bottom": 479.234375
+      }
+    },
+    "content": {
+      "scrollTop": 1,
+      "scrollHeight": 746,
+      "clientHeight": 401,
+      "rect": {
+        "x": 290,
+        "y": 80,
+        "top": 80,
+        "bottom": 481,
+        "width": 420,
+        "height": 401
+      }
+    },
+    "popup": {
+      "width": 420,
+      "height": 457
+    },
+    "cardHeight": 746.015625,
+    "profileText": "Profilini aç",
+    "avatarWidth": 28,
+    "rowHeight": 40,
+    "twoColumns": true,
+    "fallback": {
+      "text": "KA",
+      "img": false
+    },
+    "photosLoaded": 5,
+    "media": 0,
+    "playbackApi": false,
+    "clicks": [
+      {
+        "trusted": true,
+        "cls": null,
+        "text": null
+      },
+      {
+        "trusted": true,
+        "cls": "wtg-info-artist",
+        "text": "Syd Barrett"
+      }
+    ],
+    "routes": [],
+    "errors": []
+  },
+  "after": {
+    "rows": 40,
+    "hrefs": [
+      "spotify:artist:0000000000000000000801",
+      "spotify:artist:0000000000000000000802",
+      "spotify:artist:0000000000000000000803",
+      "spotify:artist:0000000000000000000804",
+      "spotify:artist:0000000000000000000805",
+      "spotify:artist:0000000000000000000806",
+      "spotify:artist:0000000000000000000807",
+      "spotify:artist:0000000000000000000808",
+      "spotify:artist:0000000000000000000809",
+      "spotify:artist:0000000000000000000810",
+      "spotify:artist:0000000000000000000811",
+      "spotify:artist:0000000000000000000812",
+      "spotify:artist:0000000000000000000813",
+      "spotify:artist:0000000000000000000814",
+      "spotify:artist:0000000000000000000815",
+      "spotify:artist:0000000000000000000816",
+      "spotify:artist:0000000000000000000817",
+      "spotify:artist:0000000000000000000818",
+      "spotify:artist:0000000000000000000819",
+      "spotify:artist:0000000000000000000820",
+      "spotify:artist:0000000000000000000821",
+      "spotify:artist:0000000000000000000822",
+      "spotify:artist:0000000000000000000823",
+      "spotify:artist:0000000000000000000824",
+      "spotify:artist:0000000000000000000825",
+      "spotify:artist:0000000000000000000826",
+      "spotify:artist:0000000000000000000827",
+      "spotify:artist:0000000000000000000828",
+      "spotify:artist:0000000000000000000829",
+      "spotify:artist:0000000000000000000830",
+      "spotify:artist:0000000000000000000831",
+      "spotify:artist:0000000000000000000832",
+      "spotify:artist:0000000000000000000833",
+      "spotify:artist:0000000000000000000834",
+      "spotify:artist:0000000000000000000835",
+      "spotify:artist:0000000000000000000836",
+      "spotify:artist:0000000000000000000837",
+      "spotify:artist:0000000000000000000838",
+      "spotify:artist:0000000000000000000839",
+      "spotify:artist:0000000000000000000840"
+    ],
+    "firstNew": {
+      "rect": {
+        "x": 319,
+        "y": 453.234375,
+        "width": 175,
+        "height": 40,
+        "top": 453.234375,
+        "bottom": 493.234375
+      },
+      "intersection": {
+        "width": 175,
+        "height": 27.765625
+      },
+      "fullyVisible": false
+    },
+    "firstNewInCard": {
+      "width": 175,
+      "height": 27.765625
+    },
+    "visibleNew": 2,
+    "label": null,
+    "expanded": null,
+    "controls": null,
+    "moreHit": false,
+    "moreRect": null,
+    "activeMore": false,
+    "activeHref": null,
+    "focusVisible": false,
+    "grid": {
+      "maxHeight": "none",
+      "overflowY": "visible",
+      "clientHeight": 876,
+      "scrollHeight": 876,
+      "scrollTop": 0,
+      "gap": "4px 12px",
+      "rect": {
+        "x": 319,
+        "y": 321.234375,
+        "width": 362,
+        "height": 876,
+        "top": 321.234375,
+        "bottom": 1197.234375
+      }
+    },
+    "content": {
+      "scrollTop": 1,
+      "scrollHeight": 1464,
+      "clientHeight": 401,
+      "rect": {
+        "x": 290,
+        "y": 80,
+        "top": 80,
+        "bottom": 481,
+        "width": 420,
+        "height": 401
+      }
+    },
+    "popup": {
+      "width": 420,
+      "height": 457
+    },
+    "cardHeight": 1464.015625,
+    "profileText": "Profilini aç",
+    "avatarWidth": 28,
+    "rowHeight": 40,
+    "twoColumns": true,
+    "fallback": {
+      "text": "KA",
+      "img": false
+    },
+    "photosLoaded": 39,
+    "media": 0,
+    "playbackApi": false,
+    "clicks": [
+      {
+        "trusted": true,
+        "cls": null,
+        "text": null
+      },
+      {
+        "trusted": true,
+        "cls": "wtg-info-artist",
+        "text": "Syd Barrett"
+      },
+      {
+        "trusted": true,
+        "cls": "wtg-info-related-more",
+        "text": "+34 daha"
+      }
+    ],
+    "routes": [],
+    "errors": []
+  }
+}

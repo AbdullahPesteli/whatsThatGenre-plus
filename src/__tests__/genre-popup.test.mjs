@@ -44,24 +44,24 @@ const mutations = {
   ],
   "related-limit": [
     "app.tsx",
-    "appendRows(rows.slice(0, initialLimit));",
-    "appendRows(rows);",
+    "related.append(...rows.slice(0, initialLimit).map(createRow));",
+    "related.append(...rows.map(createRow));",
   ],
   "related-name": [
     "sources/discovery-extras.ts",
     "clean(data.profile?.name) !== clean(artist.name)",
     "!clean(data.profile?.name).startsWith(clean(artist.name))",
   ],
-  "related-empty-grid": [
+  "related-empty-grid": ["app.tsx", "if (result.related.length)", "if (true)"],
+  "related-no-navigation": [
     "app.tsx",
-    'status.textContent = tr("No similar artists available", lang);',
-    'status.textContent = tr("No similar artists available", lang); const grid = document.createElement("div"); grid.className = "wtg-info-artist-related-list"; body.appendChild(grid);',
+    'infoLink(\n      "",\n      `spotify:artist:${artist.spotifyId}`,\n      `/artist/${artist.spotifyId}`,\n    )',
+    'infoLink("", `spotify:artist:${artist.spotifyId}`)',
   ],
-  "related-no-navigation": ["app.tsx", "`/artist/${row.id}`,\n      );", ");"],
   "radio-target": [
     "app.tsx",
     "history.push!(`/playlist/${playlist}`)",
-    "history.push!(`/artist/${id}`)",
+    "history.push!(`/artist/${artist.spotifyId}`)",
   ],
   "radio-error-hidden": [
     "app.tsx",
@@ -225,6 +225,11 @@ class Node {
   }
   scrollIntoView(options) {
     this.scrollOptions = options;
+  }
+  querySelector(selector) {
+    return [...this.walk()].find(
+      (node) => node.className === selector.slice(1),
+    );
   }
   *walk() {
     yield this;
@@ -512,15 +517,18 @@ test("initials: Spotify artist lookup uses a genre query and a missing photo get
   await clickGenreTag(h.name);
   const a = h
     .nodes()
-    .find((x) => x.className.includes("wtg-info-artist") && x.tag === "a");
-  assert.equal(a?.href, `spotify:artist:${id}`);
+    .find((x) => x.className === "wtg-info-artist" && x.tag === "button");
+  assert.equal(a?.dataset.artistUri, `spotify:artist:${id}`);
   assert.ok(a.textContent.startsWith("ÉÉdith"));
   assert.deepEqual(
     queries.map(({ searchTerm, limit }) => [searchTerm, limit]),
     [[h.name, 8]],
   );
-  a.events.click();
-  assert.equal(h.hides(), 1);
+  await a.events.click();
+  assert.equal(h.hides(), 0);
+  assert.ok(
+    h.nodes().some((n) => n.className === "wtg-info-artist-panel" && !n.hidden),
+  );
 });
 
 const pid = (n) => String(n).padStart(22, "0");
@@ -641,7 +649,7 @@ const artistLinks = (h) =>
   h
     .nodes()
     .filter((n) => n.className === "wtg-info-artist")
-    .map((n) => [n.attrs["aria-label"], n.href]);
+    .map((n) => [n.attrs["aria-label"], n.dataset.artistUri ?? n.href]);
 
 function relevanceHost({
   topArtists = [],
@@ -785,16 +793,21 @@ function artistHost({ related, platform, photoSearch = () => [], lang }) {
     platform,
     fetch: async (url) => (musicalyst(url) ? song("Fixture genre") : ok({})),
     graphql: {
-      Definitions: { queryArtistRelated: { name: "queryArtistRelated" } },
+      Definitions: { queryArtistOverview: { name: "queryArtistOverview" } },
       Request: async ({ name }, vars) => {
         if (name === "searchArtists")
           return searchResponse(
             "artists",
             vars.searchTerm === "House"
-              ? [artistFixture(500, "Seed Artist")]
+              ? [
+                  {
+                    ...artistFixture(500, "Seed Artist"),
+                    stats: { monthlyListeners: 1000 },
+                  },
+                ]
               : photoSearch(vars.searchTerm),
           );
-        if (name === "queryArtistRelated") return related(vars);
+        if (name === "queryArtistOverview") return related(vars);
         return {};
       },
     },
@@ -804,12 +817,13 @@ const relatedResponse = (items) => ({
   data: { artistUnion: { relatedContent: { relatedArtists: { items } } } },
 });
 
-test("artist click opens six valid, distinct related artists; each navigates to its profile", async () => {
+test("artist click opens six valid, distinct related artists; related selection updates the same panel without navigation", async () => {
   const routes = [];
   const h = artistHost({
     platform: host(routes),
     related: (vars) => {
-      assert.deepEqual(vars, { uri: `spotify:artist:${pid(500)}` });
+      assert.equal(vars.locale, "");
+      if (vars.uri !== `spotify:artist:${pid(500)}`) return relatedResponse([]);
       return relatedResponse([
         {},
         artistFixture(500, "Seed"),
@@ -836,11 +850,18 @@ test("artist click opens six valid, distinct related artists; each navigates to 
     Array.from({ length: 6 }, (_, i) => `Related ${i + 1}`),
   );
   assert.ok(links.every((n) => typeof n.events.click === "function"));
-  links.forEach((n) => n.events.click());
-  assert.deepEqual(
-    routes,
-    Array.from({ length: 6 }, (_, i) => `/artist/${pid(501 + i)}`),
+  const panel = h.nodes().find((n) => n.className === "wtg-info-artist-panel");
+  await links[0].events.click();
+  assert.deepEqual(routes, []);
+  assert.equal(
+    h.nodes().filter((n) => n.className === "wtg-info-artist-panel").length,
+    1,
   );
+  assert.equal(
+    h.nodes().find((n) => n.className === "wtg-info-artist-panel") === panel,
+    true,
+  );
+  assert.match(document.activeElement.textContent, /^Related 1/);
 });
 
 test("related panel keeps the profile below results and reveals every remaining artist", async () => {
@@ -880,11 +901,10 @@ test("related panel keeps the profile below results and reveals every remaining 
   assert.equal(document.activeElement === rows()[6], true);
   assert.deepEqual(rows()[6].scrollOptions, { block: "nearest" });
   assert.deepEqual(
-    rows().map((n) => n.href),
+    rows().map((n) => n.dataset.artistUri),
     Array.from({ length: 8 }, (_, i) => `spotify:artist:${pid(501 + i)}`),
   );
-  assert.ok(rows().every((n) => n.tag === "a" && n.tabIndex !== -1));
-  rows()[7].events.click();
+  assert.ok(rows().every((n) => n.tag === "button" && n.tabIndex !== -1));
   more.events.click();
   assert.equal(rows().length, 6);
   assert.equal(more.textContent, "+2 more");
@@ -893,14 +913,14 @@ test("related panel keeps the profile below results and reveals every remaining 
   more.events.click();
   assert.equal(rows().length, 8);
   assert.equal(document.activeElement === rows()[6], true);
-  const profile = panel.children.at(-1);
+  const profile = panel.querySelector(".wtg-info-related-profile");
   assert.equal(profile.className, "wtg-info-related-profile");
   assert.equal(profile.textContent, "Open profile");
   profile.events.click();
-  assert.deepEqual(routes, [`/artist/${pid(508)}`, `/artist/${pid(500)}`]);
+  assert.deepEqual(routes, [`/artist/${pid(500)}`]);
 });
 
-test("related photo requires the full name and URI, with initials visible until image load", async () => {
+test("overview photo is bound to the related row URI, with initials visible until image load", async () => {
   const img = (n, name, image) => ({
     ...artistFixture(n, name),
     visuals: {
@@ -911,7 +931,8 @@ test("related photo requires the full name and URI, with initials visible until 
     platform: host([]),
     related: () =>
       relatedResponse([
-        artistFixture(501, "Syd Barrett"),
+        img(501, "Syd Barrett", "correct"),
+        img(501, "Syd Barrett Tribute", "wrong"),
         artistFixture(502, "Kaleidoscope"),
       ]),
     photoSearch: (term) =>
@@ -945,7 +966,7 @@ test("related photo requires the full name and URI, with initials visible until 
   assert.equal(avatars[0].children.length, 1);
 });
 
-test("empty related panel has localized status and profile navigation but no grid", async () => {
+test("empty related panel omits the section but keeps profile navigation", async () => {
   const routes = [];
   const h = artistHost({
     platform: host(routes),
@@ -958,16 +979,14 @@ test("empty related panel has localized status and profile navigation but no gri
     .find((n) => n.attrs["aria-label"] === "Seed Artist")
     .events.click();
   const panel = h.nodes().find((n) => n.className === "wtg-info-artist-panel");
-  assert.match(
-    panel.textContent,
-    /Benzer sanatçılar.*Benzer sanatçı bulunamadı.*Profilini aç/s,
-  );
+  assert.match(panel.textContent, /Seed Artist.*aylık dinleyici.*Profili aç/s);
   assert.ok(
     ![...panel.walk()].some(
       (n) => n.className === "wtg-info-artist-related-list",
     ),
   );
-  panel.children.at(-1).events.click();
+  assert.doesNotMatch(panel.textContent, /Benzer sanatçılar|En iyi parçalar/);
+  panel.querySelector(".wtg-info-related-profile").events.click();
   assert.deepEqual(routes, [`/artist/${pid(500)}`]);
 });
 

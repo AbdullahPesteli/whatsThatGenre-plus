@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict';
+import {writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {id} from './discovery-fixture.mjs';
+
+export async function testArtistPanel({send,evaluate:ev,poll,load,tag,dest,key}) {
+  const q=JSON.stringify, root='.wtg-info-artist-panel:not([hidden])', tile='.wtg-info-artist-tile:first-child', button=tile+' .wtg-info-artist';
+  const count=(sel)=>ev(`document.querySelectorAll(${q(sel)}).length`);
+  const click=async(sel)=>{
+    await poll(()=>count(sel));
+    const {x,y,hit}=await ev(`(() => { const e=window.hit=document.querySelector(${q(sel)});e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;window.received=false; document.addEventListener('click',event=>{window.received=event.isTrusted && e.contains(event.target)},{once:true,capture:true});return {x,y,hit:e.contains(document.elementFromPoint(x,y))}; })()`);
+    assert.equal(hit,true,`hit ${sel}`);
+    await send('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',buttons:1,clickCount:1});
+    await send('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',buttons:0,clickCount:1});
+    assert.equal(await ev('window.received'),true,`trusted ${sel}`);
+  };
+  const setup=async(mode='pointer-full')=>{await load(mode);await click(tag);await poll(()=>count(button));};
+  const unchanged=async(label)=>assert.deepEqual(await ev('qa.routes'),[],`${label}: route unchanged`);
+  const open=async()=>{assert.equal(await count(root),1,'single visible panel');};
+  const track=root+' .wtg-artist-track';
+  const focus=sel=>ev(`document.activeElement.matches(${q(sel)})`);
+  const frame=async(name)=>{
+    await ev(`document.querySelector(${q(root)}).scrollIntoView({block:'center'});`);
+    const {data}=await send('Page.captureScreenshot',{format:'png'});
+    await writeFile(join(dest,`${name}.png`),Buffer.from(data,'base64'));
+  };
+  await setup();await click(tile+' .wtg-info-avatar');await unchanged('photo');await open();
+  if(process.env.WTG_QA_ARTIST==='born-red') return;
+  await setup();await click(button+' > span');await unchanged('name');await open();
+  await poll(async()=>await count(track)===5);
+  assert.equal(await count(root+' .wtg-info-related-artist'),6);
+  assert.equal(await ev(`document.querySelector(${q(root+' .wtg-artist-listeners')}).textContent.includes('123')`),true);
+  assert.equal(await ev(`document.querySelector(${q(root+' .wtg-artist-bio')}).textContent`),'A biography from the overview.');
+  assert.equal(await ev('qa.panelCalls.length'),1);
+  assert.deepEqual(await ev('qa.panelCalls[0]'),{uri:`spotify:artist:${id(101)}`,locale:'intl-tr'});
+  await frame('panel');
+  await ev(`window.originalPanel=document.querySelector(${q(root)})`);
+  const firstTrack=track+':first-of-type';
+  await click(firstTrack);
+  assert.deepEqual(await ev('qa.fullPlayback'),[[`spotify:artist:${id(101)}`,`spotify:track:${id(501)}`]],'full track with artist context');
+  assert.deepEqual(await ev('Object.keys(qa.tastingTimers)'),[]);
+  assert.equal(await ev(`document.querySelector(${q(firstTrack)}).getAttribute('aria-pressed')`),'true');
+  await unchanged('track');await frame('playing');
+  await click(firstTrack);assert.deepEqual(await ev('qa.playback'),[['pause']]);
+  await click(root+' .wtg-info-related-artist');await unchanged('related');await open();
+  assert.equal(await ev(`window.originalPanel===document.querySelector(${q(root)})`),true);
+  assert.equal(await focus('.wtg-artist-heading'),true);
+  await poll(()=>ev(`qa.panelCalls.length===2 && document.querySelector(${q(root+' .wtg-artist-heading')}).textContent.includes('The Mothers Of Invention')`));
+  await key('Escape','Escape',27);
+  assert.equal(await count(root),0);
+  assert.equal(await focus(button),true,'Esc restores opener');
+  await key('Enter','Enter',13,'\r');await open();
+  await poll(async()=>await count(track)===5);
+  for(const selector of [...Array(5).fill(track),...Array(6).fill(root+' .wtg-info-related-artist'),root+' .wtg-info-related-more',root+' .wtg-artist-radio', root+' .wtg-info-related-profile',root+' .wtg-artist-close']){
+    await key('Tab','Tab',9);
+    assert.equal(await focus(selector),true,`Tab: ${selector}`);
+  }
+  await click(root+' .wtg-info-related-profile');assert.deepEqual(await ev('qa.routes'),[`/artist/${id(101)}`]);
+  await setup('pointer-panel-empty');await click(button+' > span');await poll(()=>ev('qa.overviewResolved===1'));
+  await open();assert.equal(await count(track),0);assert.equal(await count(root+' .wtg-artist-tracks'),0);assert.equal(await count(root+' .wtg-info-related-body'),0);
+  assert.equal(await count(root+' .wtg-info-related-profile'),1);await frame('empty');
+  await click(root+' .wtg-artist-radio');await poll(()=>ev('qa.routes.length===1'));
+  assert.deepEqual(await ev('qa.routes'),[`/playlist/${id(700)}`]);
+  await setup('pointer-panel-slow');await click(button+' > span');await poll(()=>ev('qa.panelCalls.length===1'));
+  await click(root+' .wtg-artist-close');await poll(()=>ev('qa.panelAborts===1'));
+  assert.equal(await count(root),0);assert.equal(await focus(button),true);
+  assert.deepEqual(await ev('qa.errors'),[]);
+  await setup('pointer-panel-timeout');
+  await click(button+' > span');
+  const started=Date.now();
+  await poll(()=>ev('qa.panelAborts===1'),6800);
+  assert.ok(Date.now()-started>=5700);
+  await open();
+  assert.equal(await count(track),0);
+  await setup();
+  await ev(`document.querySelector(${q(button)}).focus()`);
+  await key(' ','Space',32,' ');await open();
+  await poll(async()=>await count(track)===5);
+  await click(firstTrack);
+  await ev(`Spicetify.Player.data={item:{uri:'spotify:track:${id(999)}'},context:{uri:'spotify:playlist:${id(777)}'},isPaused:false,playbackId:'external'}`);
+  await key('Escape','Escape',27);
+  assert.deepEqual(await ev('qa.playback'),[],'closing the panel must not pause unrelated playback');
+  assert.equal(await ev('Spicetify.Player.data.playbackId'),'external');
+  assert.equal(await count('audio,video'),0);
+  console.log('Sanatçı paneli: CDP kabulü geçti (foto, ad, parça, duraklat, benzer, Esc/Enter/Tab, profil, boş, radyo, iptal).');
+}

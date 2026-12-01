@@ -139,7 +139,6 @@ export function buildPanel(hooks: PanelHooks): unknown {
       type: "text",
       "aria-label": t("secTrack"),
       style: { ...ctl, flex: 1, minWidth: 0 },
-      placeholder: uri ? t("manualPlaceholder") : t("noTrack"),
       disabled: !uri,
       value: manual !== "" ? manual : (saved ?? ""),
       onChange: (e: any) => setManual(e.target.value),
@@ -176,7 +175,7 @@ export function buildPanel(hooks: PanelHooks): unknown {
           manualInput,
           btn(t("save"), onSave, primary),
         ),
-        hint(t("descTrack")),
+        hint(t(uri ? "descTrack" : "noTrack")),
         h(
           "div",
           { style: { marginTop: 12 } },

@@ -1,0 +1,851 @@
+{
+  "mode": "headless; Spotify boundary replay; external navigation blocked at network",
+  "actions": [
+    {
+      "test": "01-tur-cipi",
+      "selector": ".main-trackInfo-genres .genre-tag",
+      "target": "kart:House",
+      "point": {
+        "x": 38.703125,
+        "y": 891.5,
+        "hit": true,
+        "actual": "TextElement-marginal-textSubdued-text encore-text-marginal genre-tag",
+        "text": "House",
+        "href": null
+      },
+      "trace": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matched": true
+        }
+      ],
+      "routes": [],
+      "playback": [],
+      "errors": [],
+      "opened": [],
+      "result": {
+        "dialog": "House"
+      },
+      "before": "01-tur-cipi-once.png",
+      "after": "01-tur-cipi-sonra.png"
+    },
+    {
+      "test": "02-fazla-tur",
+      "selector": ".genre-more-chip",
+      "target": "popover: gizlenen türler",
+      "point": {
+        "x": 79.4765625,
+        "y": 891.5,
+        "hit": true,
+        "actual": "genre-more-chip",
+        "text": "+4 hidden genres",
+        "href": null
+      },
+      "trace": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matched": true
+        }
+      ],
+      "routes": [],
+      "playback": [],
+      "errors": [],
+      "opened": [],
+      "result": {
+        "labels": [
+          "Progressive Breaks",
+          "Chamber Pop",
+          "Minimal Techno",
+          "Experimental Dub"
+        ]
+      },
+      "before": "02-fazla-tur-once.png",
+      "after": "02-fazla-tur-sonra.png"
+    },
+    {
+      "test": "03-popover-satiri",
+      "selector": ".genre-more-popover button",
+      "target": "kart:Progressive Breaks",
+      "point": {
+        "x": 139.1953125,
+        "y": 779,
+        "hit": true,
+        "actual": "",
+        "text": "Progressive Breaks",
+        "href": null
+      },
+      "trace": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matched": true
+        }
+      ],
+      "routes": [],
+      "playback": [],
+      "errors": [],
+      "opened": [],
+      "result": {
+        "dialog": "Progressive Breaks"
+      },
+      "before": "03-popover-satiri-once.png",
+      "after": "03-popover-satiri-sonra.png"
+    },
+    {
+      "test": "04-sanatci-play",
+      "selector": ".wtg-tasting-overlay-artist .wtg-tasting",
+      "target": "spotify:track:0000000000000000000501",
+      "point": {
+        "x": 357.828125,
+        "y": 227.234375,
+        "hit": true,
+        "actual": "wtg-tasting",
+        "text": "Midnight Circuit · 30 saniye dinle",
+        "href": null
+      },
+      "trace": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matched": true
+        }
+      ],
+      "routes": [],
+      "playback": [
+        [
+          "spotify:track:0000000000000000000501",
+          0
+        ]
+      ],
+      "errors": [],
+      "opened": [],
+      "result": {
+        "playbackUri": "spotify:track:0000000000000000000501"
+      },
+      "before": "04-sanatci-play-once.png",
+      "after": "04-sanatci-play-sonra.png"
+    },
+    {
+      "test": "05-sanatci-radyo",
+      "selector": ".wtg-info-radio",
+      "target": "spotify:playlist:0000000000000000000700",
+      "point": {
+        "x": 340.828125,
+        "y": 277.234375,
+        "hit": true,
+        "actual": "wtg-info-radio",
+        "text": "Radyo · Midnight Circuit",
+        "href": null
+      },
+      "trace": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matched": true
+        }
+      ],
+      "routes": [
+        "/playlist/0000000000000000000700"
+      ],
+      "playback": [],
+      "errors": [],
+      "opened": [],
+      "result": {
+        "route": "/playlist/0000000000000000000700"
+      },
+      "before": "05-sanatci-radyo-once.png",
+      "after": "05-sanatci-radyo-sonra.png"
+    },
+    {
+      "test": "06-sanatci-adi",
+      "selector": ".wtg-info-artist",
+      "target": "panel:spotify:artist:0000000000000000000101",
+      "point": {
+        "x": 340.828125,
+        "y": 251.234375,
+        "hit": true,
+        "actual": "",
+        "text": "Midnight Circuit",
+        "href": null
+      },
+      "trace": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matched": true
+        }
+      ],
+      "routes": [],
+      "playback": [],
+      "errors": [],
+      "opened": [],
+      "result": {
+        "panel": "open",
+        "rows": 6
+      },
+      "before": "06-sanatci-adi-once.png",
+      "after": "06-sanatci-adi-sonra.png"
+    },
+    {
+      "test": "06b-sanatci-adi-yeniden",
+      "selector": ".wtg-info-artist",
+      "target": "panel:spotify:artist:0000000000000000000101",
+      "point": {
+        "x": 340.828125,
+        "y": 251.234375,
+        "hit": true,
+        "actual": "",
+        "text": "Midnight Circuit",
+        "href": null
+      },
+      "trace": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matched": true
+        }
+      ],
+      "routes": [],
+      "playback": [],
+      "errors": [],
+      "opened": [],
+      "result": {
+        "panel": "focused",
+        "rows": 6
+      },
+      "before": "06b-sanatci-adi-yeniden-once.png",
+      "after": "06b-sanatci-adi-yeniden-sonra.png"
+    },
+    {
+      "test": "07-benzer-sanatci",
+      "selector": ".wtg-info-related-artist",
+      "target": "spotify:artist:0000000000000000000801",
+      "point": {
+        "x": 406.5,
+        "y": 478.234375,
+        "hit": true,
+        "actual": "wtg-info-related-name",
+        "text": "The Mothers Of Invention",
+        "href": "spotify:artist:0000000000000000000801"
+      },
+      "trace": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matched": true
+        }
+      ],
+      "routes": [
+        "/artist/0000000000000000000801"
+      ],
+      "playback": [],
+      "errors": [],
+      "opened": [],
+      "result": {
+        "route": "/artist/0000000000000000000801"
+      },
+      "before": "07-benzer-sanatci-once.png",
+      "after": "07-benzer-sanatci-sonra.png"
+    },
+    {
+      "test": "08-profilini-ac",
+      "selector": ".wtg-info-related-profile",
+      "target": "spotify:artist:0000000000000000000101",
+      "point": {
+        "x": 630.453125,
+        "y": 478.234375,
+        "hit": true,
+        "actual": "wtg-info-related-profile",
+        "text": "Profilini aç",
+        "href": "spotify:artist:0000000000000000000101"
+      },
+      "trace": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matched": true
+        }
+      ],
+      "routes": [
+        "/artist/0000000000000000000101"
+      ],
+      "playback": [],
+      "errors": [],
+      "opened": [],
+      "result": {
+        "route": "/artist/0000000000000000000101"
+      },
+      "before": "08-profilini-ac-once.png",
+      "after": "08-profilini-ac-sonra.png"
+    },
+    {
+      "test": "09a-daha-fazla",
+      "selector": ".wtg-info-related-more",
+      "target": "#wtg-related-1-list",
+      "point": {
+        "x": 354.9296875,
+        "y": 466.234375,
+        "hit": true,
+        "actual": "wtg-info-related-more",
+        "text": "+34 daha",
+        "href": null
+      },
+      "trace": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matched": true
+        }
+      ],
+      "routes": [],
+      "playback": [],
+      "errors": [],
+      "opened": [],
+      "result": {
+        "count": 40,
+        "label": "Daha az",
+        "first": "spotify:artist:0000000000000000000807",
+        "visible": true
+      },
+      "before": "09a-daha-fazla-once.png",
+      "after": "09a-daha-fazla-sonra.png"
+    },
+    {
+      "test": "09b-daha-az",
+      "selector": ".wtg-info-related-more",
+      "target": "#wtg-related-1-list",
+      "point": {
+        "x": 350.75,
+        "y": 280.234375,
+        "hit": true,
+        "actual": "wtg-info-related-more",
+        "text": "Daha az",
+        "href": null
+      },
+      "trace": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matched": true
+        }
+      ],
+      "routes": [],
+      "playback": [],
+      "errors": [],
+      "opened": [],
+      "result": {
+        "count": 6,
+        "label": "+34 daha"
+      },
+      "before": "09b-daha-az-once.png",
+      "after": "09b-daha-az-sonra.png"
+    },
+    {
+      "test": "10-ilgili-tur",
+      "selector": ".wtg-info-related button",
+      "target": "kart:Deep House",
+      "point": {
+        "x": 353.0703125,
+        "y": 843.015625,
+        "hit": true,
+        "actual": "",
+        "text": "Deep House",
+        "href": null
+      },
+      "trace": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matched": true
+        }
+      ],
+      "routes": [],
+      "playback": [],
+      "errors": [],
+      "opened": [],
+      "result": {
+        "dialog": "Deep House"
+      },
+      "before": "10-ilgili-tur-once.png",
+      "after": "10-ilgili-tur-sonra.png"
+    },
+    {
+      "test": "11-resmi-liste",
+      "selector": ".wtg-info-links a[href=\"https://open.spotify.com/playlist/0000000000000000000301\"]",
+      "target": "spotify:playlist:0000000000000000000301",
+      "point": {
+        "x": 384.3515625,
+        "y": 771.015625,
+        "hit": true,
+        "actual": "",
+        "text": "♫Türün resmî listesi",
+        "href": "https://open.spotify.com/playlist/0000000000000000000301"
+      },
+      "trace": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matched": true
+        }
+      ],
+      "routes": [
+        "/playlist/0000000000000000000301"
+      ],
+      "playback": [],
+      "errors": [],
+      "opened": [],
+      "result": {
+        "route": "/playlist/0000000000000000000301"
+      },
+      "before": "11-resmi-liste-once.png",
+      "after": "11-resmi-liste-sonra.png"
+    },
+    {
+      "test": "12-vikipedi",
+      "selector": ".wtg-info-links a[href=\"https://tr.wikipedia.org/wiki/Special:Search?search=House\"]",
+      "target": "https://tr.wikipedia.org/wiki/Special:Search?search=House",
+      "point": {
+        "x": 611.953125,
+        "y": 771.015625,
+        "hit": true,
+        "actual": "",
+        "text": "WVikipedi",
+        "href": "https://tr.wikipedia.org/wiki/Special:Search?search=House"
+      },
+      "trace": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matched": true
+        }
+      ],
+      "routes": [],
+      "playback": [],
+      "errors": [],
+      "opened": [
+        {
+          "url": "https://tr.wikipedia.org/wiki/Special:Search?search=House",
+          "windowName": "_blank",
+          "windowFeatures": [
+            "menubar",
+            "toolbar",
+            "status",
+            "scrollbars",
+            "resizable",
+            "noopener"
+          ],
+          "userGesture": true
+        }
+      ],
+      "result": {
+        "openedUrl": "https://tr.wikipedia.org/wiki/Special:Search?search=House"
+      },
+      "before": "12-vikipedi-once.png",
+      "after": "12-vikipedi-sonra.png"
+    },
+    {
+      "test": "13-discogs",
+      "selector": ".wtg-info-links a[href=\"https://www.discogs.com/search/?q=House&type=all\"]",
+      "target": "https://www.discogs.com/search/?q=House&type=all",
+      "point": {
+        "x": 353.8203125,
+        "y": 808.015625,
+        "hit": true,
+        "actual": "",
+        "text": "◉Discogs",
+        "href": "https://www.discogs.com/search/?q=House&type=all"
+      },
+      "trace": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matched": true
+        }
+      ],
+      "routes": [],
+      "playback": [],
+      "errors": [],
+      "opened": [
+        {
+          "url": "https://www.discogs.com/search/?q=House&type=all",
+          "windowName": "_blank",
+          "windowFeatures": [
+            "menubar",
+            "toolbar",
+            "status",
+            "scrollbars",
+            "resizable",
+            "noopener"
+          ],
+          "userGesture": true
+        }
+      ],
+      "result": {
+        "openedUrl": "https://www.discogs.com/search/?q=House&type=all"
+      },
+      "before": "13-discogs-once.png",
+      "after": "13-discogs-sonra.png"
+    },
+    {
+      "test": "14-spotify-arama",
+      "selector": ".wtg-info-links a[href=\"https://open.spotify.com/search/House\"]",
+      "target": "/search/House",
+      "point": {
+        "x": 459.8984375,
+        "y": 808.015625,
+        "hit": true,
+        "actual": "",
+        "text": "⌕Spotify’da ara",
+        "href": "https://open.spotify.com/search/House"
+      },
+      "trace": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matched": true
+        }
+      ],
+      "routes": [
+        "/search/House"
+      ],
+      "playback": [],
+      "errors": [],
+      "opened": [],
+      "result": {
+        "route": "/search/House"
+      },
+      "before": "14-spotify-arama-once.png",
+      "after": "14-spotify-arama-sonra.png"
+    },
+    {
+      "test": "15-topluluk-listesi",
+      "selector": ".wtg-info-playlist[aria-label=\"House After Dark\"] .wtg-info-playlist-name",
+      "target": "spotify:playlist:0000000000000000000201",
+      "point": {
+        "x": 528.5,
+        "y": 477.921875,
+        "hit": true,
+        "actual": "wtg-info-playlist-name",
+        "text": "House After Dark",
+        "href": null
+      },
+      "trace": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matched": true
+        }
+      ],
+      "routes": [
+        "/playlist/0000000000000000000201"
+      ],
+      "playback": [],
+      "errors": [],
+      "opened": [],
+      "result": {
+        "route": "/playlist/0000000000000000000201"
+      },
+      "before": "15-topluluk-listesi-once.png",
+      "after": "15-topluluk-listesi-sonra.png"
+    },
+    {
+      "test": "16-liste-play",
+      "selector": ".wtg-tasting-overlay-playlist .wtg-tasting",
+      "target": "spotify:playlist:0000000000000000000201",
+      "point": {
+        "x": 352,
+        "y": 477.625,
+        "hit": true,
+        "actual": "wtg-tasting",
+        "text": "House After Dark · 30 saniye dinle",
+        "href": null
+      },
+      "trace": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matched": true
+        }
+      ],
+      "routes": [],
+      "playback": [
+        [
+          "spotify:playlist:0000000000000000000201",
+          0
+        ]
+      ],
+      "errors": [],
+      "opened": [],
+      "result": {
+        "playbackUri": "spotify:playlist:0000000000000000000201"
+      },
+      "before": "16-liste-play-once.png",
+      "after": "16-liste-play-sonra.png"
+    },
+    {
+      "test": "17-kurator",
+      "selector": ".wtg-info-playlist[aria-label=\"The Sound of House\"]",
+      "target": "spotify:playlist:0000000000000000000302",
+      "point": {
+        "x": 500,
+        "y": 454.234375,
+        "hit": true,
+        "actual": "wtg-info-playlist-name",
+        "text": "The Sound of House",
+        "href": "spotify:playlist:0000000000000000000302"
+      },
+      "trace": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matched": true
+        }
+      ],
+      "routes": [
+        "/playlist/0000000000000000000302"
+      ],
+      "playback": [],
+      "errors": [],
+      "opened": [],
+      "result": {
+        "route": "/playlist/0000000000000000000302"
+      },
+      "before": "17-kurator-once.png",
+      "after": "17-kurator-sonra.png"
+    },
+    {
+      "test": "18-kapat",
+      "selector": ".spicetify-popup-closeBtn",
+      "target": "kart:close",
+      "point": {
+        "x": 678,
+        "y": 56,
+        "hit": true,
+        "actual": "spicetify-popup-closeBtn",
+        "text": "Close",
+        "href": null
+      },
+      "trace": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matched": true
+        }
+      ],
+      "routes": [],
+      "playback": [],
+      "errors": [],
+      "opened": [],
+      "result": {
+        "closed": true
+      },
+      "before": "18-kapat-once.png",
+      "after": "18-kapat-sonra.png"
+    },
+    {
+      "test": "19-kaydir",
+      "selector": ".spicetify-popup-content",
+      "target": "kart:kaydırma kabı",
+      "point": {
+        "x": 500,
+        "y": 280.5,
+        "hit": true,
+        "actual": "wtg-info-artists",
+        "text": "House, dört dörtlük ritimleriyle tanınan bir elektronik dans müziği türüdür.Kaynak: Vikipedi · CC BY-SA 4.0 · Musicalyst (EveryNoise) · Wikidata (CC0)Öne çıkan sanatçılarMMidnight CircuitRadyoÉÉcho du ClubRadyoSSignal RoomRadyoNNarrow GrooveRadyoSSouthboundRadyoPParallel PressRadyoAAfter Hours EnsembleRadyoMMira BloomRadyoBenzer sanatçılarMİMidnight CircuitTHThe Mothers Of InventionTHThe Pretty ThingsKAKaleidoscopeCACaptain BeefheartTHThe Incredible String BandTHThe Soft Machine+34 dahaProfilini aç♫The Sound of HouseSpotify küratörüTopluluk çalma listeleri♫House After DarkFloor Archives · 12,3B takipçi♫Warehouse CutsRoom 909 · 7,2B takipçi♫Warm FloorsSpotify♫Groove ExchangeGroove Club · 1 takipçi♫Late Night SelectionsNight ShiftKeşfet♫Türün resmî listesi▦Tür sayfasıWVikipedi◉Discogs⌕Spotify’da araDeep HouseAcid House",
+        "href": null
+      },
+      "trace": [
+        {
+          "type": "wheel",
+          "trusted": true,
+          "matched": true
+        }
+      ],
+      "routes": [],
+      "playback": [],
+      "errors": [],
+      "opened": [],
+      "result": {
+        "scrollTop": [
+          0,
+          360
+        ]
+      },
+      "before": "19-kaydir-once.png",
+      "after": "19-kaydir-sonra.png"
+    },
+    {
+      "test": "20-cekirdek-sanatci",
+      "selector": ".wtg-info-related-seed",
+      "target": "panel:spotify:artist:0000000000000000000101",
+      "point": {
+        "x": 616.0546875,
+        "y": 280.234375,
+        "hit": true,
+        "actual": "wtg-info-related-name",
+        "text": "MİMidnight Circuit",
+        "href": null
+      },
+      "trace": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matched": true
+        }
+      ],
+      "routes": [],
+      "playback": [],
+      "errors": [],
+      "opened": [],
+      "result": {
+        "panelFocus": true
+      },
+      "before": "20-cekirdek-sanatci-once.png",
+      "after": "20-cekirdek-sanatci-sonra.png"
+    },
+    {
+      "test": "21-tur-sayfasi",
+      "selector": ".wtg-info-links a[href=\"https://open.spotify.com/genre/house-fixture\"]",
+      "target": "/genre/house-fixture",
+      "point": {
+        "x": 513.3984375,
+        "y": 376.015625,
+        "hit": true,
+        "actual": "",
+        "text": "▦Tür sayfası",
+        "href": "https://open.spotify.com/genre/house-fixture"
+      },
+      "trace": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matched": true
+        }
+      ],
+      "routes": [
+        "/genre/house-fixture"
+      ],
+      "playback": [],
+      "errors": [],
+      "opened": [],
+      "result": {
+        "route": "/genre/house-fixture"
+      },
+      "before": "21-tur-sayfasi-once.png",
+      "after": "21-tur-sayfasi-sonra.png"
+    },
+    {
+      "test": "22-liste-arama",
+      "selector": ".wtg-info-links a[href=\"https://open.spotify.com/search/House/playlists\"]",
+      "target": "/search/House/playlists",
+      "point": {
+        "x": 379.4921875,
+        "y": 368.3125,
+        "hit": true,
+        "actual": "",
+        "text": "♫Tür listelerini ara",
+        "href": "https://open.spotify.com/search/House/playlists"
+      },
+      "trace": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matched": true
+        }
+      ],
+      "routes": [
+        "/search/House/playlists"
+      ],
+      "playback": [],
+      "errors": [],
+      "opened": [],
+      "result": {
+        "route": "/search/House/playlists"
+      },
+      "before": "22-liste-arama-once.png",
+      "after": "22-liste-arama-sonra.png"
+    },
+    {
+      "test": "23-aciklama-kaynagi",
+      "selector": ".wtg-info-attribution a",
+      "target": "https://tr.wikipedia.org/wiki/House",
+      "point": {
+        "x": 412.1171875,
+        "y": 108.34375,
+        "hit": true,
+        "actual": "",
+        "text": "Vikipedi · CC BY-SA 4.0",
+        "href": "https://tr.wikipedia.org/wiki/House"
+      },
+      "trace": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matched": true
+        }
+      ],
+      "routes": [],
+      "playback": [],
+      "errors": [],
+      "opened": [
+        {
+          "url": "https://tr.wikipedia.org/wiki/House",
+          "windowName": "_blank",
+          "windowFeatures": [
+            "menubar",
+            "toolbar",
+            "status",
+            "scrollbars",
+            "resizable",
+            "noopener"
+          ],
+          "userGesture": true
+        }
+      ],
+      "result": {
+        "openedUrl": "https://tr.wikipedia.org/wiki/House"
+      },
+      "before": "23-aciklama-kaynagi-once.png",
+      "after": "23-aciklama-kaynagi-sonra.png"
+    },
+    {
+      "test": "24-avatar-profili",
+      "selector": ".wtg-tasting-avatar-link",
+      "target": "spotify:artist:0000000000000000000101",
+      "point": {
+        "x": 340.828125,
+        "y": 210.234375,
+        "hit": true,
+        "actual": "",
+        "text": "Midnight Circuit · Sanatçı profilini aç",
+        "href": "spotify:artist:0000000000000000000101"
+      },
+      "trace": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matched": true
+        }
+      ],
+      "routes": [
+        "/artist/0000000000000000000101"
+      ],
+      "playback": [],
+      "errors": [],
+      "opened": [],
+      "result": {
+        "route": "/artist/0000000000000000000101"
+      },
+      "before": "24-avatar-profili-once.png",
+      "after": "24-avatar-profili-sonra.png"
+    }
+  ],
+  "absent": {
+    "artists": 1,
+    "playlists": 0,
+    "plays": 0,
+    "official": 0
+  }
+}

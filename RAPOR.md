@@ -1,3 +1,135 @@
+# 2.9.0 — Sanatçı yan paneli
+
+**Sonuç:** 900×800’de sanatçı açıldığında kart **420×752 → 760×752 px** oluyor; yükseklik değişmiyor. 420×800’de çekmece aynı kartın sağ kenarında açılıyor; karartmaya tıklamak çekmeceyi kapatıyor. **229/229 test, 26/26 gerçek fare/tekerlek adımı, 4/4 kırmızı mutant.** Görünür pencere **0** / ses **0**.
+
+| Öğe | Davranış | Test |
+| --- | --- | --- |
+| Geniş kart | 760 px kabuk, 420 px sol kolon (396 px içerik + 24 px dolgu), 340 px sağ panel; arada 1 px ayırıcı | 900×800 kutu, ayırıcı, yükseklik ve kapanınca 420 px’e dönüş ölçümü |
+| Dar çekmece | `min(340px, 92%)`, sağa yaslı; gölge ve %35 karartma | 420×800; dışına gerçek tıklama ve odak dönüşü; 759/760 px kırılımı, 320×420 ve 372 px yükseklik sınırı |
+| Kaydırma | Başlık ve eylemler kaymaz; yalnız tekerleğin hedeflediği kolon kayar | Geniş ve dar boyutta gerçek tekerlek; sol kolon, kart ve sayfa ölçümleri; 700/826 px yükseklikte sol kolon erişimi |
+| Başlık ve eylemler | 40 px avatar, sanatçı adı ve dinleyici sayısı; Radyo / Profili aç altta | CDP görüntüleri; Türkçe erişilebilir ad, radyo ve profil rota kontrolleri |
+| İlk beş parça | Parça kaydı doğru sanatçı bağlamında çalar, ikinci tıklama duraklatır; rota aynı kalır | Tam parça URI + bağlam, `aria-pressed`, duraklatma; canlı Spotify kullanılmadı |
+| Benzer sanatçılar | Tek sütun; 6 → 40 → 6; ilk yeni satır görünür; yeni seçim aynı paneli günceller | Fare, Enter/Space, tekerlek, odak ve DOM kimliği; boş sonuçta boş liste/başlık yok |
+| Fotoğraf / ad ve profil | Fotoğraf/ad profili açmaz; tek profil yolu **Profili aç** | 2.8.0 panel kabulü ve 2.7.2 buton envanterinin 26 adımı |
+| Tab / Shift+Tab / Esc / × | Tab her iki yönde panel içinde döner; Esc ve × odağı açan sanatçıya döndürür | Tam Tab turu, ters sarma; kart başlığına tıklama sonrası Tab; Esc/× ve gecikmeli isteğin iptali |
+
+## Kırmızı taban ve mutantlar
+
+2.8.0 (`e0c4730`) aynı gerçek tıklama testiyle **exit 1**: dış kabuk zaten 752 px ile sınırlıydı, ancak iç kart **884,80 → 1392,98 px** uzuyordu; sağ kolon da açılmıyordu. Aynı test 2.9.0’da geçiyor.
+
+| Mutant | Kırmızı kontrol |
+| --- | --- |
+| Yan paneli alt sıraya taşı | Sağ kolon geometri koşulu, exit 1 |
+| Kart yükseklik tavanını kaldır | 752 px yükseklik koşulu, exit 1 |
+| Tab tuzağını kaldır | Tab panel dışına kaçar, exit 1 |
+| Çekmece karartmasını saydam yap | Karartma rengi koşulu, exit 1 |
+
+Mutantlar izole yerel kaynak kopyalarında derlendi. Mutasyonsuz kontrol derlemesi teslim edilen `dist/whatsThatGenre-plus.js` ile bayt bayt aynı; SHA-256 `7e9560b0e12c58f1ee18895553c3d4ac96f08589512a4cd172f72a741d83b68e`.
+
+## Yeniden koşma ve kanıt
+
+- `WTG_QA_SIDEBAR=all node qa/discovery-headless.mjs .scratch/290-evidence` — geçer. Başsız Chrome `--headless=new --mute-audio`; gerçek giriş olayları, yerel Spotify arayüzü taklidi. Canlı Spotify kurulumu veya sesle çalma yapılmadı.
+- `node qa/artist-sidebar-mutants.mjs` — bir kontrol yeşil, dört mutant hedeflenen nedenle kırmızı.
+- `WTG_QA_ARTIST=all`, `WTG_QA_DISCLOSURE=1`, `WTG_QA_POINTER=1` ve `WTG_QA_TASTING=1` ile ayrı `node qa/discovery-headless.mjs <kanıt-dizini>` koşuları — geçti. Disclosure ve envanter aynı tıklama/odak/görünürlük iddialarını yeni kaydırma alanında ölçüyor.
+- `npm test` — 229/229; `npm run typecheck`, `npm run lint`, `npm run build-local`, `git diff --check` — exit 0. Derleme aracından mevcut Sass legacy API kullanım uyarısı var. `python3 scripts/generic-veri-tara.py` — 43 dosyada 0 eşleşme.
+- Kareler (`qa/evidence-290/`): [geniş iki kolon](qa/evidence-290/01-genis.png), [dar çekmece](qa/evidence-290/02-dar.png), [kaydırılmış panel](qa/evidence-290/03-kaydirilmis.png), [çalan satır](qa/evidence-290/04-calan-satir.png).
+- Yalnızca yerel teslim; kurulum, push, merge veya deploy yok.
+
+---
+
+# 2.8.0 — Kart içi sanatçı paneli
+
+**Sonuç:** Fotoğraf ve ad aynı paneli açıyor; benzer sanatçılar bu paneli güncelliyor. Profil rotasını yalnız **Profili aç** değiştiriyor. 229/229 birim testi, 26/26 gerçek fare/tekerlek regresyon adımı ve dört yeni mutant doğrulandı. Görünür pencere 0 / ses 0. Oynatma, gerçek Spotify oturumuna bağlanmadan oynatıcı arayüzü taklidiyle sınandı.
+
+| Öğe | Hedef | Tıklanınca | Test |
+| --- | --- | --- | --- |
+| Fotoğraf / ad | Aynı kart, ızgaranın altı | Rota değişmez; başlık odaklanır | CDP hit-test, `isTrusted`, tek panel |
+| En iyi parçalar | Sanatçı URI’si + seçili parça URI’si | Tam parça başlar; ikinci tıklama panelin başlattığı oynatmayı duraklatır | `playUri` + `skipTo.uri`, pause, 30 sn zamanlayıcı yok |
+| Avatarın oynat düğmesi | Tadımlık | Mevcut 30 sn davranışı devam eder | Tadımlık regresyonu: başlat, değiştir, duraklat, süre ve kapatma |
+| Benzer sanatçı | Aynı panel | İçerik ve başlık odağı güncellenir; rota değişmez | Aynı DOM örneği ve ikinci sanatçı sorgusu |
+| +34 daha / Daha az | İki sütunlu liste | 6 → 40 → 6; ilk yeni satır tam görünür | 505 px görünüm, fare/tekerlek ve Enter/Space |
+| Radyo | Sanatçıdan dönen radyo listesi | Yalnız doğrulanmış listeye gider | CDP `/playlist/…0700`; kayıtlı radyo hatası regresyonu |
+| Profili aç | `spotify:artist:<id>` | `/artist/<id>` açılır | CDP `/artist/…0101` |
+| × / Esc | Açık panel ve açan düğme | Panel kapanır, istek iptal edilir, odak geri döner | Gerçek Escape ve ×; bekleyen istekte abort gözlendi |
+| Boş sonuç | Sanatçı bilgisi ve eylemler | Eksik parça ve benzer bölümleri çizilmez | Sentetik boş yanıt, ekran karesi |
+| 6 sn süre sınırı | Bekleyen overview isteği | İstek iptal edilir; başlık ve eylemler kalır | Chrome’da abort; en erken 5,7 sn, en geç 6,8 sn |
+
+### Veri ve çalma
+
+Kurulu paketin `xpui/xpui-modules.js` ve `xpui/xpui-snapshot.js` dosyaları salt okunur incelendi: `queryArtistOverview` (`uri`, `locale`), `artistUnion.profile.name`, `profile.biography.text`, `visuals.avatarImage.sources`, `stats.monthlyListeners`, `discography.topTracks.items[].track` (`uri`, `name`, `duration.totalMilliseconds`, `albumOfTrack.coverArt.sources`), `relatedContent.relatedArtists.items[]` (`uri`, `profile.name`, `visuals.avatarImage.sources`). GraphQL taşıyıcısında beşinci argüman `withAbortSignal`’a iletiliyor. Panel her yeni seçim için tek overview çağrısı yapar; grid ön filtresi ve tadımlık çözümleme bağımsızdır. `helper/spicetifyWrapper.js` oynatma seçeneklerini `Player.origin.play`’e iletir; istemcideki `skipTo: {uri}` biçimi kullanıldı. Kartı açmak, sanatçıyı değiştirmek veya kartı kapatmak tam parçayı durdurmaz ve global ses seviyesine dokunmaz.
+
+### Doğrulama
+
+- **Born-red:** 2.7.1 paketinde (SHA `5851a371…efb66`) aynı güvenilir fotoğraf tıklaması `/artist/…0101` rotasına gitti; `photo: route unchanged` kırmızı, çıkış 1.
+- **Dört mutant:** `node qa/artist-panel-mutants.mjs` — fotoğraf profil rotası, birden çok panel, parça çağrısı yok, Esc odağı geri vermez: dördü de kendi davranış iddiasında kırmızı, çıkış 1. Mutantlar teslim paketinde değil, ayrı kopyada çalıştı.
+- **Regresyon:** `npm test` 229/229. Tarayıcı: sanatçı kabulü, işaretçi envanteri (26), benzer ızgara ve aç/kapa, dört alaka senaryosu, tadımlık ve genel kart (7 durum, 19 Tab/Enter + 1 Space, 700/826 px kaydırma) yeşil. Önceki üç pointer ve üç düzen mutantı kırmızı.
+- **Kapılar:** `npm run typecheck`, `npm run lint`, `npm run build-local` çıkış 0; sonuncuda Sass’ın mevcut legacy API deprecation uyarısı. `python3 scripts/generic-veri-tara.py`: 43 dosya, 0 eşleşme. Dist SHA-256: `b2f4bfa6fa46fe99ff6853e62e00d92fe30741f0b083911c72bead248f71ea9f`.
+- **Kareler:** [Panel: parçalar ve benzerler](qa/evidence-280/panel.png) · [Çalan parça](qa/evidence-280/playing.png) · [Parça ve benzer yok](qa/evidence-280/empty.png). Chrome `--headless=new --mute-audio`, medya öğesi 0. Canlı Spotify oynatımı/hesap testi, kurulum, push ve merge yapılmadı.
+
+---
+
+# 2.7.2 — Düğme ve veri denetimi
+
+**Sonuç:** 20/20 sözleşme öğesi, iki ek durum ve dört ek kart eylemiyle birlikte 26/26 başsız fare/tekerlek adımında beklenen tepkiyi verdi. Tabanın çekirdek sanatçı çipi düz `span` idi ve tepki vermedi; adayda açık paneli görünür biçimde odaklıyor. Sanatçı adına ilk tıklama paneli açıyor, tekrar tıklama paneli kapatmadan odaklıyor. 2.8.0'daki yeni bilgi/parça paneli bu teslimde yok. `+34 daha` → 6'dan 40'a; ilk yeni hücre görünür; `Daha az` → 6.
+
+## A — Gerçek pointer kanıtı
+
+`Input.dispatchMouseEvent` basma/bırakma veya tekerlek; hedef `elementFromPoint` ile, olay `isTrusted` ve gerçek DOM hedefiyle doğrulandı. [actions.json](qa/evidence-272/actions.json) her adımın tam URI/rota/URL'sini, koordinatını, olayını, önce/sonra karesini ve sonucunu içerir. Son sütundaki adlar aynı zamanda PNG dosyası önekleridir.
+
+**Kanıtın sınırı:** Chrome `--headless=new --mute-audio` ve ayrı profil; dağıtımdaki gerçek JS/CSS çalışıyor, Spotify köprüsü ve sağlayıcı yanıtları yerel test yanıtlarıdır. Aşağıdaki `ID(…)` kısaltmaları `actions.json` içindeki 22 haneli test kimliklerine karşılık gelir; bunlar canlı katalog kimliği değildir. Rota ve oynatma Spotify köprüsünün girişinde ve oynatıcı durumunda ölçüldü; gerçek Spotify hesabı, sunucu rotası veya ses çıkışı test edilmedi. Dış URL için Chromium `Page.windowOpen` ve `userGesture:true` kaydedildi; ağ yüklemesi engellendi. Canlı, herkese açık kaynak çapraz kontrolü: [tür/listeler aynası](https://raw.githubusercontent.com/hoeci/sort-play/main/assets/genre_playlist_ids.json) `house → 6AzCASXpbvX5o3F8yaj1y0`; [Spotify oEmbed](https://open.spotify.com/oembed?url=https%3A%2F%2Fopen.spotify.com%2Fplaylist%2F6AzCASXpbvX5o3F8yaj1y0) bu kimlik için `The Sound of House` başlığını döndürdü. Bu iki URL kontrolü canlı uygulama testi değildir.
+
+| Öğe | Gerçek hedefin biçimi / test hedefi | Veri kaynağı | Gerçek pointer sonucu | Tıklama sonrası gözlem | Test adı |
+|---|---|---|---|---|---|
+| 1. Alt çubuk tür çipi | House kartı | Geçerli `lookupGenres` sonucu; bu sahnede kullanıcı türü | Tık hedefte | House diyaloğu | `01-tur-cipi` |
+| 2. `+N` çipi | Gizli türler menüsü | `fitTags` + tür kaynağı | Tık hedefte | `+4`, dört satır | `02-fazla-tur` |
+| 3. `+N` popover satırı | Progressive Breaks kartı | Discogs `results[].style[]` | Tık hedefte | Menü kalktı, kart değişti | `03-popover-satiri` |
+| 4. Sanatçı avatarında play | `spotify:track:ID(501)` | `queryArtistOverview`, yoksa `searchTracks` | Tık hedefte | `playUri` aynı URI, `aria-pressed=true` | `04-sanatci-play` |
+| 5. Radyo | `spotify:playlist:ID(700)` | Spotify `inspiredby-mix/v2` (GraphQL değil) | Tık hedefte | `ID(101)` tohumu, dönen `/playlist/ID(700)` | `05-sanatci-radyo` |
+| 6. Sanatçı adı | `spotify:artist:ID(101)` için kart içi panel | `searchArtists` → `queryArtistRelated` | İlk ve tekrar tık hedefte | 6 sonuç; tekrar tık paneli odakladı, ikinci istek yok, rota yok | `06-sanatci-adi`, `06b-sanatci-adi-yeniden` |
+| 7. Benzer sanatçı satırı | `spotify:artist:ID(801)` | `queryArtistRelated` | Tık hedefte | Bu sürümde `/artist/ID(801)`; 2.8.0 için rota şartı değil | `07-benzer-sanatci` |
+| 8. Profilini aç | `spotify:artist:ID(101)` | `searchArtists` sanatçı URI'si | Tık hedefte | `/artist/ID(101)`, kart kapandı | `08-profilini-ac` |
+| 9. `+N daha` / `Daha az` | `aria-controls` ile bağlı ızgara | `queryArtistRelated` sonuç adedi | İki tık da hedefte | 6→40, ilk yeni hücre `ID(807)` görünür ve vurulabilir; 40→6 | `09a-daha-fazla`, `09b-daha-az` |
+| 10. İlgili tür çipi | Deep House kartı | `fetchGenreInfo`, Musicalyst ve Wikidata | Tık hedefte | Deep House diyaloğu | `10-ilgili-tur` |
+| 11. Türün resmî listesi | `spotify:playlist:ID(301)` | Sort-Play/EveryNoise tür–liste aynası | Tık hedefte | `/playlist/ID(301)`, kart kapandı | `11-resmi-liste` |
+| 12. Vikipedi | `https://tr.wikipedia.org/wiki/Special:Search?search=House` | Tür metninden türetilen açık arama | Tık hedefte | `Page.windowOpen` aynı URL | `12-vikipedi` |
+| 13. Discogs | `https://www.discogs.com/search/?q=House&type=all` | Tür metninden türetilen açık arama | Tık hedefte | `Page.windowOpen` aynı URL | `13-discogs` |
+| 14. Spotify'da ara | `/search/House` | Tür metninden türetilen istemci rotası | Tık hedefte | `/search/House`, kart kapandı | `14-spotify-arama` |
+| 15. Topluluk listesi satırı | `spotify:playlist:ID(201)` | `searchPlaylists` | Tık hedefte | `/playlist/ID(201)`, kart kapandı | `15-topluluk-listesi` |
+| 16. Liste kapağında play | `spotify:playlist:ID(201)` | `searchPlaylists` liste URI'si | Tık hedefte | `playUri` aynı URI, `aria-pressed=true` | `16-liste-play` |
+| 17. The Sound of … | `spotify:playlist:ID(302)` | `searchPlaylists`, tam başlık + doğrulanmış küratör hesabı | Tık hedefte | `/playlist/ID(302)`, kart kapandı | `17-kurator` |
+| 18. Kartı kapat (X) | Açık modal | Yok; Spotify kabuğu | Tık hedefte | Modal kalktı, bir kapatma | `18-kapat` |
+| 19. Kart içi kaydırma | `.spicetify-popup-content` | Yok; tarayıcı | Gerçek tekerlek hedefte | `scrollTop` 0→360 px | `19-kaydir` |
+| 20. Çekirdek sanatçı çipi | `spotify:artist:ID(101)` için açık panel | `searchArtists` ile doğrulanan seçili sanatçı | Tık hedefte | Panel odaklandı, yeşil halka; rota yok | `20-cekirdek-sanatci` |
+| 21. Tür sayfası | `/genre/house-fixture` | `searchGenres` | Tık hedefte | Tür rotası, kart kapandı | `21-tur-sayfasi` |
+| 22. Tür listelerini ara | `/search/House/playlists` | Resmî kimlik yok; tür metni | Tık hedefte | Liste araması; resmî düğme çizilmedi | `22-liste-arama` |
+| 23. Açıklama kaynağı | `https://tr.wikipedia.org/wiki/House` | Wikipedia özeti `title` | Tık hedefte | `Page.windowOpen` aynı URL | `23-aciklama-kaynagi` |
+| 24. Avatar profil bağlantısı | `spotify:artist:ID(101)` | `searchArtists` | Tık hedefte | `/artist/ID(101)`, kart kapandı | `24-avatar-profili` |
+
+## B — Veri izi ve tarama
+
+- `injectGenres → lookupGenres → renderGenres/updateOverflow`: Discogs `results[].style[]` / `genre[]`, MusicBrainz kayıt ve ilişki türleri, Apple `results[].primaryGenreName`; ayrıca önceki kaynak önbelleği veya şarkı URI'sine bağlı kullanıcının kendi türü. `+N` sayısı gerçek çip ölçülerinden, menü metni gizlenen çiplerden gelir.
+- `findArtists → searchArtists → data.searchV2.artists.items[].data` (`uri`, `profile.name`, `visuals.avatarImage.sources`, varsa `stats.monthlyListeners`). Öneri tohumları Musicalyst `pageProps.topArtists[].name` / MusicBrainz `artists[].name`; bunlar Spotify kimliğiyle eşleştirilmeden çizilmez. Dinleyici kontrolünde gerekirse `queryArtistOverview → data.artistUnion.stats.monthlyListeners` okunur.
+- `similarArtists → queryArtistRelated → data.artistUnion.relatedContent.relatedArtists.items[]` (`uri`, `profile.name`). `similarArtistPhoto` fotoğrafı tam ad ve aynı URI ile `searchArtists` sonucundan alır. Tekrar, eksik kimlik/ad ve boş ızgara çizilmez.
+- `artistTastingUri → queryArtistOverview → data.artistUnion.discography.topTracks.items[].track.uri`; yoksa `searchTracks → data.searchV2.tracksV2.items[].item.data` (`uri`, `artists.items[]`, `playability`). `mountTastingButton` hedef yoksa düğmeyi **ve** kap katmanını DOM'a eklemez. Eksik hedef sahnesinde 1 geçerli sanatçı, 0 liste, 0 play katmanı, 0 resmî liste düğmesi ölçüldü.
+- `findPlaylists/curatorPlaylist → searchPlaylists → data.searchV2.playlists.items[].data` (`uri`, `name`, `images.items[].sources`, `ownerV2.data`). `playlistFollowers → Platform.PlaylistAPI.getMetadata(uri).totalLikes`; eksik veya sıfır sayıya takipçi metni basılmaz. Küratör rozeti sabit arayüz metni, görünen liste adı yanıttaki `name`.
+- `officialPlaylist → loadCatalog → genre_playlist_ids.json[].{genre,uri}`: çalışan uygulamada açık kaynaktan alınır, 7 günlük yerel önbellek; pakete liste kimliği gömülmez. `genrePath → searchGenres → data.searchV2.genres.items[].data.{name,uri}`. Vikipedi, Discogs ve Spotify arama bağlantıları boş olmayan tür metninden üretildiği için sahte katalog kaydı değildir.
+- `fetchGenreInfo`: ilişkili türler Musicalyst `pageProps.relatedGenres[].genre` ve Wikidata `entities[QID].claims.{P279,P1269,P737}` → `entities[QID].labels`; açıklama Wikipedia `extract`, Musicalyst `pageProps.genresAdvancedInfo.description` veya Wikidata `entities[QID].descriptions`. Mevcut TR kısa tür notları editoryal metindir (`seedNoteFor`); keşif satırı, kimlik, takipçi sayısı veya ağ açıklamasının yerine geçmez. Kaynak yoksa canlı açıklama için bulunamadı metni; liste yoksa bölüm kaldırılır.
+- `python3 scripts/generic-veri-tara.py`: taban **9 eşleşme** (manuel ayar alanı metni/özniteliği), aday **`src + dist: 41 dosya, 0 eşleşme`**, çıkış 0. İki dizinin tüm dosyalarını (test kaynağı dahil), sekiz deseni ve harf büyüklüğü varyantlarını tarar. CI, yeniden derlemeden sonra taramayı çalıştırır. Başsız test verisi `qa/` altında; üretim derlemesinin girdisi değildir.
+
+## C — Mutantlar ve yerel teslim
+
+| Mutant | Beklenen kırmızı | Ölçüm |
+|---|---|---|
+| m1 `m1-null-drawn` | Hedef `null` olmasına rağmen koruma atlanırsa ölü play katmanı çizilir | Çıkış 1, `no row/button wrapper without a target` |
+| m2 `m2-fixture-in-scan` | Geçici tarama ağacına `Midnight Circuit` eklenir | Çıkış 1, tam dosya/satır ve 1 eşleşme |
+| m3 `m3-first-new-invisible` | 40 DOM satırı korunur ama 7. hücre boyanmaz | Çıkış 1, `first new artist must be fully visible` |
+
+Regresyon: `npm test` **229/229**; `npm run typecheck`, `npm run lint`, `npm run build-local` ve `git diff --check` çıkış 0. Derlemenin mevcut Sass legacy-JS uyarısı sürüyor. Benzer sanatçı/klavye, tadımlık, kaydırma ve `+34 daha` başsız regresyonları geçti. Eski mutant takımları: keşif **13/13**, kaydırma/düzen **3/3**, açma/kapatma **3/3** beklenen iddiada kırmızı; iki eski kaynak çapası ve bir minifiye paket çapası güncellendi, davranış iddiaları korunuyor.
+
+Tekrar üretme: `npm run build-local`; `python3 scripts/generic-veri-tara.py`; `WTG_QA_POINTER=1 node qa/discovery-headless.mjs .scratch/pointer-proof`; `node qa/pointer-mutants.mjs`. Mutantlar adayın dosyalarına dokunmaz. Aday paket SHA-256: `5437662d6a9c256e8fd46cdc472c2232bfaa66065e5bde018307f2819acb99f8`. Kurulum, açık Spotify oturumuna müdahale, push ve merge yok.
+
+---
+
 # 2.7.1 adayı — «+34 daha» açma/kapatma
 
 **Sonuç:** Gerçek v2.7.0 paketinde tıklama ulaşıyor ve 6 → 40 bağlantı ekleniyor. Dar kartta, tıklama düğmeye odak vermediğinde yeni sonuçlar otomatik kaydırılmıyor. Aday ilk yeni sanatçıyı görünür alana getiriyor; aynı düğme `Daha az` oluyor. Kurulum ve canlı Spotify doğrulaması yapılmadı.

@@ -9,7 +9,7 @@ export async function testRelatedDisclosure({send, evaluate, poll, key, mouse, l
   const more = '.wtg-info-related-more';
   const cell = '.wtg-info-related-artist';
   const list = '.wtg-info-artist-related-list';
-  const viewport = '.spicetify-popup-content';
+  const viewport = ':is(.wtg-artist-scroll, .spicetify-popup-content:not(:has(.wtg-artist-scroll)))';
   const selectors = {more, cell, list, viewport};
   await send('Emulation.setDeviceMetricsOverride',{width:1000,height:505,deviceScaleFactor:1,mobile:false});
 
@@ -17,6 +17,7 @@ export async function testRelatedDisclosure({send, evaluate, poll, key, mouse, l
     await load(mode);
     await mouse(tag);
     await poll(() => evaluate(`!!document.querySelector(${JSON.stringify(seed)}) && !document.querySelector('.wtg-info-card [aria-busy]')`));
+    await evaluate(`document.querySelector(${JSON.stringify(seed)}).scrollIntoView({block:'center'})`);
     await mouse(seed);
     await poll(() => evaluate(`document.querySelectorAll('${cell}').length === 6`));
   }
@@ -65,11 +66,18 @@ export async function testRelatedDisclosure({send, evaluate, poll, key, mouse, l
   assert.equal(after.expanded,'true');
   assert.equal(after.controlsGrid,true);
   assert.equal(after.activeHref,`spotify:artist:${id(807)}`);
-  assert.deepEqual([after.maxHeight,after.listOverflow],['320px','auto'],'long disclosure must cap and scroll its own grid');
-  assert.ok(after.listHeight<=320 && after.listExtent>after.listHeight);
+  if (after.sidebar) {
+    assert.equal(after.cardOverflow,'auto');
+    assert.ok(after.cardExtent > after.cardBounds.height && after.cardBounds.height < after.popup.height);
+    assert.deepEqual([after.maxHeight,after.listOverflow],['none','visible'],'no nested list scroller');
+  } else {
+    assert.deepEqual([after.maxHeight,after.listOverflow],['320px','auto'],'legacy disclosure grid scroll');
+    assert.ok(after.listHeight<=320 && after.listExtent>after.listHeight);
+  }
   assert.deepEqual(after.hrefs,Array.from({length:40},(_,i)=>`spotify:artist:${id(801+i)}`));
   assert.equal(after.avatarWidth,28);
-  assert.equal(after.twoColumns,true);
+  if (after.sidebar) assert.equal(after.oneColumn,true);
+  else assert.equal(after.twoColumns,true);
   assert.equal(after.fallback,'KA');
   await evaluate(`document.querySelector('${more}').scrollIntoView({block:'nearest'})`);
   const footer = await capture('opened-footer');
@@ -77,11 +85,19 @@ export async function testRelatedDisclosure({send, evaluate, poll, key, mouse, l
   assert.equal(footer.actionsAligned,true);
   const {left,right,top,bottom} = footer.gridBounds;
   const y = (Math.max(top,footer.cardBounds.top) + Math.min(bottom,footer.cardBounds.bottom))/2;
-  await send('Input.dispatchMouseEvent',{type:'mouseWheel',x:(left+right)/2,y,deltaX:0,deltaY:600});
-  await poll(() => evaluate(`document.querySelector('${list}').scrollTop > 0`));
+  await send('Input.dispatchMouseEvent',{type:'mouseWheel',x:(left+right)/2,y,deltaX:0,deltaY:footer.sidebar ? -600 : 600});
+  if (footer.sidebar) await poll(() => evaluate(`document.querySelector('${viewport}').scrollTop < ${footer.cardScroll}`));
+  else await poll(() => evaluate(`document.querySelector('${list}').scrollTop > 0`));
   const scrolled = await capture('opened-scrolled');
-  assert.equal(scrolled.cardScroll,footer.cardScroll,'wheel inside the related grid must scroll the grid, not the popup');
-  assert.equal(scrolled.moreHit,true);
+  if (footer.sidebar) {
+    assert.equal(scrolled.listScroll,0);
+    assert.equal(scrolled.mainScroll,footer.mainScroll);
+    assert.deepEqual(scrolled.popup,footer.popup);
+    await evaluate(`document.querySelector('${more}').scrollIntoView({block:'nearest'})`);
+  } else {
+    assert.equal(scrolled.cardScroll,footer.cardScroll,'wheel inside the related grid must scroll the grid, not the popup');
+    assert.equal(scrolled.moreHit,true);
+  }
   await mouse(more);
   const closed = await capture('closed');
   assert.deepEqual([closed.count,closed.label,closed.expanded,closed.activeMore,closed.moreHit,closed.listScroll], [6,'+34 daha','false',true,true,0]);
@@ -97,7 +113,7 @@ export async function testRelatedDisclosure({send, evaluate, poll, key, mouse, l
     const keyboard = await capture(`opened-${code}`);
     assert.deepEqual([keyboard.count,keyboard.expanded,keyboard.label,keyboard.activeHref,keyboard.focusVisible,keyboard.firstNew.fullyVisible],
       [mode === 'related-40' ? 40 : 8,'true',collapse,`spotify:artist:${id(807)}`,true,true]);
-    assert.equal(keyboard.maxHeight,mode === 'related-40' ? '320px' : 'none');
+    assert.equal(keyboard.maxHeight,!keyboard.sidebar && mode === 'related-40' ? '320px' : 'none');
   }
   console.log('6→40→6; trusted pointer, Tab / Enter / Space, inner scroll, ARIA; --headless=new --mute-audio, visible windows: 0 / audio output: 0');
 }
@@ -123,22 +139,23 @@ function measure({more, cell, list, viewport}) {
     const r = node.getBoundingClientRect();
     return node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
   };
-  const activeHref = active?.getAttribute('href');
+  const activeHref = active?.dataset.artistUri;
   const first = rows[0].getBoundingClientRect();
   const second = rows[1].getBoundingClientRect();
   return {
     popup:{x:popup.x,y:popup.y,width:popup.width,height:popup.height},
-    count:rows.length, hrefs:rows.map(e=>e.getAttribute('href')), firstNew:visible(rows[6]),
+    count:rows.length, hrefs:rows.map(e=>e.dataset.artistUri), firstNew:visible(rows[6]),
     visibleNew:rows.slice(6).filter(row=>visible(row).intersectionPx[1]>0).length,
-    cardBounds:vp.getBoundingClientRect().toJSON(),cardScroll:vp.scrollTop,cardOverflow:getComputedStyle(vp).overflowY,
+    sidebar:vp.classList.contains('wtg-artist-scroll'), mainScroll:document.querySelector('.wtg-info-main')?.scrollTop ?? null,
+    cardBounds:vp.getBoundingClientRect().toJSON(),cardScroll:vp.scrollTop,cardExtent:vp.scrollHeight,cardOverflow:getComputedStyle(vp).overflowY,
     gridBounds:grid.getBoundingClientRect().toJSON(),listHeight:grid.clientHeight,listExtent:grid.scrollHeight,listScroll:grid.scrollTop,
     maxHeight:getComputedStyle(grid).maxHeight,listOverflow:getComputedStyle(grid).overflowY,
     label:button?.textContent ?? null, expanded:button?.getAttribute('aria-expanded') ?? null,
     controlsGrid:!!button && document.getElementById(button.getAttribute('aria-controls'))===grid,
     moreHit:hit(button), activeMore:active===button, activeHref, focusVisible:active.matches(':focus-visible'),
-    actionsAligned:!!button && Math.abs((button.getBoundingClientRect().top+button.getBoundingClientRect().bottom)/2 -
-      (() => { const p=document.querySelector('.wtg-info-related-profile').getBoundingClientRect(); return (p.top+p.bottom)/2; })())<1,
+    actionsAligned:!!button && button.getBoundingClientRect().bottom <= document.querySelector('.wtg-info-related-profile').getBoundingClientRect().top,
     avatarWidth:rows[0].firstElementChild.getBoundingClientRect().width,twoColumns:first.top===second.top && first.left<second.left,
+    oneColumn:first.left===second.left && first.bottom<=second.top,
     fallback:rows[2].firstElementChild.textContent, clicks:window.disclosureClicks ?? [],
     errors:qa.errors,media:document.querySelectorAll('audio,video').length,playbackApi:typeof Spicetify.Player.playUri==='function',
   };

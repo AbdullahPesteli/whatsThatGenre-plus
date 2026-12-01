@@ -246,7 +246,14 @@ const TR: Record<string, string> = {
   "Search genre playlists": "Tür listelerini ara",
   "Spotify curator": "Spotify küratörü",
   "Similar artists": "Benzer sanatçılar",
-  "Open profile": "Profilini aç",
+  "Open profile": "Profili aç",
+  "monthly listeners": "aylık dinleyici",
+  "Top tracks": "En iyi parçalar",
+  "{artist} panel": "{artist} paneli",
+  "Close artist panel": "Sanatçı panelini kapat",
+  "Play track": "Parçayı çal",
+  "Pause track": "Parçayı duraklat",
+  "Could not play track": "Parça çalınamadı",
   "+{count} more": "+{count} daha",
   "Show less": "Daha az",
   "Open artist profile": "Sanatçı profilini aç",
@@ -286,7 +293,6 @@ type PanelKey =
   | "secTrack"
   | "descTrack"
   | "langAuto"
-  | "manualPlaceholder"
   | "save"
   | "noTrack"
   | "refreshNow"
@@ -314,7 +320,6 @@ const PANEL: Record<Lang, Record<PanelKey, string>> = {
     descTrack:
       "Type your own genre for the song playing now. Leave empty to remove it.",
     langAuto: "Same as Spotify",
-    manualPlaceholder: "e.g. Post-Rock",
     save: "Save",
     noTrack: "No track playing",
     refreshNow: "Refresh",
@@ -339,7 +344,6 @@ const PANEL: Record<Lang, Record<PanelKey, string>> = {
     secTrack: "Bu parça",
     descTrack: "Çalan şarkı için kendi türünü yaz. Boş bırakırsan silinir.",
     langAuto: "Spotify ile aynı",
-    manualPlaceholder: "örn. Post-Rock",
     save: "Kaydet",
     noTrack: "Çalan parça yok",
     refreshNow: "Yenile",

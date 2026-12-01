@@ -19,13 +19,17 @@ declare namespace Spicetify {
 
   interface PlayerData {
     item?: PlayerTrack;
+    context?: { uri?: string };
+    isPaused?: boolean;
+    playbackId?: string | null;
+    sessionId?: string;
   }
 
   namespace Player {
     function playUri(
       uri: string,
       origin?: Record<string, never>,
-      options?: { seekTo: number },
+      options?: { seekTo: number; skipTo?: { uri: string } },
     ): Promise<unknown>;
     function pause(): void;
     function removeEventListener(event: string, handler: () => void): void;

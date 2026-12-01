@@ -93,6 +93,7 @@ export interface TastingPlayer {
 type Session = {
   uri: string;
   paint: Paint;
+  relinquished?: boolean;
   before?: Playback;
   started?: Playback;
   timer?: ReturnType<typeof setTimeout>;
@@ -148,7 +149,11 @@ export function createTasting(player: TastingPlayer, current: () => boolean) {
     const confirmed = await withinDiscoveryBudget(async (signal) => {
       await player.playUri(uri, {}, { seekTo: 0 });
       if (active !== session || !current() || signal.aborted) {
-        if (active?.uri !== uri && player.data !== session.before)
+        if (
+          !session.relinquished &&
+          active?.uri !== uri &&
+          player.data !== session.before
+        )
           pause(session);
         return;
       }
@@ -175,7 +180,15 @@ export function createTasting(player: TastingPlayer, current: () => boolean) {
     session.timer = setTimeout(stop, duration);
     paint("playing");
   }
-  return { toggle, stop, check };
+  function relinquish() {
+    const session = active;
+    if (!session) return;
+    session.relinquished = true;
+    active = undefined;
+    clearTimeout(session.timer);
+    session.paint("idle");
+  }
+  return { toggle, stop, check, relinquish };
 }
 
 export async function mountTastingButton(
@@ -185,6 +198,7 @@ export async function mountTastingButton(
   lang: Lang,
   controller: ReturnType<typeof createTasting>,
   current: () => boolean,
+  parent?: HTMLElement,
 ) {
   const uri = await target;
   if (!uri || !current()) return;
@@ -201,4 +215,5 @@ export async function mountTastingButton(
   };
   button.addEventListener("click", () => void controller.toggle(uri, paint));
   overlay.appendChild(button);
+  parent?.appendChild(overlay);
 }

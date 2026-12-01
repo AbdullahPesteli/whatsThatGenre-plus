@@ -1,0 +1,83 @@
+{
+  "label": "candidate",
+  "dist": "dist/whatsThatGenre-plus.js",
+  "baseline": false,
+  "after": {
+    "rows": 40,
+    "label": "Daha az",
+    "expanded": "true",
+    "activeHref": "spotify:artist:0000000000000000000807",
+    "firstNewInCard": {
+      "width": 175,
+      "height": 39.765625
+    },
+    "firstNewIntersection": {
+      "width": 175,
+      "height": 39.765625
+    },
+    "fullyVisible": true,
+    "contentScroll": [
+      8,
+      13
+    ],
+    "grid": {
+      "maxHeight": "320px",
+      "overflowY": "auto",
+      "clientHeight": 320,
+      "scrollHeight": 876,
+      "scrollTop": 0,
+      "gap": "4px 12px"
+    },
+    "popup": {
+      "width": 420,
+      "height": 457
+    },
+    "clicks": [
+      {
+        "trusted": true,
+        "cls": "wtg-info-related-more",
+        "text": "+34 daha"
+      }
+    ]
+  },
+  "innerScroll": {
+    "grid": {
+      "maxHeight": "320px",
+      "overflowY": "auto",
+      "clientHeight": 320,
+      "scrollHeight": 876,
+      "scrollTop": 500,
+      "gap": "4px 12px"
+    },
+    "contentScroll": [
+      13,
+      13
+    ]
+  },
+  "regression": {
+    "twoColumns": true,
+    "avatarWidth": 28,
+    "rowHeight": 40,
+    "gap": "4px 12px",
+    "profileText": "Profilini aç",
+    "fallback": {
+      "text": "KA",
+      "img": false
+    },
+    "photosLoaded": 39
+  },
+  "closed": {
+    "rows": 6,
+    "label": "+34 daha",
+    "expanded": "false",
+    "activeMore": true,
+    "activeIsSameButton": true,
+    "moreHit": true,
+    "listScroll": 0,
+    "contentScroll": [
+      8,
+      200
+    ],
+    "moreDeltaY": -192
+  }
+}

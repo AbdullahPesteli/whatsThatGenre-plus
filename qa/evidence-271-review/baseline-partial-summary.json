@@ -1,0 +1,20 @@
+{
+  "label": "baseline",
+  "dist": ".scratch/review-271/baseline-dist.js",
+  "baseline": true,
+  "bornred": {
+    "nodes": [
+      6,
+      40
+    ],
+    "firstNewInCard": {
+      "width": 175,
+      "height": 39.765625
+    },
+    "fullyVisible": true,
+    "contentScroll": [
+      1,
+      13
+    ]
+  }
+}

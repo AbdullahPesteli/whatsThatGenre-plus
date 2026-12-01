@@ -300,27 +300,43 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  max-height: calc(100vh - 48px);
+  height: min(760px, max(0px, calc(100vh - 48px)));
+  max-height: max(0px, calc(100vh - 48px));
+  box-sizing: border-box;
+  overflow: hidden;
 
   .spicetify-popup-header {
     flex: 0 0 auto;
   }
   .spicetify-popup-content {
+    position: relative;
     padding: 0;
-    flex: 1 1 auto;
+    flex: 1 1 0px;
     min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
+    overflow: hidden;
   }
 }
 
 .wtg-info-card {
   box-sizing: border-box;
-  width: min(420px, 100%);
-  padding: 0 12px 12px;
+  position: absolute;
+  inset: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+
+  .wtg-info-main {
+    min-width: 0;
+    min-height: 0;
+    padding: 0 12px 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 8px;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
   color: #fff;
   background: #121212;
   overflow-wrap: anywhere;
@@ -501,16 +517,6 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     color: #e4caa0;
     font-size: 11px;
   }
-  .wtg-info-artist-panel:not([hidden]) {
-    margin: 6px 0 0;
-    padding: 8px;
-    border-radius: 6px;
-    background: #181818;
-    display: grid;
-    align-items: center;
-    gap: 8px;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .wtg-info-related-header,
   .wtg-info-related-body {
     grid-column: 1 / -1;
@@ -575,12 +581,8 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
   }
   .wtg-info-artist-related-list {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px 12px;
-    &.wtg-info-related-scroll {
-      max-height: 320px;
-      overflow-y: auto;
-    }
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
   }
   .wtg-info-related-artist,
   .wtg-info-related-profile {
@@ -600,12 +602,6 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     padding: 6px 8px;
     border-radius: 8px;
     font-size: 13px;
-    .wtg-info-related-icon {
-      visibility: hidden;
-    }
-    &:is(:hover, :focus-visible) .wtg-info-related-icon {
-      visibility: visible;
-    }
   }
   .wtg-info-related-name {
     overflow: hidden;

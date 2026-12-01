@@ -1,0 +1,184 @@
+.wtg-info-card {
+  .wtg-info-artist > .wtg-artist-photo {
+    border-radius: 50%;
+  }
+  .wtg-info-artist-panel:not([hidden]) {
+    position: relative;
+    display: grid;
+    min-width: 0;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    overflow: hidden;
+    background: #181818;
+  }
+  .wtg-artist-scroll {
+    min-height: 0;
+    padding: 10px 12px;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .wtg-artist-backdrop {
+    display: none;
+  }
+  .wtg-artist-header {
+    display: flex;
+    min-height: 40px;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 48px 10px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    .wtg-info-related-avatar {
+      width: 40px;
+      height: 40px;
+      font-size: 13px;
+    }
+  }
+  .wtg-artist-heading {
+    min-width: 0;
+    margin: 0;
+    border-radius: 4px;
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  .wtg-artist-name,
+  .wtg-artist-listeners {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .wtg-artist-listeners {
+    margin-top: 3px;
+    color: #b3b3b3;
+    font-size: 11px;
+    font-weight: 400;
+  }
+  .wtg-artist-content {
+    display: grid;
+    gap: 10px;
+    &:empty {
+      display: none;
+    }
+    h5 {
+      margin: 0 0 4px;
+      color: #b3b3b3;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+  }
+  .wtg-artist-bio {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    color: #ccc;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  button.wtg-artist-track {
+    display: grid;
+    grid-template-columns: 14px 28px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 34px;
+    padding: 3px 6px;
+    border: 0;
+    border-radius: 6px;
+    text-align: left;
+    font-size: 13px;
+    .wtg-info-cover {
+      width: 28px;
+      height: 28px;
+      font-size: 11px;
+    }
+    .wtg-artist-rank,
+    .wtg-artist-duration {
+      color: #b3b3b3;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+    &[aria-pressed="true"] {
+      .wtg-info-related-name {
+        color: #1ed760;
+      }
+      .wtg-artist-rank {
+        width: 8px;
+        height: 10px;
+        border-inline: 2px solid #1ed760;
+        font-size: 0;
+      }
+    }
+  }
+  button.wtg-info-related-artist {
+    border: 0;
+    padding: 6px 8px;
+    text-align: left;
+    font-size: 13px;
+  }
+  .wtg-artist-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .wtg-artist-actions .wtg-info-radio-status {
+    order: 1;
+    flex-basis: 100%;
+    text-align: right;
+  }
+  button.wtg-artist-radio {
+    height: 32px;
+    font-size: 12px;
+  }
+  button.wtg-artist-close {
+    position: absolute;
+    top: 14px;
+    right: 10px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    font-size: 20px;
+    line-height: 1;
+  }
+  .wtg-info-artist-panel [role="status"]:empty {
+    display: none;
+  }
+}
+
+@media (min-width: 760px) {
+  generic-modal
+    .spicetify-popup-container:has(.wtg-info-artist-panel:not([hidden])) {
+    width: min(760px, calc(100vw - 48px));
+  }
+  .wtg-info-card:has(> .wtg-info-artist-panel:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    > .wtg-info-artist-panel {
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+  }
+}
+
+@media (width < 760px) {
+  .wtg-info-card {
+    .wtg-artist-backdrop:not([hidden]) {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: rgba(0, 0, 0, 0.35);
+    }
+    .wtg-info-artist-panel:not([hidden]) {
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: min(340px, 92%);
+      z-index: 2;
+      box-shadow: -8px 0 20px rgba(0, 0, 0, 0.35);
+    }
+  }
+}

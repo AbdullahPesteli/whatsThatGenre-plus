@@ -8,6 +8,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { installFixture, labels, lists, id, relevanceGenres } from './discovery-fixture.mjs';
 import { testRelatedDisclosure } from './related-disclosure.mjs';
 
+import { testPointerInventory } from './pointer-inventory.mjs';
+
 const scratch = resolve('.scratch');
 await mkdir(scratch, { recursive:true });
 const dir = await mkdtemp(join(scratch, 'wtg260-chrome-'));
@@ -19,21 +21,23 @@ const site = createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
   if (url.pathname === '/dist.js') return res.writeHead(200, {'Content-Type':'text/javascript'}).end(dist);
   const mode = url.searchParams.get('mode');
-  if (!['normal','empty','error','slow','english','no-id','radio-error','tasting','related-tr','related-en','related-empty','related-40'].includes(mode) && !(mode in relevanceGenres)) return res.writeHead(404).end();
+  if (!mode?.startsWith('pointer-') && !['normal','empty','error','slow','english','no-id','radio-error','tasting','related-tr','related-en','related-empty','related-40'].includes(mode) && !(mode in relevanceGenres)) return res.writeHead(404).end();
   res.writeHead(200, {'Content-Type':'text/html; charset=utf-8'}).end(`<!doctype html><meta charset="utf-8"><style>
   * { box-sizing:border-box; } body{margin:0;background:#191919;color:#fff;font:14px system-ui,sans-serif;--spice-text:#fff;--spice-main:#191919;--spice-highlight:#292929;--spice-button:#1ed760;--spice-rgb-selected-row:255,255,255}
-  .app-name{margin:24px;font-size:17px;font-weight:700}.scene{position:absolute;bottom:0;width:100%;padding:18px;background:#0e0e0e}.main-nowPlayingWidget-trackInfo{width:420px}.genre-tag{cursor:pointer}
+  .main-nowPlayingWidget-trackInfo{max-width:100%}
+  .app-name{margin:24px;font-size:17px;font-weight:700}.scene{position:fixed;bottom:0;width:100%;padding:18px;background:#0e0e0e}.main-nowPlayingWidget-trackInfo{width:${mode === 'pointer-overflow' ? 155 : 420}px}.genre-tag{cursor:pointer}
   generic-modal .GenericModal__overlay{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:100}generic-modal .GenericModal{max-height:100vh;display:flex;border-radius:8px;overflow:hidden}generic-modal :where(.spicetify-popup-container){display:flex;flex-direction:column;width:524px;min-height:0}generic-modal :where(.spicetify-popup-header){display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px}generic-modal :where(.spicetify-popup-title){margin:0;font-size:24px}generic-modal :where(.spicetify-popup-content){overflow:hidden;padding:0 24px 24px}generic-modal :where(.spicetify-popup-closeBtn){width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:#b3b3b3;font-size:23px;cursor:pointer}
   </style><div class="app-name">Spotify · Genre discovery QA</div><div class="scene"><div class="main-nowPlayingWidget-trackInfo"><b>After Hours</b><div>Weekend Frequency</div></div></div><script>(${installFixture.toString()})(${JSON.stringify(mode)},${JSON.stringify(labels)},${JSON.stringify(lists)},${JSON.stringify(relevanceGenres[mode] ?? 'House')});</script><script src="/dist.js"></script>`);
 });
 site.listen(0, '127.0.0.1'); await once(site,'listening');
 const base = `http://127.0.0.1:${site.address().port}`;
-const chrome = spawn(process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new','--mute-audio','--no-first-run','--no-default-browser-check','--disable-background-networking','--remote-debugging-port=0',`--user-data-dir=${dir}`,'about:blank'], {stdio:['ignore','ignore','pipe'],env:{...process.env,TMPDIR:scratch}});
+const chrome = spawn(process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new','--mute-audio','--no-first-run','--no-default-browser-check','--disable-background-networking','--remote-debugging-port=0',...(process.env.WTG_QA_POINTER ? ['--proxy-server=http://127.0.0.1:1'] : []),`--user-data-dir=${dir}`,'about:blank'], {stdio:['ignore','ignore','pipe'],env:{...process.env,TMPDIR:scratch}});
 const exit = once(chrome,'exit');
 let diagnostics = '';
 chrome.stderr.on('data', (chunk) => { diagnostics += chunk; });
 let ws, seq = 0;
 const pending = new Map();
+const opened = [];
 function send(method, params = {}) {
   return new Promise((resolve,reject) => {
     const key=++seq;
@@ -67,6 +71,7 @@ try {
   ws = new WebSocket(page.webSocketDebuggerUrl);
   ws.addEventListener('message', ({data}) => {
     const message = JSON.parse(data);
+    if (message.method === 'Page.windowOpen') opened.push(message.params);
     if (message.method === 'Fetch.requestPaused') {
       const requestId=message.params.requestId;
       const url=message.params.request.url;
@@ -91,7 +96,21 @@ try {
   async function ready(mode) {
     await poll(() => evaluate(`document.querySelector('.wtg-info-attribution') && !document.querySelector('.wtg-info-card [aria-busy]') && (location.search.includes('empty') || location.search.includes('slow') || location.search.includes('error') || !!document.querySelector('.wtg-info-playlist-meta')) ? true : false`),mode==='slow'?8000:5500);
   }
-  if (process.env.WTG_QA_DISCLOSURE) {
+  if (process.env.WTG_QA_SIDEBAR) {
+    const { testArtistSidebar } = await import('./artist-sidebar.mjs');
+    await testArtistSidebar({send,evaluate,poll,load,tag,dest,key,opened});
+  } else if (process.env.WTG_QA_ARTIST) {
+    const { testArtistPanel } = await import('./artist-panel.mjs');
+    await testArtistPanel({send,evaluate,poll,load,tag,dest,key});
+  } else if (process.env.WTG_QA_POINTER) {
+    async function closeExternalTabs() {
+      const tabs = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+      for (const tab of tabs) if (tab.type === 'page' && tab.id !== page.id)
+        await send('Target.closeTarget',{targetId:tab.id});
+      await send('Page.bringToFront');
+    }
+    await testPointerInventory({send,evaluate,poll,load,tag,dest,opened,closeExternalTabs});
+  } else if (process.env.WTG_QA_DISCLOSURE) {
     await testRelatedDisclosure({send, evaluate, poll, key, mouse, load, tag, dest});
   } else if (process.env.WTG_QA_RELATED) {
     const baseline = process.env.WTG_QA_RELATED === 'baseline';
@@ -134,31 +153,29 @@ try {
     }
     await open('related-tr');
     const hrefs = Array.from({length:8},(_,i)=>`spotify:artist:${id(801+i)}`);
-    const links = () => evaluate(`[...document.querySelectorAll(${q(cell)})].map(e=>e.getAttribute('href'))`);
+    const links = () => evaluate(`[...document.querySelectorAll(${q(cell)})].map(e=>e.dataset.artistUri ?? e.getAttribute('href'))`);
     assert.deepEqual(await links(),hrefs.slice(0,6));
     if (baseline) await snapshot('before');
     else {
-      await poll(()=>evaluate(`qa.replies.some(([event])=>event==='photo-late') && document.querySelectorAll(${q(panel+' img:not([hidden])')}).length===5`),7500);
+      await poll(()=>evaluate(`document.querySelectorAll(${q(panel+' img:not([hidden])')}).length===11`));
       const geometry = await evaluate(`(() => {
         const grid=document.querySelector('.wtg-info-artist-related-list');
         const bounds=el=>el.getBoundingClientRect();
         const style=el=>getComputedStyle(el);
         const rects=[...grid.querySelectorAll(${q(cell)})].map(el=>({x:bounds(el).x,y:bounds(el).y,h:bounds(el).height,font:style(el).fontSize,padding:style(el).padding,border:style(el).borderRadius,avatar:bounds(el.firstElementChild).width,icon:bounds(el.lastElementChild).width,idle:style(el.lastElementChild).visibility,decoration:style(el).textDecorationLine,ellipsis:style(el.children[1]).textOverflow}));
-        const h=document.querySelector(${q(panel+' h4')});
-        const chip=document.querySelector('.wtg-info-related-seed');
+        const h=document.querySelector('.wtg-info-related-body h5');
+        const chip=document.querySelector('.wtg-artist-heading');
         const p=document.querySelector(${q(profile)});
-        const [abort,late]=qa.replies.map(([,t])=>t-qa.photoStarted);
-        return {rects,gap:style(grid).gap,header:[style(h).fontSize,style(h).textTransform,style(h.parentElement).gap],chip:[style(chip).fontSize,bounds(chip.firstElementChild).width],profile:[p.textContent,bounds(p).height,style(p).textDecorationLine,bounds(grid).right-bounds(p).right],more:document.querySelector(${q(more)}).textContent, fallback:[...grid.querySelectorAll('.wtg-info-related-avatar:not(:has(img))')].map(e=>[e.textContent,style(e).backgroundColor]), photoAbort:abort,photoLate:late,queries:qa.calls.filter(c=>c.name==='searchArtists').map(c=>c.vars.searchTerm)};
+        return {rects,gap:style(grid).gap,header:[style(h).fontSize,style(h).textTransform,style(h).marginBottom],chip:[style(chip).fontSize,bounds(chip.previousElementSibling).width],profile:[p.textContent,bounds(p).height,style(p).textDecorationLine,bounds(grid).right-bounds(p).right],more:document.querySelector(${q(more)}).textContent, fallback:[...grid.querySelectorAll('.wtg-info-related-avatar:not(:has(img))')].map(e=>[e.textContent,style(e).backgroundColor]), queries:qa.calls.filter(c=>c.name==='searchArtists').map(c=>c.vars.searchTerm)};
       })()`);
       assert.equal(geometry.gap,'4px 12px');
-      assert.deepEqual(geometry.header,['11px','uppercase','8px']);
-      assert.deepEqual(geometry.chip,['12px',20]);
-      assert.deepEqual(geometry.profile,['Profilini aç',32,'none',0]);
+      assert.deepEqual(geometry.header,['11px','uppercase','4px']);
+      assert.deepEqual(geometry.chip,['15px',40]);
+      assert.deepEqual(geometry.profile,['Profili aç',32,'none',0]);
       assert.equal(geometry.more,'+2 daha');
-      assert.equal(geometry.queries.length,7);
-      assert.deepEqual(geometry.fallback.map(([text])=>text),['KA','TH']);
+      assert.deepEqual(geometry.queries,['House']);
+      assert.deepEqual(geometry.fallback.map(([text])=>text),['KA']);
       assert.ok(geometry.fallback.every(([,color])=>color!=='rgba(0, 0, 0, 0)'));
-      assert.ok(geometry.photoAbort>=5950 && geometry.photoAbort<6250 && geometry.photoLate>=6250);
       for (const [i,r] of geometry.rects.entries()) {
         assert.equal(r.x,geometry.rects[i%2].x);
         assert.equal(r.y,geometry.rects[0].y+44*Math.floor(i/2));
@@ -170,34 +187,38 @@ try {
       await send('Input.dispatchMouseEvent',{type:'mouseMoved',x,y});
       assert.deepEqual(await evaluate(`(() => {const e=document.querySelector(${q(cell)});return [getComputedStyle(e).backgroundColor,getComputedStyle(e.lastElementChild).visibility]})()`),['rgb(42, 42, 42)','visible']);
       await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:0,y:0});
-      await evaluate(`document.querySelector(${q('.wtg-info-artist-tile:last-child .wtg-info-radio')}).focus()`);
+      assert.equal(await evaluate('document.activeElement.matches(".wtg-artist-heading")'),true);
+      assert.deepEqual(await evaluate('qa.routes'),[]);
+      for(let i=0;i<5;i++){ await key('Tab','Tab',9); assert.equal(await evaluate('document.activeElement.matches(".wtg-artist-track")'),true); }
       for (const [index,href] of hrefs.slice(0,6).entries()) {
         await key('Tab','Tab',9);
-        assert.deepEqual(await evaluate("[document.activeElement.getAttribute('href'),getComputedStyle(document.activeElement).outlineWidth,getComputedStyle(document.activeElement).outlineColor,getComputedStyle(document.activeElement.lastElementChild).visibility]"),[href,'2px','rgb(30, 215, 96)','visible']);
+        assert.deepEqual(await evaluate("[document.activeElement.dataset.artistUri,getComputedStyle(document.activeElement).outlineWidth,getComputedStyle(document.activeElement).outlineColor,getComputedStyle(document.activeElement.lastElementChild).visibility]"),[href,'2px','rgb(30, 215, 96)','visible']);
         if (index===0) await snapshot('focus');
       }
       await key('Tab','Tab',9);
       assert.equal(await evaluate('document.activeElement.className'),'wtg-info-related-more');
       await key('Enter','Enter',13,'\r');
       assert.deepEqual(await links(),hrefs);
-      assert.equal(await evaluate("document.activeElement.getAttribute('href')"),hrefs[6]);
+      assert.equal(await evaluate("document.activeElement.dataset.artistUri"),hrefs[6]);
       await key('Tab','Tab',9);
-      assert.equal(await evaluate("document.activeElement.getAttribute('href')"),hrefs[7]);
+      assert.equal(await evaluate("document.activeElement.dataset.artistUri"),hrefs[7]);
       await key('Enter','Enter',13,'\r');
-      assert.deepEqual(await evaluate('qa.routes'),[`/artist/${id(808)}`]);
+      assert.deepEqual(await evaluate('qa.routes'),[]);
+      assert.match(await evaluate('document.activeElement.textContent'),/Kevin Ayers/);
       await open('related-en');
       assert.equal(await evaluate(`document.querySelector(${q(more)}).textContent`),'+2 more');
       assert.equal(await evaluate(`document.querySelector(${q(profile)}).textContent`),'Open profile');
       await mouse(cell);
-      assert.deepEqual(await evaluate('qa.routes'),[`/artist/${id(801)}`]);
+      assert.deepEqual(await evaluate('qa.routes'),[]);
+      assert.match(await evaluate('document.activeElement.textContent'),/The Mothers Of Invention/);
       await open('related-empty');
       assert.deepEqual(await links(),[]);
       assert.equal(await evaluate(`!!document.querySelector('.wtg-info-artist-related-list')`),false);
-      assert.equal(await evaluate(`document.querySelector(${q(panel+' [role=status]')}).textContent`),'Benzer sanatçı bulunamadı');
+      assert.equal(await evaluate(`Boolean(document.querySelector('.wtg-info-related-body'))`),false);
       await snapshot('empty');
       await mouse(profile);
       assert.deepEqual(await evaluate('qa.routes'),[`/artist/${id(101)}`]);
-      await writeFile(join(dest,'actions.json'),JSON.stringify({tabOrder:hrefs,enterRoute:`/artist/${id(808)}`,clickRoute:`/artist/${id(801)}`,emptyProfileRoute:`/artist/${id(101)}`,rerendered:8,locales:['tr','en']},null,2)+'\n');
+      await writeFile(join(dest,'actions.json'),JSON.stringify({tabOrder:hrefs,enterPanel:id(808),clickPanel:id(801),emptyProfileRoute:`/artist/${id(101)}`,rerendered:8,locales:['tr','en']},null,2)+'\n');
     }
     console.log(`Related ${baseline?'baseline':'candidate'}: 420 px; --headless=new --mute-audio; no playback API/media; visible windows: 0 / audio output: 0`);
   } else if (process.env.WTG_QA_RELEVANCE) {
@@ -218,7 +239,7 @@ try {
           html:card.outerHTML,
           genre:card.closest('[role=dialog]').getAttribute('aria-label'),
           headings:selector('section h3').map(el=>el.textContent),
-          artists:selector('.wtg-info-artist-tile').map(tile=>[tile.querySelector('.wtg-info-artist').ariaLabel, tile.querySelector('a').getAttribute('href')]),
+          artists:selector('.wtg-info-artist-tile').map(tile=>[tile.querySelector('.wtg-info-artist').ariaLabel, tile.querySelector('.wtg-info-artist').dataset.artistUri ?? tile.querySelector('a')?.getAttribute('href')]),
           playlists:selector('.wtg-info-playlist').map(el=>[el.ariaLabel,el.getAttribute('href')]),
           radioButtons:selector('.wtg-info-radio').length,
           media:document.querySelectorAll('audio,video').length,
@@ -266,10 +287,10 @@ try {
     const geometry = await evaluate(`(() => {
       const card=document.querySelector('.wtg-info-card');
       const panel=card.closest('.spicetify-popup-container').getBoundingClientRect();
-      const escaped=[...card.querySelectorAll('section, header, .wtg-info-artist, .wtg-info-playlist, .wtg-info-links a')].filter(el=>{ const r=el.getBoundingClientRect(); return r.left < panel.left || r.right > panel.right; });
-      return {overflow: escaped.length, pillHeights: [...card.querySelectorAll('.wtg-info-links a')].map(el=>el.getBoundingClientRect().height)};
+      const escaped=[...card.querySelectorAll('section, header, .wtg-info-artist, .wtg-info-playlist, .wtg-info-links a')].filter(el=>{ const r=el.getBoundingClientRect(); return el.getClientRects().length > 0 && (r.left < panel.left || r.right > panel.right); });
+      return {overflow: escaped.length, escaped:escaped.map(e=>({className:e.className,rect:e.getBoundingClientRect().toJSON()})), pillHeights: [...card.querySelectorAll('.wtg-info-links a')].map(el=>el.getBoundingClientRect().height)};
     })()`);
-    assert.equal(geometry.overflow,0,'panel content is clipped horizontally');
+    assert.equal(geometry.overflow,0,`${mode}: panel content is clipped horizontally: ${JSON.stringify(geometry.escaped)}`);
     assert.ok(geometry.pillHeights.every(h=>h===32));
     dom.geometry=geometry;
     assert.deepEqual(dom.errors,[]);
@@ -368,7 +389,11 @@ try {
     assert.deepEqual(await evaluate('[qa.routes.at(-1),qa.playback.at(-1)]'),[`/playlist/${id(201)}`,['pause']]);
     const playlistProof = await evaluate('qa');
     await load('tasting'); await mouse(tag); await ready('tasting');
-    await mouse('.wtg-tasting-avatar-link');
+    await mouse('.wtg-info-artist .wtg-info-avatar');
+    assert.deepEqual(await evaluate('qa.routes'),[]);
+    await poll(()=>evaluate(`!!document.querySelector('.wtg-info-related-profile')`));
+    await evaluate(`document.querySelector('.wtg-info-related-profile').scrollIntoView({block:'nearest'})`);
+    await mouse('.wtg-info-related-profile');
     assert.equal(await evaluate('qa.routes.at(-1)'),`/artist/${id(101)}`);
     const profileProof = await evaluate('qa');
     for (const proof of [artistProof, playlistProof, profileProof]) assert.deepEqual(proof.errors,[]);
@@ -406,7 +431,7 @@ try {
       await poll(()=>evaluate("document.querySelectorAll('.wtg-info-related-artist').length===6"));
       assert.equal(await evaluate('target.getAttribute("aria-expanded")'),'true');
       assert.equal(await evaluate('qa.routes.length'),previous[0]);
-      const artistLinks = await evaluate("[...document.querySelectorAll('.wtg-info-related-artist')].map(a=>a.href)");
+      const artistLinks = await evaluate("[...document.querySelectorAll('.wtg-info-related-artist')].map(a=>a.dataset.artistUri)");
       assert.deepEqual(artistLinks, Array.from({length:6},(_,i)=>`spotify:artist:${id(801+i)}`));
       if (act.artist === 0) {
         const {data}=await send('Page.captureScreenshot',{format:'png'}); await writeFile(join(dest,'related.png'),Buffer.from(data,'base64'));
@@ -435,10 +460,11 @@ try {
     await load('normal'); await mouse(tag); await ready('normal');
     await mouse('.wtg-info-artist');
     await poll(()=>evaluate("document.querySelectorAll('.wtg-info-related-artist').length===6"));
-    await send('Input.dispatchMouseEvent',{type:'mouseWheel',x:500,y:height/2,deltaX:0,deltaY:1500});
+    const wheelX = await evaluate(`(() => {const r=document.querySelector('.wtg-info-main, .wtg-info-card').querySelector('header').getBoundingClientRect(); return r.left+r.width/2})()`);
+    await send('Input.dispatchMouseEvent',{type:'mouseWheel',x:wheelX,y:height/2,deltaX:0,deltaY:1500});
     await delay(200);
     const evidence = await evaluate(`(() => {
-      const panel=document.querySelector('.spicetify-popup-container'), body=panel.querySelector('.spicetify-popup-content');
+      const panel=document.querySelector('.spicetify-popup-container'), body=panel.querySelector('.wtg-info-main') ?? panel.querySelector('.spicetify-popup-content');
       const bounds=panel.getBoundingClientRect();
       const links=[...body.querySelectorAll('.wtg-info-links a')];
       const scrolled=body.scrollTop;

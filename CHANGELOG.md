@@ -5,6 +5,23 @@ All notable changes to **What's That Genre? Plus** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.9.0] - 2026-12-01
+
+- 2.9.0 — sanatçı paneli sağ yan panel oldu (geniş ekranda iki kolon, dar ekranda karartmalı çekmece; kart yüksekliği sabit, kolonlar kendi içinde kayar); 2.8.0 kart içi panel + 2.7.2 buton/veri denetimi dahil.
+- Başlık ve eylemler sabit kalır; içerik ayrı kayar. Tab panelde döner; Escape, kapatma düğmesi veya dar ekranda karartmaya tıklama odağı sanatçıya geri verir.
+
+## [2.8.0] - 2026-12-01
+
+- Sanatçı fotoğrafı ve adı, akıştan çıkmadan kart içinde bilgi, ilk beş parça ve benzer sanatçıları açar. Profil artık yalnız açık profil eylemiyle açılır.
+- Parça satırları sanatçı bağlamında tam parçayı çalar. Avatardaki 30 saniyelik tadımlık ayrı kalır.
+- Benzer sanatçı seçimi aynı paneli günceller. Escape paneli kapatır ve odağı açan düğmeye döndürür.
+
+## [2.7.2] - 2026-12-01
+
+- Çekirdek sanatçı çipi ve zaten seçili sanatçının adı, açık benzer sanatçılar paneline odaklanır; profil gezinmesi tetiklemez.
+- Oynatılabilir hedef yoksa tadımlık düğmesi veya boş kap katmanı eklenmez. Ayarlardaki örnek tür metni kaldırıldı.
+- Kaynak ve derleme örnek veri taraması CI’ya bağlandı; gerçek fare/tekerlek denetimi ve kanıtları eklendi.
+
 ## [2.7.1] - 2026-12-01
 
 - Benzer sanatçılarda `+N daha` açılınca ilk yeni satır görünür alana kaydırılır. Düğme `Daha az` olur; 16 satırdan fazlası listenin içinde kaydırılır.
