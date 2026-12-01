@@ -1,0 +1,60 @@
+{
+  "popup": {
+    "x": 290,
+    "y": 24,
+    "width": 420,
+    "height": 457
+  },
+  "count": 6,
+  "hrefs": [
+    "spotify:artist:0000000000000000000801",
+    "spotify:artist:0000000000000000000802",
+    "spotify:artist:0000000000000000000803",
+    "spotify:artist:0000000000000000000804",
+    "spotify:artist:0000000000000000000805",
+    "spotify:artist:0000000000000000000806"
+  ],
+  "firstNew": null,
+  "visibleNew": 0,
+  "cardBounds": {
+    "x": 290,
+    "y": 80,
+    "width": 420,
+    "height": 401,
+    "top": 80,
+    "right": 710,
+    "bottom": 481,
+    "left": 290
+  },
+  "cardScroll": 18,
+  "cardOverflow": "auto",
+  "gridBounds": {
+    "x": 319,
+    "y": 321.234375,
+    "width": 362,
+    "height": 158,
+    "top": 321.234375,
+    "right": 681,
+    "bottom": 479.234375,
+    "left": 319
+  },
+  "listHeight": 158,
+  "listExtent": 158,
+  "listScroll": 0,
+  "maxHeight": "none",
+  "listOverflow": "visible",
+  "label": "+34 daha",
+  "expanded": null,
+  "controlsGrid": false,
+  "moreHit": true,
+  "activeMore": false,
+  "activeHref": null,
+  "focusVisible": false,
+  "avatarWidth": 28,
+  "twoColumns": true,
+  "fallback": "KA",
+  "clicks": [],
+  "errors": [],
+  "media": 0,
+  "playbackApi": false
+}

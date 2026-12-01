@@ -1,3 +1,49 @@
+# 2.7.1 adayı — «+34 daha» açma/kapatma
+
+**Sonuç:** Gerçek v2.7.0 paketinde tıklama ulaşıyor ve 6 → 40 bağlantı ekleniyor. Dar kartta, tıklama düğmeye odak vermediğinde yeni sonuçlar otomatik kaydırılmıyor. Aday ilk yeni sanatçıyı görünür alana getiriyor; aynı düğme `Daha az` oluyor. Kurulum ve canlı Spotify doğrulaması yapılmadı.
+
+## A/B ölçümü
+
+Aynı sentetik 40 sanatçı, 1000 × 505 px başsız Chromium, gerçek taban `0d129ff` paketi ve aday paket. CDP `mousePressed`/`mouseReleased`; `click.isTrusted=true`, hedef `wtg-info-related-more`. İlk yeni hücrenin kutusu kart gövdesi, popup ve ekranla (adayda ayrıca iç ızgarayla) kesiştirildi. Açmadan önce test yalnız tıklama hedefini kartın alt sınırına hizalar; tıklama sonrası kaydırma ürüne aittir. Kırpılma varyantında yalnız `mousedown` varsayılan odağı engellenir; `click` ve ürün işleyicisi değişmez.
+
+| Ölçüm | Önce: v2.7.0 | Sonra: aday |
+|---|---|---|
+| Sanatçı düğümleri | 6 → 40 | 6 → 40 → 6 |
+| Tıklama düğmeye odak vermiyor: kart `scrollTop` | 18 → 18 px | 25 → 30 px |
+| İlk yeni hücre: 175 × 40 px; görünür kesişim | 175 × 27,77 px | 175 × 39,77 px (alt piksel yuvarlaması) |
+| Kart gövdesi `overflow-y` | `auto` | `auto` |
+| Uzun listenin kendi yüksekliği / içeriği | Sınır yok | 320 / 876 px; fare tekerleğiyle iç kaydırma 0 → 556 px, kart 215 px'te kaldı |
+| Açma eylemi | Düğme siliniyor | Aynı düğme sol altta `Daha az`; `Profilini aç` sağda |
+
+**B elendi. A'nın ölçülen biçimi, kartın kaydırılabilir sınırında kırpılma:** `overflow:hidden` değil. 505 px'te Chromium'un doğal pointer odağı ilk hücreyi zaten görünür kıldı (39,77 px); 700 px'te odaksız ilk hücre de görünüyordu. Bu nedenle sahibi için “hiçbir satır görünmüyor” gözlemi canlı ortamda doğrulanmış sayılmaz. Kırpılma varyantında taban testi ilk hücreyi tam gösteremediği için **KIRMIZI** (çıkış 1); aday aynı testte **YEŞİL** (çıkış 0).
+
+## Kareler ve ölçümler
+
+| Durum | Kare | Ham ölçüm |
+|---|---|---|
+| Taban, tıklamadan önce | [Kare](qa/evidence-271/baseline-before.png) | [JSON](qa/evidence-271/baseline-before.json) |
+| Taban, tıklama sonrası kırpılma | [Kare](qa/evidence-271/baseline-opened.png) | [JSON](qa/evidence-271/baseline-opened.json) |
+| Aday, tıklama sonrası ilk yeni sanatçı görünür | [Kare](qa/evidence-271/non-focusing-opened.png) | [JSON](qa/evidence-271/non-focusing-opened.json) |
+| Aday, 40 sanatçıyla iç liste sona kaydırıldı | [Kare](qa/evidence-271/opened-scrolled.png) | [JSON](qa/evidence-271/opened-scrolled.json) |
+| Aday, `Daha az` sonrası ilk altı | [Kare](qa/evidence-271/closed.png) | [JSON](qa/evidence-271/closed.json) |
+| Aday, Tab düğmede / Enter ilk yeni satırda | [Tab](qa/evidence-271/focus-Enter.png) · [Enter](qa/evidence-271/opened-Enter.png) | [Tab](qa/evidence-271/focus-Enter.json) · [Enter](qa/evidence-271/opened-Enter.json) |
+
+`aria-expanded` false → true → false; `aria-controls` listeyi gösteriyor. Enter ve Space ilk yeni satıra odaklanıyor; kapatınca odak düğmede ve liste başta kalıyor. 8 sonuçlu İngilizce panelde iç yükseklik sınırı yok. İki sütun, 28 px avatar, fotoğrafsız baş harf, sanatçıya ve profil eylemine gezinme önceki başsız regresyonda doğrulandı. Karelerdeki görseller sentetik. Chrome `--headless=new --mute-audio`; bu fikstürde medya öğesi ve oynatma API'si yok. **Görünür pencere: 0 · ses: 0.**
+
+## Doğrulama ve teslim
+
+| Mutant (`node qa/related-disclosure-mutants.mjs`) | Beklenen kırmızı |
+|---|---|
+| `no-scroll-into-view` | İlk yeni hücre kartın altında kırpılıyor. |
+| `single-state` | Açıldıktan sonra `Daha az` eylemi sunulmuyor. |
+| `no-inner-limit` | Uzun ızgara 320 px sınırını kaybediyor. |
+
+Üç mutant da yalnız geçici dist kopyalarında çalıştırıldı; üçü de ilgili davranış iddiasında çıkış 1 verdi. Mutant çalıştırıcısı çıkış 0. `npm test`: **229/229**. `npm run typecheck`, `npm run lint`, `npm run build-local`, `git diff --check`, `WTG_QA_RELATED=candidate` ve `WTG_QA_TASTING=1` başsız regresyonları: çıkış 0. Derlemede mevcut Sass legacy-JS API uyarısı var. İki son derleme aynı SHA-256'yı üretti: `5851a371b65581cfcdd5e72dbd1b1d292d18e3e8513b85af5a90c4fa2e1efb66` (`dist/whatsThatGenre-plus.js`). Kurulum, push, merge veya sürüm yayını yok.
+
+Tekrar üretme: `mkdir -p .scratch && git show 0d129ff:dist/whatsThatGenre-plus.js > .scratch/270.js`; taban (beklenen çıkış 1): `WTG_QA_DISCLOSURE=1 WTG_QA_DIST=.scratch/270.js node qa/discovery-headless.mjs .scratch/baseline`; aday (beklenen çıkış 0): `WTG_QA_DISCLOSURE=1 node qa/discovery-headless.mjs .scratch/candidate`.
+
+---
+
 # Tür paneli 2.7.0 — Benzer sanatçılar (yerel aday)
 
 **226 taban testi + 3 yeni test = 229/229 yeşil. Kartın 4 mutantı ve mevcut 9 mutant KIRMIZI.** Kurulum, canlı Spotify testi, push veya merge yapılmadı.

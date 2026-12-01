@@ -200,6 +200,11 @@ class Node {
     child.parentNode = this;
     this.children.unshift(child);
   }
+  before(sibling) {
+    sibling.parentNode = this.parentNode;
+    const siblings = this.parentNode.children;
+    siblings.splice(siblings.indexOf(this), 0, sibling);
+  }
   remove() {
     if (this.parentNode)
       this.parentNode.children = this.parentNode.children.filter(
@@ -214,6 +219,12 @@ class Node {
   }
   addEventListener(k, fn) {
     this.events[k] = fn;
+  }
+  focus() {
+    document.activeElement = this;
+  }
+  scrollIntoView(options) {
+    this.scrollOptions = options;
   }
   *walk() {
     yield this;
@@ -857,13 +868,31 @@ test("related panel keeps the profile below results and reveals every remaining 
   );
   assert.equal(more?.tag, "button");
   assert.equal(more.textContent, "+2 more");
+  const grid = [...panel.walk()].find(
+    (n) => n.className === "wtg-info-artist-related-list",
+  );
+  assert.ok(grid.id);
+  assert.equal(more.attrs["aria-controls"], grid.id);
+  assert.equal(more.attrs["aria-expanded"], "false");
   more.events.click();
+  assert.equal(more.textContent, "Show less");
+  assert.equal(more.attrs["aria-expanded"], "true");
+  assert.equal(document.activeElement === rows()[6], true);
+  assert.deepEqual(rows()[6].scrollOptions, { block: "nearest" });
   assert.deepEqual(
     rows().map((n) => n.href),
     Array.from({ length: 8 }, (_, i) => `spotify:artist:${pid(501 + i)}`),
   );
   assert.ok(rows().every((n) => n.tag === "a" && n.tabIndex !== -1));
   rows()[7].events.click();
+  more.events.click();
+  assert.equal(rows().length, 6);
+  assert.equal(more.textContent, "+2 more");
+  assert.equal(more.attrs["aria-expanded"], "false");
+  assert.equal(document.activeElement === more, true);
+  more.events.click();
+  assert.equal(rows().length, 8);
+  assert.equal(document.activeElement === rows()[6], true);
   const profile = panel.children.at(-1);
   assert.equal(profile.className, "wtg-info-related-profile");
   assert.equal(profile.textContent, "Open profile");

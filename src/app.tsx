@@ -1419,6 +1419,7 @@ async function renderRelatedArtists(
   status.textContent = tr("Loading similar artists…", lang);
   const body = document.createElement("div");
   body.appendChild(status);
+  body.className = "wtg-info-related-body";
   panel.append(header, body, profile);
 
   const api = Spicetify.GraphQL;
@@ -1430,51 +1431,60 @@ async function renderRelatedArtists(
   }
   const related = document.createElement("div");
   related.className = "wtg-info-artist-related-list";
-  function appendRows(batch: typeof rows) {
-    let first: HTMLAnchorElement | undefined;
-    for (const row of batch) {
-      const link = infoLink(
-        "",
-        `spotify:artist:${row.id}`,
-        `/artist/${row.id}`,
-      );
-      link.className = "wtg-info-related-artist";
-      link.title = row.name;
-      link.setAttribute("aria-label", row.name);
-      link.replaceChildren(
-        relatedAvatar(
-          row.name,
-          lang,
-          (signal) => similarArtistPhoto(api, row, signal),
-          current,
-        ),
-        relatedName(row.name),
-        relatedIcon("chevron"),
-      );
-      related.appendChild(link);
-      first ??= link;
-    }
-    return first;
+  if (rows.length > 16) related.className += " wtg-info-related-scroll";
+  function createRow(row: (typeof rows)[number]) {
+    const link = infoLink("", `spotify:artist:${row.id}`, `/artist/${row.id}`);
+    link.className = "wtg-info-related-artist";
+    link.title = row.name;
+    link.setAttribute("aria-label", row.name);
+    link.replaceChildren(
+      relatedAvatar(
+        row.name,
+        lang,
+        (signal) => similarArtistPhoto(api, row, signal),
+        current,
+      ),
+      relatedName(row.name),
+      relatedIcon("chevron"),
+    );
+    return link;
   }
   const initialLimit = 6;
-  appendRows(rows.slice(0, initialLimit));
+  related.append(...rows.slice(0, initialLimit).map(createRow));
+  body.replaceChildren(related);
   if (rows.length > initialLimit) {
     const more = document.createElement("button");
-    more.type = "button";
-    more.className = "wtg-info-related-more";
-    more.textContent = tr("+{count} more", lang).replace(
+    const collapsedLabel = tr("+{count} more", lang).replace(
       "{count}",
       String(rows.length - initialLimit),
     );
+    related.id = `${panel.id}-list`;
+    more.type = "button";
+    more.className = "wtg-info-related-more";
+    more.textContent = collapsedLabel;
+    more.setAttribute("aria-controls", related.id);
+    more.setAttribute("aria-expanded", "false");
+    let expanded = false;
+    let extra: HTMLAnchorElement[] | undefined;
     more.addEventListener("click", () => {
-      const hadFocus = document.activeElement === more;
-      more.remove();
-      const first = appendRows(rows.slice(initialLimit));
-      if (hadFocus) first?.focus();
+      expanded = !expanded;
+      more.setAttribute("aria-expanded", String(expanded));
+      more.textContent = expanded ? tr("Show less", lang) : collapsedLabel;
+      if (expanded) {
+        extra ??= rows.slice(initialLimit).map(createRow);
+        related.append(...extra);
+        const first = extra[0];
+        first.focus({ preventScroll: true });
+        first.scrollIntoView({ block: "nearest" });
+      } else {
+        extra?.forEach((link) => link.remove());
+        related.scrollTop = 0;
+        more.focus({ preventScroll: true });
+        more.scrollIntoView({ block: "nearest" });
+      }
     });
-    related.appendChild(more);
+    profile.before(more);
   }
-  body.replaceChildren(related);
 }
 
 function discoveryLocale() {

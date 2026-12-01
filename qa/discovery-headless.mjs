@@ -6,6 +6,7 @@ import { readFile, writeFile, mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { installFixture, labels, lists, id, relevanceGenres } from './discovery-fixture.mjs';
+import { testRelatedDisclosure } from './related-disclosure.mjs';
 
 const scratch = resolve('.scratch');
 await mkdir(scratch, { recursive:true });
@@ -18,7 +19,7 @@ const site = createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
   if (url.pathname === '/dist.js') return res.writeHead(200, {'Content-Type':'text/javascript'}).end(dist);
   const mode = url.searchParams.get('mode');
-  if (!['normal','empty','error','slow','english','no-id','radio-error','tasting','related-tr','related-en','related-empty'].includes(mode) && !(mode in relevanceGenres)) return res.writeHead(404).end();
+  if (!['normal','empty','error','slow','english','no-id','radio-error','tasting','related-tr','related-en','related-empty','related-40'].includes(mode) && !(mode in relevanceGenres)) return res.writeHead(404).end();
   res.writeHead(200, {'Content-Type':'text/html; charset=utf-8'}).end(`<!doctype html><meta charset="utf-8"><style>
   * { box-sizing:border-box; } body{margin:0;background:#191919;color:#fff;font:14px system-ui,sans-serif;--spice-text:#fff;--spice-main:#191919;--spice-highlight:#292929;--spice-button:#1ed760;--spice-rgb-selected-row:255,255,255}
   .app-name{margin:24px;font-size:17px;font-weight:700}.scene{position:absolute;bottom:0;width:100%;padding:18px;background:#0e0e0e}.main-nowPlayingWidget-trackInfo{width:420px}.genre-tag{cursor:pointer}
@@ -90,7 +91,9 @@ try {
   async function ready(mode) {
     await poll(() => evaluate(`document.querySelector('.wtg-info-attribution') && !document.querySelector('.wtg-info-card [aria-busy]') && (location.search.includes('empty') || location.search.includes('slow') || location.search.includes('error') || !!document.querySelector('.wtg-info-playlist-meta')) ? true : false`),mode==='slow'?8000:5500);
   }
-  if (process.env.WTG_QA_RELATED) {
+  if (process.env.WTG_QA_DISCLOSURE) {
+    await testRelatedDisclosure({send, evaluate, poll, key, mouse, load, tag, dest});
+  } else if (process.env.WTG_QA_RELATED) {
     const baseline = process.env.WTG_QA_RELATED === 'baseline';
     const panel = '.wtg-info-artist-panel';
     const cell = '.wtg-info-related-artist';

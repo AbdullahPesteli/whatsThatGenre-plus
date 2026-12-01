@@ -18,6 +18,9 @@ export function installFixture(mode, labels, lists, genre = 'House') {
   const relevance = mode.startsWith('relevance-');
   const relatedMode = mode.startsWith('related-');
   const relatedNames = ['The Mothers Of Invention', 'The Pretty Things', 'Kaleidoscope', 'Captain Beefheart', 'The Incredible String Band', 'The Soft Machine', 'Tomorrow', 'Kevin Ayers'];
+  if (mode === 'related-40') {
+    while (relatedNames.length < 40) relatedNames.push(`Fixture Artist ${relatedNames.length + 1}`);
+  }
   window.qa = { calls: [], routes: [], external: [], errors: [], replies: [], radios: [], hides: 0 };
   addEventListener('error', (e) => { if (e.message) qa.errors.push(e.message); });
   addEventListener('unhandledrejection', (e) => qa.errors.push(String(e.reason)));
