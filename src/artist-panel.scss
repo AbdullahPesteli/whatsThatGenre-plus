@@ -86,6 +86,12 @@
       }
     }
   }
+  .wtg-artist-failure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
   .wtg-artist-bio {
     display: -webkit-box;
     -webkit-box-orient: vertical;

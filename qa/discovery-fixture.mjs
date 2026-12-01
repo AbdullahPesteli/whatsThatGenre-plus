@@ -89,6 +89,10 @@ export function installFixture(mode, labels, lists, genre = 'House') {
             qa.panelCalls.push(vars);
             if (['pointer-panel-slow','pointer-panel-timeout'].includes(mode)) await new Promise(resolve => signal.addEventListener('abort', () => {qa.panelAborts++; resolve();}, {once:true}));
             qa.overviewResolved++;
+            if (mode === 'pointer-panel-churn-error' && i === 801 && qa.panelCalls.filter(call => call.uri === vars.uri).length === 1) {
+              await new Promise(resolve => { qa.releasePanelError = resolve; });
+              throw Error('fixture artist overview failure');
+            }
           }
           const empty = mode === 'pointer-panel-empty' || mode === 'related-empty';
           const name = labels[i-101] ?? relatedNames[i-801];

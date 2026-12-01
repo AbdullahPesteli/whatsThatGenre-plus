@@ -243,6 +243,7 @@ const TR: Record<string, string> = {
   "Open genre playlist": "Tür çalma listesini aç",
   "Top Artists": "Öne çıkan sanatçılar",
   "Could not load artists": "Sanatçılar yüklenemedi",
+  "Could not load artist information": "Sanatçı bilgisi yüklenemedi",
   "No artists found for this genre": "Bu türde sanatçı bulunamadı",
   "Retry artist search": "Yeniden dene",
   "Genre’s official playlist": "Türün resmî listesi",

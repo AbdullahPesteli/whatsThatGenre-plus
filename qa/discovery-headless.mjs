@@ -103,6 +103,9 @@ try {
   } else if (process.env.WTG_QA_GENRE_MAP) {
     const { measureGenreMap } = await import('./genre-map.mjs');
     await measureGenreMap({send,evaluate,poll,load,tag,dest,mouse});
+  } else if (process.env.WTG_QA_PANEL_CHURN) {
+    const { testArtistChurn } = await import('./artist-churn.mjs');
+    await testArtistChurn({send,evaluate,poll,load,tag,dest,key});
   } else if (process.env.WTG_QA_PANEL_HISTORY) {
     const { testArtistHistory } = await import('./artist-history.mjs');
     await testArtistHistory({send,evaluate,poll,load,tag,dest,key,opened});

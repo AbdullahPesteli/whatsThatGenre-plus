@@ -1,0 +1,47 @@
+{
+  "churn": {
+    "oldCardConnected": false,
+    "newCard": true
+  },
+  "outcome": {
+    "title": "The Mothers Of Invention",
+    "samePanel": true,
+    "originalHidden": false,
+    "trusted": true,
+    "calls": [
+      "101",
+      "801"
+    ]
+  },
+  "navigation": {
+    "click": 3,
+    "select": 6,
+    "dismiss": {
+      "escape": 1,
+      "close": 1
+    },
+    "refetch": 0,
+    "render": 12
+  },
+  "failure": {
+    "message": "Sanatçı bilgisi yüklenemedi · ",
+    "retry": "Yeniden dene",
+    "open": true
+  },
+  "retry": {
+    "click": 1,
+    "select": 2,
+    "dismiss": {},
+    "refetch": 1,
+    "render": 6
+  },
+  "detached": {
+    "click": 0,
+    "select": 1,
+    "dismiss": {
+      "popup-detached": 1
+    },
+    "refetch": 0,
+    "render": 2
+  }
+}

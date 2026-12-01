@@ -1,3 +1,41 @@
+# 2.12.2 — Benzer sanatçı tıklaması popup yeniden çiziminde kaybolmuyor
+
+**Kök neden fikstürde doğrulandı.** 2.12.1 (`6d01671`) `src/app.tsx:1043–1044` asıl karta bağlı `current()` kullanıyordu; `1716` seçimi daha başta yutabiliyor, `1739–1750` gövde gözlemcisi aynı koşulla paneli kapatıyordu. Ayrıca `1478`'deki satır dinleyicisi DOM klonuna taşınmıyordu. Canlı Spotify'da gözlem yapılmadı; React davranışı başsız Chrome fikstüründe `replaceWith(cloneNode(true))` ile canlandırıldı.
+
+| Gerçek CDP tıklaması | 2.12.1 tabanı (çıkış 1) | 2.12.2 adayı (çıkış 0) |
+| --- | --- | --- |
+| Eski kart ayrıldı, yeni kart takıldı; aynı satıra `isTrusted=true` | Asıl panel gizlendi. Klonda `Midnight Circuit` kaldı; yalnız `101` isteği | Asıl panel açık kaldı. `The Mothers Of Invention` + ←; `101 → 801` |
+
+### Düzeltme ve davranış kanıtı
+
+- `src/app.tsx:1664–1708`: Aynı mantıksal popup kimliğindeki yeni karta (veya yeniden kurulan kart içeriğine) asıl düğümler taşınıyor. Sadece popup kabuğunu izleyen gözlemci düğümleri geri takıyor, **kapatmıyor**. Açık panelde 500 ms örnekleyici ardışık iki yoklukta kapatıyor; tek yokluk ve yeniden takma kapatmıyor. Tadımlık için ayrı eski gövde gözlemcisi paneli kapatmıyor.
+- `1735–1745`, `1813–1847`: `data-artist-id` ile panel üzerinde tek dinleyici; satırı klonladıktan sonra da fare çalışıyor. Aynı sanatçıya iki gerçek tıklama, tek yeni istek ve tek geçmiş adımı. Panel canlılığı `open` + `hidden`; eski yanıtlar ayrıca istek iptaliyle eleniyor.
+- `1847–1902`: Yeni başlık ve üç iskelet hemen geliyor. Veri isteği reddedilince panelde «Sanatçı bilgisi yüklenemedi · Yeniden dene» görünür; ikinci tıklama aynı sanatçıyı tekrar ister (`101 → 801 → 801`), yeni geçmiş adımı oluşturmaz.
+- Gerçek Esc ve × paneli kapatır; Esc sonrasında odak canlı ızgara düğmesine döner. Dar görünümde panelin kendi arka perdesi kapatır; geniş görünümde panel dışındaki popup başlığına tıklamak kapatmaz.
+- `1575`: `localStorage.setItem('wtg:debug','1')` ile panel kurulumunda `window.__wtgPanelDebug` sayaçları açılır: `click`, `select`, nedene göre `dismiss`, `refetch`, `render`. Varsayılan kapalı, temiz sayfada global yok.
+
+### Tekrar ve mutantlar
+
+```sh
+WTG_QA_PANEL_CHURN=1 node qa/discovery-headless.mjs <çıktı-dizini>
+# Taban için ayrıca WTG_QA_CHURN_ONLY=1 WTG_QA_DIST=<2.12.1-dist>
+node qa/artist-churn-mutants.mjs
+```
+
+Aynı kaynakların temiz kontrol derlemesi aday dist ile bayt bayt aynı. Dört ayrı kaynak mutantı derlendi ve beklenen davranış iddiasında çıkış **1** verdi: eski kart kimliği ve eski gövde gözlemcisi → yeniden çizim sonrası başlık değişmedi; satır başına dinleyici → klon satır çalışmadı; sessiz kapanma → görünür hata/yeniden deneme yok.
+
+Kareler: [Yeniden çizimden sonra, tıklamadan önce](qa/evidence-2122/01-churn-oncesi-tik.png) · [Tıklamadan sonra, ← ile](qa/evidence-2122/02-churn-sonrasi-tik.png) · [Hata ve yeniden deneme](qa/evidence-2122/03-panel-hatasi.png) · [Ham ölçüm](qa/evidence-2122/artist-churn.json).
+
+### Regresyon
+
+- `npm test`: **230/230**, atlanan yok. `npm run typecheck`, `npm run lint`, `npm run build-local`: çıkış **0** (mevcut Sass legacy API uyarısı). `python3 scripts/generic-veri-tara.py`: **43 dosya, 0 eşleşme**.
+- 2.12.1 tekrar koşusu: üç iskelet ve `aria-busy`; **8.013,9 ms** sonra hata; reddedilen istek, GraphQL hatası ve geçerli boş sonuç ayrımı; yeniden denemede sanatçı **1→2**, liste **2→2**; kaynak kontrastı **8,02:1**.
+- Başsız regresyon: genel keşif **7/7** ve tadımlık, **26/26** fare/tekerlek eylemi, geçmiş **11 ileri / 10 geri**, sanatçı paneli, yan panel, benzer liste genişletme ve uygunluk senaryoları geçti. Tipografi: 696/760 px kartta taşma **0 px**, iki satır türü de **36 px**. Tür eşlemesi: **42/125** eşleşme, **125→0** arama.
+
+Aday dist SHA-256: `e3ab69e9b590726f8d3869e241f67facca35a3884d3345650ec4a7e971280fe8`. Yalnız yerel aday; canlı Spotify'a dokunulmadı, kurulum, push ve merge yok.
+
+---
+
 # 2.12.1 — Sanatçı ızgarası ve kaynak kontrastı
 
 **Yerel aday hazır.** Sanatçı bölümü üç iskeletle açılıyor; hata, zaman aşımı veya boş sonuçta yerinde kalıyor. **Yeniden dene** yalnız sanatçı aramasını tekrar başlatıyor. Kurulum, push ve merge yapılmadı.

@@ -220,6 +220,25 @@ class Node {
   addEventListener(k, fn) {
     this.events[k] = fn;
   }
+  contains(node) {
+    return [...this.walk()].includes(node);
+  }
+  closest(selector) {
+    if (selector !== "button.wtg-info-related-artist[data-artist-id]") return;
+    for (let node = this; node; node = node.parentNode) {
+      if (
+        node.tag === "button" &&
+        node.className === "wtg-info-related-artist" &&
+        node.dataset.artistId
+      )
+        return node;
+    }
+  }
+  async click(target = this) {
+    const path = [];
+    for (let node = this; node; node = node.parentNode) path.push(node);
+    for (const node of path) await node.events.click?.({ target });
+  }
   focus() {
     document.activeElement = this;
   }
@@ -864,9 +883,9 @@ test("artist click opens six valid, distinct related artists; related selection 
     links.map((n) => n.children[1].textContent),
     Array.from({ length: 6 }, (_, i) => `Related ${i + 1}`),
   );
-  assert.ok(links.every((n) => typeof n.events.click === "function"));
+  assert.ok(links.every((n) => n.tag === "button"));
   const panel = h.nodes().find((n) => n.className === "wtg-info-artist-panel");
-  await links[0].events.click();
+  await links[0].children[1].click();
   assert.deepEqual(routes, []);
   assert.equal(
     h.nodes().filter((n) => n.className === "wtg-info-artist-panel").length,
