@@ -5,6 +5,11 @@ All notable changes to **What's That Genre? Plus** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.13.0] - 2026-12-02
+
+- Aynı tür 30 dakika içinde yeniden açıldığında son sanatçı, geri geçmişi ve kaydırma konumu geri gelir. Kaydı olmayan tür paneli kapalı açar.
+- Popup yeniden çizildiğinde eski kart kaldırılır; seçili sanatçı ve çalan parça işareti korunur.
+
 ## [2.11.1] - 2026-12-01
 
 - Benzer sanatçılar profil yerine aynı panelde açılır. Önceki sanatçıya ←, Alt+Sol veya Backspace ile dönülür; panel son 10 geri adımını saklar ve kapanınca geçmişi siler.

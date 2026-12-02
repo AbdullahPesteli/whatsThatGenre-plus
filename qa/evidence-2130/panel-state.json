@@ -1,0 +1,42 @@
+{
+  "report": {
+    "A1 same genre restores artist, back and scroll": {
+      "debug": {
+        "open": true,
+        "genreId": "house-fixture",
+        "artistId": "0000000000000000000801",
+        "history": [
+          "0000000000000000000101"
+        ]
+      },
+      "scrollTop": 109
+    },
+    "A2 different genre removes retained old card and starts closed": {
+      "open": false,
+      "genreId": "deep-house-fixture",
+      "artistId": null,
+      "history": []
+    },
+    "B/C playback, blank replacement, retained clone and scroll": {
+      "counts": [
+        1,
+        1,
+        1
+      ],
+      "played": [
+        [
+          "spotify:artist:0000000000000000000801",
+          "spotify:track:0000000000000000001601"
+        ]
+      ],
+      "scrollTop": 109
+    },
+    "TTL: one millisecond before valid, exact expiry closed": {
+      "open": false,
+      "genreId": "house-fixture",
+      "artistId": null,
+      "history": []
+    }
+  },
+  "failures": []
+}

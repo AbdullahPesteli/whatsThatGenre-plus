@@ -78,7 +78,9 @@ export async function testArtistHistory({send, evaluate: ev, poll, load, tag, de
   await resize(900,800);
   if (!process.env.WTG_QA_HISTORY_NO_IMAGES) await capture('02-geri-donuldu');
 
+  const beforeRepeat = await ev('qa.panelCalls.length');
   await click(artist); // Same Spotify ID, dispatched through the real grid button.
+  assert.equal(await ev('qa.panelCalls.length'),beforeRepeat,'Aynı sanatçı için yeniden istek yok');
   assert.equal(await title(),A);
   assert.equal(await canBack(),false,'Aynı sanatçı art arda geçmişe eklenmez');
   assert.deepEqual(await ev(`(() => {
@@ -109,8 +111,14 @@ export async function testArtistHistory({send, evaluate: ev, poll, load, tag, de
   await click(related(801));
   await click(`${panel} .wtg-artist-close`);
   await click(artist);
-  assert.equal(await canBack(),false,'× ile kapanıp açılınca geçmiş boş');
-  await waitRelated();
+  assert.equal(await canBack(),true,'× yalnız görünürlüğü kapatır; geçmiş korunur');
+  await click(back);
+  assert.equal(await title(),B,'Izgaradan açıkça seçilen sanatçı geri alınabilir');
+  assert.equal(await canBack(),true,'× öncesindeki geçmiş korunur');
+  await click(back);
+  assert.equal(await title(),A,'× öncesindeki geçmişe geri dönülür');
+  // Start a fresh session for the independent keyboard shortcut assertions.
+  await setup(900,800);
   await click(related(801));
   await waitRelated(802);
   await click(related(802));

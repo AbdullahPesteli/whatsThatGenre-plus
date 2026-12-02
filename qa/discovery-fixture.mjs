@@ -138,6 +138,9 @@ export function installFixture(mode, labels, lists, genre = 'House') {
           }
           if (kind === 'playlists' && mode === 'relevance-d' && term === genre) entries = [playlist(741,'House Classics','album'),playlist(742,'House'),playlist(743,'House Remix')];
         }
+        if (mode === 'pointer-panel-state' && kind === 'genres') {
+          entries = [{__typename:'Genre', name:vars.searchTerm, uri:`spotify:genre:${vars.searchTerm.trim().toLowerCase().replaceAll(' ', '-')}-fixture`}];
+        }
         if (mode.startsWith('pointer-map-') && kind === 'genres') {
           const exact = {__typename:'Genre', name:genre, uri:`spotify:genre:fixture-${mode.split('-').at(-1)}`};
           if (mode === 'pointer-map-exact') entries = [exact];

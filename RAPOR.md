@@ -1,3 +1,34 @@
+# 2.13.0 — Tür başına tek panel kaydı
+
+**Yerel aday doğrulandı.** Aynı türe dönüldüğünde 30 dakika dolmamışsa son sanatçı, ← geçmişi ve kaydırma konumu geri gelir. Kaydı olmayan tür kapalı başlar. Kapatmak kaydı silmez. Popup yeniden çizimi çalmayı yeniden başlatmaz ve eski kart görünür kalmaz.
+
+| Durum | Kim tutuyor | Ne zaman sıfırlanır |
+| --- | --- | --- |
+| Sanatçı, son 10 geri adımı, kaydırma ve son değişim zamanı | Modül düzeyinde `panelState`; doğrulanmış Spotify tür kimliği, yoksa `term:` önekli normalleştirilmiş tür kimliği. Sonradan kimlik doğrulanırsa geçici kayıt taşınır. | Son seçim/gezinme/kaydırma değişiminin üstünden ≥30 dk geçince, sonraki açılışta; sayfa yenilenince de bellek silinir. Sırf geri yükleme süreyi uzatmaz. |
+| Panel görünürlüğü | Yalnız canlı kartın denetleyicisi; DOM görünürlüğü bunun çıktısı | ×, Esc, panel arka perdesi veya kart kapanışı; tür kaydı korunur. |
+| Kart sahipliği ve yeniden bağlama | `genreRequestId` + tek canlı kart; işaretli kopya ya da aynı popup içindeki boş içerik yuvası yeniden bağlama hedefidir. | Yeni kart açılınca veya popup kapanınca; eski kart etkisizleştirilir ve kaldırılır. Geçici ayrılma iki ardışık 500 ms örnek boyunca tolere edilir. |
+| Çalan satır | Spotify `Player.data` (parça + sanatçı bağlamı + duraklama durumu) | Oynatıcı durumu değişince; panel kapanışı oynatma durumunu değiştirmez. |
+
+`localStorage.setItem('wtg:debug','1')` sonrası `window.__wtgPanel` bir kopya sunar: `{open, genreId, artistId, history}`. Sanatçı üstverisi ve bekleyen istekler çizim verisidir; DOM’dan sanatçı/geçmiş okunmaz. Kaydırma girdisi yalnız scroll olayında kayda işlenir, tekrar çizimde kayıt uygulanır.
+
+| Başsız Chrome, gerçek CDP girişi | 2.12.2 tabanı | 2.13.0 adayı |
+| --- | --- | --- |
+| A1 · Kartı kapat, aynı türü aç | Panel yok | Sanatçı + ← + aynı kaydırma |
+| A2 · Farklı tür, host eski kartı geri takıyor | 2 kart | 1 kart, panel kapalı |
+| B/C · Parçaya tıkla, popup içeriğini baştan çiz, eski klonu tak | Panel yok | 1 kart / 1 panel / 1 görünür panel; aynı sanatçı, kaydırma ve çalan satır; 1 oynatma çağrısı |
+| TTL · 29:59.999 ve 30:00.000 | İlk sınırda geri yükleme yok | İlk sınırda açık, ikinci sınırda kapalı |
+
+Kareler: [Aynı tür](qa/evidence-2130/01-ayni-tur.png) · [Farklı tür](qa/evidence-2130/02-farkli-tur.png) · [Yeniden çizim ve çalan satır](qa/evidence-2130/03-yeniden-cizim.png) · [Ölçüm](qa/evidence-2130/panel-state.json).
+
+- `WTG_QA_PANEL_STATE=1 node qa/discovery-headless.mjs qa/evidence-2130`: 4/4. Aynı testler 2.12.2 dist’inde 4/4 beklenen kırmızı.
+- `node qa/panel-state-mutants.mjs`: 4/4 kırmızı (DOM’u otorite sayma, eski kartı bırakma, TTL’yi kaldırma, istek kimliğini anahtar yapma). Geçmiş ve churn mutantları da 8/8 kırmızı; üç temiz kontrol derlemesi adayla bayt bayt aynı.
+- `npm test`: 230/230, atlanan 0. `npm run typecheck`, `npm run lint`, `npm run build-local`: çıkış 0 (mevcut Sass legacy API uyarısı). `python3 scripts/generic-veri-tara.py`: 43 dosya, 0 eşleşme.
+- Başsız regresyon: 2.12.1 yükleme/yeniden deneme ve kaynak kontrastı 8,02:1; 2.12.2 churn, iptal ve odak; tipografi 696/760 px kartta 0 px taşma ve 36 px satırlar; 26/26 fare/tekerlek eylemi, 19/19 klavye, 7/7 keşif; tür haritası 42/125 eşleşme, çağrı 125→0. Geçmiş ve klavye testleri yeni kapanış sözleşmesine uyarlandı: geçmişin korunması ve ← için ilave Tab durağı da doğrulanıyor.
+
+Aday dist SHA-256: `e1873444d7122ece787230e291f0cfd80dbb032c19e71eaecf56ca8c8c905018`. Ölçüm sessiz başsız Chrome ve sentetik Spotify fikstürüyle yapıldı; canlı Spotify’a dokunulmadı. Kurulum, push ve merge yok.
+
+---
+
 # 2.12.2 — Benzer sanatçı tıklaması popup yeniden çiziminde kaybolmuyor
 
 **Kök neden fikstürde doğrulandı.** 2.12.1 (`6d01671`) `src/app.tsx:1043–1044` asıl karta bağlı `current()` kullanıyordu; `1716` seçimi daha başta yutabiliyor, `1739–1750` gövde gözlemcisi aynı koşulla paneli kapatıyordu. Ayrıca `1478`'deki satır dinleyicisi DOM klonuna taşınmıyordu. Canlı Spotify'da gözlem yapılmadı; React davranışı başsız Chrome fikstüründe `replaceWith(cloneNode(true))` ile canlandırıldı.

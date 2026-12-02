@@ -103,6 +103,9 @@ try {
   } else if (process.env.WTG_QA_GENRE_MAP) {
     const { measureGenreMap } = await import('./genre-map.mjs');
     await measureGenreMap({send,evaluate,poll,load,tag,dest,mouse});
+  } else if (process.env.WTG_QA_PANEL_STATE) {
+    const { testPanelState } = await import('./panel-state.mjs');
+    await testPanelState({send,evaluate,poll,load,tag,dest,key});
   } else if (process.env.WTG_QA_PANEL_CHURN) {
     const { testArtistChurn } = await import('./artist-churn.mjs');
     await testArtistChurn({send,evaluate,poll,load,tag,dest,key});
@@ -439,6 +442,10 @@ try {
   for(const [index, act] of interactions.entries()) {
     if(await evaluate("!!document.querySelector('generic-modal')")) await mouse('.spicetify-popup-closeBtn');
     await mouse(tag); await ready('normal');
+    // This matrix starts from the genre controls; same-genre restore has its
+    // own acceptance suite. Dismiss a restored sidebar before tabbing the grid.
+    if (await evaluate("!!document.querySelector('.wtg-info-artist-panel:not([hidden])')"))
+      await key('Escape','Escape',27);
     const label = await evaluate(`(() => {const a=[...document.querySelectorAll('.wtg-info-card a,.wtg-info-artist')].find(a=>(a.getAttribute('aria-label') || a.lastChild?.textContent)===${JSON.stringify(act.label)}); window.target=a; document.querySelector('.spicetify-popup-closeBtn').focus(); return a?.href || a?.tagName;})()`);
     assert.ok(label,act.label);
     const previous = await evaluate('[qa.routes.length,qa.external.length,qa.hides]');

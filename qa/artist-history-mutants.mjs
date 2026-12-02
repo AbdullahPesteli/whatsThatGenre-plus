@@ -8,10 +8,10 @@ mkdirSync(scratch,{recursive:true});
 const work = mkdtempSync(join(scratch, 'artist-history-mutants-'));
 const cases = [
   ['control'],
-  ['back-hidden', 'back.hidden = history.length === 0;', 'back.hidden = true;', 'Geçmişli gezinmede geri düğmesi var'],
-  ['unbounded', 'if (history.length > historyLimit) history.shift();', '', 'Geçmiş en çok 10 geri adımı tutar'],
-  ['duplicate', 'if (selected?.spotifyId === artist.spotifyId) {', 'if (false) {', 'Aynı sanatçı art arda geçmişe eklenmez'],
-  ['retain-on-close', 'history.length = 0;', '', '× ile kapanıp açılınca geçmiş boş'],
+  ['back-hidden', 'back.hidden = !entry?.historyIds.length;', 'back.hidden = true;', 'Geçmişli gezinmede geri düğmesi var'],
+  ['unbounded', 'if (historyIds.length > 10) historyIds.shift();', '', 'Geçmiş en çok 10 geri adımı tutar'],
+  ['duplicate', 'previous?.artistId === artist.spotifyId && request','false','Aynı sanatçı için yeniden istek yok'],
+  ['clear-on-close', 'changedVisibility = true;\n    if (debug) debug.dismiss', 'changedVisibility = true;\n    state()?.historyIds.splice(0);\n    if (debug) debug.dismiss', '× öncesindeki geçmiş korunur'],
 ];
 for (const [name, before, after, error] of cases) {
   const cwd = join(work,name);

@@ -51,7 +51,7 @@ export async function testArtistPanel({send,evaluate:ev,poll,load,tag,dest,key})
   assert.equal(await focus(button),true,'Esc restores opener');
   await key('Enter','Enter',13,'\r');await open();
   await poll(async()=>await count(track)===5);
-  for(const selector of [...Array(5).fill(track),...Array(6).fill(root+' .wtg-info-related-artist'),root+' .wtg-info-related-more',root+' .wtg-artist-radio', root+' .wtg-info-related-profile',root+' .wtg-artist-close']){
+  for(const selector of [root+' .wtg-artist-back',...Array(5).fill(track),...Array(6).fill(root+' .wtg-info-related-artist'),root+' .wtg-info-related-more',root+' .wtg-artist-radio', root+' .wtg-info-related-profile',root+' .wtg-artist-close']){
     await key('Tab','Tab',9);
     assert.equal(await focus(selector),true,`Tab: ${selector}`);
   }

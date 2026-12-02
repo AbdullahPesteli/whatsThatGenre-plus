@@ -9,20 +9,15 @@ const work = mkdtempSync(join(scratch, 'artist-churn-mutants-'));
 const cases = [
   ['control', [], null],
   ['card-identity', [[
-    'if (!isOpen()) return;\n    if (from && from !== opener)',
-    'if (!isOpen() || !originalCard.isConnected) return;\n    if (from && from !== opener)',
-  ], [
-    'let hostCard: HTMLElement | undefined;',
-    'let hostCard: HTMLElement | undefined;\n  const originalCard = popupCard()!;',
+    'if (copy) copy.replaceWith(card);',
+    'if (copy) return;',
   ]], 'Popup yeniden çiziminden sonra gerçek tıklama başlığı değiştirmeli', true],
   ['body-observer', [[
-    'const debug = artistPanelDebug();',
-    `const debug = artistPanelDebug();
-  const originalCard = popupCard()!;
-  const globalObserver = new MutationObserver(() => {
-    if (!originalCard.isConnected) dismiss("popup-detached");
-  });
-  globalObserver.observe(document.body, {childList:true,subtree:true});`,
+    '    watchGenreCards();',
+    `    new MutationObserver(() => {
+      if (!card.isConnected) retire("popup-detached");
+    }).observe(document.body, {childList:true,subtree:true});
+    watchGenreCards();`,
   ]], ['Yeniden çizimden sonra, tıklama öncesi seçilen sanatçı görünür', 'Popup yeniden çiziminden sonra gerçek tıklama başlığı değiştirmeli'], true],
   ['row-listener', [[
     `  panel.addEventListener("click", (event) => {
@@ -32,8 +27,7 @@ const cases = [
     if (!row || !content.contains(row)) return;
     if (debug) debug.click++;
     const id = row.dataset.artistId;
-    const artist =
-      selected?.spotifyId === id ? selected : similarArtists.get(id ?? "");
+    const artist = similarArtists.get(id ?? "");
     if (artist) return select(artist);
   });
 `, '',
@@ -48,8 +42,8 @@ const cases = [
     'renderRelatedArtists(panel, result.related, lang, active, select)',
   ]], 'Klonlanan benzer satırda delegasyon çalışmalı'],
   ['silent-dismiss', [[
-    '    if (!result) {\n      const failure',
-    '    if (!result) dismiss("close");\n    if (!result) {\n      const failure',
+    '      if (!result) {\n        const failure',
+    '      if (!result) dismiss("close");\n      if (!result) {\n        const failure',
   ]], 'Veri hatası panelde görünür ve yeniden denenebilir olmalı'],
 ];
 for (const [name, edits, error, onlyChurn] of cases) {
