@@ -295,17 +295,17 @@ export function pathForGenreUri(uri?: string | null) {
   if (id) return `/genre/${id}`;
 }
 
-function firstGenreUri(raw: unknown, query: string) {
+export function mappedGenre(raw: unknown, query: string) {
   const term = normalize(query);
   const [first] = items(raw, "genres");
   if (term && first?.__typename === "Genre" && normalize(first.name) === term) {
     const uri = text(first.uri);
-    if (genreUriPattern.test(uri)) return uri;
+    if (genreUriPattern.test(uri)) return { uri, name: text(first.name) };
   }
 }
 
 export function genrePath(raw: unknown, query: string) {
-  return pathForGenreUri(firstGenreUri(raw, query));
+  return pathForGenreUri(mappedGenre(raw, query)?.uri);
 }
 
 function readGenreMap(storage?: Storage): GenreMap {
@@ -371,7 +371,7 @@ export async function resolveGenreUri(
       !Array.isArray(raw?.data?.searchV2?.genres?.items)
     )
       return;
-    const uri = firstGenreUri(raw, genre) ?? null;
+    const uri = mappedGenre(raw, genre)?.uri ?? null;
     try {
       const map = readGenreMap(storage);
       map[key] = {

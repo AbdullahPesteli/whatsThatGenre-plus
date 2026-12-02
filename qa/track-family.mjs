@@ -1,0 +1,177 @@
+import assert from 'node:assert/strict';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+export function installFamily(mode) {
+  const scenario = mode.split('-').at(-1);
+  const id = n => String(n).padStart(22, '0');
+  const cover = n => ({url:`https://i.scdn.co/image/fixture-${n}`});
+  const uri = `spotify:track:${id(1)}`;
+  const player = Spicetify.Player;
+  const item = {uri, name:'After Hours', artists:[{name:'Weekend Frequency', uri:`spotify:artist:${id(9)}`, genres:['House','Deep House','Synth-Pop']}], metadata:{image_url:cover(9).url}};
+  if (scenario === 'none') item.artists[0].genres = [];
+  player.data.item = item;
+  localStorage.removeItem('whatsthatgenre:manual');
+  localStorage.removeItem('wtg:genre-cache:v1');
+  if (scenario !== 'none') localStorage.setItem('wtg:genre-cache:v1',JSON.stringify({'hermesGenre:weekend frequency|after hours':{genres:['House','Leftfield','Future Bass','HOUSE'],source:'Discogs',confidence:1,cachedAt:Date.now()}}));
+  const listeners = new Set();
+  player.addEventListener = (name, fn) => { if (name === 'songchange') listeners.add(fn); };
+  player.removeEventListener = (name, fn) => { if (name === 'songchange') listeners.delete(fn); };
+  player.playUri = async target => { qa.familyPlays.push(target); player.data.context = {uri:target}; };
+  qa.familyPlays = [];
+  const build = Spicetify.Platform.RequestBuilder.build;
+  Spicetify.Platform.RequestBuilder.build = () => {
+    const request = build();
+    const withPath = request.withPath;
+    let path;
+    request.withPath = value => { path = value; return withPath(value); };
+    const send = request.send;
+    request.send = async () => {
+      if (path === `/seed_to_playlist/${uri}`) return {status:200,body:{mediaItems:[{uri:`spotify:radio:track:${id(1)}`}]}};
+      return send();
+    };
+    return request;
+  };
+  qa.familyCalls = [];
+  qa.familyChange = () => {
+    const next = `spotify:track:${id(2)}`;
+    player.data.item = {...item, uri:next, name:'Next Track'};
+    localStorage.setItem('whatsthatgenre:manual',JSON.stringify({[next]:'House'}));
+    for (const listener of listeners) listener();
+  };
+  const previous = Spicetify.GraphQL.Request;
+  Spicetify.GraphQL.Request = async (def, vars, ...rest) => {
+    const term = vars.searchTerm;
+    const artist = (n) => ({__typename:'Artist', uri:`spotify:artist:${id(n)}`, profile:{name:`Artist ${n}`}, visuals:{avatarImage:{sources:[cover(n)]}}});
+    const result = (kind, values) => ({data:{searchV2:{[kind]:{items:values.map(data=>({data}))}}}});
+    qa.familyCalls.push([def.name,term ?? vars.uri]);
+    if (def.name === 'searchGenres') return result('genres', term === 'HOUSE' ? [] : [{__typename:'Genre',name:term,uri:`spotify:genre:${term.toLowerCase().replaceAll(' ','-')}`}]);
+    if (def.name === 'searchArtists') {
+      await new Promise(resolve=>setTimeout(resolve,180));
+      const entries = {House:[9,11,12,13],'Deep House':[12,14],Leftfield:[12,15,16],'Synth-Pop':[17,18],'Future Bass':[19,20]};
+      if (scenario === 'partial' && term === 'Leftfield') throw Error('fixture partial search outage');
+      return result('artists', scenario === 'empty' ? [] : (entries[term] ?? []).map(artist));
+    }
+    if (def.name === 'queryArtistOverview') {
+      if (scenario === 'partial') throw Error('fixture overview outage');
+      await new Promise(resolve=>setTimeout(resolve,240));
+      const n = Number(vars.uri.split(':').at(-1));
+      const album = {uri:`spotify:album:${id(n)}`,name:`Album ${n}`,coverArt:{sources:[cover(n)]}};
+      const items = [1,2].map(i=>({track:{uri:`spotify:track:${id(n*10+i)}`, name:`Track ${n}.${i}`, playability:{playable:true}, duration:{totalMilliseconds:185000}, albumOfTrack:album}}));
+      return {data:{artistUnion:{...artist(n),discography:{topTracks:{items},albums:{items:[{releases:{items:[album]}}]}},relatedContent:{relatedArtists:{items:[artist(21)]}}}}};
+    }
+    return previous(def,vars,...rest);
+  };
+  const fetchBefore = window.fetch;
+  window.fetch = (url, init) => /api\.discogs\.com|itunes\.apple\.com|musicbrainz\.org/.test(String(url)) && !/Radiohead|287dca89/.test(String(url)) ? Promise.reject(new TypeError('fixture: no external track labels')) : fetchBefore(url,init);
+}
+
+export async function testFamily({send,evaluate:ev,poll,mouse,base,dest}) {
+  const q = JSON.stringify;
+  const icon = '.wtg-family-trigger', panel = '.wtg-family-panel', chip = '.wtg-family-chip', radio = '.wtg-family-radio';
+  const dom = (selector,expr) => ev(`(() => { const nodes=[...document.querySelectorAll(${q(selector)})], el=nodes[0]; return ${expr}; })()`);
+  const id = n=>String(n).padStart(22,'0');
+  async function load(mode) {
+    await send('Page.navigate',{url:`${base}/?mode=pointer-family-${mode}`});
+    await poll(()=>ev(`location.search.endsWith(${q('-'+mode)}) && !!document.querySelector('.main-trackInfo-genres')`).catch(()=>false));
+  }
+  async function shot(name) {
+    const {data}=await send('Page.captureScreenshot',{format:'png'});
+    await writeFile(join(dest,`${name}.png`),Buffer.from(data,'base64'));
+  }
+  async function hit(selector) {
+    await dom(selector,`el.scrollIntoView({block:'nearest'})`);
+    await mouse(selector);
+  }
+  const only = process.env.WTG_FAMILY_CASE;
+  const report = {};
+  if (!only || only === 'full') {
+    await load('full');
+    assert.equal(await dom(icon,'nodes.length'),1,'aile ikonu eksik (2.14 tabanında beklenen kırmızı)');
+    assert.deepEqual(await dom(icon,'[el.title,el.getAttribute("aria-label"),el.getBoundingClientRect().width]'),['After Hours ailesi','After Hours ailesi',18]);
+    await shot('01-aile-ikonu');
+    await ev(`document.addEventListener('click', () => {qa.clicked=performance.now();requestAnimationFrame(()=>{qa.firstPaint=performance.now()-qa.clicked;qa.firstBusy=document.querySelector(${q(icon)})?.getAttribute('aria-busy');});},{capture:true,once:true})`);
+    await hit(icon);
+    await poll(()=>dom('.wtg-family-album','nodes.length === 4'));
+    assert.equal(await ev('qa.firstBusy'),'true');
+    assert.ok(await ev('qa.firstPaint')<=400);
+    const readyMs = await ev('performance.now()-qa.clicked');
+    assert.ok(readyMs<=8000);
+    assert.deepEqual(await ev('qa.routes'),[]);
+    assert.deepEqual(await dom(chip,'nodes.filter(x=>!x.hidden).map(x=>x.textContent.toLowerCase())'),['house','leftfield','future bass','deep house']);
+    await hit('.wtg-family-more-genres');
+    assert.deepEqual(await dom(chip,'nodes.map(x=>x.textContent.toLowerCase())'),['house','leftfield','future bass','deep house','synth-pop']);
+    await hit('.wtg-family-more-genres');
+    assert.deepEqual(await ev(`qa.familyCalls.filter(([name])=>name==='searchArtists').map(([,term])=>term).sort()`),['Deep House','Future Bass','House','Leftfield','Synth-Pop']);
+    assert.equal(await dom('.wtg-family-track','nodes.length'),8);
+    assert.equal(await dom('.wtg-family-track','el.textContent.includes("Track 12.1") && el.textContent.includes("3:05")'),true);
+    assert.equal(await dom('.wtg-family-artist','nodes.filter(x=>!x.hidden).length'),6);
+    assert.equal(await dom('.wtg-family-artist','el.textContent.includes("Artist 12")'),true);
+    await hit('.wtg-family-more-artists');
+    assert.ok(await dom('.wtg-family-artist','nodes.filter(x=>!x.hidden).length')>6);
+    await hit('.wtg-family-more-artists');
+    assert.equal(await dom(`${panel} .wtg-family-title`,'el.textContent'),'After Hours');
+    assert.equal(await dom(`${panel} .wtg-family-cover`,'el.getBoundingClientRect().width'),40);
+    assert.equal(await dom(panel,'el.textContent.includes("Profili aç")'),false);
+    await dom(`${panel} .wtg-artist-scroll`, 'el.scrollTop = 0');
+    await shot('02-aile-paneli');
+    await dom(`${panel} .wtg-artist-scroll`, 'el.scrollTop = 120');
+    await shot('02b-uc-bolum');
+    await hit('.wtg-family-track');
+    assert.deepEqual(await ev('qa.familyPlays'),[`spotify:track:${id(121)}`]);
+    assert.deepEqual(await ev('qa.routes'),[]);
+    await hit(radio);
+    const context = await ev('Spicetify.Player.data.context.uri');
+    assert.equal(context,`spotify:radio:track:${id(1)}`);
+    assert.deepEqual(await ev('qa.familyPlays'),[`spotify:track:${id(121)}`,context]);
+    await ev(`qa.samePanel=document.querySelector(${q(panel)})`);
+    await hit('.wtg-family-artist');
+    await poll(()=>dom('.wtg-artist-name','el?.textContent === "Artist 12"'));
+    assert.equal(await dom('.wtg-info-artist-panel:not([hidden])','el === qa.samePanel'),true);
+    assert.deepEqual(await ev('qa.routes'),[]);
+    await hit('.wtg-family-return');
+    await hit(chip);
+    await poll(()=>dom('.spicetify-popup-title','el?.textContent === "House"'));
+    assert.deepEqual(await ev('qa.routes'),[]);
+    await hit('.spicetify-popup-closeBtn');
+    await hit(icon);
+    await poll(()=>dom('.wtg-family-album','nodes.length === 4'));
+    await hit('.wtg-family-album');
+    assert.deepEqual(await ev('qa.routes'),[`/album/${id(12)}`]);
+    await ev('qa.familyChange()');
+    await poll(()=>dom(icon,'el?.title === "Next Track ailesi"'));
+    assert.deepEqual(await ev('qa.errors'),[]);
+    report.full = {firstPaintMs: await ev('qa.firstPaint'), readyMs, fixturePlaybackContext:context, pointer:true};
+    console.log('PASS full',report.full);
+  }
+  if (!only || only === 'empty') {
+    await load('empty');
+    await poll(()=>dom(icon,'!!el'));
+    await hit(icon);
+    await poll(()=>dom(icon,'el.disabled'));
+    assert.equal(await dom(icon,'el.title'),'Bu parça için tür birleşimi yok');
+    assert.equal(await dom(`${panel}:not([hidden])`,'nodes.length'),0,'boş panel açılmamalı');
+    await shot('03-aile-bos');
+    report.empty = true;
+    console.log('PASS empty');
+  }
+  if (!only || only === 'partial') {
+    await load('partial');
+    await poll(()=>dom(icon,'!!el'));
+    await hit(icon);
+    await poll(()=>dom('.wtg-family-artist','nodes.length > 0'));
+    await poll(()=>dom(panel,'!el?.querySelector("[aria-busy=true]")'));
+    assert.equal(await dom('.wtg-family-track, .wtg-family-album','nodes.length'),0);
+    assert.deepEqual(await ev('qa.errors'),[]);
+    report.partial = true;
+    console.log('PASS partial');
+  }
+  if (!only || only === 'none') {
+    await load('none');
+    await poll(()=>dom('.genre-unavailable','!!el'));
+    assert.equal(await dom(icon,'nodes.length'),0);
+    report.none = true;
+    console.log('PASS none');
+  }
+  await writeFile(join(dest,'track-family.json'),JSON.stringify(report,null,2));
+}

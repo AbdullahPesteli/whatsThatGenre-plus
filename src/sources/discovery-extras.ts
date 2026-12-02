@@ -183,6 +183,31 @@ interface RadioRequest {
 export interface RadioBuilder {
   build(): RadioRequest;
 }
+// Use the same seed-to-playlist service as Spotify's Go to Radio action.
+export function trackRadioContext(
+  builder: RadioBuilder | undefined,
+  seed: string,
+) {
+  if (!builder || !/^spotify:track:[A-Za-z0-9]{22}$/.test(seed)) return;
+  return withinDiscoveryBudget(async () => {
+    const response = await builder
+      .build()
+      .withHost("https://spclient.wg.spotify.com/inspiredby-mix/v2")
+      .withEndpointIdentifier("/seed_to_playlist/{uri}")
+      .withPath(`/seed_to_playlist/${seed}`)
+      .withQueryParameters({ "response-format": "json" })
+      .withoutMarket()
+      .send();
+    const uri = response.body?.mediaItems?.[0]?.uri;
+    if (
+      response.status === 200 &&
+      typeof uri === "string" &&
+      (/^spotify:radio:[a-zA-Z0-9:_-]+$/.test(uri) || entityId(uri, "playlist"))
+    )
+      return uri;
+  });
+}
+
 export function radioPlaylist(builder: RadioBuilder, artistId: string) {
   return withinDiscoveryBudget(async () => {
     const response = await builder

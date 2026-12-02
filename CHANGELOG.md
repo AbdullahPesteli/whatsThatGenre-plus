@@ -5,6 +5,11 @@ All notable changes to **What's That Genre? Plus** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.15.0] - 2026-12-02
+
+- Alt çubuktaki aile ikonu, parçanın türlerini birlikte kullanarak benzer parça, sanatçı ve albümleri gösterir.
+- Aile panelinden parça çalınabilir, sanatçı yerinde incelenebilir ve Spotify’ın parça radyosu başlatılabilir.
+
 ## [2.14.0] - 2026-12-02
 
 - Alt çubuk son bilinen türü hemen gösterir; ağ yanıtı gelene kadar kayıtlı veya yerel bilgi ekranda kalır.

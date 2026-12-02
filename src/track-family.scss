@@ -1,0 +1,128 @@
+.wtg-family-trigger {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin-inline-end: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-subdued, #b3b3b3);
+  cursor: pointer;
+  &:hover:not(:disabled) {
+    color: var(--spice-text, white);
+  }
+  &:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: -1px;
+  }
+  &:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  &[aria-busy="true"] svg {
+    opacity: 0.35;
+  }
+}
+
+.wtg-family-pending {
+  flex: 0 0 18px;
+  height: 4px;
+  border-radius: 999px;
+  background: #666;
+}
+
+.wtg-family-card.wtg-info-card:has(> .wtg-family-panel) {
+  grid-template-columns: minmax(0, 1fr);
+  > .wtg-family-panel:not([hidden]) {
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    border: 0;
+  }
+  .wtg-family-cover {
+    width: 40px;
+    height: 40px;
+    flex: none;
+  }
+  .wtg-family-title {
+    font-size: 20px;
+    line-height: 24px;
+  }
+  .wtg-family-byline {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 400;
+    color: var(--wtg-info-meta);
+  }
+  .wtg-family-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .wtg-family-chip,
+  .wtg-family-more-genres,
+  .wtg-family-more-artists {
+    max-width: 100%;
+    border: 1px solid #545454;
+    border-radius: 999px;
+    padding: 3px 8px;
+    font-size: 12px;
+    line-height: 16px;
+    color: #e6e6e6;
+    background: transparent;
+    cursor: pointer;
+    &:hover {
+      background: #303030;
+    }
+  }
+  .wtg-family-body {
+    display: grid;
+    gap: 12px;
+  }
+  .wtg-family-artist,
+  .wtg-family-album {
+    width: 100%;
+    grid-template-columns: 28px minmax(0, 1fr);
+    color: #fff;
+    .wtg-info-cover {
+      width: 28px;
+      height: 28px;
+    }
+  }
+  .wtg-family-body > section:has(.wtg-family-artist),
+  .wtg-family-body > section:has(.wtg-family-album) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 8px;
+    > h3,
+    > .wtg-family-more-artists {
+      grid-column: 1 / -1;
+    }
+    > .wtg-family-more-artists {
+      justify-self: start;
+    }
+  }
+  .wtg-family-body > section:has(.wtg-family-album) .wtg-family-album {
+    text-decoration: none;
+    border-radius: 6px;
+  }
+  .wtg-artist-scroll {
+    scrollbar-color: #666 #202020;
+  }
+  .wtg-family-radio {
+    color: #fff;
+  }
+  .wtg-family-byline {
+    display: block;
+  }
+  [hidden] {
+    display: none;
+  }
+}
+
+generic-modal .spicetify-popup-container:has(.wtg-info-card.wtg-family-card) {
+  width: min(460px, calc(100vw - 24px));
+}
