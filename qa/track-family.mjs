@@ -54,14 +54,18 @@ export function installFamily(mode) {
       await new Promise(resolve=>setTimeout(resolve,180));
       const entries = {House:[9,11,12,13],'Deep House':[12,14],Leftfield:[12,15,16],'Synth-Pop':[17,18],'Future Bass':[19,20]};
       if (scenario === 'partial' && term === 'Leftfield') throw Error('fixture partial search outage');
-      return result('artists', scenario === 'empty' ? [] : (entries[term] ?? []).map(artist));
+      const candidates = scenario === 'narrow' ? (term === 'House' ? [12,13] : [])
+        : scenario === 'seed' ? (term === 'House' ? [12,9,13] : [])
+        : scenario === 'empty' ? [] : (entries[term] ?? []);
+      return result('artists', candidates.map(artist));
     }
     if (def.name === 'queryArtistOverview') {
       if (scenario === 'partial') throw Error('fixture overview outage');
       await new Promise(resolve=>setTimeout(resolve,240));
       const n = Number(vars.uri.split(':').at(-1));
       const album = {uri:`spotify:album:${id(n)}`,name:`Album ${n}`,coverArt:{sources:[cover(n)]}};
-      const items = [1,2].map(i=>({track:{uri:`spotify:track:${id(n*10+i)}`, name:`Track ${n}.${i}`, playability:{playable:true}, duration:{totalMilliseconds:185000}, albumOfTrack:album}}));
+      const positions = scenario === 'narrow' || scenario === 'seed' ? [1,2,3,4,5] : [1,2];
+      const items = positions.map(i=>({track:{uri:n === 9 && i === 1 ? uri : `spotify:track:${id(n*10+i)}`, name:`Track ${n}.${i}`, playability:{playable:true}, duration:{totalMilliseconds:185000}, albumOfTrack:album}}));
       return {data:{artistUnion:{...artist(n),discography:{topTracks:{items},albums:{items:[{releases:{items:[album]}}]}},relatedContent:{relatedArtists:{items:[artist(21)]}}}}};
     }
     return previous(def,vars,...rest);
@@ -89,6 +93,30 @@ export async function testFamily({send,evaluate:ev,poll,mouse,base,dest}) {
   }
   const only = process.env.WTG_FAMILY_CASE;
   const report = {};
+  const names = kind => dom(`.wtg-family-${kind}`, 'nodes.map(x=>x.title)');
+  const tracks = () => names('track');
+  for (const mode of ['narrow','seed','seedfilters']) {
+    if (only && only !== mode) continue;
+    await load(mode === 'seedfilters' ? 'seed' : mode);
+    await hit(icon);
+    await poll(()=>dom('.wtg-family-album','nodes.length >= 2'));
+    const rows = await tracks();
+    const artists = await names('artist');
+    const albums = await names('album');
+    console.log(mode, {rows,artists,albums});
+    if (mode === 'narrow') {
+      assert.deepEqual(rows,['Track 12.1','Track 13.1'],'F1-a: two artists, two track rows with no repeat fill');
+      await shot('04-aile-dar-iki-parca');
+    } else if (mode === 'seed') {
+      assert.equal(rows.filter(row=>row?.startsWith('Track 9.')).length,1,'F1-b: seed artist contributes exactly one eligible track');
+      assert.deepEqual(rows,['Track 12.1','Track 9.2','Track 13.1'],'F1-b: score order, without the current track');
+    } else {
+      assert.deepEqual(artists,['Artist 12','Artist 13'],'F1-c: seed artist excluded from similar artists');
+      assert.deepEqual(albums,['Album 12','Album 13'],'F1-c: seed albums excluded');
+    }
+    assert.deepEqual(await ev('qa.errors'),[]);
+    report[mode] = {rows,artists,albums};
+  }
   if (!only || only === 'full') {
     await load('full');
     assert.equal(await dom(icon,'nodes.length'),1,'aile ikonu eksik (2.14 tabanında beklenen kırmızı)');
@@ -107,7 +135,10 @@ export async function testFamily({send,evaluate:ev,poll,mouse,base,dest}) {
     assert.deepEqual(await dom(chip,'nodes.map(x=>x.textContent.toLowerCase())'),['house','leftfield','future bass','deep house','synth-pop']);
     await hit('.wtg-family-more-genres');
     assert.deepEqual(await ev(`qa.familyCalls.filter(([name])=>name==='searchArtists').map(([,term])=>term).sort()`),['Deep House','Future Bass','House','Leftfield','Synth-Pop']);
-    assert.equal(await dom('.wtg-family-track','nodes.length'),8);
+    const wideRows = await tracks();
+    assert.equal(wideRows.length,8);
+    assert.equal(new Set(wideRows.map(row=>row?.split('.')[0])).size,8,'F1-d: eight different track artists in the wide fixture');
+    console.log('F1-d',wideRows);
     assert.equal(await dom('.wtg-family-track','el.textContent.includes("Track 12.1") && el.textContent.includes("3:05")'),true);
     assert.equal(await dom('.wtg-family-artist','nodes.filter(x=>!x.hidden).length'),6);
     assert.equal(await dom('.wtg-family-artist','el.textContent.includes("Artist 12")'),true);

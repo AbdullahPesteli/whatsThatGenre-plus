@@ -221,3 +221,29 @@ Sözlük: depodaki `src/data/genres.json` temel alındı (ayrı `hapbilgi/onelin
 - `npm test` **230/230** (atlanan 0); `npm run typecheck`, `npm run lint`, `npm run build-local`, `git diff --check` başarılı. Sass derleyicisinin mevcut legacy API uyarısı sürüyor. `python3 scripts/generic-veri-tara.py` **44 dosyada 0 eşleşme**. Pop rock artık açıklamalı pozitif örnek; sözlük dışı negatif kontrol korundu.
 - Başsız kart/panel: 26 fare/tekerlek eylemi; panel durumu ve kaydırma/TTL 4/4; yeniden çizim, seçim ve panelden yeniden deneme geçti. Spotify eşleme: 125 sentetik tür, 42 doğrulanmış rota, 125 soğuk → 0 sıcak istek.
 - `dist/whatsThatGenre-plus.js` — SHA-256 `43bb8b009aca53475154c5f597d7e90e6ee7b00e1ba828e6b6d734133b1bc9be`, 158.837 bayt.
+
+---
+
+# 2.16.1 — Parçanın ailesinde sanatçı başına en fazla bir parça
+
+**F1 düzeltildi.** Bu bölüm, 2.15.0 raporundaki «kaynak sanatçılar hariç» parça kuralının yerine geçer. Taban `7aa38af`.
+
+| Bölüm | Kural | Taban → aday kanıtı |
+| --- | --- | --- |
+| Benzer parçalar | Sanatçı kimliği başına en fazla bir uygun parça. En çok 8 satır; eksik satırlar tekrarla doldurulmaz. | **F1-a:** 2 sanatçı × 5 üst parça → **8 → 2 satır**, tekrar **6 → 0**. Aday: `Track 12.1`, `Track 13.1`. |
+| Benzer parçalar / kaynak sanatçı | Kaynak sanatçıya kota veya öncelik ayrılmaz; ortak skora göre yarışır. Çalan parça ve yinelenen parça URI’leri gösterilmez. | **F1-b:** arama sırası `12, 9, 13`; kaynak sanatçının uygun parçası **0 → 1**. Çalan `9.1` atlandı; panel sırası `12.1, 9.2, 13.1`. |
+| Benzer sanatçılar | Kaynak sanatçı kendisine benzer öneri sayılmaz. | **F1-c:** `Artist 9` **0 → 0**; `Artist 12`, `Artist 13` kalır. |
+| Albümler | Kaynak sanatçının kendi diskografisi önerilmez. | **F1-c:** `Album 9` **0 → 0**; `Album 12`, `Album 13` kalır. |
+| Benzer parçalar / geniş korpus | 8 uygun sanatçı bulunursa 8 farklı sanatçıdan 8 parça. | **F1-d:** **8 → 8 satır**, **8 → 8 farklı sanatçı**. |
+
+Tür eşleşmesi sayısı ve en iyi arama sırası skoru belirler; kaynak kimliği bu hesabı değiştirmez. Parça ve albüm adaylarının ilk sekizi ayrı alınır ve ortak sanatçı ayrıntıları bir kez istenir; kaynağın parça adaylığı albüm havuzunu daraltmaz.
+
+**Kanıt:** Başsız Chrome `--headless=new --mute-audio`, gerçek CDP fare tıklaması, sentetik Spotify köprüsü. [İki satırlık aile paneli](.scratch/family-2161/family/04-aile-dar-iki-parca.png). Taban logları `base-narrow.log` ve `base-seed.log`: iki hedef iddia da düzeltmeden önce beklenen nedenle kırmızı. Üç kaynak testi de taban kaynağıyla sınandı: F1-a ve F1-b kırmızı, F1-c yeşil; adayda 3/3 yeşil.
+
+**Mutantlar:** `node qa/track-family-mutants.mjs` — sayaçsız (8 satır), kaynak sanatçı yeniden dışlanmış (0 kaynak parçası), 8’e tekrar doldurma, sanatçı filtresi yok, albüm filtresi yok: **5/5 hedef iddiada kırmızı**. Önceki dört aile mutantı da kırmızı; dört kontrol yeşil ve kontrol derlemeleri aday dist ile bayt-eş.
+
+**Regresyon:** `npm test` **236/236**, 0 atlama; `npm run typecheck`, `npm run lint`, `npm run build-local`, `git diff --check` başarılı. `python3 scripts/generic-veri-tara.py`: **48 dosya / 0 eşleşme**. Aile QA **7/7**, dayanıklılık QA **14/14**, panel durumu **4/4**, tipografi ve churn yeşil. Önceki bağımsız düzenekle 2.14/2.15 **22/22**; radyo fikstüründe hizmetin döndürdüğü `spotify:radio:track:<id>` bağlamı aynen `playUri`’ye gitti.
+
+Yeniden üretim: `WTG_QA_POINTER=1 WTG_QA_FAMILY=1 node qa/discovery-headless.mjs .scratch/family-2161/family`. Tek senaryo için `WTG_FAMILY_CASE=narrow|seed|seedfilters|full` seçeneklerinden biri; taban için `WTG_QA_DIST=.scratch/family-2161/backup/whatsThatGenre-plus.js`. Ölçüm ve loglar `.scratch/family-2161/` altında.
+
+**Dist:** `dist/whatsThatGenre-plus.js` — 171.302 bayt; SHA-256 `079f207026277e25dd31dc66a5fa2a187b932b89db7c94940f29fd684f6a07a6`. Yerel teslim; kurulum, canlı Spotify testi, push ve merge yapılmadı.

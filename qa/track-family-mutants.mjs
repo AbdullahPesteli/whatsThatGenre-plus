@@ -10,6 +10,14 @@ const app = 'src/app.tsx';
 const source = 'src/sources/track-family.ts';
 const cases = [
   ['control','full'],
+  ['control-narrow','narrow'],
+  ['control-seed','seed'],
+  ['control-seedfilters','seedfilters'],
+  ['no-artist-limit','narrow',source,'trackArtists.has(spotifyId) || seen.has(track.uri)','tracks.length >= 8 || seen.has(track.uri)',/F1-a: two artists, two track rows/],
+  ['exclude-seed','seed',source,'const trackCandidates = ranked.slice(0, 8);','const trackCandidates = artists.slice(0, 8);',/F1-b: seed artist contributes exactly one/],
+  ['repeat-fill','narrow',source,'  return { genres, artists, tracks, albums };','  const firstPass = tracks.slice();\n  while (firstPass.length && tracks.length < 8) tracks.push(firstPass[tracks.length % firstPass.length]);\n  return { genres, artists, tracks, albums };',/F1-a: two artists, two track rows/],
+  ['include-seed-artist','seedfilters',source,'  return { genres, artists, tracks, albums };','  return { genres, artists: ranked, tracks, albums };',/F1-c: seed artist excluded from similar artists/],
+  ['include-seed-album','seedfilters',source,'const albumCandidates = artists.slice(0, 8);','const albumCandidates = ranked.slice(0, 8);',/F1-c: seed albums excluded/],
   ['single','full',app,'        names,','        names.slice(0, 1),',/Condition timed out/],
   ['duplicates','full',source,'if (key && !labels.has(key)) labels.set(key, name);','if (key) labels.set(`${labels.size}:${key}`, name);',/deep-equal/],
   ['local-list','full',app,'await Spicetify.Player.playUri(context);','await Spicetify.Player.playUri(radio ? family.tracks[0].uri : context);',/Expected values to be strictly equal[\s\S]*spotify:radio:track:/],

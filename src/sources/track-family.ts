@@ -73,7 +73,6 @@ export async function readTrackFamily(
   >();
   for (const rows of groups) {
     rows?.forEach((artist, index) => {
-      if (seedArtists.has(artist.spotifyId)) return;
       const previous = hits.get(artist.spotifyId);
       if (previous) {
         previous.count++;
@@ -81,30 +80,45 @@ export async function readTrackFamily(
       } else hits.set(artist.spotifyId, { artist, count: 1, best: index });
     });
   }
-  const artists = [...hits.values()]
+  const ranked = [...hits.values()]
     .sort((a, b) => b.count - a.count || a.best - b.best)
     .map(({ artist }) => artist);
-  if (!artists.length) return;
-  const overviews = await Promise.all(
-    artists
-      .slice(0, 8)
-      .map((artist) =>
-        stage(3950, (signal) => readArtistPanel(api, artist, locale, signal)),
+  if (!ranked.length) return;
+  // A source artist is eligible for tracks, but is not similar to itself.
+  const artists = ranked.filter((artist) => !seedArtists.has(artist.spotifyId));
+  const trackCandidates = ranked.slice(0, 8);
+  // Albums are for discovery beyond the source artists' own discographies.
+  const albumCandidates = artists.slice(0, 8);
+  const candidates = new Set([...trackCandidates, ...albumCandidates]);
+  const overviews = new Map(
+    await Promise.all(
+      [...candidates].map(
+        async (artist) =>
+          [
+            artist.spotifyId,
+            await stage(3950, (signal) =>
+              readArtistPanel(api, artist, locale, signal),
+            ),
+          ] as const,
       ),
+    ),
   );
   if (lifetime.aborted) return;
   const tracks: TrackFamily["tracks"] = [],
     albums: TrackFamily["albums"] = [];
   const seen = new Set([seedUri]);
-  // Top hit from each ranked artist before the second hit from any artist.
-  for (let index = 0; index < 5; index++) {
-    for (const overview of overviews) {
-      const track = overview?.tracks[index];
-      if (tracks.length < 8 && track && !seen.has(track.uri)) {
-        seen.add(track.uri);
-        tracks.push(track);
-      }
-      const album = index < 2 ? overview?.albums[index] : undefined;
+  const trackArtists = new Set<string>();
+  for (const { spotifyId } of trackCandidates) {
+    for (const track of overviews.get(spotifyId)?.tracks ?? []) {
+      if (trackArtists.has(spotifyId) || seen.has(track.uri)) continue;
+      trackArtists.add(spotifyId);
+      seen.add(track.uri);
+      tracks.push(track);
+    }
+  }
+  for (let index = 0; index < 2; index++) {
+    for (const { spotifyId } of albumCandidates) {
+      const album = overviews.get(spotifyId)?.albums[index];
       if (albums.length < 4 && album && !seen.has(album.uri)) {
         seen.add(album.uri);
         albums.push(album);
