@@ -1,34 +1,50 @@
 # What's That Genre? Plus
 
-A [Spicetify](https://spicetify.app) extension that restores **genres and sub-styles for the current track** in Spotify's now-playing bar, using Discogs with a keyless Apple Music fallback.
+Spotify'da dinlediğin parçanın tür ailesini, komşu sanatçılarını ve çalınabilir önerilerini gösterir.
 
-<p align="center">
-  <img src="./preview.gif" alt="What's That Genre? Plus live now-playing panel changing songs and resolving genres through Discogs">
-</p>
+[![CI](https://github.com/AbdullahPesteli/whatsThatGenre-plus/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AbdullahPesteli/whatsThatGenre-plus/actions/workflows/ci.yml)
+[![GitHub release](https://img.shields.io/github/v/release/AbdullahPesteli/whatsThatGenre-plus)](https://github.com/AbdullahPesteli/whatsThatGenre-plus/releases/latest)
 
-## How it works
+[Kurulum](#kurulum) · [Sürüm notları](./CHANGELOG.md) · [English](#english)
 
-1. **Discogs** is queried first for up to five ranked release styles and genres—no API key required.
-2. **Apple Music / iTunes Search** is the keyless fallback, verified against title, artist, album, and duration.
-3. Results are cached per track in `localStorage`; uncertain matches fail closed as **Genre not found**.
+## Ne yapar?
 
-A `DISCOGS` or `TRACK` badge identifies the source. No API key, bundled database, or configuration is required.
+- Alt çubukta parçanın türlerini gösterir; sığmayan türleri `+N` çipiyle açarsın.
+- Tür çipine tıklayınca kart açılır: tür tanımı, sanatçı ızgarası, topluluk listeleri ve keşif bağlantıları, veri bulunduğunda burada görünür.
+- Sanatçı yan panelinde öne çıkan parçaları ve benzer sanatçıları bulursun; `←` ile önceki sanatçıya dönersin.
+- **Parçanın komşuları:** Benzer parça, sanatçı ve albümleri `Komşular` çipinden veya kapak menüsündeki `Parçanın ailesi` seçeneğinden bulursun; aynı sağ tık menüsünde `Radyo başlat` da var.
+- Tür araması önce kayıtlı sonucu gösterir; gerektiğinde iTunes, Deezer, MusicBrainz ve Discogs'a başvurur. Yerel sözlük, eşleşen parçalar için yedektir.
+- Arayüz Türkçe ve İngilizce: Spotify Türkçeyse otomatik olarak Türkçe açılır, diğer dillerde İngilizce kullanır. Ayarlardan dili seçebilirsin.
 
-### Genre card
+## Kurulum
 
-Genre-card requests run only when you click a genre tag and need no API key. The card uses Wikipedia and Wikidata for descriptions (Turkish first when Spotify is in Turkish), Musicalyst/EveryNoise for artists and related genres, and MusicBrainz for extra artists. Artist images are shown only when Spotify supplies an `https://i.scdn.co/` URL. Results are cached in `localStorage` for 30 days for full cards, 7 days for partial results, and 1 day for results with no data. Even if every source fails, the card finishes loading and shows search links. The +N chip next to the genre row opens the hidden genres; each row opens that genre's card.
+1. Spotify masaüstü uygulamasına [Spicetify'ı kur](https://spicetify.app/docs/getting-started).
+2. Spotify'da [Marketplace](https://github.com/spicetify/marketplace) → **Extensions** bölümünde **What's That Genre? Plus** için arama yap ve görünüyorsa **Install**'a bas. Listede yoksa aşağıdaki manuel yolu kullan.
 
-## Install
+### Manuel kurulum
 
-**Marketplace:** Spotify → Marketplace → search **“What's That Genre? Plus”** → Install.
+Bu README **2.22.0** özelliklerini anlatır. İndirmeden önce [son yayımlanan sürümü](https://github.com/AbdullahPesteli/whatsThatGenre-plus/releases/latest) kontrol et; oradaki sürüm daha eskiyse bazı özellikler henüz yoktur.
 
-**Manual:** download [`dist/whatsThatGenre-plus.js`](./dist/whatsThatGenre-plus.js), copy it to `~/.config/spicetify/Extensions` (macOS/Linux) or `%userprofile%/.spicetify/Extensions/` (Windows), then run:
+Yayından `whatsThatGenre-plus.js` dosyasını indir. Bu sürüme ait dosya depoda [`dist/whatsThatGenre-plus.js`](./dist/whatsThatGenre-plus.js) yolundadır. `spicetify config-dir` ile açılan dizinin `Extensions/` klasörüne kopyala. Varsayılan yol macOS/Linux'ta `~/.config/spicetify/Extensions/`, Windows'ta `%APPDATA%\spicetify\Extensions\`.
 
-```bash
-spicetify config extensions \
-  whatsThatGenre-plus.js
+```sh
+spicetify config extensions whatsThatGenre-plus.js
 spicetify apply
 ```
+
+## Sınırlar
+
+Katalogda tür bilgisi olmayan ya da güvenilir eşleşme bulunamayan parçalar türsüz kalabilir. Önceden seçilmiş iki [ölçüm kümesinde](./RAPOR.md#canlı-kapsam--önce--sonra) sırasıyla **59/60** ve **17/20** parçada tür sonucu döndü. Bu sayılar tüm Spotify kataloğunu ya da her etiketin doğruluğunu temsil etmez.
+
+## Katkı
+
+[Hata bildirirken](https://github.com/AbdullahPesteli/whatsThatGenre-plus/issues) eklenti, Spotify ve Spicetify sürümlerini ve sorunu gördüğün parçanın bağlantısını ekle.
+
+## English
+
+What's That Genre? Plus is a Spicetify extension for Spotify desktop. Use the genre chips and `+N` in the now-playing bar to open genre cards. Browse top tracks and related artists in the artist panel, or open `Neighbours` from the bar or the cover menu to find related tracks, artists and albums. The cover menu can also start track radio. The interface supports Turkish and English.
+
+For installation, search the [Marketplace](https://github.com/spicetify/marketplace), or put `whatsThatGenre-plus.js` in Spicetify's `Extensions/` directory and follow the [manual steps](#manuel-kurulum). This README covers 2.22.0; check the [latest published release](https://github.com/AbdullahPesteli/whatsThatGenre-plus/releases/latest) before downloading. Genre lookup can come up empty; the measured results (59/60 and 17/20) are for two selected samples, not the full catalogue.
 
 ## Credits
 
