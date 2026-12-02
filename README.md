@@ -5,7 +5,7 @@ Spotify'da dinlediğin parçanın tür ailesini, komşu sanatçılarını ve ça
 [![CI](https://github.com/AbdullahPesteli/whatsThatGenre-plus/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AbdullahPesteli/whatsThatGenre-plus/actions/workflows/ci.yml)
 [![GitHub release](https://img.shields.io/github/v/release/AbdullahPesteli/whatsThatGenre-plus)](https://github.com/AbdullahPesteli/whatsThatGenre-plus/releases/latest)
 
-[Kurulum](#kurulum) · [Sürüm notları](./CHANGELOG.md) · [English](#english)
+[Kurulum](#kurulum) · [Ekran görüntüleri](#ekran-görüntüleri) · [Sürüm notları](./CHANGELOG.md) · [English](#english)
 
 ## Ne yapar?
 
@@ -31,6 +31,18 @@ Yayından `whatsThatGenre-plus.js` dosyasını indir. Bu sürüme ait dosya depo
 spicetify config extensions whatsThatGenre-plus.js
 spicetify apply
 ```
+
+## Ekran görüntüleri
+
+<!-- Yayın engeli: docs/screens/README.md içindeki kabul sağlanmadan bu galeri yayımlanmaz. -->
+
+| Tür kartı | Sanatçı yan paneli |
+| --- | --- |
+| ![Tür kartı](./docs/screens/01-genre-card.png) | ![Sanatçı yan paneli](./docs/screens/02-artist-panel.png) |
+
+| Komşular paneli | Alt çubuk: tür çipleri, +N ve Komşular |
+| --- | --- |
+| ![Komşular paneli](./docs/screens/03-neighbours.png) | ![Alt çubukta tür çipleri, +N ve Komşular çipi](./docs/screens/04-bar-chips.png) |
 
 ## Sınırlar
 

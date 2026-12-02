@@ -1,6 +1,10 @@
 # 2.23.0 — GitHub vitrini
 
-**Kısmi teslim (2026-12-03):** README ve sosyal kart yerel; GitHub künyesi güncellendi. Gerçek Spotify pencere kareleri **0/4**. README, bu belge kartının numarasını eklenti sürümü diye kullanmaz: kaynak ve dist sürümü **2.22.0** (`89d3d0d`); doğrulama anındaki son yayımlanmış sürüm **v2.13.0**.
+**Yerel vitrin teslimi (2026-12-03):** README ve sosyal kart hazır; GitHub künyesi güncellendi. README, bu belge kartının numarasını eklenti sürümü diye kullanmaz: kaynak ve dist sürümü **2.22.0** (`89d3d0d`); doğrulama anındaki son yayımlanmış sürüm **v2.13.0**.
+
+KARELER: JACK
+
+Gerçek Spotify pencere kareleri **0/4**. Jack, kurulumdan sonra sahibin uygulamasından sağlayacak. Karelerin eksikliği vitrin kartının yerel teslimini değil, **yayını** engeller.
 
 | İddia | Kanıt |
 | --- | --- |
@@ -15,8 +19,8 @@
 | MIT ve krediler | README’nin `## Credits` başlığından dosya sonuna kadar bölüm bayt bayt aynı; `LICENSE` değişmedi. Eski GIF ve eski sağlayıcı önceliği/sabit rozet iddiası README’den çıkarıldı. |
 | Sosyal PNG | [`social-preview.png`](social-preview.png): 1280×640, 71.035 bayt. Koyu nötr zemin, %2,5 opaklıkla 128×128 monokrom doku, `#E5484D` tek renkli vurgu. Başlık ve tek satır vaat 640×320 kopyada gözle okundu. GitHub ayarlarına yükleme yapılmadı; teslim, depodaki dosyadır. |
 | Canlı GitHub künyesi | `gh repo view AbdullahPesteli/whatsThatGenre-plus --json description,homepageUrl,repositoryTopics`: 105 karakterlik `Explore the current Spotify track’s genres, related artists, and playable recommendations with Spicetify.`; `spotify`, `spicetify`, `genres`, `music-discovery` mevcut, önceki diğer konular korundu. Website: [son yayımlanan sürüm](https://github.com/AbdullahPesteli/whatsThatGenre-plus/releases/latest), HTTP 200. Projenin Pages adresi HTTP 404 olduğu için kullanılmadı. Önceki website alanı boştu; önceki değerler yerel `.scratch/showcase-2230/repo-before.json` yedeğinde. |
-| Tarih damgalı dört gerçek pencere karesi | **AÇIK.** Lume listelemesi: `hermes-cua-work-20260910-r1` → `stopped`; misafir SSH: `ssh: connect to host 192.168.64.4 port 22: Operation timed out`. Başlatma paylaşımlı diskteki VM ve sahiplik kaydına yazmayı gerektirir. Host GUI ve kurulum yasaktır. [2.22.0 QA kareleri](../qa/evidence-2220/RAPOR.md#kareler) başsız/temsili olduğu için README’ye taşınmadı; kırık görsel bağlantısı yok. |
+| Tarih damgalı dört gerçek pencere karesi | **Jack’e devredildi; henüz 0/4.** [Sabit dosya listesi ve yayın kabulü](screens/README.md). README galerisi hedef yolları şimdiden içerir; PNG’ler henüz yoktur. [2.22.0 QA kareleri](../qa/evidence-2220/RAPOR.md#kareler) başsız/temsili olduğu için bu karelerin yerine kullanılmadı. |
 
 Doğrulama: `npm test` 271/271 (0 atlanan), `npm run typecheck`, `npm run lint` ve `git diff --check` başarılı. Ek başsız tıklama testleri ayrı çalışma dizinlerine yazıldı; paket, uygulama ve testler değiştirilmedi. Push, merge ve kurulum yok.
 
-Tam kabul için, **2.22.0 özelliklerini taşıyan gerçek Spotify masaüstü istemcisinden** şu yüzeylerin tarih damgalı, 2× PNG (en fazla 400.000 bayt/kare) çekimleri gerekir: tür kartı, sanatçı paneli, komşular paneli, tür çipleri ve Komşular çipiyle alt çubuk. Kareler `docs/screens/` içine konup README’de bağlanmalı.
+**Yayın kartı kabulü (push öncesi):** Jack’in sağladığı dört tarih damgalı 2× PNG’yi [sabit adlarla](screens/README.md) yayın ağacına ekle. Her karenin gerçek Spotify masaüstü penceresinden, yayımlanacak özellik setiyle çekildiğini ve en fazla 400.000 bayt olduğunu doğrula. README galerisinde dört görsel de açılmıyorsa veya bir karenin kaynağı, tarihi, ölçeği ya da boyutu doğrulanamıyorsa yayın kartı bloklanır; push ve yayın yapılmaz.
