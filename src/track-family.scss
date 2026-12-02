@@ -2,8 +2,8 @@
   flex: none;
   height: 24px;
   margin-inline-end: 6px;
-  padding: 0 9px;
-  border: 0;
+  padding: 0 8px;
+  border: 1px solid transparent;
   border-radius: 999px;
   background: var(--spice-highlight, #292929);
   color: var(--spice-text, white);
@@ -14,11 +14,10 @@
     background: var(--spice-highlight-elevated, #3d3d3d);
   }
   &:focus-visible {
-    outline: 2px solid var(--spice-button, #1ed760);
+    outline: 2px solid;
     outline-offset: -2px;
   }
   &[aria-busy="true"] {
-    opacity: 0.65;
     cursor: progress;
   }
 }
@@ -89,7 +88,7 @@
   .wtg-family-more-genres,
   .wtg-family-more-artists {
     max-width: 100%;
-    border: 1px solid #545454;
+    border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 999px;
     padding: 3px 8px;
     font-size: 12px;
@@ -98,7 +97,7 @@
     background: transparent;
     cursor: pointer;
     &:hover {
-      background: #303030;
+      background: rgba(255, 255, 255, 0.025);
     }
   }
   .wtg-family-chip--broad {

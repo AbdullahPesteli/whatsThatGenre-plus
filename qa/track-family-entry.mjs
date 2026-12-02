@@ -33,18 +33,32 @@ export async function testFamilyEntry({send,evaluate:ev,poll,mouse,base,dest,key
   const cases = {
     async chip() {
       await load('entry');
-      assert.equal(await title(chip),'Tümü','A: Tümü çipi eksik');
+      assert.equal(await title(chip),'Komşular','A: varsayılan Komşular etiketi');
+      const description = 'Bu parçaya yakın sanatçı, parça ve albümler';
+      assert.deepEqual(await ev(`(() => {const e = document.querySelector('${chip}'); return [e.title,e.getAttribute('aria-label')];})()`),[description,description]);
       assert.equal(await ev(`document.querySelector('${chip}').getBoundingClientRect().height`),24);
-      await shot('01-tumu');
+      await shot('01-komsular');
       await mouse(chip);
-      await wait(()=>count(panel),'A: Tümü paneli açmadı');
+      await wait(()=>count(panel),'A: Komşular paneli açmadı');
       assert.deepEqual(await ev('qa.routes'),[]);
+      assert.equal(await title('.spicetify-popup-title'),'After Hours çevresi');
       await key('Escape','Escape',27);
       assert.equal(await focusIs(chip),true);
       await key('Enter','Enter',13,'\r');
-      await wait(()=>count(panel),'A: klavyeyle Tümü paneli açmadı');
+      await wait(()=>count(panel),'A: klavyeyle Komşular paneli açmadı');
       await load('english');
-      assert.equal(await title(chip),'All');
+      assert.equal(await title(chip),'Neighbours');
+      assert.equal(await ev(`document.querySelector('${chip}').getAttribute('aria-label')`),'Artists, tracks and albums close to this track');
+    },
+    async variants() {
+      for (const [value,tr,en] of [['komşular','Komşular','Neighbours'],['yakini','Yakını','Nearby'],['tumturler','Tüm türler','All genres'],['invalid','Komşular','Neighbours']]) {
+        await load('entry');
+        await ev(`localStorage.setItem('wtg:family-label',${q(value)})`);
+        await load('variant');
+        assert.equal(await title(chip),tr,value);
+        await load('english');
+        assert.equal(await title(chip),en,value);
+      }
     },
     async icon() {
       await load('entry');

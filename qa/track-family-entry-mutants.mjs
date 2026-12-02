@@ -8,7 +8,7 @@ mkdirSync(scratch,{recursive:true});
 const work = mkdtempSync(join(scratch,'family-entry-mutants-'));
 const app = 'src/app.tsx';
 const cases = [
-  ['no-open','chip',app,'button.addEventListener("click", () => void openFamily(button));','button.addEventListener("click", () => {});','A: Tümü paneli açmadı'],
+  ['no-open','chip',app,'button.addEventListener("click", () => void openFamily(button));','button.addEventListener("click", () => {});','A: Komşular paneli açmadı'],
   ['old-icon','icon',app,'container.append(button);','container.append(button);\n      const old = document.createElement("button");\n      old.className = "wtg-family-trigger";\n      container.append(old);','B: aile ikonu DOM’da'],
   ['targetless-radio','targets',app,'run: () => void startRadio(),','run: () => {},','C: Radyo başlat hedefsiz'],
   ['no-escape','keyboard','src/cover-menu.ts','if (ev.key === "Escape") {','if (ev.key === "Unidentified") {','D: Esc menüyü kapatmadı'],

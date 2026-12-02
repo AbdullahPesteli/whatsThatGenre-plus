@@ -12,16 +12,33 @@ export function installFamily(mode) {
   if (scenario === 'none') item.artists[0] = {name:'Weekend Frequency'};
   if (scenario === 'unknown') delete item.artists[0].genres;
   if (scenario === 'invalid') item.uri = 'spotify:episode:invalid';
+  if (scenario === 'entry') localStorage.removeItem('wtg:family-label');
   if (scenario === 'english') document.documentElement.lang = 'en';
   if (scenario === 'narrow') delete item.artists[0].uri;
   player.data.item = item;
   localStorage.removeItem('whatsthatgenre:manual');
   localStorage.removeItem('wtg:genre-cache:v1');
   if (!['none','unknown'].includes(scenario)) localStorage.setItem('wtg:genre-cache:v1',JSON.stringify({'hermesGenre:weekend frequency|after hours':{genres:['House','Leftfield','Future Bass','HOUSE'],source:'Discogs',confidence:1,cachedAt:Date.now()}}));
-  const listeners = new Set();
-  player.addEventListener = (name, fn) => { if (name === 'songchange') listeners.add(fn); };
-  player.removeEventListener = (name, fn) => { if (name === 'songchange') listeners.delete(fn); };
-  player.playUri = async target => { qa.familyPlays.push(target); player.data.context = {uri:target}; };
+  const listeners = {songchange:new Set(),onplaypause:new Set()};
+  player.addEventListener = (name, fn) => listeners[name]?.add(fn);
+  player.removeEventListener = (name, fn) => listeners[name]?.delete(fn);
+  player.playUri = async target => {
+    qa.familyPlays.push(target);
+    player.data.context = {uri:target};
+    if (scenario === 'playback' && target.startsWith('spotify:track:')) {
+      player.data = {...player.data,item:{uri:target},isPaused:false};
+      // Only the playback test simulates songchange; the family navigation
+      // test expects the original fixture track to remain the seed.
+      listeners.songchange.forEach(fn=>fn());
+    }
+  };
+  const pause = isPaused => {
+    player.data = {...player.data,isPaused};
+    listeners.onplaypause.forEach(fn=>fn());
+  };
+  qa.familyPause = () => pause(true);
+  qa.familyResume = () => pause(false);
+  qa.familyPlaybackListeners = () => listeners.onplaypause.size;
   qa.familyNotices = [];
   Spicetify.showNotification = text => qa.familyNotices.push(text);
   qa.familyPlays = [];
@@ -47,7 +64,7 @@ export function installFamily(mode) {
     const next = `spotify:track:${id(2)}`;
     player.data.item = {...item, uri:next, name:'Next Track'};
     localStorage.setItem('whatsthatgenre:manual',JSON.stringify({[next]:'House'}));
-    for (const listener of listeners) listener();
+    for (const listener of listeners.songchange) listener();
   };
   const previous = Spicetify.GraphQL.Request;
   Spicetify.GraphQL.Request = async (def, vars, ...rest) => {
@@ -128,7 +145,7 @@ export async function testFamily({send,evaluate:ev,poll,mouse,base,dest}) {
   if (!only || only === 'full') {
     await load('full');
     assert.equal(await dom(entry,'nodes.length'),1,'aile çipi eksik');
-    assert.deepEqual(await dom(entry,'[el.title,el.textContent,el.getBoundingClientRect().height]'),['After Hours ailesi','Tümü',24]);
+    assert.deepEqual(await dom(entry,'[el.title,el.textContent,el.getBoundingClientRect().height]'),['Bu parçaya yakın sanatçı, parça ve albümler','Komşular',24]);
     await shot('01-aile-cipi');
     await ev(`document.addEventListener('click', () => {qa.clicked=performance.now();requestAnimationFrame(()=>{qa.firstPaint=performance.now()-qa.clicked;qa.firstBusy=document.querySelector(${q(entry)})?.getAttribute('aria-busy');});},{capture:true,once:true})`);
     await hit(entry);
@@ -188,8 +205,18 @@ export async function testFamily({send,evaluate:ev,poll,mouse,base,dest}) {
     await poll(()=>dom('.wtg-family-album','nodes.length === 4'));
     await hit('.wtg-family-album');
     assert.deepEqual(await ev('qa.routes'),[`/album/${id(12)}`]);
-    await ev('qa.familyChange()');
-    await poll(()=>dom(entry,'el?.title === "Next Track ailesi"'));
+    // Let the startup restore probe run before the simulated songchange;
+    // otherwise it can redraw the new chip while its lookup is pending.
+    await poll(()=>ev('performance.now() > 1400'));
+    await ev(`qa.previousChip=document.querySelector(${q(entry)}); qa.familyChange()`);
+    await poll(()=>dom(entry,'el && el !== qa.previousChip'));
+    assert.equal(await dom(entry,'el.title'),'Bu parçaya yakın sanatçı, parça ve albümler');
+    await poll(()=>dom(entry,'el?.offsetWidth > 0 && el === document.elementFromPoint(el.getBoundingClientRect().x + el.offsetWidth/2, el.getBoundingClientRect().y + el.offsetHeight/2)'));
+    // The fixture records routes without unmounting the modal. Close it like
+    // real navigation does before trying to open the next track’s panel.
+    if (await dom('.spicetify-popup-closeBtn','!!el')) await hit('.spicetify-popup-closeBtn');
+    await hit(entry);
+    await poll(()=>dom('.spicetify-popup-title','el?.textContent === "Next Track çevresi"'));
     assert.deepEqual(await ev('qa.errors'),[]);
     report.full = {firstPaintMs: await ev('qa.firstPaint'), readyMs, fixturePlaybackContext:context, pointer:true};
     console.log('PASS full',report.full);

@@ -26,6 +26,12 @@
     &:hover > .genre-source-badge {
       transform: translateX(calc(-1 * var(--genres-scroll, 0px)));
     }
+    @media (prefers-reduced-motion: reduce) {
+      > .genre-tag,
+      > .genre-source-badge {
+        transition-duration: 0ms;
+      }
+    }
   }
 }
 
@@ -79,15 +85,15 @@
 
 .genre-more-chip {
   flex: 0 0 auto;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 999px;
-  padding: 0 5px;
+  padding: 0 4px;
   margin-right: 6px;
   color: var(--spice-text);
   background: var(--spice-highlight);
   font: inherit;
   font-size: 11px;
-  line-height: 16px;
+  line-height: 14px;
   cursor: pointer;
 }
 .genre-more-chip:focus-visible,
@@ -364,7 +370,6 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
   overflow: hidden;
 
   .wtg-info-main {
-    background: #181818;
     min-width: 0;
     min-height: 0;
     padding: 0 12px 12px;
@@ -376,7 +381,7 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     overscroll-behavior: contain;
   }
   color: #fff;
-  background: #121212;
+  background: #181818;
   overflow-wrap: anywhere;
 
   header {
@@ -436,7 +441,7 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     letter-spacing: 0.08em;
   }
   :is(a, button, [tabindex]):focus-visible {
-    outline: 2px solid #1ed760;
+    outline: 2px solid;
     outline-offset: -2px;
   }
   .wtg-info-artists {

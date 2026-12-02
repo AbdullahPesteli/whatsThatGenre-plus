@@ -13,6 +13,7 @@ import "./styles.scss";
 import "./tasting.scss";
 import "./artist-panel.scss";
 import "./track-family.scss";
+import "./micro-character.scss";
 import {
   readTrackFamily,
   type FamilySeed,
@@ -55,7 +56,13 @@ import {
   radioPlaylist,
   trackRadioContext,
 } from "./sources/discovery-extras";
-import { currentLang, getManualGenre, tr, type Lang } from "./settings/store";
+import {
+  currentLang,
+  familyChipLabel,
+  getManualGenre,
+  tr,
+  type Lang,
+} from "./settings/store";
 import { isOnline, waitForGenreMiss } from "./sources/resilience";
 import {
   cacheKeyFor,
@@ -1316,14 +1323,22 @@ function setupTrackActions(
       const button = document.createElement("button");
       button.type = "button";
       button.className = "wtg-family-all";
-      button.textContent = tr("All", lang);
-      button.title = tr("{track} family", lang).replace("{track}", () => title);
+      button.textContent = familyChipLabel(safeStorage(), lang);
+      button.title = tr("Artists, tracks and albums close to this track", lang);
+      button.setAttribute("aria-label", button.title);
       button.setAttribute("aria-haspopup", "dialog");
       button.addEventListener("click", () => void openFamily(button));
       container.append(button);
       chip = button;
     },
   };
+}
+
+function mountGrain(surface: HTMLElement) {
+  const grain = document.createElement("span");
+  grain.className = "wtg-grain";
+  grain.setAttribute("aria-hidden", "true");
+  surface.append(grain);
 }
 
 function familySource(text: string, prefix = "") {
@@ -1381,7 +1396,10 @@ function openTrackPanel(
   retireGenreCard = retire;
   reconcileGenreCard = reconcile;
   try {
-    Spicetify.PopupModal.display({ title: label, content: card });
+    Spicetify.PopupModal.display({
+      title: label.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`),
+      content: card,
+    });
   } catch {
     retire();
     return;
@@ -1397,7 +1415,7 @@ function showFamily(
   lang: Lang,
   from: HTMLElement,
 ) {
-  const label = tr("Track family", lang);
+  const label = tr("Around {track}", lang).replace("{track}", () => title);
   const shell = openTrackPanel(label, lang, `family:${item.uri}`, from, true);
   if (!shell) return;
   const { sidebar, active } = shell;
@@ -1464,6 +1482,16 @@ function showFamily(
   body.append(chips);
   const status = document.createElement("span");
   status.setAttribute("role", "status");
+  const trackRows = new Map<string, HTMLButtonElement>();
+  const player = Spicetify.Player;
+  const syncPlayingRows = () => {
+    const data = player.data;
+    for (const [uri, row] of trackRows) {
+      if (data?.item?.uri === uri && data.isPaused === false)
+        row.setAttribute("aria-current", "true");
+      else row.removeAttribute("aria-current");
+    }
+  };
   let playing = false;
   const play = async (uri: string, radio: boolean) => {
     if (playing) return;
@@ -1475,7 +1503,8 @@ function showFamily(
         : uri;
       if (!active()) return;
       if (!context) throw Error("Unavailable playback context");
-      await Spicetify.Player.playUri(context);
+      await player.playUri(context);
+      if (active()) syncPlayingRows();
     } catch {
       if (active()) status.textContent = tr("Could not start playback", lang);
     } finally {
@@ -1512,6 +1541,7 @@ function showFamily(
         duration.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
       }
       row.title = track.name;
+      trackRows.set(track.uri, row);
       const detail = document.createElement("span");
       detail.className = "wtg-family-row-detail";
       detail.append(relatedName(track.name));
@@ -1606,6 +1636,15 @@ function showFamily(
       body,
       [radio, status],
       paintFamily,
+      () => {
+        syncPlayingRows();
+        for (const event of ["songchange", "onplaypause"])
+          player.addEventListener?.(event, syncPlayingRows);
+        return () => {
+          for (const event of ["songchange", "onplaypause"])
+            player.removeEventListener?.(event, syncPlayingRows);
+        };
+      },
     );
   paintFamily();
 }
@@ -1671,6 +1710,7 @@ export async function clickGenreTag(genre: string) {
   main.append(header, artists.group, curator, playlists.group);
   if (targets.length) main.appendChild(discovery.group);
   card.append(main);
+  mountGrain(card);
   // The host interpolates the title into HTML and an attribute.
   Spicetify.PopupModal.display({
     title: title.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`),
@@ -2435,7 +2475,7 @@ function attachArtistPanel(
   scroll.append(content);
   const syncHeader = () => {
     header.className =
-      (state()?.scrollTop ?? 0) > 0
+      (custom ? scroll.scrollTop : (state()?.scrollTop ?? 0)) > 0
         ? "wtg-artist-header wtg-artist-header-scrolled"
         : "wtg-artist-header";
   };
@@ -2443,7 +2483,9 @@ function attachArtistPanel(
     "scroll",
     () => {
       const entry = state();
-      if (!open || !readyToScroll || !current() || !entry) return;
+      if (!open || !current()) return;
+      if (custom) return syncHeader();
+      if (!readyToScroll || !entry) return;
       const top = scroll.scrollTop;
       if (top !== entry.scrollTop) {
         entry.scrollTop = top;
@@ -2465,6 +2507,7 @@ function attachArtistPanel(
   header.append(heading, back, customBack);
   panel.append(header, scroll, actions, close);
 
+  mountGrain(panel);
   card.append(backdrop, panel);
 
   function publish() {
@@ -2920,6 +2963,7 @@ function attachArtistPanel(
       body: HTMLElement,
       footer: HTMLElement[],
       returnToFamily: () => void,
+      subscribe: () => () => void,
     ) {
       request?.abort();
       request = undefined;
@@ -2942,6 +2986,8 @@ function attachArtistPanel(
       content.replaceChildren(body);
       actions.replaceChildren(...footer);
       scroll.scrollTop = 0;
+      syncHeader();
+      detach = subscribe();
       heading.focus({ preventScroll: true });
     },
     registerGridButton,

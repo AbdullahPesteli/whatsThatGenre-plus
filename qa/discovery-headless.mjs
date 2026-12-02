@@ -115,6 +115,9 @@ try {
     await testFamilySeed({send,evaluate,poll,mouse,base,dest});
   } else if (process.env.WTG_QA_THANK_YOU) {
     await testThankYou({send,evaluate,poll,base,dest});
+  } else if (process.env.WTG_QA_MICRO) {
+    const { testMicroCharacter } = await import('./micro-character.mjs');
+    await testMicroCharacter({send,evaluate,poll,mouse,base,dest,key});
   } else if (process.env.WTG_QA_FAMILY_ENTRY) {
     const { testFamilyEntry } = await import('./track-family-entry.mjs');
     await testFamilyEntry({send,evaluate,poll,mouse,base,dest,key});

@@ -235,6 +235,7 @@ test("clear cache removes only wtg prefixes", () => {
     "wtg:v2:a": "1",
     "wtg:v2:idx": "{}",
     "hermesGenre:old": "1",
+    "wtg:family-label": "yakini",
     [st.SETTINGS_KEY]: "{}",
     [st.MANUAL_KEY]: "{}",
     "other-extension:data": "keep",
@@ -248,6 +249,7 @@ test("clear cache removes only wtg prefixes", () => {
       st.SETTINGS_KEY,
       "lyrics-plus:x",
       "other-extension:data",
+      "wtg:family-label",
     ].sort(),
   );
 });

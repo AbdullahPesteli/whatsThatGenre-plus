@@ -5,6 +5,11 @@ All notable changes to **What's That Genre? Plus** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.22.0] - 2026-12-03
+
+- Alt çubuktaki **Komşular** çipi (İngilizce: **Neighbours**) parçanın çevresini açar; panel başlığında parçanın adı yer alır.
+- Kart ve panellerde ince, statik doku; çalan satırda kırmızı işaret; çiplerde gölgesiz, 1 px hareket. Hareketi azaltma tercihi geçişleri kapatır.
+
 ## [2.21.1] - 2026-12-03
 
 - Alt çubuk önbelleği ve yerel sözlüğü hemen gösterir; iTunes ve Deezer parça aramasının tavanı 2,5 saniye.

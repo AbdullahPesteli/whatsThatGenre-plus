@@ -5,6 +5,7 @@
  */
 
 export const SETTINGS_KEY = "whatsthatgenre:settings";
+const FAMILY_LABEL_KEY = "wtg:family-label";
 export const MANUAL_KEY = "whatsthatgenre:manual";
 /** Only keys with these prefixes are touched by "clear cache". */
 export const WTG_CACHE_PREFIXES = ["wtg:", "hermesGenre:"];
@@ -201,7 +202,12 @@ export function clearWtgCache(storage: KV | undefined): number {
     const len = storage.length ?? 0;
     for (let i = 0; i < len; i++) {
       const k = storage.key?.(i);
-      if (k && WTG_CACHE_PREFIXES.some((p) => k.startsWith(p))) doomed.push(k);
+      if (
+        k &&
+        k !== FAMILY_LABEL_KEY &&
+        WTG_CACHE_PREFIXES.some((p) => k.startsWith(p))
+      )
+        doomed.push(k);
     }
     for (const k of doomed) storage.removeItem?.(k);
   } catch {}
@@ -269,20 +275,23 @@ const TR: Record<string, string> = {
   "Search genre playlists": "Tür listelerini ara",
   "Spotify curator": "Spotify küratörü",
   "Similar artists": "Benzer sanatçılar",
-  "{track} family": "{track} ailesi",
+  "Around {track}": "{track} çevresi",
   Artist: "Sanatçı",
   Album: "Albüm",
   "Record label": "Plak şirketi",
   Style: "Stil",
   Broad: "Geniş",
-  "Track family": "Parçanın ailesi",
   "Finding track family": "Aile aranıyor",
   "No genre combination for this track": "Bu parça için tür birleşimi yok",
   "Could not find track family": "Parçanın ailesi bulunamadı",
   "This track’s family": "Parçanın ailesi",
   "Artist profile": "Sanatçı profili",
   "Album cover": "Albüm kapağı",
-  All: "Tümü",
+  Neighbours: "Komşular",
+  Nearby: "Yakını",
+  "All genres": "Tüm türler",
+  "Artists, tracks and albums close to this track":
+    "Bu parçaya yakın sanatçı, parça ve albümler",
   "Could not start playback": "Çalma başlatılamadı",
   "Similar tracks": "Benzer parçalar",
   Albums: "Albümler",
@@ -317,6 +326,21 @@ const TR: Record<string, string> = {
   followers: "takipçi",
   "Search again": "Tekrar ara",
 };
+
+export function familyChipLabel(storage: KV | undefined, lang: Lang): string {
+  let label = "Neighbours";
+  try {
+    switch (storage?.getItem(FAMILY_LABEL_KEY)) {
+      case "yakini":
+        label = "Nearby";
+        break;
+      case "tumturler":
+        label = "All genres";
+        break;
+    }
+  } catch {} // Storage may be disabled; keep the default label.
+  return tr(label, lang);
+}
 
 /** Translate a user-visible message (EN in, EN/TR out). */
 export function tr(text: string, lang: Lang): string {
