@@ -5,6 +5,12 @@ All notable changes to **What's That Genre? Plus** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.14.0] - 2026-12-02
+
+- Alt çubuk son bilinen türü hemen gösterir; ağ yanıtı gelene kadar kayıtlı veya yerel bilgi ekranda kalır.
+- Ağ ve yerel kaynaklar sonuç vermezse kırmızı hata yerine «Tür bulunamadı» ve «Tekrar dene» görünür.
+- Tür kartı kayıtlı açıklamayı ve Spotify eşlemesini ağ hatasında korur; 250 tür için Türkçe tek satır çevrimdışı kullanılabilir.
+
 ## [2.13.0] - 2026-12-02
 
 - Aynı tür 30 dakika içinde yeniden açıldığında son sanatçı, geri geçmişi ve kaydırma konumu geri gelir. Kaydı olmayan tür paneli kapalı açar.

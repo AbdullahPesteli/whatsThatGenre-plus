@@ -392,7 +392,7 @@ test("English card never renders a Turkish seed note even for a known genre", as
   assert.equal(card.textContent.includes(downtempo), false);
 });
 
-for (const genre of ["Pop rock", "Zorbling Core"]) {
+for (const genre of ["Zorbling Core"]) {
   test(`${genre}: missing or source-only note does not draw a line or tooltip`, async () => {
     const { row, modal } = await setup({ genres: [genre] });
     const [tag] = tags(row);
@@ -409,6 +409,7 @@ for (const [genre, expected] of [
   ["Downtempo", /^Dusuk tempolu, rahatlatici/],
   ["Hardcore Hip-Hop", /sert vuruşlar/],
   ["Dance-Pop", /dans ritimleri/],
+  ["Pop rock", /Rock gitarlarını popun/],
   ["Electro", /^Robotik sentezleyici sesleri/],
   ["Acid", /^Roland TB-303/],
   ["Synth-Pop", /^Ana enstruman olarak sentezleyiciyi/],

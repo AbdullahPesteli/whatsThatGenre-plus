@@ -161,3 +161,44 @@ Taban commit `18e2d07d1299fc6d0cee7a7fdb572a1912d488a2`, dist SHA-256 `3ece67a99
 - Ölçüm ortamı: localhost sentetik Spotify fikstürü ve `--headless=new --mute-audio` Chrome; canlı Spotify ölçümü, kurulum, push, merge yok.
 
 Yeniden koşu: `WTG_QA_PANEL_HISTORY=1 node qa/discovery-headless.mjs <çıktı-dizini>` (taban kırmızısı için `WTG_QA_DIST=<2.11.0 dist>` ekleyin).
+
+---
+
+# 2.14.0 — Tür bilgisi kesintide kaybolmaz
+
+**Yerel aday:** 14/14 başsız kabul, 4/4 mutant beklenen davranışta kırmızı. Canlı Spotify, kurulum, push, merge ve dağıtım yapılmadı.
+
+| Durum | Kaynak | Kullanıcı ne görür |
+| --- | --- | --- |
+| A · Kayıt var, servisler yanıt vermiyor | `wtg:genre-cache:v1`, yoksa önceki pozitif önbellek | Tür anında görünür ve kalır; güncelleme etiketi veya hata yok. |
+| B · Kayıt yok, bağlantı yok, eşleme var | Oynatıcıdan gelen tür veya yerel parça eşlemesi + gömülü sözlük | Tür ve açıklama aynı satırda; örnek «Deeper Soul · Flamingo Pier» → Disco. |
+| C · Kayıt ve eşleme yok, ağ kapalı/sonuçsuz | Yerel kontrol ve varsa ağ denemesi | «Tür bulunamadı · Tekrar dene»; kırmızı çerçeve yok. |
+| D · Kullanıcı yeniden dener | Yeni Discogs/MusicBrainz/iTunes yarışı | İlk eşleşen tür; denemede 0→3 gerçek istemci çağrısı, iTunes kazanır. |
+| E · Kayıt 31 günlük | Bayat kayıt → canlı eşleşme | İlk kare House, sessizce Downtempo olur ve yeni değer yazılır. |
+| Kart açıklaması, çevrimdışı/servis yok | Kayıt + 250/250 Türkçe tek satır | Açıklama hemen kalır; yoksa türün yerel kısa açıklaması. |
+| Spotify tür sayfası eşlemesi hata veriyor | Doğrulanmış map kaydı veya ağ | Eski doğrulanmış bağlantı kalır; hiç yoksa yalnız tür sayfası düğmesi yoktur, hata kutusu yok. |
+
+Parça araması kaynak başına 3 sn ve toplam 5 sn; başarısız kaynaklara 800 ms sonra bir tur daha, mevcut kaynak hız sınırları korunarak. Başarılı eşleşme bekleyen yarışmacıları iptal eder. Kartta açıklama için toplam 5 sn ve kaynak denemesi başına 3 sn; kaynaklar açıklama, ilgili türler ve sanatçı gibi farklı alanları beslediğinden kısa zenginleştirme penceresinde birleştirilir. Spotify map'inde sıcak kayıtta yeniden istek atılmaz, süresi dolmuş pozitif kayıt sessizce doğrulanır. Çevrimiçi olunca açık kart ve çalan parça kendiliğinden kontrol edilir. Eski kayıt yaşı nedeniyle silinmez; parça kaydı 2.000 girişle sınırlıdır.
+
+Sözlük: depodaki `src/data/genres.json` temel alındı (ayrı `hapbilgi/oneliners.txt` bu klonda yok); 60 kaynak-etiketi gerçek açıklamayla değiştirildi. Bir tür sözlüğü, metadata veya güvenilir bir eşleme yokken bilinmeyen bir parçanın türünü tahmin etmez. Deeper Soul eşlemesi [Soundway'in kendi albüm kaydındaki](https://soundwayrecords.com/release/219892-flamingo-pier-flamingo-pier) disco sınıflandırmasını kullanır.
+
+## Sayaçlar
+
+`localStorage.setItem('wtg:diag', '1')` etkinleştirir; `JSON.parse(localStorage.getItem('wtg:diag:v1') ?? '{}')` okur. Birimler `{ok, fail, lastErr}`; geçerli ama eşleşmesiz yanıt `ok`, kazanan nedeniyle yapılan iptal sayaç dışı. `lastErr` son hata kodudur; sonraki başarı onu silmez. Parça adı, URL ve ham hata mesajı yazılmaz. Aşağıdakiler canlı kurulum verisi değil, başsız fikstür ölçümüdür.
+
+| Senaryo | Discogs | MusicBrainz | Apple Music | Kart / Spotify |
+| --- | --- | --- | --- | --- |
+| Çevrimdışı, sözlükte var/yok | — | — | — | —; parça çağrısı 0 |
+| Cache dolu, DNS hatası | 0/2/network | 0/2/network | 0/2/network | — |
+| Gerçek tıklama ile kurtarma | 0/1/network | 0/1/network | 1/0/— | — |
+| İlk başarılı kaynak, diğerleri asılı | iptal | iptal | 1/0/— | — |
+| Tüm kaynaklar asılı | 0/2/timeout | 0/2/timeout | 0/2/timeout | 6 iptal; sonrasında yeni parça isteği yok |
+| Kart kaynakları hata, Spotify 2. denemede başarılı | — | — | — | Wikipedia, Wikidata, Musicalyst ve MusicBrainz (card) her biri 0/2/network; Spotify 1/1/network |
+| Spotify iki denemede de hata | — | — | — | Spotify 0/2/network; kayıt yoksa düğme yok |
+
+## Tekrar üretim
+
+- `WTG_QA_RESILIENCE=1 node qa/discovery-headless.mjs <çıktı>` — 14/14 aday. Orijinal alt çubuk matrisi 2.13.0 dist'inde 9/9 kırmızı; kartın beş ek senaryosu kart değişikliğinden önce 5/5 kırmızı. `node qa/genre-resilience-mutants.mjs` — kontrol derlemesi dist ile birebir, dört mutant hedef testte kırmızı.
+- `npm test` **230/230** (atlanan 0); `npm run typecheck`, `npm run lint`, `npm run build-local`, `git diff --check` başarılı. Sass derleyicisinin mevcut legacy API uyarısı sürüyor. `python3 scripts/generic-veri-tara.py` **44 dosyada 0 eşleşme**. Pop rock artık açıklamalı pozitif örnek; sözlük dışı negatif kontrol korundu.
+- Başsız kart/panel: 26 fare/tekerlek eylemi; panel durumu ve kaydırma/TTL 4/4; yeniden çizim, seçim ve panelden yeniden deneme geçti. Spotify eşleme: 125 sentetik tür, 42 doğrulanmış rota, 125 soğuk → 0 sıcak istek.
+- `dist/whatsThatGenre-plus.js` — SHA-256 `43bb8b009aca53475154c5f597d7e90e6ee7b00e1ba828e6b6d734133b1bc9be`, 158.837 bayt.

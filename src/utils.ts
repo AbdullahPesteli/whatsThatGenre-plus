@@ -11,6 +11,17 @@ import {
   completeSourceOrder,
   type SourceId,
 } from "./settings/store";
+import {
+  abortable,
+  diagnose,
+  errorCode,
+  isOnline,
+  pause,
+  retryDelay,
+  sourceBudget,
+  withinGenreDeadline,
+  GENRE_TTL,
+} from "./sources/resilience";
 import { takeSlot, resetBudgets } from "./sources/budget";
 import {
   recordHealth,
@@ -128,7 +139,7 @@ export const CACHE_MIN_CONFIDENCE = 0.95;
 
 export type GenreResult = {
   genres: string[];
-  source: "Discogs" | "MusicBrainz" | "Apple Music" | "manual";
+  source: "Discogs" | "MusicBrainz" | "Apple Music" | "manual" | "local";
   /** 0..1; low-confidence results are shown but never cached. */
   confidence: number;
 };
@@ -189,7 +200,7 @@ export const MSG_SERVICE_ERROR = "Couldn't get the genre right now";
 export const MSG_UPDATE_FAILED = "Update failed";
 export const MSG_RETRY = "Try again";
 export const MSG_SEARCH_AGAIN = "Search again";
-export const EXTENSION_VERSION = "2.6.2";
+export const EXTENSION_VERSION = "2.14.0";
 
 /** User-facing source name (stored value "Apple Music" is shown as iTunes). */
 export function sourceLabel(source: string): string {
@@ -391,6 +402,8 @@ export type LookupDeps = {
   storage?: StorageLike;
   sleep?: (ms: number) => Promise<void>;
   timeoutMs?: number;
+  /** Shared source budget for the interactive lookup. */
+  signal?: AbortSignal;
   /** Clock, injectable for tests. */
   now?: () => number;
   /** Connectivity probe; defaults to `navigator.onLine !== false`. */
@@ -426,6 +439,19 @@ export async function fetchJson(
   headers?: Record<string, string>,
   source?: string,
 ): Promise<FetchOutcome> {
+  if (deps.signal) {
+    const signal = deps.signal;
+    try {
+      if (source)
+        await takeSlot(source, deps.now ?? Date.now, (ms) => pause(ms, signal));
+      signal.throwIfAborted();
+      const res = await abortable(deps.fetch(url, { headers, signal }), signal);
+      if (!res.ok) return { kind: "http", status: res.status };
+      return { kind: "ok", json: await abortable(res.json(), signal) };
+    } catch (error) {
+      return { kind: "network", error };
+    }
+  }
   const sleep =
     deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -459,6 +485,7 @@ type Probe = {
   typeErrors: number;
   /** HTTP 200 but the expected fields were missing (kept apart from not_found). */
   schema: number;
+  lastErr?: string;
 };
 
 const nowOf = (deps: LookupDeps) => (deps.now ?? Date.now)();
@@ -469,6 +496,9 @@ function note(
   deps?: LookupDeps,
   source?: string,
 ) {
+  if (deps?.signal?.aborted) return;
+  if (outcome.kind === "http") probe.lastErr = `http${outcome.status}`;
+  if (outcome.kind === "network") probe.lastErr = errorCode(outcome.error);
   let code: HealthCode | undefined;
   if (outcome.kind === "http") {
     code =
@@ -505,6 +535,7 @@ function noteParsed(
   code: "ok" | "notfound" | "schema",
 ) {
   if (code === "schema") {
+    probe.lastErr = "schema";
     probe.schema++;
     probe.answered--; // a 200 with a broken shape is not a real answer
   }
@@ -554,7 +585,10 @@ async function lookupDiscogs(
       "Discogs",
     );
     note(probe, outcome, deps, "Discogs");
-    if (outcome.kind !== "ok") continue;
+    if (outcome.kind !== "ok") {
+      if (deps.signal) return;
+      continue;
+    }
     if (!discogsShapeOk(outcome.json)) {
       noteParsed(probe, deps, "Discogs", "schema");
       continue;
@@ -709,7 +743,10 @@ async function lookupApple(
       deps,
     );
     note(probe, outcome, deps, "Apple Music");
-    if (outcome.kind !== "ok") continue;
+    if (outcome.kind !== "ok") {
+      if (deps.signal) return;
+      continue;
+    }
     const arr = outcome.json?.results;
     if (
       !Array.isArray(arr) ||
@@ -724,6 +761,12 @@ async function lookupApple(
     }
     noteParsed(probe, deps, "Apple Music", arr.length ? "ok" : "notfound");
     results = results.concat(arr);
+    // An already matched result need not wait for the second storefront.
+    if (
+      deps.signal &&
+      results.some((item) => evaluateAppleCandidate(track, item).accept)
+    )
+      break;
   }
   void appleShapeBad;
 
@@ -1273,6 +1316,138 @@ export async function lookupGenres(
   }
   return settle(await flight);
 }
+
+const trackGenreCache = "wtg:genre-cache:v1";
+type SavedGenre = GenreResult & { cachedAt: number };
+
+function readTrackGenreCache(
+  storage?: StorageLike,
+): Record<string, SavedGenre> {
+  try {
+    const value = JSON.parse(storage?.getItem(trackGenreCache) ?? "null");
+    if (value && typeof value === "object" && !Array.isArray(value))
+      return { __proto__: null, ...value };
+  } catch {}
+  return Object.create(null);
+}
+
+export function savedTrackGenre(
+  track: TrackQuery,
+  deps: LookupDeps,
+): SavedGenre | undefined {
+  const key = cacheKeyFor(track.artist, track.title);
+  if (!key) return;
+  const cached = readTrackGenreCache(deps.storage)[key];
+  if (
+    Array.isArray(cached?.genres) &&
+    cached.genres.length &&
+    cached.genres.every((g) => typeof g === "string" && g.trim()) &&
+    typeof cached.source === "string" &&
+    Number.isFinite(cached.confidence) &&
+    Number.isFinite(cached.cachedAt)
+  )
+    return cached;
+  const previous = readRecord(
+    deps.storage,
+    key,
+    nowOf(deps),
+    EXTENSION_VERSION,
+  );
+  if (
+    previous?.kind !== "genre" ||
+    !previous.genres.every((g) => typeof g === "string" && g.trim())
+  )
+    return;
+  return {
+    genres: previous.genres,
+    source: previous.source as GenreResult["source"],
+    confidence: previous.confidence,
+    cachedAt: previous.cachedAt,
+  };
+}
+
+const interactiveSources = {
+  discogs: ["Discogs", lookupDiscogs],
+  musicbrainz: ["MusicBrainz", lookupMusicBrainz],
+  itunes: ["Apple Music", lookupApple],
+} as const;
+
+/** Race the providers; a miss never wins. Intentional loser aborts aren't failures. */
+export async function refreshTrackGenre(track: TrackQuery, deps: LookupDeps) {
+  const online = deps.isOnline ?? isOnline;
+  if (!online() || !cacheKeyFor(track.artist, track.title)) return;
+  return withinGenreDeadline(async (deadline) => {
+    let providers = completeSourceOrder(deps.sourceOrder);
+    for (
+      let attempt = 0;
+      attempt < 2 && providers.length && online();
+      attempt++
+    ) {
+      const race = new AbortController();
+      const signal = AbortSignal.any([deadline, race.signal]);
+      const failed = new Set<SourceId>();
+      // A weak artist-only result is not a verified match for this track.
+      try {
+        const result = await Promise.any(
+          providers.map(async (id) => {
+            const [source, lookup] = interactiveSources[id];
+            if (!sourceAllowed(deps.storage, source, nowOf(deps)))
+              throw new Error("Source circuit open");
+            const probe: Probe = {
+              answered: 0,
+              failed: 0,
+              typeErrors: 0,
+              schema: 0,
+            };
+            let value: GenreResult | undefined;
+            let error: string | undefined;
+            try {
+              value = await sourceBudget(signal, (sourceSignal) =>
+                lookup(track, { ...deps, signal: sourceSignal }, probe),
+              );
+              if (!value && probe.lastErr) error = probe.lastErr ?? "network";
+            } catch (reason) {
+              error = errorCode(reason);
+            }
+            if (race.signal.aborted || deps.signal?.aborted)
+              throw signal.reason;
+            if (error) failed.add(id);
+            diagnose(deps.storage, source, error);
+            if (value && value.confidence >= 0.85) return value;
+            throw new Error("No matched genre");
+          }),
+        );
+        signal.throwIfAborted();
+        const key = cacheKeyFor(track.artist, track.title);
+        if (key) {
+          try {
+            const map = readTrackGenreCache(deps.storage);
+            map[key] = { ...result, cachedAt: nowOf(deps) };
+            const keys = Object.keys(map);
+            if (keys.length > MAX_ENTRIES) {
+              keys.sort(
+                (a, b) => (map[a]?.cachedAt ?? 0) - (map[b]?.cachedAt ?? 0),
+              );
+              for (const expired of keys.slice(0, keys.length - MAX_ENTRIES))
+                delete map[expired];
+            }
+            deps.storage?.setItem(trackGenreCache, JSON.stringify(map));
+          } catch {}
+        }
+        return result;
+      } catch {
+        deadline.throwIfAborted();
+      } finally {
+        race.abort();
+      }
+      providers = providers.filter((id) => failed.has(id));
+      if (attempt === 0 && providers.length) await retryDelay(deadline);
+    }
+  }, deps.signal);
+}
+
+export const trackGenreIsStale = (cached: SavedGenre, now = Date.now()) =>
+  now - cached.cachedAt >= GENRE_TTL;
 
 /** Fixed canary queries (no user data). */
 export const CANARY_DISCOGS_URL =

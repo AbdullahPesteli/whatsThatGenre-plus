@@ -19,6 +19,7 @@ import {
 } from "./settings/panel";
 import {
   fetchGenreInfo,
+  savedGenreInfo,
   seedNoteFor,
   safeHttps,
   type GenreInfo,
@@ -30,6 +31,7 @@ import {
   findPlaylists,
   pathForGenreUri,
   resolveGenreUri,
+  staleGenreUri,
   playlistFollowers,
   searchGenre,
   withinDiscoveryBudget,
@@ -40,27 +42,42 @@ import {
   officialPlaylist,
   radioPlaylist,
 } from "./sources/discovery-extras";
-import { currentLang, loadSettings, tr, type Lang } from "./settings/store";
 import {
+  currentLang,
+  getManualGenre,
+  loadSettings,
+  tr,
+  type Lang,
+} from "./settings/store";
+import { isOnline } from "./sources/resilience";
+import {
+  cacheKeyFor,
+  MSG_NOT_FOUND,
   MSG_LOOKING,
   MSG_RETRY,
   camelize,
   flushCacheIndex,
   debounce,
-  lookupGenres,
+  savedTrackGenre,
+  refreshTrackGenre,
+  trackGenreIsStale,
   runCanary,
   sourceBadge,
   replaceAll,
   waitForElement,
   type GenreResult,
-  type LookupOutcome,
+  type LookupDeps,
 } from "./utils";
 
 // https://developer.spotify.com/documentation/web-api
 // https://github.com/DefinitelyTyped/DefinitelyTyped/blob/master/types/spotify-api/index.d.ts
 
-let cachedGenres: string[] = [];
-let lastTrackKey = "";
+// Explicit release metadata, not guesses based on song titles or artist names.
+// Soundway: https://soundwayrecords.com/release/219892-flamingo-pier-flamingo-pier
+const localTracks = new Map([
+  [cacheKeyFor("Flamingo Pier", "Deeper Soul"), "Disco"],
+]);
+let trackLookup: AbortController | undefined;
 
 /** Upper bound for the genre row, in px. The real width is measured from the host (see layoutGenreContainer). */
 const MAX_GENRE_WIDTH = 640;
@@ -145,10 +162,13 @@ export default async function main() {
   if (!settingsButtonRegistered)
     settingsButtonRegistered = registerSettingsButton(panelHooks);
 
-  const refresh = async () => {
+  const refresh = async (event?: Event) => {
     if (disposed) return;
     try {
-      await injectGenres(genreContainer);
+      await injectGenres(
+        genreContainer,
+        event?.type === "online" || event?.type === "offline",
+      );
     } catch (error) {
       console.error("[HermesGenre] render failed", error);
     }
@@ -163,9 +183,13 @@ export default async function main() {
   window.addEventListener("resize", onResize);
   // Back online: re-validate the current track (offline/stale records).
   window.addEventListener("online", refresh);
+  window.addEventListener("offline", refresh);
 
   // Spotify can restore a playing track without emitting songchange.
-  const restoreTimer = setTimeout(refresh, 1200);
+  const initialItem = Spicetify.Player.data?.item?.uri;
+  const restoreTimer = setTimeout(() => {
+    if (Spicetify.Player.data?.item?.uri !== initialItem) void refresh();
+  }, 1200);
 
   teardownPrevious = () => {
     disposed = true;
@@ -184,6 +208,10 @@ export default async function main() {
     disposeGenreLayoutWatch();
     clearTimeout(restoreTimer);
     window.removeEventListener("online", refresh);
+    window.removeEventListener("offline", refresh);
+    trackLookup?.abort();
+    trackLookup = undefined;
+    forceRefreshHook = undefined;
     flushCacheIndex(safeStorage());
     if (retryTimer) clearTimeout(retryTimer);
     retryTimer = undefined;
@@ -197,12 +225,17 @@ export default async function main() {
   await refresh();
 }
 
-async function injectGenres(genreContainer: HTMLDivElement) {
+async function injectGenres(
+  genreContainer: HTMLDivElement,
+  connectionChanged = false,
+) {
   if (retryTimer) clearTimeout(retryTimer);
   retryTimer = undefined;
 
   const data = Spicetify.Player.data;
   if (!data?.item) {
+    trackLookup?.abort();
+    forceRefreshHook = undefined;
     if (!disposed)
       retryTimer = setTimeout(() => injectGenres(genreContainer), 1000);
     return;
@@ -224,95 +257,96 @@ async function injectGenres(genreContainer: HTMLDivElement) {
     data.item.duration?.milliseconds || Number(metadata.duration || 0);
   const artistId = metadata.artist_uri?.split(":")[2] || "";
   const trackUri = data.item.uri;
-  const trackKey = `${data.item.uri}|${title}|${artist}|${album}`;
-  lastTrackKey = trackKey;
-
-  genreContainer.className = "main-trackInfo-genres";
-  genreContainer.innerHTML = `<span class="genre-loading">${T(MSG_LOOKING)}</span>`;
-  await mountGenreContainer(genreContainer);
-  // daily self-test (max 1/day, 2 fixed requests, no user data)
-  void runCanary({
+  trackLookup?.abort();
+  const controller = new AbortController();
+  trackLookup = controller;
+  const track = { artistId, title, artist, album, durationMs, uri: trackUri };
+  const storage = safeStorage();
+  const deps: LookupDeps = {
     fetch: (url, init) => fetch(url, init),
-    storage: safeStorage(),
-  }).catch(() => undefined);
-
-  const run = async (force = false) => {
-    const outcome = await lookupGenres(
-      { artistId, title, artist, album, durationMs, uri: trackUri },
-      {
-        fetch: (url, init) => fetch(url, init),
-        storage: safeStorage(),
-        force,
-        sourceOrder: loadSettings(safeStorage()).sourceOrder,
-      },
-    );
-    if (disposed || lastTrackKey !== trackKey) return;
-    await showOutcome(genreContainer, outcome, () => {
-      genreContainer.innerHTML = `<span class="genre-loading">${T(MSG_LOOKING)}</span>`;
-      void run(true);
-    });
+    storage,
+    sourceOrder: loadSettings(storage).sourceOrder,
   };
-  forceRefreshHook = () => {
-    if (disposed || lastTrackKey !== trackKey) return;
-    genreContainer.innerHTML = `<span class="genre-loading">${T(MSG_LOOKING)}</span>`;
-    void run(true);
-  };
-  await run();
-}
-
-async function showOutcome(
-  genreContainer: HTMLDivElement,
-  outcome: LookupOutcome,
-  retry: () => void,
-) {
-  if (outcome.status === "ok") {
-    cachedGenres = outcome.result.genres;
-    await renderGenres(
+  const manual = getManualGenre(storage, trackUri);
+  const saved = manual ? undefined : savedTrackGenre(track, deps);
+  // A verified host genre is also eligible for the offline dictionary. A title
+  // that merely looks like a genre is not evidence about the recording.
+  const local = [
+    metadata.genre,
+    localTracks.get(cacheKeyFor(artist, title)),
+  ].find((name) => name && seedNoteFor("tr", name));
+  let visible: GenreResult | undefined = manual
+    ? { genres: [manual], source: "manual", confidence: 1 }
+    : (saved ??
+      (local
+        ? { genres: [local], source: "local", confidence: 1 }
+        : undefined));
+  let running = false;
+  const current = () => !disposed && !controller.signal.aborted;
+  const paint = (result: GenreResult) =>
+    renderGenres(
       genreContainer,
-      outcome.result.genres,
-      outcome.result.source,
-      outcome.result.confidence,
+      result.genres,
+      result.source,
+      result.confidence,
     );
-    if (outcome.label) {
-      const note = document.createElement("span");
-      note.className = "genre-state-note";
-      note.textContent = T(outcome.label);
-      genreContainer.appendChild(note);
+  const loading = () => {
+    const span = document.createElement("span");
+    span.className = "genre-loading";
+    span.textContent = T(MSG_LOOKING);
+    genreContainer.replaceChildren(span);
+  };
+  const run = async () => {
+    if (!current() || running || manual) return;
+    running = true;
+    if (!visible && isOnline()) loading();
+    const found = await refreshTrackGenre(track, {
+      ...deps,
+      signal: controller.signal,
+    });
+    running = false;
+    if (!current()) return;
+    if (found && (!visible || found.confidence >= 0.85)) {
+      const changed =
+        visible?.source !== found.source ||
+        visible?.confidence !== found.confidence ||
+        JSON.stringify(visible.genres) !== JSON.stringify(found.genres);
+      visible = found;
+      if (found.confidence >= 0.85) genreContainer.dataset.genreCache = "fresh";
+      if (changed) await paint(found);
+    } else if (!visible) {
+      const message = document.createElement("span");
+      message.className = "genre-unavailable";
+      message.textContent = T(MSG_NOT_FOUND);
+      message.setAttribute("role", "status");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "genre-retry";
+      button.textContent = T(MSG_RETRY);
+      button.addEventListener("click", () => void run());
+      genreContainer.replaceChildren(message, button);
+      layoutGenreContainer(genreContainer);
     }
-    if (outcome.canRetry)
-      genreContainer.appendChild(retryButton(outcome, retry));
-    if (outcome.refresh) {
-      const trackKey = lastTrackKey;
-      const next = await outcome.refresh;
-      if (disposed || lastTrackKey !== trackKey) return;
-      await showOutcome(genreContainer, next, retry);
-    }
-    return;
+  };
+  forceRefreshHook = () => void run();
+  if (visible) await paint(visible);
+  else {
+    loading();
+    await mountGenreContainer(genreContainer);
   }
-
-  cachedGenres = [];
-  genreContainer.innerHTML = "";
-  const span = document.createElement("span");
-  span.className =
-    outcome.status === "error" ? "genre-error" : "genre-unavailable";
-  span.textContent = T(outcome.message);
-  genreContainer.appendChild(span);
-  genreContainer.appendChild(retryButton(outcome, retry));
-  layoutGenreContainer(genreContainer);
-}
-
-function retryButton(
-  outcome: { retryLabel?: string } | object,
-  retry: () => void,
-): HTMLElement {
-  const button = document.createElement("a");
-  button.className = "genre-retry";
-  button.textContent = T(
-    (outcome as { retryLabel?: string }).retryLabel ?? MSG_RETRY,
-  );
-  button.setAttribute("role", "button");
-  button.addEventListener("click", retry);
-  return button;
+  if (!current()) return;
+  // A fresh value is also revalidated on track entry. The TTL distinguishes
+  // fresh/stale records for that entry; neither age is a deletion cutoff.
+  if (saved)
+    genreContainer.dataset.genreCache = trackGenreIsStale(saved)
+      ? "stale"
+      : "fresh";
+  else delete genreContainer.dataset.genreCache;
+  if (!connectionChanged || isOnline() || !visible) await run();
+  if (current() && isOnline()) {
+    // Run after the interactive lookup so the canary cannot consume its slot.
+    void runCanary(deps).catch(() => undefined);
+  }
 }
 
 function safeStorage() {
@@ -1017,7 +1051,17 @@ async function renderGenres(
   badge.className = "genre-source-badge";
   badge.textContent = sb.text.toUpperCase();
   badge.title = sb.title;
-  genreContainer.appendChild(badge);
+  if (source === "local") {
+    const note = seedNoteFor(lang, genres[0]) ?? seedNoteFor("tr", genres[0]);
+    if (note) {
+      const line = document.createElement("span");
+      line.className = "genre-local-note";
+      line.lang = "tr";
+      line.textContent = note;
+      line.title = note;
+      genreContainer.appendChild(line);
+    }
+  } else genreContainer.appendChild(badge);
 
   await mountGenreContainer(genreContainer);
   requestAnimationFrame(() => {
@@ -1062,7 +1106,9 @@ export async function clickGenreTag(genre: string) {
   main.className = "wtg-info-main";
   const header = document.createElement("header");
   const intro = document.createElement("div");
-  if (oneLiner) renderIntro(intro, fallback, oneLiner);
+  const cachedInfo = savedGenreInfo(genre, lang)?.info;
+  if (oneLiner || cachedInfo)
+    renderIntro(intro, cachedInfo ?? fallback, oneLiner);
   header.appendChild(intro);
   const artists = discoverySection(tr(genreTranslations.topArtists, lang));
   const playlists = discoverySection(tr("Community playlists", lang));
@@ -1089,6 +1135,7 @@ export async function clickGenreTag(genre: string) {
     title: title.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`),
     content: card,
   });
+  const cardNetwork = new AbortController();
   let activeCard = true;
   const current = () =>
     activeCard &&
@@ -1116,6 +1163,9 @@ export async function clickGenreTag(genre: string) {
   let timer: ReturnType<typeof setInterval> | undefined;
   function retire(reason: "popup-detached" | "replaced") {
     activeCard = false;
+    cardNetwork.abort();
+    window.removeEventListener?.("online", onCardOnline);
+    window.removeEventListener?.("offline", onCardOffline);
     clearInterval(timer);
     document.removeEventListener?.("click", onHostClose, true);
     sidebar.dismiss(reason);
@@ -1188,8 +1238,16 @@ export async function clickGenreTag(genre: string) {
     player.addEventListener?.("onplaypause", changed);
   }
   const api = Spicetify.GraphQL;
-  const genreUri = resolveGenreUri(api, genre, safeStorage());
-  const restorePanel = genreUri.then((uri) => {
+  let cardLookup = new AbortController();
+  const cardSignal = () =>
+    AbortSignal.any([cardNetwork.signal, cardLookup.signal]);
+  const resolveMapping = (signal: AbortSignal) =>
+    resolveGenreUri(api, genre, safeStorage(), Date.now(), signal);
+  const getDescription = (signal: AbortSignal) =>
+    fetchGenreInfo(genre, lang, { interactive: true, signal }).catch(
+      () => undefined,
+    );
+  const syncPanel = (uri?: string | null) => {
     if (!current()) return;
     const resolvedId = pathForGenreUri(uri)?.slice("/genre/".length);
     if (resolvedId) {
@@ -1202,12 +1260,23 @@ export async function clickGenreTag(genre: string) {
       genreId = resolvedId;
     }
     sidebar.restore();
-  });
-  const description = fetchGenreInfo(genre, lang).catch(() => undefined);
-  const updateIntro = description.then((found) => {
+  };
+  const cardStart = cardSignal();
+  const genreUri = resolveMapping(cardStart);
+  const savedUri = staleGenreUri(genre, safeStorage());
+  const restorePanel = savedUri
+    ? (syncPanel(savedUri), Promise.resolve())
+    : genreUri.then((uri) => {
+        if (!cardStart.aborted) syncPanel(uri);
+      });
+  const description = getDescription(cardStart);
+  let notes = cachedInfo;
+  const updateDetails = (found?: GenreInfo) => {
     if (!current()) return;
-    const info = found ?? fallback;
+    if (found?.description || !notes?.description) notes = found;
+    const info = notes ?? fallback;
     renderIntro(intro, info, oneLiner);
+    discovery.group.querySelector(".wtg-info-related")?.remove();
     if (found?.related.length && targets.length) {
       const related = document.createElement("div");
       related.className = "wtg-info-related";
@@ -1221,6 +1290,9 @@ export async function clickGenreTag(genre: string) {
       }
       discovery.group.appendChild(related);
     }
+  };
+  const updateIntro = description.then((found) => {
+    if (!cardStart.aborted) updateDetails(found);
   });
   const loadArtists = async () => {
     const rows = await withinDiscoveryBudget(async (signal) => {
@@ -1318,14 +1390,48 @@ export async function clickGenreTag(genre: string) {
       renderPlaylists(rows, lang, current, false, tasting),
     );
   });
-  const updateGenre = genreUri.then((uri) => {
+  let genreLink: HTMLElement | undefined;
+  let genreLinkPath: string | undefined;
+  const updateMapping = (uri?: string | null) => {
+    if (!current() || !targets.length) return;
     const path = pathForGenreUri(uri);
-    if (!current() || !path || !targets.length) return;
+    if (path === genreLinkPath) return;
+    genreLinkPath = path;
+    genreLink?.remove();
+    genreLink = undefined;
+    if (!path) return;
     const target = discoveryTargets(genre, lang, path).find(
       (item) => item.key === "genre",
     );
-    if (target) links.prepend(discoveryLink(target, lang));
+    if (target) {
+      genreLink = discoveryLink(target, lang);
+      links.prepend(genreLink);
+    }
+  };
+  if (savedUri) updateMapping(savedUri);
+  const updateGenre = genreUri.then((uri) => {
+    if (!cardStart.aborted) updateMapping(uri);
   });
+  function onCardOffline() {
+    cardLookup.abort();
+  }
+  function onCardOnline() {
+    if (!current()) return;
+    cardLookup.abort();
+    cardLookup = new AbortController();
+    const signal = cardSignal();
+    void getDescription(signal).then((info) => {
+      if (!signal.aborted) updateDetails(info);
+    });
+    void resolveMapping(signal).then((uri) => {
+      if (!signal.aborted && current()) {
+        updateMapping(uri);
+        if (genreId === fallbackId && pathForGenreUri(uri)) syncPanel(uri);
+      }
+    });
+  }
+  window.addEventListener?.("offline", onCardOffline);
+  window.addEventListener?.("online", onCardOnline);
   await Promise.all([
     updateIntro,
     restorePanel,

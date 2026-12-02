@@ -272,14 +272,26 @@
   opacity: 0.8;
 }
 
-.genre-state-note {
-  margin-left: 8px;
+.genre-local-note {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-subdued);
   font-size: 11px;
-  opacity: 0.7;
+}
+
+.main-trackInfo-genres:has(.genre-local-note) > .genre-tag {
+  flex-shrink: 0;
 }
 
 .genre-retry {
-  margin-left: 8px;
+  background: none;
+  border: 0;
+  color: inherit;
+  font-family: inherit;
+  padding: 0 2px;
+  margin-left: 6px;
   font-size: 11px;
   cursor: pointer;
   text-decoration: underline;
