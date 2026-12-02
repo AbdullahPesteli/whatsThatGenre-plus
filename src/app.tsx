@@ -28,7 +28,8 @@ import {
   discoveryTargets,
   encodeDiscoveryTerm,
   findPlaylists,
-  genrePath,
+  pathForGenreUri,
+  resolveGenreUri,
   playlistFollowers,
   searchGenre,
   withinDiscoveryBudget,
@@ -80,6 +81,43 @@ const T = (text: string) => tr(text, currentLang(safeStorage()));
 let retryTimer: ReturnType<typeof setTimeout> | undefined;
 let genreRequestId = 0;
 let disposeGenreTasting: (() => void) | undefined;
+let retireGenreCard: (() => void) | undefined;
+let reconcileGenreCard: (() => void) | undefined;
+let genreCardObserver: MutationObserver | undefined;
+
+type PanelState = {
+  artistId: string;
+  historyIds: string[];
+  scrollTop: number;
+  at: number;
+};
+const panelState = new Map<string, PanelState>();
+const panelArtists = new WeakMap<PanelState, Map<string, PanelArtist>>();
+const panelTtl = 30 * 60 * 1000;
+
+function expirePanelState(now: number) {
+  for (const [genreId, entry] of panelState) {
+    if (now - entry.at >= panelTtl) panelState.delete(genreId);
+  }
+}
+
+function removeGenreCard(card: HTMLElement) {
+  card.hidden = true;
+  card.inert = true;
+  card.remove();
+}
+
+function watchGenreCards() {
+  if (genreCardObserver || typeof MutationObserver === "undefined") return;
+  genreCardObserver = new MutationObserver(() => {
+    if (reconcileGenreCard) reconcileGenreCard();
+    else
+      document
+        .querySelectorAll<HTMLElement>("[data-wtg-popup]")
+        .forEach(removeGenreCard);
+  });
+  genreCardObserver.observe(document.body, { childList: true, subtree: true });
+}
 
 export default async function main() {
   teardownPrevious?.();
@@ -131,6 +169,10 @@ export default async function main() {
 
   teardownPrevious = () => {
     disposed = true;
+    retireGenreCard?.();
+    disposeGenreTasting?.();
+    genreCardObserver?.disconnect();
+    genreCardObserver = undefined;
     // Present at runtime (spicetify-cli Player) but missing from the bundled typings.
     (
       Spicetify.Player as unknown as {
@@ -984,7 +1026,6 @@ async function renderGenres(
 }
 
 const genreTranslations = {
-  noDescription: "This genre has no description available",
   englishSource: "English source",
   source: "Source",
   topArtists: "Top Artists",
@@ -995,8 +1036,15 @@ const spotifyId = (id: unknown): id is string =>
   typeof id === "string" && /^[a-zA-Z0-9]{22}$/.test(id);
 
 export async function clickGenreTag(genre: string) {
+  retireGenreCard?.();
   disposeGenreTasting?.();
   const requestId = ++genreRequestId;
+  // Provisional identity is for genres without a verified Spotify ID and for
+  // selections made while the existing genre lookup is still in flight.
+  const fallbackId = `term:${genre.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ")}`;
+  let genreId = fallbackId;
+  const stateKey = () => genreId;
+  expirePanelState(Date.now());
   const title = camelize(genre);
   const lang = currentLang(safeStorage());
   const oneLiner = seedNoteFor(lang, genre);
@@ -1009,6 +1057,7 @@ export async function clickGenreTag(genre: string) {
   };
   const card = document.createElement("div");
   card.className = "wtg-info-card";
+  card.dataset.wtgPopup = String(requestId);
   const main = document.createElement("div");
   main.className = "wtg-info-main";
   const header = document.createElement("header");
@@ -1017,7 +1066,13 @@ export async function clickGenreTag(genre: string) {
   header.appendChild(intro);
   const artists = discoverySection(tr(genreTranslations.topArtists, lang));
   const playlists = discoverySection(tr("Community playlists", lang));
-  artists.group.setAttribute("aria-busy", "true");
+  const artistBody = document.createElement("div");
+  artists.group.appendChild(artistBody);
+  const showArtistLoading = () => {
+    artists.group.setAttribute("aria-busy", "true");
+    artistBody.replaceChildren(artistSkeleton());
+  };
+  showArtistLoading();
   playlists.group.setAttribute("aria-busy", "true");
   const discovery = discoverySection(tr("Explore", lang));
   const links = document.createElement("div");
@@ -1034,31 +1089,120 @@ export async function clickGenreTag(genre: string) {
     title: title.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`),
     content: card,
   });
+  let activeCard = true;
   const current = () =>
-    requestId === genreRequestId && card.isConnected !== false;
+    activeCard &&
+    requestId === genreRequestId &&
+    document.contains?.(card) !== false;
   const player = Spicetify.Player;
   const tasting =
     typeof player?.playUri === "function" && typeof player?.pause === "function"
       ? createTasting(player, current)
       : undefined;
-  if (tasting && typeof MutationObserver !== "undefined") {
+  const sidebar = attachArtistPanel(card, lang, stateKey, current, tasting);
+  let shell = card.closest("generic-modal");
+  let popup = card.closest(".spicetify-popup-content");
+  const onHostClose = (event: MouseEvent) => {
+    const target = event.target as Element | null;
+    if (
+      shell?.contains(target) &&
+      (target?.closest(".spicetify-popup-closeBtn") ||
+        target?.matches(".GenericModal__overlay"))
+    )
+      retire("popup-detached");
+  };
+  document.addEventListener?.("click", onHostClose, true);
+  let missing = 0;
+  let timer: ReturnType<typeof setInterval> | undefined;
+  function retire(reason: "popup-detached" | "replaced") {
+    activeCard = false;
+    clearInterval(timer);
+    document.removeEventListener?.("click", onHostClose, true);
+    sidebar.dismiss(reason);
+    disposeGenreTasting?.();
+    if (retireGenreCard === replace) retireGenreCard = undefined;
+    if (reconcileGenreCard === reconcile) reconcileGenreCard = undefined;
+    removeGenreCard(card);
+  }
+  const replace = () => retire("replaced");
+  function reconcile() {
+    if (!activeCard) return;
+    const candidates = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-wtg-popup]"),
+    );
+    if (!current()) {
+      const copy = candidates.find(
+        (node) => node.dataset.wtgPopup === String(requestId),
+      );
+      if (copy) copy.replaceWith(card);
+      else {
+        // The host can replace all inner content without copying our marker.
+        // Only reclaim a blank surface inside the same, still-open popup.
+        const host = popup?.isConnected
+          ? popup
+          : shell?.querySelector(".spicetify-popup-content");
+        const liveTitle = shell?.querySelector(
+          ".spicetify-popup-title",
+        )?.textContent;
+        if (
+          host &&
+          liveTitle === title &&
+          !host.textContent?.trim() &&
+          !host.querySelector("button, a, input")
+        ) {
+          (host.querySelector("main") ?? host).append(card);
+        }
+      }
+      if (current()) {
+        shell = card.closest("generic-modal");
+        popup = card.closest(".spicetify-popup-content");
+        sidebar.reanchor();
+      }
+    } else if (main.parentElement !== card || sidebar.needsAnchor()) {
+      card.replaceChildren(main, sidebar.backdrop, sidebar.panel);
+      sidebar.reanchor();
+    }
+    for (const node of candidates) if (node !== card) removeGenreCard(node);
+  }
+  retireGenreCard = replace;
+  reconcileGenreCard = reconcile;
+  if (typeof MutationObserver !== "undefined") {
+    watchGenreCards();
+    reconcile();
+    timer = setInterval(() => {
+      reconcile();
+      if (current()) missing = 0;
+      else if (++missing === 2) retire("popup-detached");
+    }, 500);
+  }
+  if (tasting) {
     const changed = () => tasting.check();
-    const observer = new MutationObserver(() => {
-      if (!current()) dispose();
-    });
     const dispose = () => {
-      observer.disconnect();
       player.removeEventListener?.("songchange", changed);
       player.removeEventListener?.("onplaypause", changed);
       tasting.stop();
       if (disposeGenreTasting === dispose) disposeGenreTasting = undefined;
     };
     disposeGenreTasting = dispose;
-    observer.observe(document.body, { childList: true, subtree: true });
     player.addEventListener?.("songchange", changed);
     player.addEventListener?.("onplaypause", changed);
   }
   const api = Spicetify.GraphQL;
+  const genreUri = resolveGenreUri(api, genre, safeStorage());
+  const restorePanel = genreUri.then((uri) => {
+    if (!current()) return;
+    const resolvedId = pathForGenreUri(uri)?.slice("/genre/".length);
+    if (resolvedId) {
+      const provisional = panelState.get(fallbackId);
+      const canonical = panelState.get(resolvedId);
+      if (provisional && (!canonical || provisional.at >= canonical.at)) {
+        panelState.set(resolvedId, provisional);
+      }
+      panelState.delete(fallbackId);
+      genreId = resolvedId;
+    }
+    sidebar.restore();
+  });
   const description = fetchGenreInfo(genre, lang).catch(() => undefined);
   const updateIntro = description.then((found) => {
     if (!current()) return;
@@ -1078,25 +1222,52 @@ export async function clickGenreTag(genre: string) {
       discovery.group.appendChild(related);
     }
   });
-  const updateArtists = withinDiscoveryBudget(async (signal) => {
-    const info = await description;
-    if (signal.aborted || !current()) return;
-    return findArtists(
-      api,
-      genre,
-      info?.artists ?? [],
-      discoveryLocale(),
-      signal,
-    );
-  }).then((rows) => {
+  const loadArtists = async () => {
+    const rows = await withinDiscoveryBudget(async (signal) => {
+      const info = await description;
+      if (signal.aborted || !current()) return;
+      return findArtists(
+        api,
+        genre,
+        info?.artists ?? [],
+        discoveryLocale(),
+        signal,
+      );
+    }, 8000);
     if (!current()) return;
     artists.group.removeAttribute("aria-busy");
-    if (rows?.length)
-      artists.group.appendChild(
-        renderArtists(card, rows, lang, current, tasting),
+    if (rows?.length) {
+      artistBody.replaceChildren(
+        renderArtists(rows, lang, current, sidebar, tasting),
       );
-    else artists.group.remove();
-  });
+      return;
+    }
+    const row = document.createElement("div");
+    row.className = "wtg-info-artists-state";
+    const status = document.createElement("span");
+    status.setAttribute("role", "status");
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "wtg-info-artists-retry";
+    retry.textContent =
+      lang === "tr" ? tr("Retry artist search", lang) : "Try again";
+    retry.addEventListener(
+      "click",
+      () => {
+        if (!current()) return;
+        showArtistLoading();
+        void loadArtists();
+      },
+      { once: true },
+    );
+    row.append(status, retry);
+    artistBody.replaceChildren(row);
+    status.textContent = tr(
+      rows ? "No artists found for this genre" : "Could not load artists",
+      lang,
+    );
+  };
+  const updateArtists = loadArtists();
   const curated = targets.length
     ? curatorPlaylist(api, genre)
     : Promise.resolve(undefined);
@@ -1147,9 +1318,8 @@ export async function clickGenreTag(genre: string) {
       renderPlaylists(rows, lang, current, false, tasting),
     );
   });
-  const updateGenre = withinDiscoveryBudget(async (signal) =>
-    genrePath(await searchGenre(api, "genres", genre, signal), genre),
-  ).then((path) => {
+  const updateGenre = genreUri.then((uri) => {
+    const path = pathForGenreUri(uri);
     if (!current() || !path || !targets.length) return;
     const target = discoveryTargets(genre, lang, path).find(
       (item) => item.key === "genre",
@@ -1158,6 +1328,7 @@ export async function clickGenreTag(genre: string) {
   });
   await Promise.all([
     updateIntro,
+    restorePanel,
     updateArtists,
     updatePlaylists,
     updateGenre,
@@ -1178,6 +1349,23 @@ function discoverySection(label: string) {
   heading.textContent = label;
   group.appendChild(heading);
   return { group, heading };
+}
+
+function artistSkeleton() {
+  const grid = document.createElement("div");
+  grid.className = "wtg-info-artists";
+  grid.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 3; i++) {
+    const cell = document.createElement("div");
+    cell.className = "wtg-info-artist-skeleton";
+    const circle = document.createElement("span");
+    circle.className = "wtg-info-avatar";
+    const bar = document.createElement("span");
+    bar.className = "wtg-info-artist-skeleton-bar";
+    cell.append(circle, bar);
+    grid.appendChild(cell);
+  }
+  return grid;
 }
 
 function infoLink(name: string, href: string, path?: string) {
@@ -1251,6 +1439,8 @@ function renderIntro(
     line.lang = info.lang === "tr" ? "tr" : "en";
     container.appendChild(line);
   }
+  if (!info.description && !info.attribution.length && !info.fallbackNote)
+    return;
   const desc = document.createElement("p");
   desc.className = "wtg-info-description";
   const bilingual =
@@ -1264,13 +1454,12 @@ function renderIntro(
     container.appendChild(lead);
   }
   desc.lang = split >= 0 ? "en" : (info.descLang ?? info.lang);
-  desc.textContent =
-    info.description?.slice(split + 1) ?? label("noDescription");
   if (info.description) {
+    desc.textContent = info.description.slice(split + 1);
     desc.tabIndex = 0;
     desc.title = desc.textContent;
+    container.appendChild(desc);
   }
-  container.appendChild(desc);
   if (info.attribution.length || info.fallbackNote) {
     const attribution = document.createElement("small");
     attribution.className = "wtg-info-attribution";
@@ -1324,7 +1513,7 @@ function rowImage(
   return circle;
 }
 
-function relatedIcon(kind: "chevron" | "profile") {
+function relatedIcon(kind: "panel" | "profile") {
   const icon = document.createElement("span");
   icon.className = `wtg-info-related-icon wtg-info-related-icon-${kind}`;
   icon.setAttribute("aria-hidden", "true");
@@ -1401,7 +1590,6 @@ function renderRelatedArtists(
   rows: PanelArtist[],
   lang: Lang,
   current: () => boolean,
-  select: (artist: PanelArtist) => void,
 ) {
   const body = document.createElement("div");
   body.className = "wtg-info-related-body";
@@ -1413,16 +1601,19 @@ function renderRelatedArtists(
     const button = document.createElement("button");
     button.type = "button";
     button.className = "wtg-info-related-artist";
-    button.title = row.name;
-    button.setAttribute("aria-label", row.name);
+    button.title = tr("Open {artist} panel", lang).replace(
+      "{artist}",
+      () => row.name,
+    );
+    button.setAttribute("aria-label", button.title);
     button.setAttribute("aria-controls", panel.id);
     button.dataset.artistUri = `spotify:artist:${row.spotifyId}`;
+    button.dataset.artistId = row.spotifyId;
     button.append(
       relatedAvatar(row.name, lang, () => row.image, current),
       relatedName(row.name),
-      relatedIcon("chevron"),
+      relatedIcon("panel"),
     );
-    button.addEventListener("click", () => select(row));
     return button;
   }
   const initialLimit = 6;
@@ -1502,16 +1693,60 @@ function artistRadio(
   return [radio, status] as const;
 }
 
-function mountArtistPanel(
-  panel: HTMLElement,
-  backdrop: HTMLElement,
+type PanelDismissReason =
+  "escape" | "close" | "backdrop" | "popup-detached" | "replaced";
+type PanelDebug = {
+  click: number;
+  select: number;
+  dismiss: Partial<Record<PanelDismissReason, number>>;
+  refetch: number;
+  render: number;
+};
+
+function artistPanelDebug() {
+  try {
+    if (safeStorage()?.getItem("wtg:debug") !== "1") return;
+    const host = window as Window & { __wtgPanelDebug?: PanelDebug };
+    return (host.__wtgPanelDebug ??= {
+      click: 0,
+      select: 0,
+      dismiss: {},
+      refetch: 0,
+      render: 0,
+    });
+  } catch {
+    // Storage can be unavailable in the host.
+  }
+}
+
+function attachArtistPanel(
+  card: HTMLElement,
   lang: Lang,
+  stateKey: () => string,
   current: () => boolean,
   tasting?: ReturnType<typeof createTasting>,
 ) {
+  const backdrop = document.createElement("div");
+  backdrop.className = "wtg-artist-backdrop";
+  backdrop.hidden = true;
+  backdrop.setAttribute("aria-hidden", "true");
+  const panel = document.createElement("div");
+  panel.className = "wtg-info-artist-panel";
+  panel.hidden = true;
+  panel.id = `wtg-related-${genreRequestId}`;
   const player = Spicetify.Player;
+  const debug = artistPanelDebug();
+  let open = false;
+  let changedVisibility = false;
+  const isOpen = () => open;
+  const state = () => panelState.get(stateKey());
+  const similarArtists = new Map<string, PanelArtist>();
   let opener: HTMLButtonElement | undefined;
-  let selected: string | undefined;
+  const gridButtons = new Map<string, HTMLButtonElement>();
+  let readyToScroll = false;
+  // Render data, not navigation state: retained across a host redraw so a
+  // redraw need not repeat a request or restart playback.
+  let repaint: (() => void) | undefined;
   let request: AbortController | undefined;
   let owned:
     | {
@@ -1528,11 +1763,39 @@ function mountArtistPanel(
   const heading = document.createElement("h4");
   heading.className = "wtg-artist-heading";
   heading.tabIndex = -1;
+  const back = document.createElement("button");
+  back.type = "button";
+  back.className = "wtg-artist-back";
+  back.textContent = "←";
+  back.title = tr("Previous artist", lang);
+  back.setAttribute("aria-label", back.title);
+  back.setAttribute("aria-keyshortcuts", "Alt+ArrowLeft Backspace");
+  back.hidden = true;
   const content = document.createElement("div");
   content.className = "wtg-artist-content";
   const scroll = document.createElement("div");
   scroll.className = "wtg-artist-scroll";
   scroll.append(content);
+  const syncHeader = () => {
+    header.className =
+      (state()?.scrollTop ?? 0) > 0
+        ? "wtg-artist-header wtg-artist-header-scrolled"
+        : "wtg-artist-header";
+  };
+  scroll.addEventListener(
+    "scroll",
+    () => {
+      const entry = state();
+      if (!open || !readyToScroll || !current() || !entry) return;
+      const top = scroll.scrollTop;
+      if (top !== entry.scrollTop) {
+        entry.scrollTop = top;
+        entry.at = Date.now();
+      }
+      syncHeader();
+    },
+    { passive: true },
+  );
   const actions = document.createElement("div");
   actions.className = "wtg-artist-actions";
   const close = document.createElement("button");
@@ -1541,35 +1804,116 @@ function mountArtistPanel(
   close.textContent = "×";
   close.setAttribute("aria-label", tr("Close artist panel", lang));
   panel.setAttribute("role", "complementary");
-  header.append(heading);
+  // DOM order gives Tab heading → back; CSS places back on the left.
+  header.append(heading, back);
   panel.append(header, scroll, actions, close);
 
-  function dismiss(restore: boolean) {
+  card.append(backdrop, panel);
+
+  function publish() {
+    const host = window as Window & {
+      __wtgPanel?: {
+        open: boolean;
+        genreId: string;
+        artistId: string | null;
+        history: string[];
+      };
+    };
+    if (safeStorage()?.getItem("wtg:debug") !== "1") {
+      delete host.__wtgPanel;
+      return;
+    }
+    const entry = state();
+    host.__wtgPanel = {
+      open,
+      genreId: stateKey(),
+      artistId: entry?.artistId ?? null,
+      history: entry?.historyIds.slice() ?? [],
+    };
+  }
+
+  function projectNavigation() {
+    const entry = state();
+    back.hidden = !entry?.historyIds.length;
+    for (const [id, button] of gridButtons) {
+      if (open && id === entry?.artistId)
+        button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
+    }
+    panel.hidden = !open;
+    backdrop.hidden = !open;
+    publish();
+  }
+
+  function dismiss(reason: PanelDismissReason, returnFocus = false) {
+    if (!open) return;
+    open = false;
+    changedVisibility = true;
+    if (debug) debug.dismiss[reason] = (debug.dismiss[reason] ?? 0) + 1;
+    similarArtists.clear();
     request?.abort();
     request = undefined;
     detach?.();
     detach = undefined;
-    selected = undefined;
-    panel.hidden = true;
-    backdrop.hidden = true;
+    repaint = undefined;
+    readyToScroll = false;
+    projectNavigation();
     document.removeEventListener?.("keydown", onPanelKey, true);
+    content.removeAttribute("aria-busy");
     content.replaceChildren();
     actions.replaceChildren();
     opener?.setAttribute("aria-expanded", "false");
-    if (restore) opener?.focus();
+    if (returnFocus && opener?.isConnected !== false)
+      opener?.focus({ preventScroll: true });
     opener = undefined;
   }
-  close.addEventListener("click", () => dismiss(true));
-  backdrop.addEventListener("click", () => dismiss(true));
+  function goBack() {
+    const entry = state();
+    const previous = entry?.historyIds.at(-1);
+    const artist = entry && previous && panelArtists.get(entry)?.get(previous);
+    if (artist && open && current()) void select(artist, false);
+  }
+  back.addEventListener("click", goBack);
+  close.addEventListener("click", () => dismiss("close", true));
+  backdrop.addEventListener("click", () => dismiss("backdrop", true));
+  panel.addEventListener("click", (event) => {
+    const row = (event.target as Element | null)?.closest?.<HTMLElement>(
+      "button.wtg-info-related-artist[data-artist-id]",
+    );
+    if (!row || !content.contains(row)) return;
+    if (debug) debug.click++;
+    const id = row.dataset.artistId;
+    const artist = similarArtists.get(id ?? "");
+    if (artist) return select(artist);
+  });
   function onPanelKey(event: KeyboardEvent) {
-    if (panel.hidden) return;
+    if (!isOpen() || !current()) return;
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
-      dismiss(true);
+      dismiss("escape", true);
+    } else if (
+      state()?.historyIds.length &&
+      !event.defaultPrevented &&
+      !event.isComposing &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.shiftKey &&
+      (event.altKey ? event.key === "ArrowLeft" : event.key === "Backspace") &&
+      !(
+        event.target instanceof HTMLElement &&
+        (event.target.isContentEditable ||
+          event.target.matches("input, textarea, select"))
+      )
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) goBack();
     } else if (event.key === "Tab") {
       const controls = Array.from(
-        panel.querySelectorAll<HTMLElement>("button:not(:disabled), a[href]"),
+        panel.querySelectorAll<HTMLElement>(
+          "button:not(:disabled):not([hidden]), a[href]",
+        ),
       );
       const first = controls[0];
       const last = controls.at(-1);
@@ -1608,37 +1952,64 @@ function mountArtistPanel(
     heading.before(avatar);
   }
 
-  async function select(artist: PanelArtist, from?: HTMLButtonElement) {
-    if (!current()) return;
-    if (from && from !== opener) {
-      opener?.setAttribute("aria-expanded", "false");
-      opener = from;
-      opener.setAttribute("aria-expanded", "true");
-    }
-    if (selected === artist.spotifyId) {
-      heading.focus();
+  async function select(artist: PanelArtist, remember = true) {
+    if (!open || !current()) return;
+    const previous = state();
+    if (previous?.artistId === artist.spotifyId && request) {
+      heading.focus({ preventScroll: true });
       return;
     }
+    const historyIds = previous?.historyIds.slice() ?? [];
+    if (previous?.artistId !== artist.spotifyId) {
+      if (!remember) historyIds.pop();
+      else if (previous) historyIds.push(previous.artistId);
+      if (historyIds.length > 10) historyIds.shift();
+    }
+    const entry: PanelState = {
+      artistId: artist.spotifyId,
+      historyIds,
+      scrollTop:
+        previous?.artistId === artist.spotifyId ? previous.scrollTop : 0,
+      at: Date.now(),
+    };
+    const metadata = previous && panelArtists.get(previous);
+    const knownArtists = new Map<string, PanelArtist>();
+    for (const id of historyIds) {
+      const prior = metadata?.get(id);
+      if (prior) knownArtists.set(id, prior);
+    }
+    knownArtists.set(artist.spotifyId, artist);
+    panelArtists.set(entry, knownArtists);
+    panelState.set(stateKey(), entry);
+    if (debug) debug.select++;
+    projectNavigation();
+    await loadArtist(artist, true);
+  }
+
+  function restoreScroll() {
+    scroll.scrollTop = state()?.scrollTop ?? 0;
+    syncHeader();
+  }
+
+  async function loadArtist(artist: PanelArtist, focus: boolean) {
     request?.abort();
     detach?.();
+    detach = undefined;
+    readyToScroll = false;
     const controller = new AbortController();
     request = controller;
-    selected = artist.spotifyId;
-    const active = () => current() && !controller.signal.aborted;
-    const observer =
-      typeof MutationObserver !== "undefined"
-        ? new MutationObserver(() => {
-            if (!current()) dismiss(false);
-          })
-        : undefined;
-    observer?.observe(document.body, { childList: true, subtree: true });
-    let unlisten: (() => void) | undefined;
-    detach = () => {
-      observer?.disconnect();
-      unlisten?.();
+    const active = () => isOpen() && !controller.signal.aborted;
+    similarArtists.clear();
+    const loading = () => {
+      headerFor(artist, active);
+      content.setAttribute("aria-busy", "true");
+      content.replaceChildren(artistSkeleton());
+      if (debug) debug.render++;
+      scroll.scrollTop = 0;
+      syncHeader();
     };
-    headerFor(artist, active);
-    content.replaceChildren();
+    repaint = loading;
+    loading();
     actions.replaceChildren();
     const radio = artistRadio(artist, lang, active, "wtg-artist-radio");
     if (radio) actions.append(...radio);
@@ -1650,142 +2021,240 @@ function mountArtistPanel(
     profile.className = "wtg-info-related-profile";
     profile.append(relatedIcon("profile"), tr("Open profile", lang));
     actions.append(profile);
-    panel.hidden = false;
-    backdrop.hidden = false;
-    document.addEventListener?.("keydown", onPanelKey, true);
-    scroll.scrollTop = 0;
-    heading.focus({ preventScroll: true });
+    if (focus) heading.focus({ preventScroll: true });
     const result = await readArtistPanel(
       Spicetify.GraphQL,
       artist,
       discoveryLocale(),
       controller.signal,
     );
-    if (!result || !active()) return;
-    const artistUri = `spotify:artist:${artist.spotifyId}`;
-    headerFor(result.artist, active);
-    if (result.biography) {
-      const bio = document.createElement("p");
-      bio.className = "wtg-artist-bio";
-      bio.textContent = result.biography;
-      content.append(bio);
-    }
-    if (result.tracks.length) {
-      const tracks = document.createElement("div");
-      tracks.className = "wtg-artist-tracks";
-      const title = document.createElement("h5");
-      title.textContent = tr("Top tracks", lang);
-      const status = document.createElement("p");
-      status.setAttribute("role", "status");
-      tracks.append(title);
-      function playing(uri: string) {
-        const data = player?.data;
-        return (
-          data?.item?.uri === uri &&
-          data.context?.uri === artistUri &&
-          data.isPaused === false
+    if (!active()) return;
+    repaint = () => {
+      if (!active()) return;
+      if (result) headerFor(result.artist, active);
+      else headerFor(artist, active);
+      detach?.();
+      detach = undefined;
+      paintContent();
+      readyToScroll = !!result;
+      if (readyToScroll) restoreScroll();
+    };
+    repaint();
+    function paintContent() {
+      content.removeAttribute("aria-busy");
+      content.replaceChildren();
+      if (debug) debug.render++;
+      if (!result) {
+        const failure = document.createElement("div");
+        failure.className = "wtg-artist-failure";
+        const status = document.createElement("span");
+        status.setAttribute("role", "status");
+        status.textContent = `${tr("Could not load artist information", lang)} · `;
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.className = "wtg-info-artists-retry";
+        retry.textContent =
+          lang === "tr" ? tr("Retry artist search", lang) : "Try again";
+        retry.addEventListener(
+          "click",
+          () => {
+            if (!active()) return;
+            if (debug) debug.refetch++;
+            void loadArtist(artist, true);
+          },
+          { once: true },
+        );
+        failure.append(status, retry);
+        content.append(failure);
+        return;
+      }
+      const artistUri = `spotify:artist:${artist.spotifyId}`;
+      if (result.biography) {
+        const bio = document.createElement("p");
+        bio.className = "wtg-artist-bio";
+        bio.textContent = result.biography;
+        content.append(bio);
+      }
+      if (result.tracks.length) {
+        const tracks = document.createElement("div");
+        tracks.className = "wtg-artist-tracks";
+        const title = document.createElement("h5");
+        title.textContent = tr("Top tracks", lang);
+        const status = document.createElement("p");
+        status.setAttribute("role", "status");
+        tracks.append(title);
+        function playing(uri: string) {
+          const data = player?.data;
+          return (
+            data?.item?.uri === uri &&
+            data.context?.uri === artistUri &&
+            data.isPaused === false
+          );
+        }
+        const renderers = result.tracks.map((track, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "wtg-artist-track";
+          button.title = track.name;
+          const rank = document.createElement("span");
+          rank.className = "wtg-artist-rank";
+          rank.textContent = String(index + 1);
+          rank.setAttribute("aria-hidden", "true");
+          const label = relatedName(track.name);
+          const duration = document.createElement("span");
+          duration.className = "wtg-artist-duration";
+          if (track.duration !== undefined) {
+            const seconds = Math.floor(track.duration / 1000);
+            duration.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+          }
+          const paint = () => {
+            const active = playing(track.uri);
+            button.setAttribute("aria-pressed", String(active));
+            button.setAttribute(
+              "aria-label",
+              `${tr(active ? "Pause track" : "Play track", lang)} · ${track.name}`,
+            );
+          };
+          button.append(
+            rank,
+            rowImage(track.image, "♫", "wtg-info-cover"),
+            label,
+            duration,
+          );
+          button.addEventListener("click", async () => {
+            if (!active() || pendingPlayback) return;
+            const data = player?.data;
+            status.textContent = "";
+            pendingPlayback = true;
+            try {
+              const own = owned;
+              if (
+                playing(track.uri) &&
+                own?.artist === artistUri &&
+                own.track === track.uri &&
+                own.playbackId === data?.playbackId &&
+                own.sessionId === data?.sessionId
+              ) {
+                await player.pause();
+              } else {
+                tasting?.relinquish();
+                owned = undefined;
+                await player.playUri(
+                  artistUri,
+                  {},
+                  { seekTo: 0, skipTo: { uri: track.uri } },
+                );
+                // Spotify updates Player.data asynchronously after the command.
+                const started = await withinDiscoveryBudget(async (signal) => {
+                  while (!signal.aborted) {
+                    const observed = player.data;
+                    if (observed !== data && playing(track.uri))
+                      return observed;
+                    await new Promise<void>((resolve) =>
+                      setTimeout(resolve, 50),
+                    );
+                  }
+                });
+                if (
+                  started?.item?.uri === track.uri &&
+                  started.context?.uri === artistUri
+                ) {
+                  owned = {
+                    artist: artistUri,
+                    track: track.uri,
+                    playbackId: started.playbackId,
+                    sessionId: started.sessionId,
+                  };
+                }
+              }
+            } catch {
+              status.textContent = tr("Could not play track", lang);
+            } finally {
+              pendingPlayback = false;
+              paintAll();
+            }
+          });
+          tracks.append(button);
+          paint();
+          return paint;
+        });
+        const paintAll = () => renderers.forEach((paint) => paint());
+        for (const event of ["songchange", "onplaypause"])
+          player?.addEventListener?.(event, paintAll);
+        detach = () => {
+          for (const event of ["songchange", "onplaypause"])
+            player?.removeEventListener?.(event, paintAll);
+        };
+        tracks.append(status);
+        content.append(tracks);
+      }
+      if (result.related.length) {
+        for (const row of result.related)
+          similarArtists.set(row.spotifyId, row);
+        content.append(
+          renderRelatedArtists(panel, result.related, lang, active),
         );
       }
-      const renderers = result.tracks.map((track, index) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "wtg-artist-track";
-        button.title = track.name;
-        const rank = document.createElement("span");
-        rank.className = "wtg-artist-rank";
-        rank.textContent = String(index + 1);
-        rank.setAttribute("aria-hidden", "true");
-        const label = relatedName(track.name);
-        const duration = document.createElement("span");
-        duration.className = "wtg-artist-duration";
-        if (track.duration !== undefined) {
-          const seconds = Math.floor(track.duration / 1000);
-          duration.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-        }
-        const paint = () => {
-          const active = playing(track.uri);
-          button.setAttribute("aria-pressed", String(active));
-          button.setAttribute(
-            "aria-label",
-            `${tr(active ? "Pause track" : "Play track", lang)} · ${track.name}`,
-          );
-        };
-        button.append(
-          rank,
-          rowImage(track.image, "♫", "wtg-info-cover"),
-          label,
-          duration,
-        );
-        button.addEventListener("click", async () => {
-          if (!active() || pendingPlayback) return;
-          const data = player?.data;
-          status.textContent = "";
-          pendingPlayback = true;
-          try {
-            const own = owned;
-            if (
-              playing(track.uri) &&
-              own?.artist === artistUri &&
-              own.track === track.uri &&
-              own.playbackId === data?.playbackId &&
-              own.sessionId === data?.sessionId
-            ) {
-              await player.pause();
-            } else {
-              tasting?.relinquish();
-              owned = undefined;
-              await player.playUri(
-                artistUri,
-                {},
-                { seekTo: 0, skipTo: { uri: track.uri } },
-              );
-              // Spotify updates Player.data asynchronously after the command.
-              const started = await withinDiscoveryBudget(async (signal) => {
-                while (!signal.aborted) {
-                  const observed = player.data;
-                  if (observed !== data && playing(track.uri)) return observed;
-                  await new Promise<void>((resolve) => setTimeout(resolve, 50));
-                }
-              });
-              if (
-                started?.item?.uri === track.uri &&
-                started.context?.uri === artistUri
-              ) {
-                owned = {
-                  artist: artistUri,
-                  track: track.uri,
-                  playbackId: started.playbackId,
-                  sessionId: started.sessionId,
-                };
-              }
-            }
-          } catch {
-            status.textContent = tr("Could not play track", lang);
-          } finally {
-            pendingPlayback = false;
-            paintAll();
-          }
-        });
-        tracks.append(button);
-        paint();
-        return paint;
-      });
-      const paintAll = () => renderers.forEach((paint) => paint());
-      for (const event of ["songchange", "onplaypause"])
-        player?.addEventListener?.(event, paintAll);
-      unlisten = () => {
-        for (const event of ["songchange", "onplaypause"])
-          player?.removeEventListener?.(event, paintAll);
-      };
-      tracks.append(status);
-      content.append(tracks);
     }
-    if (result.related.length)
-      content.append(
-        renderRelatedArtists(panel, result.related, lang, active, select),
-      );
   }
-  return { select };
+  function setOpener(from: HTMLButtonElement | undefined) {
+    opener?.setAttribute("aria-expanded", "false");
+    opener = from;
+    opener?.setAttribute("aria-expanded", "true");
+  }
+  function show() {
+    open = true;
+    projectNavigation();
+    document.addEventListener?.("keydown", onPanelKey, true);
+  }
+  function openFromGrid(artist: PanelArtist, from: HTMLButtonElement) {
+    if (!current()) return;
+    changedVisibility = true;
+    setOpener(from);
+    if (!open) show();
+    return select(artist);
+  }
+  function registerGridButton(id: string, button: HTMLButtonElement) {
+    gridButtons.set(id, button);
+    const entry = state();
+    if (open && entry?.artistId === id) {
+      button.setAttribute("aria-current", "true");
+      if (!changedVisibility) setOpener(button);
+    } else if (open && !opener && entry?.historyIds.includes(id)) {
+      setOpener(button);
+    }
+  }
+  function restore() {
+    expirePanelState(Date.now());
+    if (!changedVisibility) {
+      const entry = state();
+      const artist = entry && panelArtists.get(entry)?.get(entry.artistId);
+      if (artist) {
+        setOpener(
+          gridButtons.get(artist.spotifyId) ??
+            entry.historyIds.map((id) => gridButtons.get(id)).find(Boolean),
+        );
+        show();
+        void loadArtist(artist, true);
+      }
+    }
+    publish();
+  }
+  publish();
+  return {
+    backdrop,
+    panel,
+    openFromGrid,
+    registerGridButton,
+    restore,
+    dismiss,
+    needsAnchor: () =>
+      panel.parentElement !== card || backdrop.parentElement !== card,
+    reanchor() {
+      projectNavigation();
+      if (open) repaint?.();
+    },
+  };
 }
 
 function discoveryLocale() {
@@ -1797,24 +2266,19 @@ function discoveryLocale() {
 }
 
 function renderArtists(
-  card: HTMLElement,
   artists: Awaited<ReturnType<typeof findArtists>>,
   lang: Lang,
   current: () => boolean,
+  {
+    openFromGrid,
+    registerGridButton,
+    panel,
+  }: ReturnType<typeof attachArtistPanel>,
   tasting?: ReturnType<typeof createTasting>,
 ) {
-  const backdrop = document.createElement("div");
-  backdrop.className = "wtg-artist-backdrop";
-  backdrop.hidden = true;
-  backdrop.setAttribute("aria-hidden", "true");
-  const panel = document.createElement("div");
-  panel.className = "wtg-info-artist-panel";
-  panel.hidden = true;
-  panel.id = `wtg-related-${genreRequestId}`;
   const row = document.createElement("div");
   row.className = "wtg-info-artists";
-  const { select } = mountArtistPanel(panel, backdrop, lang, current, tasting);
-  card.append(backdrop, panel);
+  const radioStatuses: HTMLElement[] = [];
   for (const artist of artists.slice(0, 8)) {
     const a = document.createElement("button");
     a.type = "button";
@@ -1824,6 +2288,7 @@ function renderArtists(
     a.setAttribute("aria-label", artist.name);
     a.setAttribute("aria-controls", panel.id);
     a.setAttribute("aria-expanded", "false");
+    registerGridButton(artist.spotifyId, a);
     const circle = rowImage(
       artist.image,
       Array.from(artist.name)[0]?.toLocaleUpperCase(lang) ?? "?",
@@ -1835,7 +2300,9 @@ function renderArtists(
     const name = document.createElement("span");
     name.textContent = artist.name;
     a.append(photo, name);
-    a.addEventListener("click", () => select(artist, a));
+    a.addEventListener("click", () => {
+      if (current()) return openFromGrid(artist, a);
+    });
     const tile = document.createElement("div");
     tile.className = "wtg-info-artist-tile";
     tile.append(a);
@@ -1853,9 +2320,13 @@ function renderArtists(
       );
     }
     const radio = artistRadio(artist, lang, current, "wtg-info-radio");
-    if (radio) tile.append(...radio);
+    if (radio) {
+      tile.append(radio[0]);
+      radioStatuses.push(radio[1]);
+    }
     row.appendChild(tile);
   }
+  row.append(...radioStatuses);
   return row;
 }
 

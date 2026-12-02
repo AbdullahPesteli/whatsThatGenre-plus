@@ -10,6 +10,7 @@ const work = mkdtempSync(join(scratch,'sidebar-mutants-'));
 const style = 'src/artist-panel.scss';
 const cases = [
   ['control','all'],
+  ['no-gutter','geometry',style,'column-gap: 12px;','column-gap: 0;','Gutter: DOM kenarları'],
   ['bottom','geometry',style,
     'grid-template-columns: minmax(0, 1fr) 340px;',
     'grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);',
@@ -22,7 +23,7 @@ const cases = [
     'event.key === "Tab"', 'event.key === "NeverTab"',
     'Tab panel içinde'],
   ['no-scrim','drawer',style,
-    'background: rgba(0, 0, 0, 0.35);','background: transparent;',
+    'background: rgba(0, 0, 0, 0.45);','background: transparent;',
     'Drawer karartması'],
 ];
 for (const [name, scenario, file, before, after, failure] of cases) {

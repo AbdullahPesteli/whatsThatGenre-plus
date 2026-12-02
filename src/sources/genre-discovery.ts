@@ -179,14 +179,13 @@ export async function findArtists(
   signal: AbortSignal,
 ) {
   const read = async (term: string, accept: (name: string) => boolean) => {
-    try {
-      return artistRows(
-        await searchGenre(api, "artists", term, signal),
-        accept,
-      );
-    } catch {
-      return [];
-    }
+    const raw: any = await searchGenre(api, "artists", term, signal);
+    if (
+      raw?.errors?.length ||
+      !Array.isArray(raw?.data?.searchV2?.artists?.items)
+    )
+      throw new Error("Artist search failed");
+    return artistRows(raw, accept);
   };
   if (curated.length) {
     const names = new Map<string, string>();
@@ -277,14 +276,84 @@ export function playlistRows(raw: unknown, ...genres: string[]): PlaylistRow[] {
     })
     .slice(0, limits.playlists);
 }
-export function genrePath(raw: unknown, query: string) {
-  for (const item of items(raw, "genres")) {
-    if (item?.__typename !== "Genre") continue;
-    if (normalize(item.name) !== normalize(query)) continue;
-    const id = text(item.uri).replace(/^spotify:genre:/, "");
-    if (!/^[a-zA-Z0-9_-]+$/.test(id)) continue;
-    return `/genre/${id}`;
+const genreUriPattern = /^spotify:genre:([a-zA-Z0-9_-]+)$/;
+const genreMapKey = "wtg:genre-map:v1";
+const genreMapTtl = 30 * 86400_000;
+type GenreMap = Record<string, { ad: string; id: string | null; ts: number }>;
+
+export function pathForGenreUri(uri?: string | null) {
+  const id = uri?.match(genreUriPattern)?.[1];
+  if (id) return `/genre/${id}`;
+}
+
+function firstGenreUri(raw: unknown, query: string) {
+  const term = normalize(query);
+  const [first] = items(raw, "genres");
+  if (term && first?.__typename === "Genre" && normalize(first.name) === term) {
+    const uri = text(first.uri);
+    if (genreUriPattern.test(uri)) return uri;
   }
+}
+
+export function genrePath(raw: unknown, query: string) {
+  return pathForGenreUri(firstGenreUri(raw, query));
+}
+
+function readGenreMap(storage?: Storage): GenreMap {
+  try {
+    const value = JSON.parse(storage?.getItem(genreMapKey) ?? "null");
+    if (value && typeof value === "object" && !Array.isArray(value))
+      return { __proto__: null, ...value };
+  } catch {
+    /* Missing, disabled or corrupt storage must not disable genre lookup. */
+  }
+  return Object.create(null);
+}
+
+export async function resolveGenreUri(
+  api: DiscoveryGraphQL | undefined,
+  genre: string,
+  storage?: Storage,
+  now = Date.now(),
+) {
+  const key = normalize(genre);
+  if (!key) return;
+  const cached = readGenreMap(storage)[key];
+  if (
+    cached &&
+    normalize(cached.ad) === key &&
+    Number.isFinite(cached.ts) &&
+    now >= cached.ts &&
+    now - cached.ts < genreMapTtl
+  ) {
+    const cachedUri =
+      typeof cached.id === "string" ? `spotify:genre:${cached.id}` : null;
+    if (cachedUri ? genreUriPattern.test(cachedUri) : cached.id === null)
+      return cachedUri;
+  }
+  return withinDiscoveryBudget(async (signal) => {
+    const raw: any = await searchGenre(api, "genres", genre.trim(), signal);
+    // Only a well-formed successful reply can establish a negative result.
+    if (
+      signal.aborted ||
+      raw?.errors?.length ||
+      !Array.isArray(raw?.data?.searchV2?.genres?.items)
+    )
+      return;
+    const uri = firstGenreUri(raw, genre) ?? null;
+    try {
+      const map = readGenreMap(storage);
+      map[key] = {
+        ad: genre.trim(),
+        id: uri?.match(genreUriPattern)?.[1] ?? null,
+        ts: now,
+      };
+      storage?.setItem(genreMapKey, JSON.stringify(map));
+    } catch {
+      /* Still return the verified response if storage can't be written. */
+    }
+    return uri;
+  });
 }
 export const encodeDiscoveryTerm = (term: string) =>
   encodeURIComponent(term.replace(/[\uD800-\uDFFF]/gu, "\uFFFD"));

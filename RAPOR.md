@@ -1,3 +1,169 @@
+# 2.13.0 — Tür başına tek panel kaydı
+
+**Yerel aday doğrulandı.** Aynı türe dönüldüğünde 30 dakika dolmamışsa son sanatçı, ← geçmişi ve kaydırma konumu geri gelir. Kaydı olmayan tür kapalı başlar. Kapatmak kaydı silmez. Popup yeniden çizimi çalmayı yeniden başlatmaz ve eski kart görünür kalmaz.
+
+| Durum | Kim tutuyor | Ne zaman sıfırlanır |
+| --- | --- | --- |
+| Sanatçı, son 10 geri adımı, kaydırma ve son değişim zamanı | Modül düzeyinde `panelState`; doğrulanmış Spotify tür kimliği, yoksa `term:` önekli normalleştirilmiş tür kimliği. Sonradan kimlik doğrulanırsa geçici kayıt taşınır. | Son seçim/gezinme/kaydırma değişiminin üstünden ≥30 dk geçince, sonraki açılışta; sayfa yenilenince de bellek silinir. Sırf geri yükleme süreyi uzatmaz. |
+| Panel görünürlüğü | Yalnız canlı kartın denetleyicisi; DOM görünürlüğü bunun çıktısı | ×, Esc, panel arka perdesi veya kart kapanışı; tür kaydı korunur. |
+| Kart sahipliği ve yeniden bağlama | `genreRequestId` + tek canlı kart; işaretli kopya ya da aynı popup içindeki boş içerik yuvası yeniden bağlama hedefidir. | Yeni kart açılınca veya popup kapanınca; eski kart etkisizleştirilir ve kaldırılır. Geçici ayrılma iki ardışık 500 ms örnek boyunca tolere edilir. |
+| Çalan satır | Spotify `Player.data` (parça + sanatçı bağlamı + duraklama durumu) | Oynatıcı durumu değişince; panel kapanışı oynatma durumunu değiştirmez. |
+
+`localStorage.setItem('wtg:debug','1')` sonrası `window.__wtgPanel` bir kopya sunar: `{open, genreId, artistId, history}`. Sanatçı üstverisi ve bekleyen istekler çizim verisidir; DOM’dan sanatçı/geçmiş okunmaz. Kaydırma girdisi yalnız scroll olayında kayda işlenir, tekrar çizimde kayıt uygulanır.
+
+| Başsız Chrome, gerçek CDP girişi | 2.12.2 tabanı | 2.13.0 adayı |
+| --- | --- | --- |
+| A1 · Kartı kapat, aynı türü aç | Panel yok | Sanatçı + ← + aynı kaydırma |
+| A2 · Farklı tür, host eski kartı geri takıyor | 2 kart | 1 kart, panel kapalı |
+| B/C · Parçaya tıkla, popup içeriğini baştan çiz, eski klonu tak | Panel yok | 1 kart / 1 panel / 1 görünür panel; aynı sanatçı, kaydırma ve çalan satır; 1 oynatma çağrısı |
+| TTL · 29:59.999 ve 30:00.000 | İlk sınırda geri yükleme yok | İlk sınırda açık, ikinci sınırda kapalı |
+
+Kareler: [Aynı tür](qa/evidence-2130/01-ayni-tur.png) · [Farklı tür](qa/evidence-2130/02-farkli-tur.png) · [Yeniden çizim ve çalan satır](qa/evidence-2130/03-yeniden-cizim.png) · [Ölçüm](qa/evidence-2130/panel-state.json).
+
+- `WTG_QA_PANEL_STATE=1 node qa/discovery-headless.mjs qa/evidence-2130`: 4/4. Aynı testler 2.12.2 dist’inde 4/4 beklenen kırmızı.
+- `node qa/panel-state-mutants.mjs`: 4/4 kırmızı (DOM’u otorite sayma, eski kartı bırakma, TTL’yi kaldırma, istek kimliğini anahtar yapma). Geçmiş ve churn mutantları da 8/8 kırmızı; üç temiz kontrol derlemesi adayla bayt bayt aynı.
+- `npm test`: 230/230, atlanan 0. `npm run typecheck`, `npm run lint`, `npm run build-local`: çıkış 0 (mevcut Sass legacy API uyarısı). `python3 scripts/generic-veri-tara.py`: 43 dosya, 0 eşleşme.
+- Başsız regresyon: 2.12.1 yükleme/yeniden deneme ve kaynak kontrastı 8,02:1; 2.12.2 churn, iptal ve odak; tipografi 696/760 px kartta 0 px taşma ve 36 px satırlar; 26/26 fare/tekerlek eylemi, 19/19 klavye, 7/7 keşif; tür haritası 42/125 eşleşme, çağrı 125→0. Geçmiş ve klavye testleri yeni kapanış sözleşmesine uyarlandı: geçmişin korunması ve ← için ilave Tab durağı da doğrulanıyor.
+
+Aday dist SHA-256: `e1873444d7122ece787230e291f0cfd80dbb032c19e71eaecf56ca8c8c905018`. Ölçüm sessiz başsız Chrome ve sentetik Spotify fikstürüyle yapıldı; canlı Spotify’a dokunulmadı. Kurulum, push ve merge yok.
+
+---
+
+# 2.12.2 — Benzer sanatçı tıklaması popup yeniden çiziminde kaybolmuyor
+
+**Kök neden fikstürde doğrulandı.** 2.12.1 (`6d01671`) `src/app.tsx:1043–1044` asıl karta bağlı `current()` kullanıyordu; `1716` seçimi daha başta yutabiliyor, `1739–1750` gövde gözlemcisi aynı koşulla paneli kapatıyordu. Ayrıca `1478`'deki satır dinleyicisi DOM klonuna taşınmıyordu. Canlı Spotify'da gözlem yapılmadı; React davranışı başsız Chrome fikstüründe `replaceWith(cloneNode(true))` ile canlandırıldı.
+
+| Gerçek CDP tıklaması | 2.12.1 tabanı (çıkış 1) | 2.12.2 adayı (çıkış 0) |
+| --- | --- | --- |
+| Eski kart ayrıldı, yeni kart takıldı; aynı satıra `isTrusted=true` | Asıl panel gizlendi. Klonda `Midnight Circuit` kaldı; yalnız `101` isteği | Asıl panel açık kaldı. `The Mothers Of Invention` + ←; `101 → 801` |
+
+### Düzeltme ve davranış kanıtı
+
+- `src/app.tsx:1664–1708`: Aynı mantıksal popup kimliğindeki yeni karta (veya yeniden kurulan kart içeriğine) asıl düğümler taşınıyor. Sadece popup kabuğunu izleyen gözlemci düğümleri geri takıyor, **kapatmıyor**. Açık panelde 500 ms örnekleyici ardışık iki yoklukta kapatıyor; tek yokluk ve yeniden takma kapatmıyor. Tadımlık için ayrı eski gövde gözlemcisi paneli kapatmıyor.
+- `1735–1745`, `1813–1847`: `data-artist-id` ile panel üzerinde tek dinleyici; satırı klonladıktan sonra da fare çalışıyor. Aynı sanatçıya iki gerçek tıklama, tek yeni istek ve tek geçmiş adımı. Panel canlılığı `open` + `hidden`; eski yanıtlar ayrıca istek iptaliyle eleniyor.
+- `1847–1902`: Yeni başlık ve üç iskelet hemen geliyor. Veri isteği reddedilince panelde «Sanatçı bilgisi yüklenemedi · Yeniden dene» görünür; ikinci tıklama aynı sanatçıyı tekrar ister (`101 → 801 → 801`), yeni geçmiş adımı oluşturmaz.
+- Gerçek Esc ve × paneli kapatır; Esc sonrasında odak canlı ızgara düğmesine döner. Dar görünümde panelin kendi arka perdesi kapatır; geniş görünümde panel dışındaki popup başlığına tıklamak kapatmaz.
+- `1575`: `localStorage.setItem('wtg:debug','1')` ile panel kurulumunda `window.__wtgPanelDebug` sayaçları açılır: `click`, `select`, nedene göre `dismiss`, `refetch`, `render`. Varsayılan kapalı, temiz sayfada global yok.
+
+### Tekrar ve mutantlar
+
+```sh
+WTG_QA_PANEL_CHURN=1 node qa/discovery-headless.mjs <çıktı-dizini>
+# Taban için ayrıca WTG_QA_CHURN_ONLY=1 WTG_QA_DIST=<2.12.1-dist>
+node qa/artist-churn-mutants.mjs
+```
+
+Aynı kaynakların temiz kontrol derlemesi aday dist ile bayt bayt aynı. Dört ayrı kaynak mutantı derlendi ve beklenen davranış iddiasında çıkış **1** verdi: eski kart kimliği ve eski gövde gözlemcisi → yeniden çizim sonrası başlık değişmedi; satır başına dinleyici → klon satır çalışmadı; sessiz kapanma → görünür hata/yeniden deneme yok.
+
+Kareler: [Yeniden çizimden sonra, tıklamadan önce](qa/evidence-2122/01-churn-oncesi-tik.png) · [Tıklamadan sonra, ← ile](qa/evidence-2122/02-churn-sonrasi-tik.png) · [Hata ve yeniden deneme](qa/evidence-2122/03-panel-hatasi.png) · [Ham ölçüm](qa/evidence-2122/artist-churn.json).
+
+### Regresyon
+
+- `npm test`: **230/230**, atlanan yok. `npm run typecheck`, `npm run lint`, `npm run build-local`: çıkış **0** (mevcut Sass legacy API uyarısı). `python3 scripts/generic-veri-tara.py`: **43 dosya, 0 eşleşme**.
+- 2.12.1 tekrar koşusu: üç iskelet ve `aria-busy`; **8.013,9 ms** sonra hata; reddedilen istek, GraphQL hatası ve geçerli boş sonuç ayrımı; yeniden denemede sanatçı **1→2**, liste **2→2**; kaynak kontrastı **8,02:1**.
+- Başsız regresyon: genel keşif **7/7** ve tadımlık, **26/26** fare/tekerlek eylemi, geçmiş **11 ileri / 10 geri**, sanatçı paneli, yan panel, benzer liste genişletme ve uygunluk senaryoları geçti. Tipografi: 696/760 px kartta taşma **0 px**, iki satır türü de **36 px**. Tür eşlemesi: **42/125** eşleşme, **125→0** arama.
+
+Aday dist SHA-256: `e3ab69e9b590726f8d3869e241f67facca35a3884d3345650ec4a7e971280fe8`. Yalnız yerel aday; canlı Spotify'a dokunulmadı, kurulum, push ve merge yok.
+
+---
+
+# 2.12.1 — Sanatçı ızgarası ve kaynak kontrastı
+
+**Yerel aday hazır.** Sanatçı bölümü üç iskeletle açılıyor; hata, zaman aşımı veya boş sonuçta yerinde kalıyor. **Yeniden dene** yalnız sanatçı aramasını tekrar başlatıyor. Kurulum, push ve merge yapılmadı.
+
+## CDP kabulü
+
+Başsız/sessiz Chrome (`--headless=new --mute-audio`), localhost Spotify fikstürü ve gerçek CDP fare olayları kullanıldı. Canlı Spotify penceresine dokunulmadı.
+
+| Senaryo | Gözlenen sonuç |
+| --- | --- |
+| Açılış | Başlık görünür; `aria-busy="true"`; üç adet 40×40 px daire ve 12 px çubuk. Normal harekette hafif opaklık nabzı, azaltılmış harekette statik. |
+| Yanıt yok | 8.016,4 ms sonra «Sanatçılar yüklenemedi» + «Yeniden dene». Bölüm yerinde, 5 topluluk listesi görünür. |
+| Arama reddi / GraphQL hata yanıtı | İkisinde de aynı hata satırı ve düğme; boş sonuç olarak gösterilmiyor. |
+| Geçerli boş yanıt | «Bu türde sanatçı bulunamadı» + «Yeniden dene». |
+| Gerçek düğme tıklaması | Dört durumda da sanatçı istek sayısı **1→2**, liste arama sayısı **2→2**; üç iskelet → sekiz sanatçı. Zaman aşımına uğrayan ilk isteğin geç yanıtı yeni yüklemeyi değiştirmedi. |
+| Liste araması reddi | Sekiz sanatçı görünür; liste yok, sanatçı yüklemesi etkilenmedi. Ayrı yavaş senaryoda listenin 6 sn bütçesi korunuyor. |
+
+## Kontrast (WCAG)
+
+Hesap: Chrome `getComputedStyle` rengi gerçek zeminle alfa bileştirildi; bağıl parlaklıklardan kontrast hesaplandı.
+
+| Metin | Boyut | Hesaplanan ön renk | Zemin | Oran |
+| --- | ---: | --- | --- | ---: |
+| Kaynak (taban) | 11 px | `rgba(255, 255, 255, 0.55)` | `rgb(24, 24, 24)` | 6,08:1 |
+| Kaynak (aday) | 11 px | `rgba(255, 255, 255, 0.65)` | `rgb(24, 24, 24)` | **8,02:1** |
+| Hata/boş metni | 13 px | `rgba(255, 255, 255, 0.85)` | `rgb(31, 31, 31)` | 12,18:1 |
+| Yeniden dene | 12 px | `rgba(255, 255, 255, 0.75)` | `rgb(31, 31, 31)` | 9,75:1 |
+
+Mevcut 20 rolün tipografi kapısı artık tüm ölçülen rollerde 7:1 eşiğini denetliyor; en düşük ölçüm panel bölüm etiketinde **7,59:1**.
+
+## Taban, mutant ve regresyon
+
+Taban commit `18e2d07d1299fc6d0cee7a7fdb572a1912d488a2`, dist SHA-256 `3ece67a99b78f75fc677400d2cd39fc9366e1421a730fd4237778c47bbe1d5fc`. Aynı CDP testi tabanda üç kez beklenen iddiada çıkış **1** verdi: başlık bu fikstürde mevcuttu ama iskelet **0/3**, redden sonra bölüm yok, kaynak **6,08:1**. Aday çıkış **0**.
+
+| İzole mutant | Hedef iddia | Çıkış |
+| --- | --- | ---: |
+| İskelet kaldırıldı | Üç görünür 40/40/12 hücre | 1 |
+| Hata sonrası bölüm silindi | Sanatçı başlığı ve bölümü yerinde | 1 |
+| Düğme istek başlatmıyor | Gerçek tıklamadan sonra yeni istek | 1 |
+| Kaynak %55 | Kontrast en az 7:1 | 1 |
+
+- `npm test` **230/230**; `npm run typecheck`, `npm run lint`, `npm run build-local`, `git diff --check`: **0**. Derlemede mevcut Sass legacy API uyarısı var. `python3 scripts/generic-veri-tara.py`: **43 dosya, 0 eşleşme**.
+- Başsız regresyon: genel keşif **7/7**, uygunluk **4/4**, fare/tekerlek **26/26**, panel geçmişi **11 ileri / 10 geri** (900/320 px), tipografi **20 rol**, 696/760 px kartta **0 px** yatay taşma. Dört önceki tipografi mutantı da beklenen iddiada kırmızı.
+- Aday dist SHA-256: `23621de4ce5b8b6fc7ae94b82047cf9f101ede000c26814edff0053e979466ec`. İzole kontrol derlemesi bayt bayt aynı.
+- Tekrar: `WTG_QA_ARTIST_STATES=1 node qa/discovery-headless.mjs <çıktı-dizini>`; mutantlar: `node qa/artist-states-mutants.mjs`.
+- Kareler: [İskelet](qa/evidence-2121/01-iskelet.png) · [Hata ve Yeniden dene](qa/evidence-2121/02-hata-yeniden-dene.png) · [Dolu ızgara](qa/evidence-2121/03-dolu.png). [Ham ölçüm](qa/evidence-2121/artist-states.json).
+
+---
+
+# 2.11.1 — Sanatçı panelinde geri dönüş
+
+**Yerel aday hazır.** Benzer sanatçı aynı panelde açılır; profil yalnız ayrı **Profili aç** eylemiyle açılır. ←, Alt+Sol ve Backspace önceki sanatçıya döner. Son 10 geri adımı panel kapanana kadar saklanır.
+
+![Solda A→B: geri düğmesi odakta. Sağda B→A: Midnight Circuit başlığı odakta, geri düğmesi yok.](qa/evidence-2111/once-sonra.png)
+
+*Kare: 900×800 başsız Chrome’da gerçek fare/klavye ile çizilen panel, iki durum yan yana. Soldaki uzun ad 2.11.0’ın tek satır/üç nokta davranışını korur; tam ad başlığın ipucunda ve panelin erişilebilir etiketinde bulunur.*
+
+## Davranış
+
+| Senaryo | Doğrulanan sonuç |
+| --- | --- |
+| A → benzer B | Aynı panel DOM öğesi, başlık B, ← görünür, profil rotası yok. |
+| ← ile B → A | Son adım tüketilince ← gizli; A başlığı odakta, kaydırma 0. |
+| 11 ileri tıklama | Başlangıçla birlikte 12 ayrı sanatçı; tam 10 geri dönüş. En eski A düşer, kalanlar ters sırada. |
+| Aynı sanatçıya tekrar tıklama | Gerçek ızgara tıklamasında aynı Spotify kimliği tekrar geçmişe girmez. |
+| × → yeniden aç | Eski adımlar gelmez; kapatma odağı açan ızgara düğmesine döndürür. |
+| Tab / Alt+Sol / Backspace / Esc | Başlıktan ilk Tab ←; iki geri kısayolu birer adım; Esc kapatır ve odağı açan düğmeye döndürür. |
+| Satırın sağ ucu | Chevron yerine sağ bölmesi işaretli panel simgesi; `aria-label` ve `title` aynı: `<sanatçı> panelini aç`. Açıklama İngilizcede de sınandı. |
+| 320 px çekmece | A→B→A; başlık ve kapatma düğmesi çakışmaz. |
+
+## Taban ve mutantlar
+
+2.11.0 kaynak devri `5fac43a0d1b52b0334e525494a6c28d71870d23c`; taban dist SHA-256 `84b9406ef3f159cfd6dae45b9f1771e6778eea1c2d9af3b8c914a32b1481ee81`. Aynı yeni başsız test tabanda A→B’ye ulaştı ve «Geçmişli gezinmede geri düğmesi var» kontrolünde **çıkış 1** verdi. Aday **çıkış 0**.
+
+`node qa/artist-history-mutants.mjs`: temiz kopya bayt bayt aynı ve yeşil. Her hata ayrı kaynak kopyasında derlendi; derleme başarılı, davranış testi belirtilen iddiada kırmızı.
+
+| Mutant | Hedef kontrol | Çıkış |
+| --- | --- | ---: |
+| ← hep gizli | Geçmişli gezinmede geri düğmesi var | 1 |
+| Sınırsız yığın | Geçmiş en çok 10 geri adımı tutar | 1 |
+| Ardışık aynı sanatçı | Aynı sanatçı art arda geçmişe eklenmez | 1 |
+| Kapanışta geçmiş korunur | × ile kapanıp açılınca geçmiş boş | 1 |
+
+## Regresyon ve teslim
+
+- `npm test`: **230/230**. İlgili İngilizce erişilebilir etiket beklentisi yeni sözleşmeye uyarlandı; ayrıca `title` eşitliği kontrol edildi. Satır metni, sıra, panel kimliği, odak ve rota kontrolleri korundu.
+- `npm run typecheck`, `npm run lint`, `npm run build-local`: **0**. Mevcut Sass legacy API uyarısı sürüyor. `python3 scripts/generic-veri-tara.py`: **43 dosya, 0 eşleşme**.
+- 2.11.0 tipografi ve seçili ızgara testleri yeşil; 696 ve 760 px kartlarda yatay taşma **0 px**, parça ve benzer satırları **36 px**. Tipografi mutantları 4/4, yan panel 5/5, fare 3/3, tür eşleme 3/3 beklenen yerde kırmızı.
+- Başsız regresyon: 26/26 fare/tekerlek; 7/7 genel senaryo ve tadımlık; sanatçı paneli, yan panel, benzerleri genişletme, dört relevance senaryosu ve 125 türde eşleme (42 eşleşme; 125 soğuk → 0 sıcak çağrı) geçti.
+- Eski `WTG_QA_RELATED=1` yerleşim kontrolü **hem 2.11.0 tabanında hem adayda** aynı iddiada kırmızı: iki sütun döneminden `4px 12px` gap bekliyor, tek sütunlu panel `4px` veriyor. Dört eski mutant aracı da iki uçta aynı yerde duruyor: `artist-panel-mutants` (`multi-panel` deseni), `related-disclosure-mutants` (`no-scroll-into-view` deseni), `discovery-layout-mutants` (kaydırma deseni), `discovery-mutants` (`related-name` filtresi hedef testi seçmiyor). Bu kapılar geçer sayılmadı ve değiştirilmedi.
+- Aday dist SHA-256: `3ece67a99b78f75fc677400d2cd39fc9366e1421a730fd4237778c47bbe1d5fc`. İzole kopyadan yeniden derleme bayt bayt aynı.
+- Ölçüm ortamı: localhost sentetik Spotify fikstürü ve `--headless=new --mute-audio` Chrome; canlı Spotify ölçümü, kurulum, push, merge yok.
+
+Yeniden koşu: `WTG_QA_PANEL_HISTORY=1 node qa/discovery-headless.mjs <çıktı-dizini>` (taban kırmızısı için `WTG_QA_DIST=<2.11.0 dist>` ekleyin).
+
+---
+
 # 2.9.0 — Sanatçı yan paneli
 
 **Sonuç:** 900×800’de sanatçı açıldığında kart **420×752 → 760×752 px** oluyor; yükseklik değişmiyor. 420×800’de çekmece aynı kartın sağ kenarında açılıyor; karartmaya tıklamak çekmeceyi kapatıyor. **229/229 test, 26/26 gerçek fare/tekerlek adımı, 4/4 kırmızı mutant.** Görünür pencere **0** / ses **0**.

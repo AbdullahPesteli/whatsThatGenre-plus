@@ -10,11 +10,12 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
     overflow: hidden;
-    background: #181818;
+    background: #202020;
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
   }
   .wtg-artist-scroll {
     min-height: 0;
-    padding: 10px 12px;
+    padding: 12px 16px 16px;
     overflow: auto;
     overscroll-behavior: contain;
   }
@@ -22,24 +23,45 @@
     display: none;
   }
   .wtg-artist-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
     display: flex;
-    min-height: 40px;
     align-items: center;
-    gap: 10px;
-    padding: 10px 48px 10px 12px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    .wtg-info-related-avatar {
-      width: 40px;
-      height: 40px;
+    gap: 12px;
+    padding: 12px;
+    padding-inline-end: 52px; // Keep the heading clear of the close button.
+    &.wtg-artist-header-scrolled {
+      box-shadow: 0 1px rgba(255, 255, 255, 0.1);
+    }
+    > .wtg-info-related-avatar {
+      flex: none;
+      order: -1;
+      width: 48px;
+      height: 48px;
       font-size: 13px;
+    }
+  }
+  button.wtg-artist-back {
+    order: -2;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    font-size: 20px;
+    line-height: 1;
+    &[hidden] {
+      display: none;
     }
   }
   .wtg-artist-heading {
     min-width: 0;
     margin: 0;
     border-radius: 4px;
-    font-size: 15px;
-    line-height: 1.25;
+    color: #fff;
+    font-size: 20px;
+    line-height: 24px;
+    font-weight: 700;
   }
   .wtg-artist-name,
   .wtg-artist-listeners {
@@ -49,24 +71,26 @@
     white-space: nowrap;
   }
   .wtg-artist-listeners {
-    margin-top: 3px;
-    color: #b3b3b3;
-    font-size: 11px;
-    font-weight: 400;
+    margin-top: 4px;
   }
   .wtg-artist-content {
     display: grid;
-    gap: 10px;
+    gap: 20px;
     &:empty {
       display: none;
     }
-    h5 {
-      margin: 0 0 4px;
-      color: #b3b3b3;
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+    &:has(> .wtg-artist-bio + *) {
+      row-gap: 16px;
+      > .wtg-artist-tracks + .wtg-info-related-body {
+        margin-top: 4px;
+      }
     }
+  }
+  .wtg-artist-failure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
   }
   .wtg-artist-bio {
     display: -webkit-box;
@@ -74,9 +98,6 @@
     -webkit-line-clamp: 3;
     overflow: hidden;
     overflow-wrap: anywhere;
-    color: #ccc;
-    font-size: 12px;
-    line-height: 1.35;
   }
   button.wtg-artist-track {
     display: grid;
@@ -84,12 +105,11 @@
     align-items: center;
     gap: 8px;
     width: 100%;
-    min-height: 34px;
+    height: 36px;
     padding: 3px 6px;
     border: 0;
     border-radius: 6px;
     text-align: left;
-    font-size: 13px;
     .wtg-info-cover {
       width: 28px;
       height: 28px;
@@ -97,8 +117,6 @@
     }
     .wtg-artist-rank,
     .wtg-artist-duration {
-      color: #b3b3b3;
-      font-size: 11px;
       font-variant-numeric: tabular-nums;
     }
     &[aria-pressed="true"] {
@@ -115,16 +133,14 @@
   }
   button.wtg-info-related-artist {
     border: 0;
-    padding: 6px 8px;
     text-align: left;
-    font-size: 13px;
   }
   .wtg-artist-actions {
     display: flex;
     justify-content: flex-end;
     flex-wrap: wrap;
     gap: 6px;
-    padding: 8px 12px;
+    padding: 8px 16px;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
   }
   .wtg-artist-actions .wtg-info-radio-status {
@@ -134,12 +150,12 @@
   }
   button.wtg-artist-radio {
     height: 32px;
-    font-size: 12px;
   }
   button.wtg-artist-close {
     position: absolute;
-    top: 14px;
-    right: 10px;
+    z-index: 2;
+    top: 20px;
+    inset-inline-end: 12px;
     width: 32px;
     height: 32px;
     padding: 0;
@@ -154,13 +170,11 @@
 @media (min-width: 760px) {
   generic-modal
     .spicetify-popup-container:has(.wtg-info-artist-panel:not([hidden])) {
-    width: min(760px, calc(100vw - 48px));
+    width: min(772px, calc(100vw - 48px));
   }
   .wtg-info-card:has(> .wtg-info-artist-panel:not([hidden])) {
     grid-template-columns: minmax(0, 1fr) 340px;
-    > .wtg-info-artist-panel {
-      border-left: 1px solid rgba(255, 255, 255, 0.08);
-    }
+    column-gap: 12px;
   }
 }
 
@@ -171,7 +185,7 @@
       position: absolute;
       inset: 0;
       z-index: 1;
-      background: rgba(0, 0, 0, 0.35);
+      background: rgba(0, 0, 0, 0.45);
     }
     .wtg-info-artist-panel:not([hidden]) {
       position: absolute;
@@ -179,6 +193,18 @@
       width: min(340px, 92%);
       z-index: 2;
       box-shadow: -8px 0 20px rgba(0, 0, 0, 0.35);
+      @media (prefers-reduced-motion: no-preference) {
+        animation: wtg-artist-drawer-enter 160ms ease-out;
+      }
     }
+  }
+}
+
+@keyframes wtg-artist-drawer-enter {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
   }
 }

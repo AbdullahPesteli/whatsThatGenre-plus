@@ -28,6 +28,7 @@ export function installFixture(mode, labels, lists, genre = 'House') {
   document.documentElement.lang = ['english', 'related-en'].includes(mode) ? "en" : "tr";
   for (const key of Object.keys(localStorage)) if (key.startsWith("wtg:genre:v1:")) localStorage.removeItem(key);
   localStorage.removeItem("wtg:everynoise-playlists:v1");
+  if (!mode.startsWith("pointer-map-")) localStorage.removeItem("wtg:genre-map:v1");
   if (mode === 'pointer-overflow') localStorage.removeItem('whatsthatgenre:manual');
   else localStorage.setItem("whatsthatgenre:manual", JSON.stringify({ "spotify:track:fixture": genre }));
   const shell = document.createElement("generic-modal");
@@ -88,10 +89,16 @@ export function installFixture(mode, labels, lists, genre = 'House') {
             qa.panelCalls.push(vars);
             if (['pointer-panel-slow','pointer-panel-timeout'].includes(mode)) await new Promise(resolve => signal.addEventListener('abort', () => {qa.panelAborts++; resolve();}, {once:true}));
             qa.overviewResolved++;
+            if (mode === 'pointer-panel-churn-error' && i === 801 && qa.panelCalls.filter(call => call.uri === vars.uri).length === 1) {
+              await new Promise(resolve => { qa.releasePanelError = resolve; });
+              throw Error('fixture artist overview failure');
+            }
           }
           const empty = mode === 'pointer-panel-empty' || mode === 'related-empty';
           const name = labels[i-101] ?? relatedNames[i-801];
-          const similar = empty || i >= 801 ? [] : relatedNames.map((name,j)=>j===2 ? {uri:`spotify:artist:${id(801+j)}`,profile:{name}} : artist(801+j,name));
+          const similar = mode === 'pointer-panel-history'
+            ? [artist(i, name), ...(i < 811 ? [artist(i === 101 ? 801 : i + 1, relatedNames[i === 101 ? 0 : i - 800])] : [])]
+            : empty || i >= 801 ? [] : relatedNames.map((name,j)=>j===2 ? {uri:`spotify:artist:${id(801+j)}`,profile:{name}} : artist(801+j,name));
           const top = empty || i === 102 || i === 108 ? [] : Array.from({length:7},(_,j)=>({track:{uri:`spotify:track:${id(i+400+j*100)}`,name:`${['Afterglow','Night Transit','Out of Phase','Slow Orbit','First Light','Sixth','Seventh'][j]}`,playability:{playable:true},duration:{totalMilliseconds:185_000+j*10_000},albumOfTrack:{coverArt:{sources:[art(501+j)]}}}}));
           return {data:{artistUnion:{uri:vars.uri,profile:{name:relatedMode && i===101 ? 'Syd Barrett' : name,biography:{text:'A biography from the overview.'}},stats:{monthlyListeners:123456},visuals:{avatarImage:{sources:[art(i)]}},discography:{topTracks:{items:isPanel ? top : items}},relatedContent:{relatedArtists:{items:similar}}}}};
         }
@@ -101,7 +108,21 @@ export function installFixture(mode, labels, lists, genre = 'House') {
         }
         const kind = { searchArtists: "artists", searchPlaylists: "playlists", searchGenres: "genres" }[name];
         let entries = kind === "artists" ? artists : kind === "playlists" ? playlists : [{ __typename: "Genre", name: "House", uri: "spotify:genre:house-fixture" }];
-        if (mode === "slow") { await new Promise((r) => setTimeout(r, 7000)); qa.replies.push(name); }
+        if (mode === "slow") { await new Promise((r) => setTimeout(r, name === 'searchArtists' ? 9000 : 7000)); qa.replies.push(name); }
+        if (mode.startsWith('artist-state-')) {
+          if (kind === 'artists') {
+            const attempt = qa.calls.filter(call => call.name === name).length;
+            if (attempt === 1 && mode === 'artist-state-timeout') {
+              await new Promise(resolve => { qa.releaseLateArtist = resolve; });
+              return response(kind, [artist(799, 'Late Artist')]);
+            }
+            if (attempt === 1 && mode === 'artist-state-reject') throw Error('fixture artist failure');
+            if (attempt === 1 && mode === 'artist-state-graphql') return {errors:[{message:'fixture GraphQL failure'}]};
+            if (attempt === 1 && mode === 'artist-state-empty') return response(kind, []);
+            if (attempt > 1) await new Promise(resolve => { qa.releaseRetry = resolve; });
+          }
+          if (kind === 'playlists' && mode === 'artist-state-playlist-error') throw Error('fixture playlist failure');
+        }
         if (mode === "error") throw Error("fixture failure");
         if (curated) entries = (mode === 'pointer-full' || ['normal','english','radio-error','no-id','tasting'].includes(mode))
           ? [{__typename:'Playlist', name:'The Sound of House',uri:`spotify:playlist:${id(302)}`,ownerV2:{data:{__typename:'User',username:'thesoundsofspotify'}}}] : [];
@@ -116,6 +137,15 @@ export function installFixture(mode, labels, lists, genre = 'House') {
             if (mode === 'relevance-c' && term === genre) entries = [artist(731,'Deep House',8000),artist(732,'Kerri Chandler',100000),artist(733,'Low Artist',999),artist(734,'Miguel Migs',1000),artist(735,'Deep House Radio')];
           }
           if (kind === 'playlists' && mode === 'relevance-d' && term === genre) entries = [playlist(741,'House Classics','album'),playlist(742,'House'),playlist(743,'House Remix')];
+        }
+        if (mode === 'pointer-panel-state' && kind === 'genres') {
+          entries = [{__typename:'Genre', name:vars.searchTerm, uri:`spotify:genre:${vars.searchTerm.trim().toLowerCase().replaceAll(' ', '-')}-fixture`}];
+        }
+        if (mode.startsWith('pointer-map-') && kind === 'genres') {
+          const exact = {__typename:'Genre', name:genre, uri:`spotify:genre:fixture-${mode.split('-').at(-1)}`};
+          if (mode === 'pointer-map-exact') entries = [exact];
+          else if (mode === 'pointer-map-later') entries = [{...exact,name:`${genre} Test Variant`},exact];
+          else entries = [];
         }
         return response(kind, entries);
       },

@@ -5,6 +5,26 @@ All notable changes to **What's That Genre? Plus** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.13.0] - 2026-12-02
+
+Bu birleşik yayın 2.10, 2.11, 2.12 ve 2.13 değişikliklerini içerir.
+
+- Tür kartında sanatçı bilgisi geniş görünümde sağdaki ikinci kolonda, dar görünümde çekmecede açılır.
+- Aynı tür 30 dakika içinde yeniden açıldığında son sanatçı, ← geçmişi ve kaydırma konumu geri gelir. Kaydı olmayan tür paneli kapalı açar.
+- Benzer sanatçılar aynı panelde açılır; ← önceki sanatçıya döner. Seçili sanatçı ızgarada işaretlenir.
+- Yazı ölçeği 24/20/14/13/12/11 px. Sanatçı bölümünde yükleme iskeleti ve yeniden deneme sunan hata durumu bulunur; metin kontrastı en az 7:1.
+- Spotify tür eşlemesi sonuçları 30 gün önbelleklenir.
+- Kart yeniden çizilirken sanatçı tıklamaları kaybolmaz; eski kart kaldırılır, seçili sanatçı ve çalan parça işareti korunur.
+
+## [2.11.1] - 2026-12-01
+
+- Benzer sanatçılar profil yerine aynı panelde açılır. Önceki sanatçıya ←, Alt+Sol veya Backspace ile dönülür; panel son 10 geri adımını saklar ve kapanınca geçmişi siler.
+
+## [2.11.0] - 2026-12-01
+
+- Tür keşfinde altı kademeli yazı ölçeği; sanatçı panelinde daha büyük başlık, fotoğraf ve okunabilir biyografi.
+- Açık paneldeki sanatçı ızgarada çerçeve ve onay işaretiyle görünür. Parça ve benzer sanatçı satırları 36 px.
+
 ## [2.9.0] - 2026-12-01
 
 - 2.9.0 — sanatçı paneli sağ yan panel oldu (geniş ekranda iki kolon, dar ekranda karartmalı çekmece; kart yüksekliği sabit, kolonlar kendi içinde kayar); 2.8.0 kart içi panel + 2.7.2 buton/veri denetimi dahil.

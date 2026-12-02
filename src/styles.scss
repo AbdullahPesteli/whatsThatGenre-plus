@@ -291,10 +291,14 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
   color: #fff;
 
   .spicetify-popup-header {
-    padding: 16px 16px 8px;
+    padding: 16px 16px 6px;
+    align-items: end;
   }
   .spicetify-popup-title {
-    font-size: 20px;
+    font-size: 24px;
+    line-height: 28px;
+    font-weight: 700;
+    color: #fff;
     overflow-wrap: anywhere;
   }
   display: flex;
@@ -302,6 +306,10 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
   min-height: 0;
   height: min(760px, max(0px, calc(100vh - 48px)));
   max-height: max(0px, calc(100vh - 48px));
+  --wtg-info-prose: rgb(255 255 255 / 85%);
+  --wtg-info-meta: rgb(255 255 255 / 75%);
+  --wtg-info-label: rgb(255 255 255 / 65%);
+  --wtg-info-source: var(--wtg-info-label);
   box-sizing: border-box;
   overflow: hidden;
 
@@ -327,13 +335,14 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
   overflow: hidden;
 
   .wtg-info-main {
+    background: #181818;
     min-width: 0;
     min-height: 0;
     padding: 0 12px 12px;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
-    gap: 8px;
+    gap: 20px;
     overflow: auto;
     overscroll-behavior: contain;
   }
@@ -342,7 +351,11 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
   overflow-wrap: anywhere;
 
   header {
-    padding: 0 4px 4px;
+    padding: 0 4px;
+    &:empty,
+    &:has(> :only-child:empty) {
+      display: none;
+    }
   }
   header a {
     color: inherit;
@@ -352,13 +365,15 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     margin: 0;
   }
   .wtg-info-oneliner,
-  .wtg-info-lead {
+  .wtg-info-lead,
+  .wtg-info-description,
+  .wtg-artist-bio {
+    color: var(--wtg-info-prose);
     font-size: 13px;
-    line-height: 1.45;
+    line-height: 18px;
+    font-weight: 400;
   }
   .wtg-info-description {
-    font-size: 13px;
-    line-height: 1.45;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -368,8 +383,12 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     }
   }
   .wtg-info-attribution {
-    color: #b3b3b3;
+    display: block;
+    margin-top: 4px;
+    color: var(--wtg-info-source);
     font-size: 11px;
+    line-height: 16px;
+    font-weight: 400;
   }
   section {
     min-width: 0;
@@ -378,14 +397,14 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     border-radius: 8px;
     background: #1f1f1f;
   }
-  h3 {
+  :is(h3, h5) {
+    margin: 0 0 8px;
     font-size: 11px;
-    line-height: 1.4;
-    color: #b3b3b3;
+    line-height: 16px;
+    font-weight: 700;
+    color: var(--wtg-info-label);
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    padding-bottom: 5px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
   :is(a, button, [tabindex]):focus-visible {
     outline: 2px solid #1ed760;
@@ -393,9 +412,49 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
   }
   .wtg-info-artists {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(58px, 1fr));
-    gap: 2px 4px;
-    padding-top: 4px;
+    grid-template-columns: repeat(auto-fill, 88px);
+    gap: 8px;
+  }
+  .wtg-info-artist-skeleton {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 5px;
+    height: 92px;
+    animation: wtg-artist-pulse 1.6s ease-in-out infinite alternate;
+    .wtg-info-avatar,
+    .wtg-info-artist-skeleton-bar {
+      background: #404040;
+    }
+    .wtg-info-artist-skeleton-bar {
+      width: 58px;
+      height: 12px;
+      border-radius: 4px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+  @keyframes wtg-artist-pulse {
+    from {
+      opacity: 0.7;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .wtg-info-artists-state {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--wtg-info-prose);
+    font-size: 13px;
+    line-height: 18px;
+    button {
+      min-height: 32px;
+      flex: none;
+    }
   }
   .wtg-info-artist,
   .wtg-info-playlist,
@@ -411,11 +470,7 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     display: grid;
     justify-items: center;
     grid-template-columns: minmax(0, 1fr);
-    padding: 4px 0;
-    border-radius: 6px;
-    gap: 3px;
-    font-size: 11px;
-    line-height: 1.4;
+    gap: 4px;
     > span {
       max-width: 100%;
     }
@@ -446,8 +501,8 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     }
   }
   .wtg-info-avatar {
-    width: 56px;
-    height: 56px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
   }
   .wtg-info-cover {
@@ -460,23 +515,23 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     grid-template-columns: 48px minmax(0, 1fr);
     align-items: center;
     gap: 9px;
-    padding: 4px;
+    height: 52px;
+    padding: 2px 4px;
     border-radius: 6px;
-    line-height: 1.4;
   }
-  .wtg-info-playlist-name {
-    font-size: 13px;
-  }
-  .wtg-info-playlist-meta {
-    font-size: 11px;
-    color: #b3b3b3;
+  .wtg-info-playlist-name,
+  .wtg-info-related-name,
+  .wtg-info-artist > span:last-child {
+    color: #fff;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
   }
   .wtg-info-links,
   .wtg-info-related {
     display: flex;
     flex-wrap: wrap;
     gap: 5px;
-    padding-top: 6px;
   }
   .wtg-info-links a,
   button {
@@ -493,24 +548,54 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     align-items: center;
     gap: 5px;
     height: 32px;
-    font-size: 13px;
     span {
       color: #b3b3b3;
     }
   }
   .wtg-info-artist-tile {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    height: 92px;
     min-width: 0;
     text-align: center;
+    border-radius: 8px;
+    &:has(> [aria-current="true"]) {
+      background: #282828;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+      &::after {
+        content: "✓";
+        position: absolute;
+        top: 4px;
+        right: 5px;
+        width: 12px;
+        height: 16px;
+        font-weight: 700;
+        font-size: 12px;
+        line-height: 16px;
+        pointer-events: none;
+      }
+    }
   }
   button.wtg-info-artist {
     width: 100%;
-    padding: 4px 0;
+    padding: 2px 4px;
     border: 0;
     border-radius: 6px;
     color: #fff;
   }
-  .wtg-info-radio {
-    margin-bottom: 3px;
+  button.wtg-info-radio {
+    min-height: 24px;
+    height: 24px;
+  }
+  .wtg-info-artists > .wtg-info-radio-status {
+    grid-column: 1 / -1;
+    &:empty {
+      display: none;
+    }
+  }
+  .wtg-info-related {
+    margin-top: 8px;
   }
   .wtg-info-radio-status,
   .wtg-info-artist-panel [role="status"] {
@@ -560,7 +645,7 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     border-radius: 50%;
     overflow: hidden;
     color: #fff;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     $colors: #4b4173, #713e50, #294d68, #2b5345, #68492e, #4e5059;
     @for $index from 1 through list.length($colors) {
@@ -598,10 +683,9 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     grid-template-columns: 28px minmax(0, 1fr) 12px;
     align-items: center;
     gap: 8px;
-    height: 40px;
-    padding: 6px 8px;
+    height: 36px;
+    padding: 4px 8px;
     border-radius: 8px;
-    font-size: 13px;
   }
   .wtg-info-related-name {
     overflow: hidden;
@@ -612,7 +696,6 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     grid-column: 1;
     justify-self: start;
     border: 0;
-    font-size: 12px;
   }
   .wtg-info-related-profile {
     grid-column: 2;
@@ -621,7 +704,6 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     padding: 0 10px;
     border: 1px solid #ffffff26;
     border-radius: 999px;
-    font-size: 12px;
   }
   .wtg-info-related-icon {
     position: relative;
@@ -634,11 +716,17 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
       position: absolute;
     }
   }
-  .wtg-info-related-icon-chevron::before {
-    inset: 3px 4px 3px 2px;
-    border: solid currentColor;
-    border-width: 1.5px 1.5px 0 0;
-    transform: rotate(45deg);
+  .wtg-info-related-icon-panel::before {
+    inset: 1px 0;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+  }
+  .wtg-info-related-icon-panel::after {
+    content: "";
+    position: absolute;
+    inset: 2px 1px 2px auto;
+    width: 3px;
+    background: currentColor;
   }
   .wtg-info-related-icon-profile {
     &::before {
@@ -658,7 +746,17 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
   }
   button {
     min-height: 26px;
-    color: #b3b3b3;
-    font-size: 11px;
+  }
+  button,
+  .wtg-info-links a,
+  .wtg-info-related-profile,
+  .wtg-info-playlist-meta,
+  .wtg-artist-listeners,
+  .wtg-artist-rank,
+  .wtg-artist-duration {
+    color: var(--wtg-info-meta);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
   }
 }

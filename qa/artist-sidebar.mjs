@@ -66,9 +66,16 @@ export async function testArtistSidebar({send, evaluate: ev, poll, load, tag, de
     near(after.height,752,'Viewport yükseklik tavanı');
     const c = await box(card), p = await box(panel), l = await box(left);
     assert.ok(l && p && p.left >= l.right - .5 && Math.abs(p.top-l.top)<1,'Panel alt değil, sağ kolon');
-    near(p.width,340,'Sağ kolon'); near(l.width,420,'Sol kolon (396px içerik + 24px dolgu)');
-    near(after.width,760,'Geniş kart'); near(p.height,c.height,'Sağ kolon kart yüksekliği');
-    assert.equal(await ev(`getComputedStyle(document.querySelector(${q(panel)})).borderLeftColor`),'rgba(255, 255, 255, 0.08)');
+    const style = (sel, prop) => ev(`getComputedStyle(document.querySelector(${q(sel)}))[${q(prop)}]`);
+    assert.equal(await style(left,'backgroundColor'),'rgb(24, 24, 24)','Sol yüzey');
+    assert.equal(await style(panel,'backgroundColor'),'rgb(32, 32, 32)','Sağ yüzey');
+    assert.equal(p.left-l.right,12,'Gutter: DOM kenarları');
+    near(p.width,340,'Sağ kolon'); near(l.width,420,'Sol kolon (900px viewport, doğal kart genişliği)');
+    near(after.width,772,'Geniş kart'); near(p.height,c.height,'Sağ kolon kart yüksekliği');
+    assert.equal(await style(panel,'borderLeft'),'1px solid rgba(255, 255, 255, 0.12)');
+    assert.equal(await style(body,'paddingInlineStart'),'16px');
+    assert.equal(await style(`${panel} .wtg-artist-header`,'position'),'sticky');
+    assert.equal(await style(`${panel} .wtg-artist-header`,'boxShadow'),'none');
     assert.equal(await ev(`document.querySelector(${q(panel)}).getAttribute('role')`),'complementary');
     assert.equal(await ev(`document.querySelector(${q(panel)}).getAttribute('aria-label')`),'Midnight Circuit paneli');
     if (scenario === 'geometry') return;
@@ -110,7 +117,9 @@ export async function testArtistSidebar({send, evaluate: ev, poll, load, tag, de
     near((await box(shell)).top,after.top,'Kart konumu sabit');
     near((await box(body)).top,b.top,'Kaydırma alanı sabit');
     near((await box(head)).top,h.top,'Başlık sabit'); near((await box(foot)).top,f.top,'Eylemler sabit');
+    await poll(() => ev(`getComputedStyle(document.querySelector(${q(head)})).boxShadow === 'rgba(255, 255, 255, 0.1) 0px 1px 0px 0px'`));
     await capture('03-kaydirilmis');
+    await writeFile(join(dest,'panel-measurements.json'),JSON.stringify({gutter:p.left-l.right,left:[Math.floor(l.left+3),Math.floor(l.top+3)],right:[Math.floor(p.right-3),Math.floor(p.top+3)],scroll:[beforeScroll,await scroll(body)],headerShadow:await style(head,'boxShadow')},null,2)+'\n');
     await click(`${panel} .wtg-info-related-more`);
     assert.equal(await count(related),6);
     await ev(`window.sidebarBefore = document.querySelector(${q(panel)})`);
@@ -130,9 +139,16 @@ export async function testArtistSidebar({send, evaluate: ev, poll, load, tag, de
     const p = await box(panel), c = await box(card);
     near(before.height,after.height,'Drawer kartı uzatmıyor');
     near(before.width,after.width,'Drawer kartı genişletmiyor');
-    near(p.right,c.right,'Drawer sağ kenar'); near(p.width,Math.min(340,c.width*.92),'Drawer genişliği');
+    await poll(async () => Math.abs((await box(panel)).right-c.right)<.1);
+    near((await box(panel)).right,c.right,'Drawer sağ kenar'); near(p.width,Math.min(340,c.width*.92),'Drawer genişliği');
     near(p.height,c.height,'Drawer yüksekliği');
-    assert.equal(await ev(`getComputedStyle(document.querySelector(${q(backdrop)})).backgroundColor`),'rgba(0, 0, 0, 0.35)','Drawer karartması');
+    const drawerStyle = await ev(`(() => {const p=getComputedStyle(document.querySelector(${q(panel)})); return [p.borderLeft,p.animationDuration,p.animationTimingFunction]})()`);
+    assert.deepEqual(drawerStyle,['1px solid rgba(255, 255, 255, 0.12)','0.16s','ease-out']);
+    assert.equal(await ev(`getComputedStyle(document.querySelector(${q(backdrop)})).backgroundColor`),'rgba(0, 0, 0, 0.45)','Drawer karartması');
+    await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+    assert.equal(await ev(`getComputedStyle(document.querySelector(${q(panel)})).animationName`),'none');
+    await send('Emulation.setEmulatedMedia',{features:[]});
+    await poll(async () => Math.abs((await box(panel)).right-c.right)<.1);
     await capture('02-dar');
     await click(`${panel} .wtg-info-related-more`);
     const scroll = sel => ev(`document.querySelector(${q(sel)}).scrollTop`);
@@ -151,6 +167,7 @@ export async function testArtistSidebar({send, evaluate: ev, poll, load, tag, de
       near(next.height,old.height,'Kısa viewport kart yüksekliği sabit');
       assert.equal(await ev(`getComputedStyle(document.querySelector(${q(backdrop)})).display !== 'none'`),width<760);
       if (width === 760) near(next.width,712,'760px kırılımı');
+      await poll(async () => Math.abs((await box(panel)).right-(await box(card)).right)<.1);
       await click(close);
       assert.equal(await focus(artist),true);
     }

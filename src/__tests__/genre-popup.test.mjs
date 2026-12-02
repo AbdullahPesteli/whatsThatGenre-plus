@@ -220,6 +220,25 @@ class Node {
   addEventListener(k, fn) {
     this.events[k] = fn;
   }
+  contains(node) {
+    return [...this.walk()].includes(node);
+  }
+  closest(selector) {
+    if (selector !== "button.wtg-info-related-artist[data-artist-id]") return;
+    for (let node = this; node; node = node.parentNode) {
+      if (
+        node.tag === "button" &&
+        node.className === "wtg-info-related-artist" &&
+        node.dataset.artistId
+      )
+        return node;
+    }
+  }
+  async click(target = this) {
+    const path = [];
+    for (let node = this; node; node = node.parentNode) path.push(node);
+    for (const node of path) await node.events.click?.({ target });
+  }
   focus() {
     document.activeElement = this;
   }
@@ -308,7 +327,10 @@ test("fallback: missing sources settle open popup and keep localized links", asy
   const h = setup({ lang: "tr-TR" });
   await clickGenreTag(h.name);
   assert.equal(h.latest().attrs["aria-busy"], undefined);
-  assert.ok(h.latest().textContent.includes("Bu tür için açıklama bulunamadı"));
+  assert.equal(
+    h.nodes().some((n) => n.className === "wtg-info-description"),
+    false,
+  );
   const hosts = h
     .nodes()
     .filter((n) => n.tag === "a")
@@ -430,7 +452,10 @@ test("timeout: hanging sources end with the fallback within the total budget", a
   } finally {
     clearTimeout(timer);
   }
-  assert.ok(h.latest().textContent.includes("no description available"));
+  assert.equal(
+    h.nodes().some((n) => n.className === "wtg-info-description"),
+    false,
+  );
 });
 test("variants: normalized Musicalyst probes stop at first reply and stay bounded", async () => {
   const h = setup({
@@ -681,7 +706,7 @@ function relevanceHost({
   });
 }
 
-test("A: Breakbeat junk hides the artist section and does not create a radio button", async () => {
+test("A: Breakbeat junk produces an empty artist state and no radio button", async () => {
   const h = relevanceHost({
     artists: () => [
       { ...artistFixture(1, "Breakbeat"), stats: { monthlyListeners: 7 } },
@@ -691,7 +716,10 @@ test("A: Breakbeat junk hides the artist section and does not create a radio but
   });
   await clickGenreTag("Breakbeat");
   assert.deepEqual(artistLinks(h), []);
-  assert.ok(!h.latest().textContent.includes("Top Artists"));
+  assert.match(
+    h.latest().textContent,
+    /Top ArtistsNo artists found for this genreTry again/,
+  );
   assert.ok(!h.nodes().some((n) => n.className === "wtg-info-radio"));
 });
 
@@ -772,7 +800,7 @@ test("D: an album URI cannot be rendered as a playlist; a filtered primary searc
   ]);
 });
 
-test("a nonempty curator list with no exact URI match hides the section without genre search", async () => {
+test("a nonempty curator list with no exact URI match shows empty without genre search", async () => {
   const queries = [];
   const h = relevanceHost({
     topArtists: [{ name: "Missing" }],
@@ -784,7 +812,10 @@ test("a nonempty curator list with no exact URI match hides the section without 
   await clickGenreTag("House");
   assert.deepEqual(queries, ["Missing"]);
   assert.deepEqual(artistLinks(h), []);
-  assert.ok(!h.latest().textContent.includes("Top Artists"));
+  assert.match(
+    h.latest().textContent,
+    /Top ArtistsNo artists found for this genreTry again/,
+  );
 });
 
 function artistHost({ related, platform, photoSearch = () => [], lang }) {
@@ -842,16 +873,19 @@ test("artist click opens six valid, distinct related artists; related selection 
     .nodes()
     .filter((n) => n.className === "wtg-info-related-artist");
   assert.deepEqual(
-    links.map((n) => n.attrs["aria-label"]),
-    Array.from({ length: 6 }, (_, i) => `Related ${i + 1}`),
+    links.map((n) => [n.attrs["aria-label"], n.title]),
+    Array.from({ length: 6 }, (_, i) => {
+      const action = `Open Related ${i + 1} panel`;
+      return [action, action];
+    }),
   );
   assert.deepEqual(
     links.map((n) => n.children[1].textContent),
     Array.from({ length: 6 }, (_, i) => `Related ${i + 1}`),
   );
-  assert.ok(links.every((n) => typeof n.events.click === "function"));
+  assert.ok(links.every((n) => n.tag === "button"));
   const panel = h.nodes().find((n) => n.className === "wtg-info-artist-panel");
-  await links[0].events.click();
+  await links[0].children[1].click();
   assert.deepEqual(routes, []);
   assert.equal(
     h.nodes().filter((n) => n.className === "wtg-info-artist-panel").length,

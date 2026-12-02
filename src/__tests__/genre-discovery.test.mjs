@@ -61,6 +61,7 @@ const {
   artistRows,
   playlistRows,
   genrePath,
+  resolveGenreUri,
   searchGenre,
   findPlaylists,
   withinDiscoveryBudget,
@@ -138,19 +139,103 @@ test("playlist: URI, cover and owner, no invented followers, five rows", () => {
   );
 });
 
-test("genre: exact normalized match, safe URI or bare ID, no guessing", () => {
+test("genre: first result only, normalized name and validated genre URI", () => {
   const genre = (name, uri) => ({ __typename: "Genre", name, uri });
   const result = reply("genres", [
     genre("Deep House", "other"),
     genre("House", "../admin"),
     genre(" HOUSE ", "spotify:genre:house-page"),
   ]);
-  assert.equal(genrePath(result, "house"), "/genre/house-page");
+  assert.equal(
+    genrePath(result, "house"),
+    undefined,
+    "Do not skip the first result",
+  );
+  assert.equal(
+    genrePath(
+      reply(
+        "genres",
+        result.data.searchV2.genres.items.slice(1).map(({ data }) => data),
+      ),
+      "house",
+    ),
+    undefined,
+    "Unsafe first URI",
+  );
   assert.equal(
     genrePath(reply("genres", [genre("House", "hub-house")]), "house"),
-    "/genre/hub-house",
+    undefined,
+    "Require a genre URI",
+  );
+  assert.equal(
+    genrePath(
+      reply("genres", [genre("  HOUSE ", "spotify:genre:house-page")]),
+      "house",
+    ),
+    "/genre/house-page",
   );
   assert.equal(genrePath(result, "techno"), undefined);
+});
+
+test("genre map persists confirmed hits and misses, expires at 30 days, retries failures", async () => {
+  const records = new Map();
+  const storage = {
+    getItem: (key) => records.get(key) ?? null,
+    setItem: (key, value) => records.set(key, value),
+  };
+  const fixture = async (name) =>
+    JSON.parse(
+      await readFile(new URL(`qa/fixtures/searchGenres-${name}.json`, root)),
+    );
+  const [exact, firstMiss, error, recovered] = await Promise.all(
+    ["exact", "first-miss", "error", "recovered"].map(fixture),
+  );
+  const definition = {};
+  const terms = [];
+  const api = {
+    Definitions: { searchGenres: definition },
+    Request: async (operation, { searchTerm }) => {
+      assert.equal(operation, definition);
+      terms.push(searchTerm);
+      if (searchTerm === "Jazz")
+        return terms.filter((x) => x === "Jazz").length === 1
+          ? error
+          : recovered;
+      return searchTerm === "House" ? firstMiss : exact;
+    },
+  };
+  const now = 1_800_000_000_000;
+  assert.equal(
+    await resolveGenreUri(api, "Türk Sanat Müziği", storage, now),
+    "spotify:genre:matched",
+  );
+  assert.equal(
+    await resolveGenreUri(api, "TURK SANAT MUZIGI", storage, now),
+    "spotify:genre:matched",
+  );
+  assert.equal(await resolveGenreUri(api, "House", storage, now), null);
+  assert.equal(await resolveGenreUri(api, "House", storage, now), null);
+  assert.deepEqual(terms, ["Türk Sanat Müziği", "House"]);
+  const persisted = () => JSON.parse(records.get("wtg:genre-map:v1"));
+  assert.deepEqual(Object.values(persisted()), [
+    { ad: "Türk Sanat Müziği", id: "matched", ts: now },
+    { ad: "House", id: null, ts: now },
+  ]);
+  assert.equal(
+    await resolveGenreUri(api, "House", storage, now + 30 * 86400_000 - 1),
+    null,
+  );
+  assert.equal(terms.length, 2);
+  assert.equal(
+    await resolveGenreUri(api, "House", storage, now + 30 * 86400_000),
+    null,
+  );
+  assert.equal(terms.length, 3);
+  assert.equal(await resolveGenreUri(api, "Jazz", storage, now), undefined);
+  assert.equal(
+    await resolveGenreUri(api, "Jazz", storage, now),
+    "spotify:genre:matched",
+  );
 });
 
 test("request: Spotify variables, cold definition and correct envelope", async () => {

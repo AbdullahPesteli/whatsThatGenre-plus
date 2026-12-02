@@ -23,18 +23,23 @@
   }
 
   .wtg-tasting-overlay-artist {
-    width: 56px;
-    height: 56px;
-    left: calc(50% - 28px);
-    top: 4px;
+    width: 40px;
+    height: 40px;
+    left: calc(50% - 20px);
+    top: 2px;
     border-radius: 50%;
+  }
+
+  .wtg-tasting-overlay-artist button.wtg-tasting {
+    // Keep the center of the artist button available to open the panel.
+    right: -3px;
   }
 
   .wtg-tasting-overlay-playlist {
     width: 48px;
     height: 48px;
     left: 4px;
-    top: 4px;
+    top: 2px;
     border-radius: 4px;
   }
 
