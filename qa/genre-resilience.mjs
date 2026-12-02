@@ -68,6 +68,8 @@ export async function testResilience({send,evaluate:ev,poll,mouse,base,dest}) {
   const noError = ()=>ev(`!document.querySelector(${q(`${row} .genre-error, ${message}, ${button}`)})`);
   const hit = value=>poll(async()=> (await text(tag)) === value,1600);
   const sleep = ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  const legacy = Boolean(process.env.WTG_LEGACY_RESILIENCE);
+  const missTimeout = legacy ? 1300 : 8750;
   async function check(name, run) {
     if (process.env.WTG_RESILIENCE_CASE && name !== process.env.WTG_RESILIENCE_CASE) return;
     try {
@@ -87,7 +89,7 @@ export async function testResilience({send,evaluate:ev,poll,mouse,base,dest}) {
     await poll(async()=> (await diag())['Apple Music']?.fail >= 2);
     // Other providers can remain in the budget queue after Apple's retry.
     // Observe past the shared lookup deadline to catch a late error render.
-    await poll(()=>ev('performance.now()-qa.trackStart >= 5150'),5500);
+    await poll(()=>ev('performance.now()-qa.trackStart >= 6150'),6500);
     assert.equal(await text(tag),'House');
     assert.equal(await noError(),true);
   });
@@ -98,14 +100,14 @@ export async function testResilience({send,evaluate:ev,poll,mouse,base,dest}) {
     assert.equal(await noError(),true);
   });
   await check('offline',async()=>{
-    await poll(async()=> (await text(message)) === 'Tür bulunamadı',1300);
+    await poll(async()=> (await text(message)) === 'Tür bulunamadı',missTimeout);
     assert.equal(await text(button),'Tekrar dene');
     assert.equal(await ev(`getComputedStyle(document.querySelector(${q(message)})).borderTopWidth`),'0px');
     assert.equal(await count(),0);
   });
   await check('retry',async()=>{
     // Start offline, then let only the manual action initiate the request.
-    await poll(async()=> (await text(button)) === 'Tekrar dene',1300);
+    await poll(async()=> (await text(button)) === 'Tekrar dene',missTimeout);
     const before = await count();
     await ev('qa.online = qa.success = true');
     await mouse(button);
@@ -141,16 +143,15 @@ export async function testResilience({send,evaluate:ev,poll,mouse,base,dest}) {
     assert.ok(calls[1].at-calls[0].at>=760);
   });
   await check('reconnect',async()=>{
-    await poll(async()=> (await text(button)) === 'Tekrar dene',1300);
+    await poll(async()=> (await text(button)) === 'Tekrar dene',missTimeout);
     await ev(`qa.online = qa.success = true; dispatchEvent(new Event('online'))`);
     await hit('Downtempo');
     assert.ok(await count()>0);
   });
   await check('budget',async()=>{
-    const legacy = Boolean(process.env.WTG_LEGACY_RESILIENCE);
-    await poll(async()=> (await text(message)) === 'Tür bulunamadı',legacy ? 5500 : 6500);
+    await poll(async()=> (await text(message)) === 'Tür bulunamadı',legacy ? 5500 : missTimeout);
     const elapsed = await ev('performance.now()-qa.trackStart');
-    assert.ok(elapsed >= (legacy ? 4700 : 5700) && elapsed <= (legacy ? 5500 : 6500),`deadline ${elapsed}`);
+    assert.ok(elapsed >= (legacy ? 4700 : 8000) && elapsed <= (legacy ? 5500 : missTimeout),`deadline ${elapsed}`);
     const aborts = await ev('qa.aborts');
     assert.ok(aborts.length>=3);
     assert.equal((await diag())['Apple Music']?.fail,2);

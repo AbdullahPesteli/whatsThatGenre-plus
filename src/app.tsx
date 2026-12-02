@@ -56,7 +56,7 @@ import {
   trackRadioContext,
 } from "./sources/discovery-extras";
 import { currentLang, getManualGenre, tr, type Lang } from "./settings/store";
-import { isOnline } from "./sources/resilience";
+import { isOnline, waitForGenreMiss } from "./sources/resilience";
 import {
   cacheKeyFor,
   MSG_NOT_FOUND,
@@ -338,17 +338,27 @@ async function injectGenres(
     const span = document.createElement("span");
     span.className = "genre-loading";
     span.textContent = T(MSG_LOOKING);
+    span.setAttribute("role", "status");
     genreContainer.replaceChildren(span);
+    family.mount();
+    layoutGenreContainer(genreContainer);
   };
   const run = async () => {
     if (!current() || running || manual) return;
     running = true;
-    if (!visible && isOnline() && !family.hasGenres()) loading();
-    const found = await refreshTrackGenre(track, {
-      ...deps,
-      signal: controller.signal,
-    });
-    running = false;
+    const started = performance.now();
+    if (!visible && !genreContainer.querySelector(".genre-loading")) loading();
+    let found: GenreResult | undefined;
+    try {
+      found = await refreshTrackGenre(track, {
+        ...deps,
+        signal: controller.signal,
+      });
+      if (!found && !visible)
+        await waitForGenreMiss(started, controller.signal);
+    } finally {
+      running = false;
+    }
     if (!current()) return;
     if (
       found &&
@@ -382,8 +392,8 @@ async function injectGenres(
   if (visible) await paint(visible);
   else {
     loading();
-    family.mount();
-    await mountGenreContainer(genreContainer);
+    // Do not spend the network budget waiting for the host to attach.
+    void mountGenreContainer(genreContainer);
   }
   if (!current()) return;
   // A fresh value is also revalidated on track entry. The TTL distinguishes
@@ -1119,7 +1129,8 @@ async function renderGenres(
       line.title = note;
       genreContainer.appendChild(line);
     }
-  } else genreContainer.appendChild(badge);
+  }
+  genreContainer.appendChild(badge);
 
   await mountGenreContainer(genreContainer);
   requestAnimationFrame(() => {
@@ -1294,7 +1305,6 @@ function setupTrackActions(
     { once: true },
   );
   return {
-    hasGenres,
     setGenres(genres: GenreEvidence[]) {
       evidence = [...genres, ...hostEvidence];
       cached = undefined;

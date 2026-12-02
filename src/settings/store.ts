@@ -18,6 +18,8 @@ export function trackSourceLabel(source: string, lang: Lang = "tr"): string {
   switch (source) {
     case "Apple Music":
       return "iTunes";
+    case "local":
+      return lang === "tr" ? "Yerel sözlük" : "Local dictionary";
     case "deezer-album":
       return `${lang === "tr" ? "Albüm" : "Album"} · Deezer`;
     case "deezer-artist":

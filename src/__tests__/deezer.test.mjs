@@ -75,6 +75,7 @@ test("Matador: iTunes miss → matched Deezer album via Cosmos → Pop with albu
 
 test("no Cosmos: fetch reuses cleaned title variants, not a different artist or edit", async () => {
   const terms = [];
+  const albumCalls = [];
   const result = await api.refreshTrackGenre(
     {
       ...fixture.input,
@@ -99,7 +100,8 @@ test("no Cosmos: fetch reuses cleaned title variants, not a different artist or 
               ],
             });
         }
-        assert.notEqual(url.pathname, "/album/42");
+        if (url.pathname.startsWith("/album/"))
+          albumCalls.push({ path: url.pathname, afterSearches: terms.length });
         return Response.json(reply(url));
       },
     },
@@ -109,6 +111,10 @@ test("no Cosmos: fetch reuses cleaned title variants, not a different artist or 
     "Matador (Remastered) ARY",
     "Matador (Remastered) ARY Guest",
     "Matador ARY",
+    "Matador",
+  ]);
+  assert.deepEqual(albumCalls, [
+    { path: `/album/${fixture.album.id}`, afterSearches: terms.length },
   ]);
 });
 

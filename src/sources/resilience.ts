@@ -1,6 +1,9 @@
 export const GENRE_TTL = 30 * 86400_000;
 const SOURCE_MS = 3000;
-const TOTAL_MS = 5000;
+// All three deadlines are measured from the start of the same track lookup.
+export const FAST_MS = 2500;
+export const LADDER_MS = 6000;
+export const TOTAL_MS = 8000;
 const RETRY_MS = 800;
 
 export const isOnline = () =>
@@ -79,11 +82,22 @@ export async function sourceBudget<T>(
   }
 }
 
+/** Keep the searching row visible until the terminal deadline, even on a quick miss. */
+export async function waitForGenreMiss(started: number, signal: AbortSignal) {
+  const remaining = TOTAL_MS - (performance.now() - started);
+  if (remaining <= 0 || signal.aborted) return;
+  try {
+    await pause(remaining, signal);
+  } catch (error) {
+    if (!signal.aborted) throw error;
+  }
+}
+
 /** One shared deadline, including the one retry delay. */
 export async function withinGenreDeadline<T>(
   run: (signal: AbortSignal) => Promise<T>,
-  parent?: AbortSignal,
-  totalMs = TOTAL_MS,
+  parent: AbortSignal | undefined,
+  totalMs: number,
 ): Promise<T | undefined> {
   const clock = new AbortController();
   const timer = setTimeout(

@@ -43,7 +43,7 @@ export async function testMatador({send,evaluate,poll,base,dest}, edition) {
     const unexpectedText = row?.innerText.replace(genre,'').replace(miss,'').replace(text('.genre-source-badge'),'').replace(text('.genre-retry'),'').trim();
     if (!(genre || miss || alert.length)) return null;
     return {genre, miss, badge:text('.genre-source-badge'), retry:text('.genre-retry'), alert, unexpectedText, errors:qa.errors, calls:qa.deezer, ms:Math.round(performance.now()-qa.start)};
-  })()`),8000);
+  })()`),9500);
   await writeFile(join(dest,`matador-${edition}.json`),JSON.stringify(result,null,2)+'\n');
   const {data} = await send('Page.captureScreenshot',{format:'png'});
   await writeFile(join(dest,`matador-${edition}.png`),Buffer.from(data,'base64'));
@@ -62,6 +62,6 @@ export async function testMatador({send,evaluate,poll,base,dest}, edition) {
     assert.equal(result.genre,matador.expected.genre);
     assert.equal(result.badge,matador.expected.badge.toUpperCase());
     assert.equal(result.miss,'');
-    assert.deepEqual(result.calls,['cosmos:/search',`cosmos:/album/${matador.album.id}`]);
+    assert.deepEqual(result.calls,['cosmos:/search','cosmos:/search',`cosmos:/album/${matador.album.id}`]);
   }
 }

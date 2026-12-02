@@ -219,7 +219,7 @@ export async function testFamily({send,evaluate:ev,poll,mouse,base,dest}) {
   }
   if (!only || only === 'none') {
     await load('none');
-    await poll(()=>dom('.genre-unavailable','!!el'));
+    await poll(()=>dom('.genre-unavailable','!!el'),9500);
     assert.equal(await dom(entry,'nodes.length'),0);
     report.none = true;
     console.log('PASS none');

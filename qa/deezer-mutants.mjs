@@ -8,7 +8,7 @@ await mkdir('.scratch', {recursive:true});
 const work = await mkdtemp(resolve('.scratch/deezer-mutants-'));
 const cachedBundle = await readFile('dist/whatsThatGenre-plus.js');
 const mutants = [
-  ['no-deezer','candidate','utils.ts','  "itunes",\n  "deezer",','  "itunes",', 'genre'],
+  ['no-deezer','candidate','utils.ts','lookupDeezerTrack(t, d, p, v, albumIds)','Promise.resolve(undefined)', 'genre'],
   ['ignore-album-genres','candidate','utils.ts','return album?.id === id ? deezerGenres(album.genres) : [];','return [];','genre'],
   ['cors-error-box','cors','app.tsx','      message.className = "genre-unavailable";','      if (typeof Spicetify.CosmosAsync?.get !== "function") {\n        const alert = document.createElement("div");\n        alert.setAttribute("role", "alert");\n        alert.textContent = "Deezer CORS error";\n        document.body.appendChild(alert);\n      }\n      message.className = "genre-unavailable";','alert'],
   ['wrong-badge','candidate','settings/store.ts','case "deezer-album":\n      return `${lang === "tr" ? "Albüm" : "Album"} · Deezer`;','case "deezer-album":\n      return "iTunes";','badge'],

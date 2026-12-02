@@ -97,12 +97,12 @@ export async function testFamilyEntry({send,evaluate:ev,poll,mouse,base,dest,key
     },
     async missing() {
       await load('unknown');
-      await poll(()=>count('.genre-unavailable'));
+      await poll(()=>count('.genre-unavailable'),9500);
       assert.equal(await count(chip),0);
       await right();
       assert.deepEqual(await labels(),expected.slice(1),'E: tür yoksa aile menüde yok');
       await load('none');
-      await poll(()=>count('.genre-unavailable'));
+      await poll(()=>count('.genre-unavailable'),9500);
       assert.equal(await count(chip),0);
       await right();
       assert.deepEqual(await labels(),[expected[1]],'E: sanatçı kimliği yoksa profil menüde yok');

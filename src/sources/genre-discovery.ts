@@ -387,22 +387,26 @@ export async function resolveGenreUri(
   };
   if (!interactive) return withinDiscoveryBudget(fetchMapping);
   if (!api?.Request) return stale;
-  const result = await withinGenreDeadline(async (signal) => {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        const uri = await sourceBudget(signal, fetchMapping);
-        if (uri === undefined) diagnose(storage, "Spotify", "schema");
-        else {
-          diagnose(storage, "Spotify");
-          return uri;
+  const result = await withinGenreDeadline(
+    async (signal) => {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const uri = await sourceBudget(signal, fetchMapping);
+          if (uri === undefined) diagnose(storage, "Spotify", "schema");
+          else {
+            diagnose(storage, "Spotify");
+            return uri;
+          }
+        } catch (error) {
+          if (interactive.aborted) return;
+          diagnose(storage, "Spotify", errorCode(error));
         }
-      } catch (error) {
-        if (interactive.aborted) return;
-        diagnose(storage, "Spotify", errorCode(error));
+        if (!attempt) await retryDelay(signal);
       }
-      if (!attempt) await retryDelay(signal);
-    }
-  }, interactive);
+    },
+    interactive,
+    5000,
+  );
   return result === undefined ? stale : result;
 }
 export const encodeDiscoveryTerm = (term: string) =>

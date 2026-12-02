@@ -256,6 +256,23 @@
   font-size: 11px;
 }
 
+.genre-loading {
+  color: var(--text-subdued, #b3b3b3);
+  animation: wtg-genre-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes wtg-genre-pulse {
+  50% {
+    opacity: 0.75;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .genre-loading {
+    animation: none;
+  }
+}
+
 .genre-source-badge {
   align-self: center;
   flex: 0 0 auto; /* flex-shrink:0 - badge is never clipped */

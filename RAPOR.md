@@ -1,3 +1,21 @@
+# 2.21.1 — Tür araması: 2,5 / 6 / 8 saniye
+
+**Yerel aday hazır.** Türün henüz bilinmediği ilk karede «Tür aranıyor…» görünür. İlk isabet gerçek kaynak rozetiyle yazılır; arka plan isabeti aynı satıra sessizce gelir. Ağ kapalı olsa veya tüm kaynaklar erken boş dönse de son-çare satırı 8. saniyeden önce çıkmaz. Geçerli önbellek, yerel sözlük ve manuel seçim ekranda kalır; hareketi azaltma tercihinde metin nabızsızdır.
+
+| Aşama | Tavan | Ölçülen (medyan / p90, ms) | Kullanıcı ne görür |
+| --- | --- | --- | --- |
+| Hızlı — önbellek, sözlük, iTunes şarkı, Deezer şarkı | 2.500 ms | 676 / 707 → **669 / 710** (iTunes fikstürü) | Downtempo · iTunes; sonuç yoksa «Tür aranıyor…» |
+| Arka plan — Deezer albüm, MusicBrainz, Discogs, eski albüm/sanatçı basamakları | İlk başlangıçtan 6.000 ms | 3.339 / 3.382 → **2.857 / 2.860** (Deezer albüm fikstürü) | Jazz · Albüm · Deezer; kutu veya tıklama yok |
+| Tam sonuçsuzluk | Hata **8.000 ms'den önce yok** | 6.021 / 6.022 → **8.017 / 8.019** (asılı yanıtlar); erken boş yanıtta **8.018 / 8.020** | Nabızlı «Tür aranıyor…», ardından «Tür bulunamadı · Tekrar dene» |
+
+- Yukarıdaki süreler gerçek başsız Chrome'da (`--headless=new --mute-audio`) dış ağ kesikken görünür ilk kareye kadar ölçüldü; senaryo başına 5 tekrar. Son ağ iptali asılı yanıtlarda fikstür başlangıcından 6.009–6.016 sn: ağ tavanı isteğin başlangıcından 6 sn, ölçümde sayfa hazırlığı ve zamanlayıcı farkı da var. Aday **20/20**. Tabanın B/C senaryoları **10/10 kırmızı**: B'de sessiz güncelleme öncesi nabız yok; C'de hata yaklaşık 6. saniyede. Bu taban fikstüründe statik arama metni zaten görünüyordu.
+- `node qa/genre-timing-mutants.mjs`: merdivensiz, erken hata, arama durumsuz ve ayrık sabit **4/4 kırmızı**. Kontrol derlemesi dist ile bayt-eş; yalnız merkezî son sınırı 3 sn'ye alıp gerçek satırı ölçen kontrol yeşil, tüketiciye 8 sn sabitleyen mutant kırmızı.
+- `npm test` **271/271**, atlanan 0. `typecheck`, `lint`, `build-local`, `git diff --check` yeşil; `generic-veri-tara` **55 dosya / 0 eşleşme**. Başsız dayanıklılık 14/14, aile girişi, aile/radyo, Modjo, Thank You, Matador/CORS ve tipografi yeşil. Yeniden derleme bayt-eş; mevcut Sass legacy uyarısı değişmedi.
+- Kapsam listeleri değişmedi: 60 ve 20 parça aynen koşuldu. 60'lık tek geçişte 59 → 58 isabet: **Storm** adayda iTunes sanatçı isteğinin zaman aşımına uğradı; eşli tekrarda ikisi de aynı `Alternative · Sanatçı` sonucunu verdi (2.286 → 2.780 ms). **Rhubarb** iki tarafta da bulundu; tek geçişte aday MusicBrainz, taban sanatçı kaynağından döndü. 20'lik listede **17 → 17**, kaynak ve türler eşit. Canlı Node HTTPS medyanı 60 için 107,5 → 98 ms, 20 için 129,5 → 131,5 ms. Aşağıda 2.20.0 tarihsel değerleri korunup yalnız yeni ölçüm süresi eklendi; `†` ilk geçişteki zaman aşımıdır. Ham süre, 8 sn hata boyama süresi değildir.
+- Dist: 191.996 bayt, SHA-256 `c5fda15ddce64046ff53c5357d44c5a09259dc9c5d1355d7017c53870ecfce30`. Kurulum, canlı Spotify etkileşimi, push ve merge yok.
+
+---
+
 # 2.17.0 kartı — Parçanın ailesi girişleri (2.20.0 tabanı)
 
 **Yerel aday hazır.** Çift halka kaldırıldı. 24 px `Tümü` / `All` çipi, türlerin sonunda kaynak rozetinden önce yer alıyor. Tık ve Enter mevcut aile panelini rota değiştirmeden açıyor. Kapak menüsü sağ tık veya Shift+F10 ile açılıyor; Tab öğeleri dolaşıyor, Esc kapağa odak döndürüyor, dış tık ve parça değişimi menüyü kapatıyor.
@@ -345,13 +363,13 @@ Yeniden koşu: `WTG_QA_PANEL_HISTORY=1 node qa/discovery-headless.mjs <çıktı-
 | --- | --- | --- |
 | A · Kayıt var, servisler yanıt vermiyor | `wtg:genre-cache:v1`, yoksa önceki pozitif önbellek | Tür anında görünür ve kalır; güncelleme etiketi veya hata yok. |
 | B · Kayıt yok, bağlantı yok, eşleme var | Oynatıcıdan gelen tür veya yerel parça eşlemesi + gömülü sözlük | Tür ve açıklama aynı satırda; örnek «Deeper Soul · Flamingo Pier» → Disco. |
-| C · Kayıt ve eşleme yok, ağ kapalı/sonuçsuz | Yerel kontrol ve varsa ağ denemesi | «Tür bulunamadı · Tekrar dene»; kırmızı çerçeve yok. |
-| D · Kullanıcı yeniden dener | Yeni Discogs/MusicBrainz/iTunes yarışı | İlk eşleşen tür; denemede 0→3 gerçek istemci çağrısı, iTunes kazanır. |
+| C · Kayıt ve eşleme yok, ağ kapalı/sonuçsuz | Yerel kontrol ve varsa iki aşamalı arama | «Tür aranıyor…»; 8. saniyede «Tür bulunamadı · Tekrar dene», kırmızı çerçeve yok. |
+| D · Kullanıcı yeniden dener | Yeni iki aşamalı arama | İlk eşleşen tür gerçek kaynak rozetiyle görünür. |
 | E · Kayıt 31 günlük | Bayat kayıt → canlı eşleşme | İlk kare House, sessizce Downtempo olur ve yeni değer yazılır. |
 | Kart açıklaması, çevrimdışı/servis yok | Kayıt + 250/250 Türkçe tek satır | Açıklama hemen kalır; yoksa türün yerel kısa açıklaması. |
 | Spotify tür sayfası eşlemesi hata veriyor | Doğrulanmış map kaydı veya ağ | Eski doğrulanmış bağlantı kalır; hiç yoksa yalnız tür sayfası düğmesi yoktur, hata kutusu yok. |
 
-Parça araması kaynak başına 3 sn ve toplam 5 sn; başarısız kaynaklara 800 ms sonra bir tur daha, mevcut kaynak hız sınırları korunarak. Başarılı eşleşme bekleyen yarışmacıları iptal eder. Kartta açıklama için toplam 5 sn ve kaynak denemesi başına 3 sn; kaynaklar açıklama, ilgili türler ve sanatçı gibi farklı alanları beslediğinden kısa zenginleştirme penceresinde birleştirilir. Spotify map'inde sıcak kayıtta yeniden istek atılmaz, süresi dolmuş pozitif kayıt sessizce doğrulanır. Çevrimiçi olunca açık kart ve çalan parça kendiliğinden kontrol edilir. Eski kayıt yaşı nedeniyle silinmez; parça kaydı 2.000 girişle sınırlıdır.
+2.21.1 ile güncel parça sözleşmesi: hızlı arama ≤2,5 sn, arka plan merdiveni başlangıçtan ≤6 sn, kesin sonuç yoksa hata 8 sn sonra. O ana kadar «Tür aranıyor…» görünür. İlk isabet sonraki basamakları açmaz; mevcut kaynak hız sınırları korunur ve ilk iTunes denemesi başarısızsa bütçe içinde 800 ms arayla tekrar denenebilir. Kartta açıklama için toplam 5 sn ve kaynak denemesi başına 3 sn; kaynaklar açıklama, ilgili türler ve sanatçı gibi farklı alanları beslediğinden kısa zenginleştirme penceresinde birleştirilir. Spotify map'inde sıcak kayıtta yeniden istek atılmaz, süresi dolmuş pozitif kayıt sessizce doğrulanır. Çevrimiçi olunca açık kart ve çalan parça kendiliğinden kontrol edilir. Eski kayıt yaşı nedeniyle silinmez; parça kaydı 2.000 girişle sınırlıdır.
 
 Sözlük: depodaki `src/data/genres.json` temel alındı (ayrı `hapbilgi/oneliners.txt` bu klonda yok); 60 kaynak-etiketi gerçek açıklamayla değiştirildi. Bir tür sözlüğü, metadata veya güvenilir bir eşleme yokken bilinmeyen bir parçanın türünü tahmin etmez. Deeper Soul eşlemesi [Soundway'in kendi albüm kaydındaki](https://soundwayrecords.com/release/219892-flamingo-pier-flamingo-pier) disco sınıflandırmasını kullanır.
 
@@ -441,68 +459,68 @@ Aynı 60 parça ve 20 zorluk örneği, önbelleksiz ve kimliksiz HTTPS GET ile g
 | iTunes | 42 | 42 |
 | Medyan süre (ms) | 70 | 52.5 |
 
-| # | Parça · sanatçı | Taban kaynak / sonuç | Taban ms | Aday kaynak / sonuç | Aday ms | Aday tür |
-| ---: | --- | --- | ---: | --- | ---: | --- |
-| 1 | Şımarık · Tarkan | iTunes | 176 | iTunes | 15 | Turkish Pop |
-| 2 | Kuzu Kuzu · Tarkan | iTunes | 12 | iTunes | 12 | Turkish Pop |
-| 3 | Gülümse · Sezen Aksu | iTunes | 48 | iTunes | 65 | Pop |
-| 4 | Hadi Bakalım · Sezen Aksu | Albüm | 1702 | Albüm · Deezer | 905 | Pop |
-| 5 | Yaparım Bilirsin · Kenan Doğulu | iTunes | 30 | iTunes | 136 | Pop |
-| 6 | Araba · Mustafa Sandal | iTunes | 170 | iTunes | 23 | Pop |
-| 7 | Aşkın Olayım · Simge | iTunes | 26 | iTunes | 24 | Pop |
-| 8 | Bir Sebebi Var · İzel | Albüm | 1950 | Albüm | 2602 | Pop |
-| 9 | Yalnız Kuş · Yalın | Albüm | 1648 | Albüm | 2534 | Turkish Pop |
-| 10 | Thank You (Not So Bad) · Dimitri Vegas & Like Mike, Tiësto, Dido, W&W | iTunes | 15 | iTunes | 24 | Dance |
-| 11 | Levels · Avicii | iTunes | 12 | iTunes | 17 | Dance |
-| 12 | One More Time · Daft Punk | iTunes | 50 | iTunes | 14 | Dance |
-| 13 | Strobe · deadmau5 | iTunes | 71 | iTunes | 168 | Electronic |
-| 14 | Animals · Martin Garrix | iTunes | 20 | iTunes | 27 | Dance |
-| 15 | Adagio for Strings · Tiësto | iTunes | 51 | iTunes | 46 | Dance |
-| 16 | Satisfaction · Benny Benassi | iTunes | 69 | iTunes | 48 | Dance |
-| 17 | Insomnia · Faithless | iTunes | 99 | iTunes | 16 | Dance |
-| 18 | A Moment Apart · ODESZA | iTunes | 51 | iTunes | 17 | Electronic |
-| 19 | Bohemian Rhapsody · Queen | iTunes | 172 | iTunes | 23 | Rock |
-| 20 | Creep · Radiohead | Sanatçı | 2108 | Albüm · Deezer | 889 | Alternatif |
-| 21 | Smells Like Teen Spirit · Nirvana | iTunes | 42 | iTunes | 70 | Rock |
-| 22 | Black Dog · Led Zeppelin | iTunes | 13 | iTunes | 81 | Rock |
-| 23 | Dream On · Aerosmith | iTunes | 75 | iTunes | 12 | Hard Rock |
-| 24 | Paint It Black · The Rolling Stones | iTunes | 36 | iTunes | 21 | Rock |
-| 25 | Everlong · Foo Fighters | iTunes | 27 | iTunes | 12 | Rock |
-| 26 | Du Hast · Rammstein | iTunes | 111 | iTunes | 102 | Metal |
-| 27 | Clair de lune · Claude Debussy | Sanatçı | 2241 | Albüm · Deezer | 747 | Pop |
-| 28 | The Four Seasons: Spring · Antonio Vivaldi | Sanatçı | 1694 | Sanatçı | 2781 | Classical |
-| 29 | The Blue Danube · Johann Strauss II | iTunes | 50 | iTunes | 16 | Classical |
-| 30 | Für Elise · Ludwig van Beethoven | iTunes | 57 | iTunes | 14 | Instrumental |
-| 31 | Gymnopédie No. 1 · Erik Satie | iTunes | 129 | iTunes | 23 | Alternative |
-| 32 | Pavane, Op. 50 · Gabriel Fauré | ENGELLİ | 2123 | ENGELLİ | 3368 | — |
-| 33 | Boléro · Maurice Ravel | Sanatçı | 1607 | Albüm · Deezer | 871 | Klasik |
-| 34 | Spiegel im Spiegel · Arvo Pärt | ENGELLİ | 2125 | Albüm · Deezer | 633 | Klasik |
-| 35 | Lose Yourself · Eminem | iTunes | 31 | iTunes | 83 | Soundtrack |
-| 36 | Juicy · The Notorious B.I.G. | iTunes | 106 | iTunes | 16 | Hip-Hop/Rap |
-| 37 | N.Y. State of Mind · Nas | iTunes | 20 | iTunes | 32 | Hip-Hop/Rap |
-| 38 | HUMBLE. · Kendrick Lamar | iTunes | 53 | iTunes | 166 | Hip-Hop/Rap |
-| 39 | Ms. Jackson · Outkast | Albüm | 1664 | Albüm · Deezer | 756 | Rap/Hip Hop |
-| 40 | C.R.E.A.M. · Wu-Tang Clan | Albüm | 1712 | Albüm · Deezer | 748 | Rap/Hip Hop, Pop, East Coast |
-| 41 | Alright · Kendrick Lamar | iTunes | 15 | iTunes | 23 | Hip-Hop/Rap |
-| 42 | California Love · 2Pac, Dr. Dre, Roger Troutman | Sanatçı | 3219 | Albüm · Deezer | 710 | Rap/Hip Hop |
-| 43 | Reptilia · The Strokes | iTunes | 139 | iTunes | 13 | Alternative |
-| 44 | Fluorescent Adolescent · Arctic Monkeys | iTunes | 13 | iTunes | 14 | Alternative |
-| 45 | 1901 · Phoenix | iTunes | 12 | iTunes | 37 | Pop |
-| 46 | Skinny Love · Bon Iver | iTunes | 11 | iTunes | 53 | Alternative |
-| 47 | Myth · Beach House | iTunes | 93 | iTunes | 118 | Alternative |
-| 48 | Heartbeats · The Knife | iTunes | 14 | iTunes | 12 | Electronic |
-| 49 | My Girls · Animal Collective | iTunes | 152 | iTunes | 22 | Alternative |
-| 50 | The Less I Know the Better · Tame Impala | Sanatçı | 1691 | Albüm · Deezer | 731 | Alternatif |
-| 51 | An Ending (Ascent) · Brian Eno | iTunes | 11 | iTunes | 52 | Ambient |
-| 52 | Rhubarb · Aphex Twin | Sanatçı | 1603 | Sanatçı | 2365 | Electronic |
-| 53 | Dopesmoker · Sleep | iTunes | 37 | iTunes | 61 | Metal |
-| 54 | Storm · Godspeed You! Black Emperor | Sanatçı | 1684 | Sanatçı | 2191 | Alternative |
-| 55 | Shut Up and Dance · DJ Rashad | Sanatçı | 1711 | Sanatçı | 2263 | Electronic |
-| 56 | Xtal · Aphex Twin | iTunes | 13 | iTunes | 62 | Electronic |
-| 57 | Djed · Tortoise | iTunes | 11 | iTunes | 17 | Alternative |
-| 58 | The Great Silence · The Caretaker | Albüm | 1632 | Albüm | 2566 | Electronic |
-| 59 | A I A : Alien Observer · Grouper | Albüm | 1650 | Albüm | 2413 | Alternative |
-| 60 | Feral Love · Chelsea Wolfe | iTunes | 22 | iTunes | 12 | Alternative |
+| # | Parça · sanatçı | Taban kaynak / sonuç | Taban ms | Aday kaynak / sonuç | Aday ms | Aday tür | 2.21.1 ms |
+| ---: | --- | --- | ---: | --- | ---: | --- | ---: |
+| 1 | Şımarık · Tarkan | iTunes | 176 | iTunes | 15 | Turkish Pop | 116 |
+| 2 | Kuzu Kuzu · Tarkan | iTunes | 12 | iTunes | 12 | Turkish Pop | 97 |
+| 3 | Gülümse · Sezen Aksu | iTunes | 48 | iTunes | 65 | Pop | 166 |
+| 4 | Hadi Bakalım · Sezen Aksu | Albüm | 1702 | Albüm · Deezer | 905 | Pop | 896 |
+| 5 | Yaparım Bilirsin · Kenan Doğulu | iTunes | 30 | iTunes | 136 | Pop | 34 |
+| 6 | Araba · Mustafa Sandal | iTunes | 170 | iTunes | 23 | Pop | 44 |
+| 7 | Aşkın Olayım · Simge | iTunes | 26 | iTunes | 24 | Pop | 72 |
+| 8 | Bir Sebebi Var · İzel | Albüm | 1950 | Albüm | 2602 | Pop | 2742 |
+| 9 | Yalnız Kuş · Yalın | Albüm | 1648 | Albüm | 2534 | Turkish Pop | 2285 |
+| 10 | Thank You (Not So Bad) · Dimitri Vegas & Like Mike, Tiësto, Dido, W&W | iTunes | 15 | iTunes | 24 | Dance | 16 |
+| 11 | Levels · Avicii | iTunes | 12 | iTunes | 17 | Dance | 13 |
+| 12 | One More Time · Daft Punk | iTunes | 50 | iTunes | 14 | Dance | 15 |
+| 13 | Strobe · deadmau5 | iTunes | 71 | iTunes | 168 | Electronic | 77 |
+| 14 | Animals · Martin Garrix | iTunes | 20 | iTunes | 27 | Dance | 46 |
+| 15 | Adagio for Strings · Tiësto | iTunes | 51 | iTunes | 46 | Dance | 86 |
+| 16 | Satisfaction · Benny Benassi | iTunes | 69 | iTunes | 48 | Dance | 29 |
+| 17 | Insomnia · Faithless | iTunes | 99 | iTunes | 16 | Dance | 91 |
+| 18 | A Moment Apart · ODESZA | iTunes | 51 | iTunes | 17 | Electronic | 11 |
+| 19 | Bohemian Rhapsody · Queen | iTunes | 172 | iTunes | 23 | Rock | 15 |
+| 20 | Creep · Radiohead | Sanatçı | 2108 | Albüm · Deezer | 889 | Alternatif | 1012 |
+| 21 | Smells Like Teen Spirit · Nirvana | iTunes | 42 | iTunes | 70 | Rock | 24 |
+| 22 | Black Dog · Led Zeppelin | iTunes | 13 | iTunes | 81 | Rock | 70 |
+| 23 | Dream On · Aerosmith | iTunes | 75 | iTunes | 12 | Hard Rock | 131 |
+| 24 | Paint It Black · The Rolling Stones | iTunes | 36 | iTunes | 21 | Rock | 30 |
+| 25 | Everlong · Foo Fighters | iTunes | 27 | iTunes | 12 | Rock | 205 |
+| 26 | Du Hast · Rammstein | iTunes | 111 | iTunes | 102 | Metal | 129 |
+| 27 | Clair de lune · Claude Debussy | Sanatçı | 2241 | Albüm · Deezer | 747 | Pop | 806 |
+| 28 | The Four Seasons: Spring · Antonio Vivaldi | Sanatçı | 1694 | Sanatçı | 2781 | Classical | 2285 |
+| 29 | The Blue Danube · Johann Strauss II | iTunes | 50 | iTunes | 16 | Classical | 107 |
+| 30 | Für Elise · Ludwig van Beethoven | iTunes | 57 | iTunes | 14 | Instrumental | 89 |
+| 31 | Gymnopédie No. 1 · Erik Satie | iTunes | 129 | iTunes | 23 | Alternative | 249 |
+| 32 | Pavane, Op. 50 · Gabriel Fauré | ENGELLİ | 2123 | ENGELLİ | 3368 | — | 3303 |
+| 33 | Boléro · Maurice Ravel | Sanatçı | 1607 | Albüm · Deezer | 871 | Klasik | 939 |
+| 34 | Spiegel im Spiegel · Arvo Pärt | ENGELLİ | 2125 | Albüm · Deezer | 633 | Klasik | 806 |
+| 35 | Lose Yourself · Eminem | iTunes | 31 | iTunes | 83 | Soundtrack | 45 |
+| 36 | Juicy · The Notorious B.I.G. | iTunes | 106 | iTunes | 16 | Hip-Hop/Rap | 16 |
+| 37 | N.Y. State of Mind · Nas | iTunes | 20 | iTunes | 32 | Hip-Hop/Rap | 14 |
+| 38 | HUMBLE. · Kendrick Lamar | iTunes | 53 | iTunes | 166 | Hip-Hop/Rap | 87 |
+| 39 | Ms. Jackson · Outkast | Albüm | 1664 | Albüm · Deezer | 756 | Rap/Hip Hop | 737 |
+| 40 | C.R.E.A.M. · Wu-Tang Clan | Albüm | 1712 | Albüm · Deezer | 748 | Rap/Hip Hop, Pop, East Coast | 986 |
+| 41 | Alright · Kendrick Lamar | iTunes | 15 | iTunes | 23 | Hip-Hop/Rap | 12 |
+| 42 | California Love · 2Pac, Dr. Dre, Roger Troutman | Sanatçı | 3219 | Albüm · Deezer | 710 | Rap/Hip Hop | 1265 |
+| 43 | Reptilia · The Strokes | iTunes | 139 | iTunes | 13 | Alternative | 101 |
+| 44 | Fluorescent Adolescent · Arctic Monkeys | iTunes | 13 | iTunes | 14 | Alternative | 99 |
+| 45 | 1901 · Phoenix | iTunes | 12 | iTunes | 37 | Pop | 16 |
+| 46 | Skinny Love · Bon Iver | iTunes | 11 | iTunes | 53 | Alternative | 89 |
+| 47 | Myth · Beach House | iTunes | 93 | iTunes | 118 | Alternative | 52 |
+| 48 | Heartbeats · The Knife | iTunes | 14 | iTunes | 12 | Electronic | 67 |
+| 49 | My Girls · Animal Collective | iTunes | 152 | iTunes | 22 | Alternative | 112 |
+| 50 | The Less I Know the Better · Tame Impala | Sanatçı | 1691 | Albüm · Deezer | 731 | Alternatif | 901 |
+| 51 | An Ending (Ascent) · Brian Eno | iTunes | 11 | iTunes | 52 | Ambient | 41 |
+| 52 | Rhubarb · Aphex Twin | Sanatçı | 1603 | Sanatçı | 2365 | Electronic | 2015 |
+| 53 | Dopesmoker · Sleep | iTunes | 37 | iTunes | 61 | Metal | 151 |
+| 54 | Storm · Godspeed You! Black Emperor | Sanatçı | 1684 | Sanatçı | 2191 | Alternative | 4478† |
+| 55 | Shut Up and Dance · DJ Rashad | Sanatçı | 1711 | Sanatçı | 2263 | Electronic | 2212 |
+| 56 | Xtal · Aphex Twin | iTunes | 13 | iTunes | 62 | Electronic | 109 |
+| 57 | Djed · Tortoise | iTunes | 11 | iTunes | 17 | Alternative | 16 |
+| 58 | The Great Silence · The Caretaker | Albüm | 1632 | Albüm | 2566 | Electronic | 2488 |
+| 59 | A I A : Alien Observer · Grouper | Albüm | 1650 | Albüm | 2413 | Alternative | 2172 |
+| 60 | Feral Love · Chelsea Wolfe | iTunes | 22 | iTunes | 12 | Alternative | 12 |
 
 ### Yeni 20
 
@@ -517,25 +535,25 @@ Aynı 60 parça ve 20 zorluk örneği, önbelleksiz ve kimliksiz HTTPS GET ile g
 | iTunes | 12 | 12 |
 | Medyan süre (ms) | 591 | 415 |
 
-| # | Parça · sanatçı | Taban kaynak / sonuç | Taban ms | Aday kaynak / sonuç | Aday ms | Aday tür |
-| ---: | --- | --- | ---: | --- | ---: | --- |
-| 1 | Matador · ARY | ENGELLİ | 4929 | Albüm · Deezer | 624 | Pop |
-| 2 | Thank You (Not So Bad) · Dimitri Vegas & Like Mike, Tiësto, Dido, W&W | iTunes | 67 | iTunes | 23 | Dance |
-| 3 | Music Takes You Back · Modjo | iTunes | 283 | iTunes | 84 | Pop |
-| 4 | I.Q. · ARY | ENGELLİ | 2596 | ENGELLİ | 5713 | — |
-| 5 | Childhood Dreams · ARY | iTunes | 704 | iTunes | 13 | Pop |
-| 6 | Higher · ARY | ENGELLİ | 2042 | Albüm · Deezer | 1983 | Pop |
-| 7 | Hunger · ARY | ENGELLİ | 4362 | ENGELLİ | 3236 | — |
-| 8 | As the Years Go By · ARY | ENGELLİ | 3036 | ENGELLİ | 5272 | — |
-| 9 | My Awe Sustains · ARY | iTunes | 231 | iTunes | 31 | Pop |
-| 10 | Angel · ARY | Albüm | 1672 | Albüm | 5053 | Pop |
-| 11 | On Vos · Delroy Edwards | Albüm | 3638 | Albüm | 2141 | Electronic |
-| 12 | Love Cry · Four Tet | iTunes | 42 | iTunes | 404 | Electronic |
-| 13 | 9 Samurai · Kode9 & The Spaceape | iTunes | 651 | iTunes | 78 | Electronic |
-| 14 | Anti War Dub · Digital Mystikz | Sanatçı | 1631 | Sanatçı | 4379 | Electronic |
-| 15 | Archangel · Burial | iTunes | 316 | iTunes | 16 | Electronic |
-| 16 | In the Morning · Junior Boys | iTunes | 14 | iTunes | 599 | Alternative |
-| 17 | Embody · SebastiAn | iTunes | 381 | iTunes | 45 | Electronic |
-| 18 | Aulos · Vladimir Cauchemar | iTunes | 13 | iTunes | 426 | Electronic |
-| 19 | Feeling For You · Cassius | iTunes | 531 | iTunes | 22 | Electronic |
-| 20 | Gym Tonic · Bob Sinclar | iTunes | 39 | iTunes | 401 | Dance |
+| # | Parça · sanatçı | Taban kaynak / sonuç | Taban ms | Aday kaynak / sonuç | Aday ms | Aday tür | 2.21.1 ms |
+| ---: | --- | --- | ---: | --- | ---: | --- | ---: |
+| 1 | Matador · ARY | ENGELLİ | 4929 | Albüm · Deezer | 624 | Pop | 758 |
+| 2 | Thank You (Not So Bad) · Dimitri Vegas & Like Mike, Tiësto, Dido, W&W | iTunes | 67 | iTunes | 23 | Dance | 33 |
+| 3 | Music Takes You Back · Modjo | iTunes | 283 | iTunes | 84 | Pop | 28 |
+| 4 | I.Q. · ARY | ENGELLİ | 2596 | ENGELLİ | 5713 | — | 3533 |
+| 5 | Childhood Dreams · ARY | iTunes | 704 | iTunes | 13 | Pop | 37 |
+| 6 | Higher · ARY | ENGELLİ | 2042 | Albüm · Deezer | 1983 | Pop | 971 |
+| 7 | Hunger · ARY | ENGELLİ | 4362 | ENGELLİ | 3236 | — | 3015 |
+| 8 | As the Years Go By · ARY | ENGELLİ | 3036 | ENGELLİ | 5272 | — | 3014 |
+| 9 | My Awe Sustains · ARY | iTunes | 231 | iTunes | 31 | Pop | 63 |
+| 10 | Angel · ARY | Albüm | 1672 | Albüm | 5053 | Pop | 2612 |
+| 11 | On Vos · Delroy Edwards | Albüm | 3638 | Albüm | 2141 | Electronic | 2044 |
+| 12 | Love Cry · Four Tet | iTunes | 42 | iTunes | 404 | Electronic | 95 |
+| 13 | 9 Samurai · Kode9 & The Spaceape | iTunes | 651 | iTunes | 78 | Electronic | 97 |
+| 14 | Anti War Dub · Digital Mystikz | Sanatçı | 1631 | Sanatçı | 4379 | Electronic | 2342 |
+| 15 | Archangel · Burial | iTunes | 316 | iTunes | 16 | Electronic | 70 |
+| 16 | In the Morning · Junior Boys | iTunes | 14 | iTunes | 599 | Alternative | 92 |
+| 17 | Embody · SebastiAn | iTunes | 381 | iTunes | 45 | Electronic | 12 |
+| 18 | Aulos · Vladimir Cauchemar | iTunes | 13 | iTunes | 426 | Electronic | 168 |
+| 19 | Feeling For You · Cassius | iTunes | 531 | iTunes | 22 | Electronic | 24 |
+| 20 | Gym Tonic · Bob Sinclar | iTunes | 39 | iTunes | 401 | Dance | 166 |

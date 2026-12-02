@@ -21,6 +21,8 @@ import {
   pause,
   retryDelay,
   withinGenreDeadline,
+  FAST_MS,
+  LADDER_MS,
   GENRE_TTL,
 } from "./sources/resilience";
 import { takeSlot, resetBudgets } from "./sources/budget";
@@ -1819,11 +1821,12 @@ async function deezerAlbumGenres(id: number, deps: LookupDeps, probe: Probe) {
   return album?.id === id ? deezerGenres(album.genres) : [];
 }
 
-async function lookupDeezer(
+async function lookupDeezerTrack(
   track: TrackQuery,
   deps: LookupDeps,
   probe: Probe,
   variant: GenreVariant,
+  albumIds: Set<number>,
 ): Promise<GenreResult | undefined> {
   const title = identityTitle(track.title);
   const lead = normalizeText(artistNamesFor(track)[0] ?? "");
@@ -1864,12 +1867,7 @@ async function lookupDeezer(
   const direct = deezerGenres(row.genres);
   if (direct.length)
     return { genres: direct, source: "Deezer", confidence: 0.95 };
-  if (!deezerId(row.album?.id)) return;
-  const genres = await deezerAlbumGenres(row.album.id, deps, probe);
-  if (genres.length) {
-    noteParsed(probe, deps, "Deezer", "ok");
-    return { genres, source: "deezer-album", confidence: 0.95 };
-  }
+  if (deezerId(row.album?.id)) albumIds.add(row.album.id);
 }
 
 async function lookupDeezerArtist(
@@ -1912,18 +1910,11 @@ async function lookupDeezerArtist(
     return { genres, source: "deezer-artist", confidence: 0.85 };
 }
 
-const interactiveSources = {
-  itunes: ["Apple Music", lookupApple, 2500],
-  deezer: ["Deezer", lookupDeezer, 1500],
+const trackLookupStages = {
+  itunes: ["Apple Music", lookupApple, 1800],
   musicbrainz: ["MusicBrainz", lookupMusicBrainz, 1500],
   discogs: ["Discogs", lookupDiscogs, 500],
 } as const;
-const interactiveOrder = [
-  "itunes",
-  "deezer",
-  "musicbrainz",
-  "discogs",
-] as const;
 
 /** Search strictly in order; reserve time for later rungs even when an API stalls. */
 export async function refreshTrackGenre(track: TrackQuery, deps: LookupDeps) {
@@ -1985,7 +1976,7 @@ export async function refreshTrackGenre(track: TrackQuery, deps: LookupDeps) {
               ms: Math.round(performance.now() - started),
             });
         }
-        return deadline.aborted ? undefined : value;
+        return signal.aborted ? undefined : value;
       };
       const stage = async (
         ms: number,
@@ -2000,33 +1991,85 @@ export async function refreshTrackGenre(track: TrackQuery, deps: LookupDeps) {
             ),
           ms,
         );
+        const signal = AbortSignal.any([deadline, controller.signal]);
         try {
-          return await work(AbortSignal.any([deadline, controller.signal]));
+          const result = await work(signal);
+          return signal.aborted ? undefined : result;
         } finally {
           clearTimeout(timer);
         }
       };
-      let result: GenreResult | undefined;
-      for (const id of interactiveOrder) {
-        const [source, lookup, ms] = interactiveSources[id];
-        result = await stage(ms, async (signal) => {
-          for (const variant of variants) {
-            if (
-              signal.aborted ||
-              !sourceAllowed(deps.storage, source, nowOf(deps))
-            )
-              break;
+      const searchVariants = async (
+        signal: AbortSignal,
+        source: string,
+        lookup: (
+          track: TrackQuery,
+          deps: LookupDeps,
+          probe: Probe,
+          variant: GenreVariant,
+        ) => Promise<GenreResult | undefined>,
+        retry = false,
+      ) => {
+        for (const variant of variants) {
+          if (
+            signal.aborted ||
+            !sourceAllowed(deps.storage, source, nowOf(deps))
+          )
+            break;
+          const hit = await run(
+            signal,
+            source,
+            variant.term,
+            (d, probe) => lookup(track, d, probe, variant),
+            retry,
+          );
+          if (!signal.aborted && hit && hit.confidence >= 0.85) return hit;
+        }
+      };
+      const albumIds = new Set<number>();
+      const [apple, song, appleMs] = trackLookupStages.itunes;
+      let result = await stage(FAST_MS, async (fast) => {
+        const appleHit = await withinGenreDeadline(
+          (signal) => searchVariants(signal, apple, song, true),
+          fast,
+          appleMs,
+        );
+        return (
+          appleHit ??
+          searchVariants(fast, "Deezer", (t, d, p, v) =>
+            lookupDeezerTrack(t, d, p, v, albumIds),
+          )
+        );
+      });
+      if (
+        !result &&
+        albumIds.size &&
+        sourceAllowed(deps.storage, "Deezer", nowOf(deps))
+      ) {
+        result = await stage(850, async (signal) => {
+          for (const id of albumIds) {
+            if (signal.aborted) break;
             const hit = await run(
               signal,
-              source,
-              variant.term,
-              (d, probe) => lookup(track, d, probe, variant),
-              id === "itunes",
+              "Deezer",
+              String(id),
+              async (d, probe) => {
+                const genres = await deezerAlbumGenres(id, d, probe);
+                if (!genres.length) return;
+                noteParsed(probe, d, "Deezer", "ok");
+                return { genres, source: "deezer-album", confidence: 0.95 };
+              },
             );
-            if (hit && hit.confidence >= 0.85) return hit;
+            if (hit) return hit;
           }
         });
+      }
+      for (const id of ["musicbrainz", "discogs"] as const) {
         if (result) break;
+        const [source, lookup, ms] = trackLookupStages[id];
+        result = await stage(ms, (signal) =>
+          searchVariants(signal, source, lookup),
+        );
       }
       if (
         !result &&
@@ -2068,7 +2111,7 @@ export async function refreshTrackGenre(track: TrackQuery, deps: LookupDeps) {
       return result;
     },
     deps.signal,
-    6000,
+    LADDER_MS,
   );
 }
 
