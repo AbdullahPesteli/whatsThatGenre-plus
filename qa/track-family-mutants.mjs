@@ -11,6 +11,7 @@ const source = 'src/sources/track-family.ts';
 const cases = [
   ['control','full'],
   ['control-narrow','narrow'],
+  ['control-empty','empty'],
   ['control-seed','seed'],
   ['control-seedfilters','seedfilters'],
   ['no-artist-limit','narrow',source,'row.uri === seed.track.uri || usedArtists.has(row.artistId)','row.uri === seed.track.uri',/F1-a: two artists, two track rows/],
@@ -20,8 +21,8 @@ const cases = [
   ['include-seed-album','seedfilters',source,'album && !seed.artistIds.has(artist.spotifyId)','album',/F1-c: seed albums excluded/],
   ['single','full',app,'        evidence,','        evidence.slice(0, 1),',/deep-equal/],
   ['duplicates','full','src/sources/family-evidence.ts','if (seen.has(key)) return false;','if (false) return false;',/deep-equal/],
-  ['local-list','full',app,'await Spicetify.Player.playUri(context);','await Spicetify.Player.playUri(radio ? family.tracks[0].uri : context);',/Expected values to be strictly equal[\s\S]*spotify:radio:track:/],
-  ['empty-panel','empty',app,'      if (!cached) {','      if (!cached) {\n        showFamily({genres: [], artists: [], tracks: [], albums: []}, item, title, lang, button);',/boş panel açılmamalı/],
+  ['local-list','full',app,'await Spicetify.Player.playUri(context);\n    } catch {\n      if (active()) status.textContent','await Spicetify.Player.playUri(radio ? family.tracks[0].uri : context);\n    } catch {\n      if (active()) status.textContent',/Expected values to be strictly equal[\s\S]*spotify:radio:track:/],
+  ['empty-panel','empty',app,'        notify("No genre combination for this track");','        notify("No genre combination for this track");\n        showFamily({genres: [], artists: [], tracks: [], albums: []}, item, title, lang, from);',/boş panel açılmamalı/],
 ];
 for (const [name,scenario,file,before,after,expected] of cases) {
   const cwd = join(work,name);

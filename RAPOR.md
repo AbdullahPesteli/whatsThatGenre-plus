@@ -1,3 +1,22 @@
+# 2.17.0 kartı — Parçanın ailesi girişleri (2.20.0 tabanı)
+
+**Yerel aday hazır.** Çift halka kaldırıldı. 24 px `Tümü` / `All` çipi, türlerin sonunda kaynak rozetinden önce yer alıyor. Tık ve Enter mevcut aile panelini rota değiştirmeden açıyor. Kapak menüsü sağ tık veya Shift+F10 ile açılıyor; Tab öğeleri dolaşıyor, Esc kapağa odak döndürüyor, dış tık ve parça değişimi menüyü kapatıyor.
+
+| Kabul | Ağsız başsız Chromium sonucu |
+| --- | --- |
+| A/B — birincil giriş | Tabanda çip yok ve eski ikon var; adayda bir `Tümü` çipi, eski ikon sayısı 0. Gerçek işaretçi ve Enter aile panelini açtı; rota değişimi 0. İngilizce etiket `All`. |
+| C — üç hedef | Menüden aile paneli; parça seed isteğinden `spotify:radio:track:<id>` ile `Player.playUri`; çalan sanatçının paneli ve doğrulanmış profil URI’si. |
+| D — klavye | Kapak Tab ile odaklanıyor. Shift+F10 aynı menüyü açıyor; Tab birinci → ikinci → üçüncü öğe; Esc kapatıyor. |
+| E — geçersiz seçenekler | Tür kanıtı yoksa aile çipi ve menü öğesi yok; sanatçı/parça kimliği yoksa ilgili öğe yok. Tür var ama sağlayıcılar hiç öneri döndürmezse boş panel açılmaz: bildirim gösterilir ve çip kaldırılır. |
+
+- Doğan kırmızı: `WTG_QA_FAMILY_ENTRY=1 WTG_QA_POINTER=1 WTG_QA_DIST=<taban-dist> node qa/discovery-headless.mjs <çıktı>` → taban 5/5 kırmızı, adayda aynı denetimler 5/5 yeşil. `node qa/track-family-entry-mutants.mjs` → 4/4 hedefte kırmızı: çip açmıyor, eski ikon geri geliyor, radyo hedefsiz, Esc kapatmıyor.
+- Regresyon: `npm test` **271/271**, atlanan 0. Başsız modlar: dayanıklılık **14/14**, aile/radyo **7/7**, tipografi, panel durumu **4/4**, panel churn, seed **5/5**, Thank You ve Matador yeşil. `node qa/track-family-mutants.mjs` → 5/5 kontrol yeşil, 9/9 mevcut mutant hedefte kırmızı; kontrol derlemeleri aday dist ile bayt-eş.
+- `typecheck`, `lint`, `build-local` ve `git diff --check` başarılı; `python3 scripts/generic-veri-tara.py`: **55 dosya / 0 eşleşme**. Dist: 191171 bayt, SHA-256 `d05db6f620b88dd32b6741b29e355e1ae43d98e90c024e7c4933e67b12e352e0`.
+- Üç kare `.scratch/217/verified/`: `01-tumu.png`, `02-kapak-menusu.png`, `03-menuden-aile.png` (After Hours test fikstürü; gerçek katalog veya canlı oynatma kanıtı değildir).
+- 2.17.0 kartı, daha yeni 2.20.0 tabanının üzerine uygulandı; paket, kilit ve manifest geriye çekilmedi. Kurulum, canlı Spotify etkileşimi, push ve merge yapılmadı.
+
+---
+
 # 2.19.0 — Parça merkezli aile paneli
 
 **Yerel aday:** Ağsız Modjo senaryosunda Taylor Swift **1 → 0**, French House komşuları **0 → 4** (Daft Punk, Stardust, Cassius, Alan Braxe). Beş öneri var; liste sekize tamamlanmıyor. Alt çubuk ve tür kartının tür merkezli keşfi değişmedi.

@@ -38,7 +38,7 @@ const site = createServer((req, res) => {
   .main-nowPlayingWidget-trackInfo{max-width:100%}
   .app-name{margin:24px;font-size:17px;font-weight:700}.scene{position:fixed;bottom:0;width:100%;padding:18px;background:#0e0e0e}.main-nowPlayingWidget-trackInfo{width:${mode === 'pointer-overflow' ? 155 : 420}px}.genre-tag{cursor:pointer}
   generic-modal .GenericModal__overlay{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:100}generic-modal .GenericModal{max-height:100vh;display:flex;border-radius:8px;overflow:hidden}generic-modal :where(.spicetify-popup-container){display:flex;flex-direction:column;width:524px;min-height:0}generic-modal :where(.spicetify-popup-header){display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px}generic-modal :where(.spicetify-popup-title){margin:0;font-size:24px}generic-modal :where(.spicetify-popup-content){overflow:hidden;padding:0 24px 24px}generic-modal :where(.spicetify-popup-closeBtn){width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:#b3b3b3;font-size:23px;cursor:pointer}
-  </style><div class="app-name">Spotify · Genre discovery QA</div><div class="scene"><div class="main-nowPlayingWidget-trackInfo"><b>After Hours</b><div>Weekend Frequency</div></div></div><script>(${installFixture.toString()})(${JSON.stringify(mode)},${JSON.stringify(labels)},${JSON.stringify(lists)},${JSON.stringify(genre).replaceAll('<','\\u003c')});${resilience}${family}${deezer}</script><script src="/dist.js"></script>`);
+  </style><div class="app-name">Spotify · Genre discovery QA</div><div class="scene"${mode.startsWith('pointer-family-') ? ' data-testid="now-playing-widget" style="display:flex;gap:12px;align-items:center"' : ''}>${mode.startsWith('pointer-family-') ? '<div data-testid="CoverSlotContainer"><img width="56" height="56" alt="Album cover" src="https://i.scdn.co/image/fixture-9"></div>' : ''}<div class="main-nowPlayingWidget-trackInfo"><b>After Hours</b><div>Weekend Frequency</div></div></div><script>(${installFixture.toString()})(${JSON.stringify(mode)},${JSON.stringify(labels)},${JSON.stringify(lists)},${JSON.stringify(genre).replaceAll('<','\\u003c')});${resilience}${family}${deezer}</script><script src="/dist.js"></script>`);
 });
 site.listen(0, '127.0.0.1'); await once(site,'listening');
 const base = `http://127.0.0.1:${site.address().port}`;
@@ -113,6 +113,9 @@ try {
     await testFamilySeed({send,evaluate,poll,mouse,base,dest});
   } else if (process.env.WTG_QA_THANK_YOU) {
     await testThankYou({send,evaluate,poll,base,dest});
+  } else if (process.env.WTG_QA_FAMILY_ENTRY) {
+    const { testFamilyEntry } = await import('./track-family-entry.mjs');
+    await testFamilyEntry({send,evaluate,poll,mouse,base,dest,key});
   } else if (process.env.WTG_QA_FAMILY) {
     await testFamily({send,evaluate,poll,mouse,base,dest});
   } else if (process.env.WTG_QA_RESILIENCE) {

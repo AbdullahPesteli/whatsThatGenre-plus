@@ -1,0 +1,160 @@
+import { popoverPosition } from "./layout";
+
+export type CoverAction = {
+  label: string;
+  run: (cover: HTMLElement) => void;
+};
+
+/** One menu per bound cover. Abort also restores attributes owned by Spotify. */
+export function bindCoverMenu(
+  cover: HTMLElement,
+  label: string,
+  actions: () => CoverAction[],
+  lifetime: AbortSignal,
+) {
+  const binding = new AbortController();
+  const { signal } = binding;
+  const original = new Map<string, string | null>();
+  function set(name: string, value: string) {
+    original.set(name, cover.getAttribute(name));
+    cover.setAttribute(name, value);
+  }
+  const dispose = () => binding.abort();
+  if (lifetime.aborted) return dispose;
+  lifetime.addEventListener("abort", dispose, { once: true });
+  if (cover.tabIndex < 0) set("tabindex", "0");
+  if (!cover.hasAttribute("aria-label")) set("aria-label", label);
+  set("aria-haspopup", "menu");
+  set("aria-keyshortcuts", "Shift+F10");
+  set("aria-expanded", "false");
+  let closeMenu: ((restore?: boolean) => void) | undefined;
+  signal.addEventListener("abort", () => {
+    closeMenu?.();
+    lifetime.removeEventListener("abort", dispose);
+    for (const [name, value] of original) {
+      if (value === null) cover.removeAttribute(name);
+      else cover.setAttribute(name, value);
+    }
+  });
+
+  function open(event: MouseEvent | KeyboardEvent) {
+    const entries = actions();
+    if (!entries.length) return;
+    event.preventDefault();
+    event.stopPropagation();
+    closeMenu?.();
+    const popup = new AbortController();
+    const menu = document.createElement("div");
+    menu.className = "wtg-cover-menu";
+    menu.setAttribute("role", "menu");
+    menu.setAttribute("aria-label", label);
+    const close = (restore = false) => {
+      popup.abort();
+      menu.remove();
+      closeMenu = undefined;
+      cover.setAttribute("aria-expanded", "false");
+      if (restore && cover.isConnected) cover.focus({ preventScroll: true });
+    };
+    closeMenu = close;
+    const buttons = entries.map(({ label, run }) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("role", "menuitem");
+      button.textContent = label;
+      button.addEventListener("click", () => {
+        close(true);
+        run(cover);
+      });
+      return button;
+    });
+    menu.append(...buttons);
+    document.body.append(menu);
+    const rect = cover.getBoundingClientRect();
+    const anchor =
+      event instanceof MouseEvent && event.button === 2
+        ? { left: event.clientX, top: rect.top, bottom: rect.bottom }
+        : rect;
+    const { top, left } = popoverPosition(
+      anchor,
+      menu.getBoundingClientRect(),
+      {
+        width: window.innerWidth,
+        height: window.innerHeight,
+      },
+    );
+    menu.style.top = `${top}px`;
+    menu.style.left = `${left}px`;
+    cover.setAttribute("aria-expanded", "true");
+    buttons[0].focus({ preventScroll: true });
+    const options = { capture: true, signal: popup.signal };
+    document.addEventListener(
+      "pointerdown",
+      (ev) => {
+        if (!menu.contains(ev.target as Node)) close();
+      },
+      options,
+    );
+    document.addEventListener(
+      "focusin",
+      (ev) => {
+        if (!menu.contains(ev.target as Node)) close();
+      },
+      options,
+    );
+    document.addEventListener(
+      "keydown",
+      (ev) => {
+        if (ev.key === "Escape") {
+          ev.preventDefault();
+          ev.stopPropagation();
+          close(true);
+        } else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(ev.key)) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const index = buttons.indexOf(
+            document.activeElement as HTMLButtonElement,
+          );
+          const next =
+            ev.key === "Home"
+              ? 0
+              : ev.key === "End"
+                ? buttons.length - 1
+                : (index + (ev.key === "ArrowDown" ? 1 : -1) + buttons.length) %
+                  buttons.length;
+          buttons[next].focus({ preventScroll: true });
+        } else if (
+          ev.key === "Tab" &&
+          document.activeElement ===
+            buttons[ev.shiftKey ? 0 : buttons.length - 1]
+        ) {
+          // Continue native Tab order from the cover, not the body portal.
+          close(true);
+        }
+      },
+      options,
+    );
+    window.addEventListener("resize", () => close(true), options);
+    // The cover is normally fixed in the player bar; dismiss on a scroll outside it.
+    window.addEventListener(
+      "scroll",
+      (ev) => {
+        if (!menu.contains(ev.target as Node)) close(true);
+      },
+      options,
+    );
+  }
+
+  cover.addEventListener("contextmenu", open, { capture: true, signal });
+  cover.addEventListener(
+    "keydown",
+    (event) => {
+      if (
+        event.target === cover &&
+        (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10"))
+      )
+        open(event);
+    },
+    { capture: true, signal },
+  );
+  return dispose;
+}

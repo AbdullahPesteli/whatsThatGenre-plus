@@ -1,42 +1,65 @@
-.wtg-family-trigger {
-  display: inline-grid;
-  place-items: center;
-  flex: 0 0 18px;
-  width: 18px;
-  height: 18px;
+.wtg-family-all {
+  flex: none;
+  height: 24px;
   margin-inline-end: 6px;
-  padding: 0;
+  padding: 0 9px;
   border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--text-subdued, #b3b3b3);
+  border-radius: 999px;
+  background: var(--spice-highlight, #292929);
+  color: var(--spice-text, white);
+  font: inherit;
+  font-size: 12px;
   cursor: pointer;
-  &:hover:not(:disabled) {
-    color: var(--spice-text, white);
+  &:hover {
+    background: var(--spice-highlight-elevated, #3d3d3d);
   }
   &:focus-visible {
-    outline: 1px solid currentColor;
-    outline-offset: -1px;
+    outline: 2px solid var(--spice-button, #1ed760);
+    outline-offset: -2px;
   }
-  &:disabled {
-    opacity: 0.55;
-    cursor: default;
-  }
-  &[aria-busy="true"] svg {
-    opacity: 0.35;
+  &[aria-busy="true"] {
+    opacity: 0.65;
+    cursor: progress;
   }
 }
 
-.wtg-family-pending {
-  flex: 0 0 18px;
-  height: 4px;
-  border-radius: 999px;
-  background: #666;
+.wtg-cover-menu {
+  position: fixed;
+  z-index: 99999;
+  display: grid;
+  min-width: min(168px, calc(100vw - 16px));
+  max-width: calc(100vw - 16px);
+  padding: 4px;
+  border: 1px solid #ffffff20;
+  border-radius: 6px;
+  background: var(--spice-highlight, #292929);
+  color: var(--spice-text, white);
+  box-shadow: 0 4px 16px #0006;
+
+  > button {
+    border: 0;
+    border-radius: 4px;
+    padding: 7px 10px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    text-align: start;
+    cursor: pointer;
+    &:hover,
+    &:focus-visible {
+      background: #ffffff19;
+    }
+    &:focus-visible {
+      outline: 1px solid var(--spice-button, #1ed760);
+      outline-offset: -1px;
+    }
+  }
 }
 
-.wtg-family-card.wtg-info-card:has(> .wtg-family-panel) {
+.wtg-family-card.wtg-info-card:has(> .wtg-track-panel) {
   grid-template-columns: minmax(0, 1fr);
-  > .wtg-family-panel:not([hidden]) {
+  > .wtg-track-panel:not([hidden]) {
     inset: 0;
     width: 100%;
     max-width: none;

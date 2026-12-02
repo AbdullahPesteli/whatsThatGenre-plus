@@ -67,8 +67,9 @@ export async function testFamilySeed({send,evaluate:ev,poll,mouse,base,dest}) {
     await send('Page.navigate',{url:`${base}/?mode=pointer-seed-${mode}`});
     await poll(()=>ev(`location.search.endsWith('-${mode}') && document.querySelector('.genre-tag')?.textContent === '${mode==='thank'?'Dance':'Pop'}'`),8000);
     const bar=await ev(`document.querySelector('.main-trackInfo-genres').textContent`);
-    await mouse('.wtg-family-trigger');
-    await poll(()=>ev(`document.querySelector('.wtg-family-panel:not([hidden])') || document.querySelector('.wtg-family-trigger:disabled') ? true : false`),10000);
+    const entry = expectBase ? '.wtg-family-trigger' : '.wtg-family-all';
+    await mouse(entry);
+    await poll(()=>ev(`document.querySelector('.wtg-family-panel:not([hidden])') ? true : false`),10000);
     await ev(`Promise.all((document.querySelector('.wtg-family-panel')?.getAnimations() ?? []).map(a=>a.finished.catch(()=>{}))).then(()=>true)`);
     const result=await ev(`(() => {
       const chips=[...document.querySelectorAll('.wtg-family-chip')].map(x=>({text:x.textContent, muted:x.classList.contains('wtg-family-chip--broad')}));

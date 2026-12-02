@@ -10,15 +10,20 @@ export function installFamily(mode) {
   const player = Spicetify.Player;
   const item = {uri, name:'After Hours', artists:[{name:'Weekend Frequency', uri:`spotify:artist:${id(9)}`, genres:['House','Garage Rock','Synth-Pop']}], metadata:{image_url:cover(9).url}};
   if (scenario === 'none') item.artists[0] = {name:'Weekend Frequency'};
+  if (scenario === 'unknown') delete item.artists[0].genres;
+  if (scenario === 'invalid') item.uri = 'spotify:episode:invalid';
+  if (scenario === 'english') document.documentElement.lang = 'en';
   if (scenario === 'narrow') delete item.artists[0].uri;
   player.data.item = item;
   localStorage.removeItem('whatsthatgenre:manual');
   localStorage.removeItem('wtg:genre-cache:v1');
-  if (scenario !== 'none') localStorage.setItem('wtg:genre-cache:v1',JSON.stringify({'hermesGenre:weekend frequency|after hours':{genres:['House','Leftfield','Future Bass','HOUSE'],source:'Discogs',confidence:1,cachedAt:Date.now()}}));
+  if (!['none','unknown'].includes(scenario)) localStorage.setItem('wtg:genre-cache:v1',JSON.stringify({'hermesGenre:weekend frequency|after hours':{genres:['House','Leftfield','Future Bass','HOUSE'],source:'Discogs',confidence:1,cachedAt:Date.now()}}));
   const listeners = new Set();
   player.addEventListener = (name, fn) => { if (name === 'songchange') listeners.add(fn); };
   player.removeEventListener = (name, fn) => { if (name === 'songchange') listeners.delete(fn); };
   player.playUri = async target => { qa.familyPlays.push(target); player.data.context = {uri:target}; };
+  qa.familyNotices = [];
+  Spicetify.showNotification = text => qa.familyNotices.push(text);
   qa.familyPlays = [];
   qa.familyRadioRequests = [];
   const build = Spicetify.Platform.RequestBuilder.build;
@@ -67,7 +72,9 @@ export function installFamily(mode) {
       const album = {uri:`spotify:album:${id(n)}`,name:`Album ${n}`,coverArt:{sources:[cover(n)]}};
       const positions = scenario === 'narrow' || scenario === 'seed' ? [1,2,3,4,5] : [1,2];
       const items = positions.map(i=>({track:{uri:n === 9 && i === 1 ? uri : `spotify:track:${id(n*10+i)}`, name:`Track ${n}.${i}`, playability:{playable:true}, duration:{totalMilliseconds:185000}, albumOfTrack:album}}));
-      return {data:{artistUnion:{...artist(n),discography:{topTracks:{items},albums:{items:[{releases:{items:[album]}}]}},relatedContent:{relatedArtists:{items:[artist(21)]}}}}};
+      const details = artist(n);
+      if (n === 9) details.profile.name = item.artists[0].name;
+      return {data:{artistUnion:{...details,discography:{topTracks:{items},albums:{items:[{releases:{items:[album]}}]}},relatedContent:{relatedArtists:{items:[artist(21)]}}}}};
     }
     return previous(def,vars,...rest);
   };
@@ -77,7 +84,7 @@ export function installFamily(mode) {
 
 export async function testFamily({send,evaluate:ev,poll,mouse,base,dest}) {
   const q = JSON.stringify;
-  const icon = '.wtg-family-trigger', panel = '.wtg-family-panel', chip = '.wtg-family-chip', radio = '.wtg-family-radio';
+  const entry = '.wtg-family-all', panel = '.wtg-family-panel', chip = '.wtg-family-chip', radio = '.wtg-family-radio';
   const dom = (selector,expr) => ev(`(() => { const nodes=[...document.querySelectorAll(${q(selector)})], el=nodes[0]; return ${expr}; })()`);
   const id = n=>String(n).padStart(22,'0');
   async function load(mode) {
@@ -99,7 +106,7 @@ export async function testFamily({send,evaluate:ev,poll,mouse,base,dest}) {
   for (const mode of ['narrow','seed','seedfilters']) {
     if (only && only !== mode) continue;
     await load(mode === 'seedfilters' ? 'seed' : mode);
-    await hit(icon);
+    await hit(entry);
     await poll(()=>dom('.wtg-family-album','nodes.length >= 2'));
     const rows = await tracks();
     const artists = await names('artist');
@@ -120,11 +127,11 @@ export async function testFamily({send,evaluate:ev,poll,mouse,base,dest}) {
   }
   if (!only || only === 'full') {
     await load('full');
-    assert.equal(await dom(icon,'nodes.length'),1,'aile ikonu eksik (2.14 tabanında beklenen kırmızı)');
-    assert.deepEqual(await dom(icon,'[el.title,el.getAttribute("aria-label"),el.getBoundingClientRect().width]'),['After Hours ailesi','After Hours ailesi',18]);
-    await shot('01-aile-ikonu');
-    await ev(`document.addEventListener('click', () => {qa.clicked=performance.now();requestAnimationFrame(()=>{qa.firstPaint=performance.now()-qa.clicked;qa.firstBusy=document.querySelector(${q(icon)})?.getAttribute('aria-busy');});},{capture:true,once:true})`);
-    await hit(icon);
+    assert.equal(await dom(entry,'nodes.length'),1,'aile çipi eksik');
+    assert.deepEqual(await dom(entry,'[el.title,el.textContent,el.getBoundingClientRect().height]'),['After Hours ailesi','Tümü',24]);
+    await shot('01-aile-cipi');
+    await ev(`document.addEventListener('click', () => {qa.clicked=performance.now();requestAnimationFrame(()=>{qa.firstPaint=performance.now()-qa.clicked;qa.firstBusy=document.querySelector(${q(entry)})?.getAttribute('aria-busy');});},{capture:true,once:true})`);
+    await hit(entry);
     await poll(()=>dom('.wtg-family-album','nodes.length === 4'));
     assert.equal(await ev('qa.firstBusy'),'true');
     assert.ok(await ev('qa.firstPaint')<=400);
@@ -177,31 +184,32 @@ export async function testFamily({send,evaluate:ev,poll,mouse,base,dest}) {
     await poll(()=>dom('.spicetify-popup-title','el?.textContent === "House"'));
     assert.deepEqual(await ev('qa.routes'),[]);
     await hit('.spicetify-popup-closeBtn');
-    await hit(icon);
+    await hit(entry);
     await poll(()=>dom('.wtg-family-album','nodes.length === 4'));
     await hit('.wtg-family-album');
     assert.deepEqual(await ev('qa.routes'),[`/album/${id(12)}`]);
     await ev('qa.familyChange()');
-    await poll(()=>dom(icon,'el?.title === "Next Track ailesi"'));
+    await poll(()=>dom(entry,'el?.title === "Next Track ailesi"'));
     assert.deepEqual(await ev('qa.errors'),[]);
     report.full = {firstPaintMs: await ev('qa.firstPaint'), readyMs, fixturePlaybackContext:context, pointer:true};
     console.log('PASS full',report.full);
   }
   if (!only || only === 'empty') {
     await load('empty');
-    await poll(()=>dom(icon,'!!el'));
-    await hit(icon);
-    await poll(()=>dom(icon,'el.disabled'));
-    assert.equal(await dom(icon,'el.title'),'Bu parça için tür birleşimi yok');
+    await poll(()=>dom(entry,'!!el'));
+    await hit(entry);
+    await poll(()=>dom(entry,'!el || !el.hasAttribute("aria-busy")'));
+    assert.deepEqual(await ev('qa.familyNotices'),['Bu parça için tür birleşimi yok']);
     assert.equal(await dom(`${panel}:not([hidden])`,'nodes.length'),0,'boş panel açılmamalı');
+    assert.equal(await dom(entry,'nodes.length'),0,'Sonuçsuz aile çipi kaldırılmalı');
     await shot('03-aile-bos');
     report.empty = true;
     console.log('PASS empty');
   }
   if (!only || only === 'partial') {
     await load('partial');
-    await poll(()=>dom(icon,'!!el'));
-    await hit(icon);
+    await poll(()=>dom(entry,'!!el'));
+    await hit(entry);
     await poll(()=>dom('.wtg-family-artist','nodes.length > 0'));
     await poll(()=>dom(panel,'!el?.querySelector("[aria-busy=true]")'));
     assert.equal(await dom('.wtg-family-track, .wtg-family-album','nodes.length'),0);
@@ -212,7 +220,7 @@ export async function testFamily({send,evaluate:ev,poll,mouse,base,dest}) {
   if (!only || only === 'none') {
     await load('none');
     await poll(()=>dom('.genre-unavailable','!!el'));
-    assert.equal(await dom(icon,'nodes.length'),0);
+    assert.equal(await dom(entry,'nodes.length'),0);
     report.none = true;
     console.log('PASS none');
   }
