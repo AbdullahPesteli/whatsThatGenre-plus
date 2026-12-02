@@ -1,0 +1,9 @@
+{
+  "input": {"title":"Matador","artist":"ARY","album":"DARKSTAR","durationMs":179000},
+  "search": {"data":[
+    {"title":"Matador","artist":{"name":"Aryan"},"album":{"id":1160823671,"title":"Immortal Web"}},
+    {"title":"Matador","artist":{"name":"ARY"},"album":{"id":971361821,"title":"DARKSTAR"}}
+  ]},
+  "album": {"id":971361821,"genres":{"data":[{"id":132,"name":"Pop"}]}},
+  "expected": {"genre":"Pop","badge":"Albüm · Deezer"}
+}

@@ -66,6 +66,7 @@ import {
   debounce,
   savedTrackGenre,
   refreshTrackGenre,
+  isArtistGenre,
   trackGenreIsStale,
   runCanary,
   sourceBadge,
@@ -148,11 +149,7 @@ export default async function main() {
   teardownPrevious = undefined;
   disposed = false;
 
-  while (
-    !Spicetify?.Player ||
-    !Spicetify?.CosmosAsync ||
-    !Spicetify?.showNotification
-  ) {
+  while (!Spicetify?.Player || !Spicetify?.showNotification) {
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
   if (disposed) return;
@@ -348,7 +345,9 @@ async function injectGenres(
     if (!current()) return;
     if (
       found &&
-      (!visible || found.source !== "artist" || visible.source === "artist")
+      (!visible ||
+        !isArtistGenre(found.source) ||
+        isArtistGenre(visible.source))
     ) {
       const changed =
         visible?.source !== found.source ||

@@ -43,6 +43,7 @@ import {
   genreSearchVariants,
   splitGenreArtists,
   stripReleaseSuffix,
+  type GenreVariant,
 } from "./sources/genre-variants";
 export { genreSearchVariants } from "./sources/genre-variants";
 
@@ -150,6 +151,9 @@ export type GenreResult = {
     | "Discogs"
     | "MusicBrainz"
     | "Apple Music"
+    | "Deezer"
+    | "deezer-album"
+    | "deezer-artist"
     | "album"
     | "artist"
     | "manual"
@@ -215,7 +219,10 @@ export const MSG_SERVICE_ERROR = "Couldn't get the genre right now";
 export const MSG_UPDATE_FAILED = "Update failed";
 export const MSG_RETRY = "Try again";
 export const MSG_SEARCH_AGAIN = "Search again";
-export const EXTENSION_VERSION = "2.19.0";
+export const EXTENSION_VERSION = "2.20.0";
+
+export const isArtistGenre = (source: string) =>
+  source === "artist" || source === "deezer-artist";
 
 /** User-facing source name (stored value "Apple Music" is shown as iTunes). */
 export const sourceLabel = trackSourceLabel;
@@ -1747,12 +1754,176 @@ async function lookupArtists(
   if (genres.length) return { genres, source: "artist", confidence: 0.85 };
 }
 
+const deezerOrigin = "https://api.deezer.com";
+
+// External JSON via Cosmos where available: Deezer does not allow the renderer origin.
+async function deezerJson(path: string, deps: LookupDeps, probe: Probe) {
+  if (deps.signal?.aborted) return null;
+  const url = `${deezerOrigin}${path}`;
+  const cosmos =
+    typeof Spicetify === "undefined" ? undefined : Spicetify.CosmosAsync;
+  let reply: FetchOutcome;
+  if (typeof cosmos?.get === "function") {
+    try {
+      const pending = cosmos.get(url);
+      reply = {
+        kind: "ok",
+        json: await (deps.signal ? abortable(pending, deps.signal) : pending),
+      };
+    } catch (error) {
+      reply = { kind: "network", error };
+    }
+  } else if (typeof deps.fetch === "function") {
+    reply = await fetchJson(url, deps);
+  } else if (typeof globalThis.fetch === "function") {
+    reply = await fetchJson(url, {
+      ...deps,
+      fetch: globalThis.fetch.bind(globalThis),
+    });
+  } else return null;
+  if (deps.signal?.aborted) return null;
+  // Deezer returns API errors in successful HTTP bodies, including quota failures.
+  if (reply.kind === "ok" && reply.json?.error)
+    reply = {
+      kind: "http",
+      status:
+        reply.json.error.code === 4
+          ? 429
+          : reply.json.error.code === 800
+            ? 404
+            : 503,
+    };
+  note(probe, reply, deps, "Deezer");
+  return reply.kind === "ok" ? reply.json : null;
+}
+
+const deezerId = (value: unknown): value is number =>
+  typeof value === "number" && Number.isSafeInteger(value) && value > 0;
+
+function deezerGenres(value: any): string[] {
+  const rows = Array.isArray(value) ? value : value?.data;
+  if (!Array.isArray(rows)) return [];
+  const names = new Map<string, string>();
+  for (const row of rows) {
+    if (typeof row?.name !== "string") continue;
+    // Deezer localizes genre names at the proxy's exit region. Its Pop ID is stable.
+    const name = row.id === 132 ? "Pop" : row.name.trim();
+    const key = normalizeText(name);
+    if (key && !names.has(key)) names.set(key, name);
+  }
+  return [...names.values()];
+}
+
+async function deezerAlbumGenres(id: number, deps: LookupDeps, probe: Probe) {
+  const album = await deezerJson(`/album/${id}`, deps, probe);
+  return album?.id === id ? deezerGenres(album.genres) : [];
+}
+
+async function lookupDeezer(
+  track: TrackQuery,
+  deps: LookupDeps,
+  probe: Probe,
+  variant: GenreVariant,
+): Promise<GenreResult | undefined> {
+  const title = identityTitle(track.title);
+  const lead = normalizeText(artistNamesFor(track)[0] ?? "");
+  if (!title || !lead) return;
+  const json = await deezerJson(
+    `/search?${new URLSearchParams({ q: variant.term })}`,
+    deps,
+    probe,
+  );
+  if (!json) return;
+  if (!Array.isArray(json.data)) {
+    noteParsed(probe, deps, "Deezer", "schema");
+    return;
+  }
+  const matches = json.data.filter(
+    (row: any) =>
+      typeof row?.title === "string" &&
+      identityTitle(row.title) === title &&
+      typeof row.artist?.name === "string" &&
+      normalizeText(row.artist.name) === lead &&
+      (!track.durationMs ||
+        typeof row.duration !== "number" ||
+        Math.abs(track.durationMs - row.duration * 1000) <= 6000),
+  );
+  // Prefer the requested release when the same recording occurs on multiple albums.
+  const album = identityTitle(track.album);
+  const row =
+    matches.find(
+      (row: any) =>
+        album &&
+        typeof row.album?.title === "string" &&
+        identityTitle(row.album.title) === album,
+    ) ?? matches[0];
+  if (!row) {
+    noteParsed(probe, deps, "Deezer", "notfound");
+    return;
+  }
+  const direct = deezerGenres(row.genres);
+  if (direct.length)
+    return { genres: direct, source: "Deezer", confidence: 0.95 };
+  if (!deezerId(row.album?.id)) return;
+  const genres = await deezerAlbumGenres(row.album.id, deps, probe);
+  if (genres.length) {
+    noteParsed(probe, deps, "Deezer", "ok");
+    return { genres, source: "deezer-album", confidence: 0.95 };
+  }
+}
+
+async function lookupDeezerArtist(
+  track: TrackQuery,
+  deps: LookupDeps,
+  probe: Probe,
+): Promise<GenreResult | undefined> {
+  const artist = artistNamesFor(track)[0];
+  if (!artist) return;
+  const search = await deezerJson(
+    `/search/artist?${new URLSearchParams({ q: artist })}`,
+    deps,
+    probe,
+  );
+  if (!Array.isArray(search?.data)) return;
+  const ids = new Set<number>();
+  for (const row of search.data) {
+    if (
+      deezerId(row?.id) &&
+      typeof row.name === "string" &&
+      normalizeText(row.name) === normalizeText(artist)
+    )
+      ids.add(row.id);
+  }
+  if (ids.size !== 1) return; // namesakes are not artist evidence
+  const [id] = ids;
+  const albums = await deezerJson(`/artist/${id}/albums?limit=3`, deps, probe);
+  if (!Array.isArray(albums?.data)) return;
+  const albumIds = new Set<number>();
+  for (const row of albums.data.slice(0, 3))
+    if (deezerId(row?.id)) albumIds.add(row.id);
+  const tags = await Promise.all(
+    [...albumIds].map((id) => deezerAlbumGenres(id, deps, probe)),
+  );
+  const genres = deezerGenres(tags.flat().map((name) => ({ name }))).slice(
+    0,
+    2,
+  );
+  if (genres.length)
+    return { genres, source: "deezer-artist", confidence: 0.85 };
+}
+
 const interactiveSources = {
   itunes: ["Apple Music", lookupApple, 2500],
+  deezer: ["Deezer", lookupDeezer, 1500],
   musicbrainz: ["MusicBrainz", lookupMusicBrainz, 1500],
   discogs: ["Discogs", lookupDiscogs, 500],
 } as const;
-const interactiveOrder = ["itunes", "musicbrainz", "discogs"] as const;
+const interactiveOrder = [
+  "itunes",
+  "deezer",
+  "musicbrainz",
+  "discogs",
+] as const;
 
 /** Search strictly in order; reserve time for later rungs even when an API stalls. */
 export async function refreshTrackGenre(track: TrackQuery, deps: LookupDeps) {
@@ -1871,9 +2042,15 @@ export async function refreshTrackGenre(track: TrackQuery, deps: LookupDeps) {
             lookupArtists(track, d, p),
           ),
         );
+      if (!result && sourceAllowed(deps.storage, "Deezer", nowOf(deps)))
+        result = await stage(1400, (signal) =>
+          run(signal, "Deezer", artistNamesFor(track)[0] ?? "", (d, p) =>
+            lookupDeezerArtist(track, d, p),
+          ),
+        );
       if (!result || deadline.aborted) return;
       const saved = savedTrackGenre(track, deps);
-      if (result.source === "artist" && saved && saved.source !== "artist")
+      if (isArtistGenre(result.source) && saved && !isArtistGenre(saved.source))
         return saved;
       try {
         const map = readTrackGenreCache(deps.storage);

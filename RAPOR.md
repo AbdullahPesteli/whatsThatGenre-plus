@@ -382,3 +382,141 @@ Tür eşleşmesi sayısı ve en iyi arama sırası skoru belirler; kaynak kimli�
 Yeniden üretim: `WTG_QA_POINTER=1 WTG_QA_FAMILY=1 node qa/discovery-headless.mjs .scratch/family-2161/family`. Tek senaryo için `WTG_FAMILY_CASE=narrow|seed|seedfilters|full` seçeneklerinden biri; taban için `WTG_QA_DIST=.scratch/family-2161/backup/whatsThatGenre-plus.js`. Ölçüm ve loglar `.scratch/family-2161/` altında.
 
 **Dist:** `dist/whatsThatGenre-plus.js` — 171.302 bayt; SHA-256 `079f207026277e25dd31dc66a5fa2a187b932b89db7c94940f29fd684f6a07a6`. Yerel teslim; kurulum, canlı Spotify testi, push ve merge yapılmadı.
+
+---
+
+# 2.20.0 — Deezer tür sağlayıcısı
+
+
+**Matador · ARY: «Tür bulunamadı» → Pop · Albüm · Deezer.** Taban: `dbb9823` (2.19.0).
+
+iTunes şarkı → Deezer şarkı/albüm → MusicBrainz → Discogs → albüm/sanatçı. Deezer, eşleşmede normalleştirilmiş başlık ve birinci sanatçıyı doğrular; albüm ve süre bilgisi varsa kayıt seçiminde kullanılır. Sanatçı son çare basamağı birinci sanatçının tekil profilindeki ilk üç albümden en fazla iki farklı tür alır. Bu tahmin önceden bulunan parça/albüm sonucunu ezmez.
+
+Deezer ağ çağrıları sabit API adreslerine Cosmos üzerinden gider; Cosmos yoksa fetch, ulaşım hatasında normal son-çare görünümü. [Spicetify belgesi](https://spicetify.app/docs/development/api-wrapper/methods/cosmos-async) harici adresler için risk uyarısı yapıyor; [güncel sarmalayıcı](https://raw.githubusercontent.com/spicetify/cli/main/src/jsHelper/spicetifyWrapper/platform.js) harici adresleri kendi CORS vekiline yönlendiriyor ve Spotify Authorization başlığını harici isteklerde eklemiyor. Yerel Spotify/Spicetify sürümünün canlı oturum yolu denenmedi.
+
+Canlı, kimliksiz HTTP kanıtı: [Deezer arama](https://api.deezer.com/search?q=Matador%20ARY) doğru ARY kaydını gösterdi; [971361821](https://api.deezer.com/album/971361821) `genres.data` içinde `132 / Pop` döndürdü. Doğrudan API yanıtında `Access-Control-Allow-Origin` yoktu. [Spicetify vekili](https://cors-proxy.spicetify.app/https://api.deezer.com/album/971361821) aynı türü `132 / Поп музика` olarak döndürdü, Spotify origin için OPTIONS `204` verdi. Bölgeye göre değişen bu tek etiket sabit Deezer tür kimliğiyle Pop olarak gösterilir.
+
+Ağsız başsız kanıt: [taban](qa/evidence-220/matador-baseline.png), [aday](qa/evidence-220/matador-candidate.png), [CORS](qa/evidence-220/matador-cors.png). Aynı aday testi tabanda Pop beklentisinde kırmızı; adayda iki Cosmos çağrısıyla geçer. Cosmos olmayan CORS durumunda hata kutusu ve yakalanmamış hata 0; «Tür bulunamadı · Tekrar dene» görünür. Bunlar gerçek Spotify oturumu değil, derlenmiş eklentinin başsız Chrome içinde ağsız testleridir.
+
+Kapılar: `npm test` **271/271**, atlanan 0; `typecheck`, `lint`, `build-local` ve `git diff --check` başarılı. `generic-veri-tara`: 54 dosyada 0 eşleşme. Başsız 2.14 dayanıklılık 14/14; 2.18 Thank You → Dance · iTunes; 2.19 Modjo/Thank You çekirdek senaryoları yeşil. `node qa/deezer-mutants.mjs` dört kabul mutantını, 2.14 ve 2.18 mutant düzenekleri dörder regresyon mutantını hedef iddiada kırmızıya çevirdi. Sass’ın mevcut legacy API derleme uyarısı sürüyor.
+
+Dist SHA-256: `915ccbb991bd620b15394b00459c3af570fdae289747a0a31e2293a9b130c86d`. Kurulum, uygulama yeniden başlatma, push/merge yok.
+
+## Canlı kapsam — önce / sonra
+
+
+Aynı 60 parça ve 20 zorluk örneği, önbelleksiz ve kimliksiz HTTPS GET ile gerçek merdivenden geçirildi. Yeni 20’nin ilk üçü karttaki örnekler, diğer 17’si bu çalışma için önceden seçilmiş benzer zorluk örnekleridir; bunların tamamının önceden kullanıcıda eksik olduğu iddia edilmez. Özellikle Thank You ve Modjo tabanda iTunes ile bulundu. Süre duvar saati, canlı Node HTTP üzerinden; Cosmos ve Spotify renderer gecikmesi dahil değil. Kapsam koşusu son Pop yerelleştirmesi değişikliğinden önce yüklendi; bu değişiklik arama ve eşleşmeyi değiştirmiyor, doğrudan Deezer çıktısındaki Pop etiketi zaten kanonik. Ayrı vekil kanıtı yukarıda.
+
+`ENGELLİ` karşılığı: tür dönmedi ve isteklerin birinde ağ/HTTP hatası, bekleme veya süre sınırı kaydı var; kesin katalog yokluğu değil. Bütün satırlarda gerçek çağrı ve süre var. Ham kayıtlar: [60](qa/evidence-220/coverage-60.jsonl), [20](qa/evidence-220/coverage-20.jsonl).
+
+### Eski 60
+
+| Ölçüt | Taban | Aday |
+| --- | ---: | ---: |
+| Bulunan | 58/60 (%96,7) | 59/60 (%98,3) |
+| Sağlayıcı engeli/zaman aşımıyla sonuçsuz | 2 | 1 |
+| Doğrulanmış sonuçsuz | 0 | 0 |
+| Albüm | 7 | 4 |
+| Albüm · Deezer | 0 | 9 |
+| Sanatçı | 9 | 4 |
+| iTunes | 42 | 42 |
+| Medyan süre (ms) | 70 | 52.5 |
+
+| # | Parça · sanatçı | Taban kaynak / sonuç | Taban ms | Aday kaynak / sonuç | Aday ms | Aday tür |
+| ---: | --- | --- | ---: | --- | ---: | --- |
+| 1 | Şımarık · Tarkan | iTunes | 176 | iTunes | 15 | Turkish Pop |
+| 2 | Kuzu Kuzu · Tarkan | iTunes | 12 | iTunes | 12 | Turkish Pop |
+| 3 | Gülümse · Sezen Aksu | iTunes | 48 | iTunes | 65 | Pop |
+| 4 | Hadi Bakalım · Sezen Aksu | Albüm | 1702 | Albüm · Deezer | 905 | Pop |
+| 5 | Yaparım Bilirsin · Kenan Doğulu | iTunes | 30 | iTunes | 136 | Pop |
+| 6 | Araba · Mustafa Sandal | iTunes | 170 | iTunes | 23 | Pop |
+| 7 | Aşkın Olayım · Simge | iTunes | 26 | iTunes | 24 | Pop |
+| 8 | Bir Sebebi Var · İzel | Albüm | 1950 | Albüm | 2602 | Pop |
+| 9 | Yalnız Kuş · Yalın | Albüm | 1648 | Albüm | 2534 | Turkish Pop |
+| 10 | Thank You (Not So Bad) · Dimitri Vegas & Like Mike, Tiësto, Dido, W&W | iTunes | 15 | iTunes | 24 | Dance |
+| 11 | Levels · Avicii | iTunes | 12 | iTunes | 17 | Dance |
+| 12 | One More Time · Daft Punk | iTunes | 50 | iTunes | 14 | Dance |
+| 13 | Strobe · deadmau5 | iTunes | 71 | iTunes | 168 | Electronic |
+| 14 | Animals · Martin Garrix | iTunes | 20 | iTunes | 27 | Dance |
+| 15 | Adagio for Strings · Tiësto | iTunes | 51 | iTunes | 46 | Dance |
+| 16 | Satisfaction · Benny Benassi | iTunes | 69 | iTunes | 48 | Dance |
+| 17 | Insomnia · Faithless | iTunes | 99 | iTunes | 16 | Dance |
+| 18 | A Moment Apart · ODESZA | iTunes | 51 | iTunes | 17 | Electronic |
+| 19 | Bohemian Rhapsody · Queen | iTunes | 172 | iTunes | 23 | Rock |
+| 20 | Creep · Radiohead | Sanatçı | 2108 | Albüm · Deezer | 889 | Alternatif |
+| 21 | Smells Like Teen Spirit · Nirvana | iTunes | 42 | iTunes | 70 | Rock |
+| 22 | Black Dog · Led Zeppelin | iTunes | 13 | iTunes | 81 | Rock |
+| 23 | Dream On · Aerosmith | iTunes | 75 | iTunes | 12 | Hard Rock |
+| 24 | Paint It Black · The Rolling Stones | iTunes | 36 | iTunes | 21 | Rock |
+| 25 | Everlong · Foo Fighters | iTunes | 27 | iTunes | 12 | Rock |
+| 26 | Du Hast · Rammstein | iTunes | 111 | iTunes | 102 | Metal |
+| 27 | Clair de lune · Claude Debussy | Sanatçı | 2241 | Albüm · Deezer | 747 | Pop |
+| 28 | The Four Seasons: Spring · Antonio Vivaldi | Sanatçı | 1694 | Sanatçı | 2781 | Classical |
+| 29 | The Blue Danube · Johann Strauss II | iTunes | 50 | iTunes | 16 | Classical |
+| 30 | Für Elise · Ludwig van Beethoven | iTunes | 57 | iTunes | 14 | Instrumental |
+| 31 | Gymnopédie No. 1 · Erik Satie | iTunes | 129 | iTunes | 23 | Alternative |
+| 32 | Pavane, Op. 50 · Gabriel Fauré | ENGELLİ | 2123 | ENGELLİ | 3368 | — |
+| 33 | Boléro · Maurice Ravel | Sanatçı | 1607 | Albüm · Deezer | 871 | Klasik |
+| 34 | Spiegel im Spiegel · Arvo Pärt | ENGELLİ | 2125 | Albüm · Deezer | 633 | Klasik |
+| 35 | Lose Yourself · Eminem | iTunes | 31 | iTunes | 83 | Soundtrack |
+| 36 | Juicy · The Notorious B.I.G. | iTunes | 106 | iTunes | 16 | Hip-Hop/Rap |
+| 37 | N.Y. State of Mind · Nas | iTunes | 20 | iTunes | 32 | Hip-Hop/Rap |
+| 38 | HUMBLE. · Kendrick Lamar | iTunes | 53 | iTunes | 166 | Hip-Hop/Rap |
+| 39 | Ms. Jackson · Outkast | Albüm | 1664 | Albüm · Deezer | 756 | Rap/Hip Hop |
+| 40 | C.R.E.A.M. · Wu-Tang Clan | Albüm | 1712 | Albüm · Deezer | 748 | Rap/Hip Hop, Pop, East Coast |
+| 41 | Alright · Kendrick Lamar | iTunes | 15 | iTunes | 23 | Hip-Hop/Rap |
+| 42 | California Love · 2Pac, Dr. Dre, Roger Troutman | Sanatçı | 3219 | Albüm · Deezer | 710 | Rap/Hip Hop |
+| 43 | Reptilia · The Strokes | iTunes | 139 | iTunes | 13 | Alternative |
+| 44 | Fluorescent Adolescent · Arctic Monkeys | iTunes | 13 | iTunes | 14 | Alternative |
+| 45 | 1901 · Phoenix | iTunes | 12 | iTunes | 37 | Pop |
+| 46 | Skinny Love · Bon Iver | iTunes | 11 | iTunes | 53 | Alternative |
+| 47 | Myth · Beach House | iTunes | 93 | iTunes | 118 | Alternative |
+| 48 | Heartbeats · The Knife | iTunes | 14 | iTunes | 12 | Electronic |
+| 49 | My Girls · Animal Collective | iTunes | 152 | iTunes | 22 | Alternative |
+| 50 | The Less I Know the Better · Tame Impala | Sanatçı | 1691 | Albüm · Deezer | 731 | Alternatif |
+| 51 | An Ending (Ascent) · Brian Eno | iTunes | 11 | iTunes | 52 | Ambient |
+| 52 | Rhubarb · Aphex Twin | Sanatçı | 1603 | Sanatçı | 2365 | Electronic |
+| 53 | Dopesmoker · Sleep | iTunes | 37 | iTunes | 61 | Metal |
+| 54 | Storm · Godspeed You! Black Emperor | Sanatçı | 1684 | Sanatçı | 2191 | Alternative |
+| 55 | Shut Up and Dance · DJ Rashad | Sanatçı | 1711 | Sanatçı | 2263 | Electronic |
+| 56 | Xtal · Aphex Twin | iTunes | 13 | iTunes | 62 | Electronic |
+| 57 | Djed · Tortoise | iTunes | 11 | iTunes | 17 | Alternative |
+| 58 | The Great Silence · The Caretaker | Albüm | 1632 | Albüm | 2566 | Electronic |
+| 59 | A I A : Alien Observer · Grouper | Albüm | 1650 | Albüm | 2413 | Alternative |
+| 60 | Feral Love · Chelsea Wolfe | iTunes | 22 | iTunes | 12 | Alternative |
+
+### Yeni 20
+
+| Ölçüt | Taban | Aday |
+| --- | ---: | ---: |
+| Bulunan | 15/20 (%75,0) | 17/20 (%85,0) |
+| Sağlayıcı engeli/zaman aşımıyla sonuçsuz | 5 | 3 |
+| Doğrulanmış sonuçsuz | 0 | 0 |
+| Albüm | 2 | 2 |
+| Albüm · Deezer | 0 | 2 |
+| Sanatçı | 1 | 1 |
+| iTunes | 12 | 12 |
+| Medyan süre (ms) | 591 | 415 |
+
+| # | Parça · sanatçı | Taban kaynak / sonuç | Taban ms | Aday kaynak / sonuç | Aday ms | Aday tür |
+| ---: | --- | --- | ---: | --- | ---: | --- |
+| 1 | Matador · ARY | ENGELLİ | 4929 | Albüm · Deezer | 624 | Pop |
+| 2 | Thank You (Not So Bad) · Dimitri Vegas & Like Mike, Tiësto, Dido, W&W | iTunes | 67 | iTunes | 23 | Dance |
+| 3 | Music Takes You Back · Modjo | iTunes | 283 | iTunes | 84 | Pop |
+| 4 | I.Q. · ARY | ENGELLİ | 2596 | ENGELLİ | 5713 | — |
+| 5 | Childhood Dreams · ARY | iTunes | 704 | iTunes | 13 | Pop |
+| 6 | Higher · ARY | ENGELLİ | 2042 | Albüm · Deezer | 1983 | Pop |
+| 7 | Hunger · ARY | ENGELLİ | 4362 | ENGELLİ | 3236 | — |
+| 8 | As the Years Go By · ARY | ENGELLİ | 3036 | ENGELLİ | 5272 | — |
+| 9 | My Awe Sustains · ARY | iTunes | 231 | iTunes | 31 | Pop |
+| 10 | Angel · ARY | Albüm | 1672 | Albüm | 5053 | Pop |
+| 11 | On Vos · Delroy Edwards | Albüm | 3638 | Albüm | 2141 | Electronic |
+| 12 | Love Cry · Four Tet | iTunes | 42 | iTunes | 404 | Electronic |
+| 13 | 9 Samurai · Kode9 & The Spaceape | iTunes | 651 | iTunes | 78 | Electronic |
+| 14 | Anti War Dub · Digital Mystikz | Sanatçı | 1631 | Sanatçı | 4379 | Electronic |
+| 15 | Archangel · Burial | iTunes | 316 | iTunes | 16 | Electronic |
+| 16 | In the Morning · Junior Boys | iTunes | 14 | iTunes | 599 | Alternative |
+| 17 | Embody · SebastiAn | iTunes | 381 | iTunes | 45 | Electronic |
+| 18 | Aulos · Vladimir Cauchemar | iTunes | 13 | iTunes | 426 | Electronic |
+| 19 | Feeling For You · Cassius | iTunes | 531 | iTunes | 22 | Electronic |
+| 20 | Gym Tonic · Bob Sinclar | iTunes | 39 | iTunes | 401 | Dance |

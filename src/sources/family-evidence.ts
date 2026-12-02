@@ -6,6 +6,9 @@ const providers = [
   "Last.fm",
   "Spotify",
   "Apple Music",
+  "Deezer",
+  "deezer-album",
+  "deezer-artist",
   "album",
   "artist",
   "local",
@@ -51,7 +54,13 @@ export function rankFamilyGenres(values: GenreEvidence[]) {
       source,
       broad:
         broad ??
-        (["Apple Music", "album", "artist"].includes(source) ||
+        ([
+          "Apple Music",
+          "album",
+          "artist",
+          "deezer-album",
+          "deezer-artist",
+        ].includes(source) ||
           umbrellas.has(genreKey(name)) ||
           isParent(genreKey(name))),
     }))
