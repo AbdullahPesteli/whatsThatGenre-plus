@@ -19,6 +19,7 @@ export function installFamily(mode) {
   player.removeEventListener = (name, fn) => { if (name === 'songchange') listeners.delete(fn); };
   player.playUri = async target => { qa.familyPlays.push(target); player.data.context = {uri:target}; };
   qa.familyPlays = [];
+  qa.familyRadioRequests = [];
   const build = Spicetify.Platform.RequestBuilder.build;
   Spicetify.Platform.RequestBuilder.build = () => {
     const request = build();
@@ -27,7 +28,10 @@ export function installFamily(mode) {
     request.withPath = value => { path = value; return withPath(value); };
     const send = request.send;
     request.send = async () => {
-      if (path === `/seed_to_playlist/${uri}`) return {status:200,body:{mediaItems:[{uri:`spotify:radio:track:${id(1)}`}]}};
+      if (path?.startsWith('/seed_to_playlist/spotify:track:')) {
+        qa.familyRadioRequests.push(path);
+        if (path === `/seed_to_playlist/${uri}`) return {status:200,body:{mediaItems:[{uri:`spotify:radio:track:${id(1)}`}]}};
+      }
       return send();
     };
     return request;
@@ -121,9 +125,16 @@ export async function testFamily({send,evaluate:ev,poll,mouse,base,dest}) {
     assert.deepEqual(await ev('qa.familyPlays'),[`spotify:track:${id(121)}`]);
     assert.deepEqual(await ev('qa.routes'),[]);
     await hit(radio);
+    const expectedRadio = `spotify:radio:track:${id(1)}`;
+    await poll(()=>ev('qa.familyPlays.length > 1'));
     const context = await ev('Spicetify.Player.data.context.uri');
-    assert.equal(context,`spotify:radio:track:${id(1)}`);
-    assert.deepEqual(await ev('qa.familyPlays'),[`spotify:track:${id(121)}`,context]);
+    assert.equal(context,expectedRadio);
+    const [trackPlayUri, radioPlayUri, ...unexpectedPlays] = await ev('qa.familyPlays');
+    assert.deepEqual([trackPlayUri, radioPlayUri, ...unexpectedPlays],[`spotify:track:${id(121)}`,expectedRadio]);
+    const radioRequestPaths = await ev('qa.familyRadioRequests');
+    assert.deepEqual(radioRequestPaths,[`/seed_to_playlist/spotify:track:${id(1)}`]);
+    assert.deepEqual(await ev('qa.routes'),[]);
+    await writeFile(join(dest,'track-family-radio.json'),JSON.stringify({environment:'headless Spotify fixture',radioRequestPaths,playUriArgument:radioPlayUri,fixturePlaybackContext:context},null,2)+'\n');
     await ev(`qa.samePanel=document.querySelector(${q(panel)})`);
     await hit('.wtg-family-artist');
     await poll(()=>dom('.wtg-artist-name','el?.textContent === "Artist 12"'));

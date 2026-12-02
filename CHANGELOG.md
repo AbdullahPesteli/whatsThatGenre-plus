@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Alt çubuktaki aile ikonu, parçanın türlerini birlikte kullanarak benzer parça, sanatçı ve albümleri gösterir.
 - Aile panelinden parça çalınabilir, sanatçı yerinde incelenebilir ve Spotify’ın parça radyosu başlatılabilir.
+- Kurulum sonrası tek tık doğrulaması: Jack, «Radyo başlat» ile Spotify’ın gerçekten çalmaya başladığını kontrol edecek. Bu adayda radyo çağrısı başsız testte doğrulandı.
 
 ## [2.14.0] - 2026-12-02
 

@@ -1,0 +1,8 @@
+{
+  "environment": "headless Spotify fixture",
+  "radioRequestPaths": [
+    "/seed_to_playlist/spotify:track:0000000000000000000001"
+  ],
+  "playUriArgument": "spotify:radio:track:0000000000000000000001",
+  "fixturePlaybackContext": "spotify:radio:track:0000000000000000000001"
+}

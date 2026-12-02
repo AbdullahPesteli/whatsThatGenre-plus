@@ -1,6 +1,6 @@
 # 2.15.0 — Parçanın ailesi
 
-**Yerel aday hazır. Açık kabul maddesi:** canlı Spotify oynatma bağlamı doğrulanmadı. Aşağıdaki örnekler başsız test fikstüründen; gerçek katalog verisi veya Sam Gellaitry için öneri iddiası değildir.
+**Yerel aday hazır.** Jack’in güncel kabulüne göre radyo çağrısını başsız testte doğrulamak yeterli; canlı Spotify’da gerçek çalma kurulum sonrasında tek tıkla kontrol edilecek. Aşağıdaki örnekler başsız test fikstüründen; gerçek katalog verisi veya Sam Gellaitry için öneri iddiası değildir.
 
 | Bölüm | Kaynak | Örnek | Kapsam |
 | --- | --- | --- | --- |
@@ -10,9 +10,9 @@
 | Albümler | `queryArtistOverview.discography.albums.items[].releases.items[]` | Album 12 | Bir sanatçıdan en çok 2, toplam en çok 4; albüm rotasını açar. |
 | Radyo | Spotify masaüstünün «Radyoya git» eylemiyle aynı `inspiredby-mix/v2/seed_to_playlist/{uri}`; dönen Spotify bağlamı `playUri`'ye gider | Fikstür: `spotify:radio:track:0000000000000000000001` | Yerel öneri listesi veya kuyruk üretmez. Spotify hizmeti radyo URI'si veya Spotify playlist URI'si döndürürse o değer değiştirilmeden kullanılır. |
 
-- **Radyo kanıtı sınırı:** Gerçek fare tıklaması doğru parça URI’sini Spotify hizmeti isteğine verdi. Fikstürün döndürdüğü `spotify:radio:…` değeri oynatıcı sınırına ulaştı. Kurulu masaüstü kodunun salt-okur incelemesi hizmet yolunu doğruladı; canlı hizmetin döndürdüğü URI ve gerçek çalma ölçülmedi. Kullanıcının çalan müziğine dokunulmadı.
-- **Boş/yavaş kaynak:** Etiketi olan parça için sonuç yoksa panel hiç açılmaz, ikon devre dışı kalır. Kaynak arızası yalnız etkilenen bölümü gizler. Panelden önce ikonun yanında yükleme göstergesi görünür; böylece boş modal açılmaz. Başsız dolu fikstürde ilk gösterge **13,6 ms**, sonuçlar **439,7 ms**; aşama bütçeleri toplamı 7,75 s. Canlı ağ süresi ölçülmedi.
-- **Kapılar:** `WTG_QA_POINTER=1 WTG_QA_FAMILY=1 node qa/discovery-headless.mjs` → 4/4 senaryo (dolu, sonuçsuz, kısmi kaynak hatası, türsüz); 2.14.0 doğan kırmızı: ikon 0 ≠ 1. `node qa/track-family-mutants.mjs` → dört mutantın dördü beklenen nedenle kırmızı; kontrol derlemesi dist ile bayt-eş. `npm test` 230/230, tipografi T1–T6 ve panel state 4/4; typecheck/lint/build-local çıkış 0; `generic-veri-tara` 46 dosyada 0. Derlemede mevcut Dart Sass API uyarısı var.
+- **Radyo kanıtı:** `src/sources/discovery-extras.ts:187–208` Spotify’ın parça radyosu hizmetinden gelen bağlamı doğrular; `src/app.tsx:1304–1309` bağlamı değiştirmeden `playUri`’ye geçirir. `src/__tests__/track-radio.test.mjs` doğru parça isteğini, tam radyo URI’sini, hizmetin döndürdüğü playlist bağlamını ve hatalı yanıtı sınar. Gerçek fare tıklamasında yakalanan `playUri` argümanı `spotify:radio:track:0000000000000000000001`; ham kayıt `qa/track-family-radio.json`. Canlı Spotify’da URI biçimi ve gerçek çalma ölçülmedi; kurulum sonrası tek tık doğrulaması Jack’te. Kullanıcının çalan müziğine dokunulmadı.
+- **Boş/yavaş kaynak:** Etiketi olan parça için sonuç yoksa panel hiç açılmaz, ikon devre dışı kalır. Kaynak arızası yalnız etkilenen bölümü gizler. Panelden önce ikonun yanında yükleme göstergesi görünür; böylece boş modal açılmaz. Başsız dolu fikstürde ilk gösterge **14,8 ms**, sonuçlar **452,1 ms**; aşama bütçeleri toplamı 7,75 s. Canlı ağ süresi ölçülmedi.
+- **Kapılar:** `WTG_QA_POINTER=1 WTG_QA_FAMILY=1 node qa/discovery-headless.mjs` → 4/4 senaryo (dolu, sonuçsuz, kısmi kaynak hatası, türsüz); 2.14.0 doğan kırmızı: ikon 0 ≠ 1. `node qa/track-family-mutants.mjs` → dört mutantın dördü beklenen nedenle kırmızı; kontrol derlemesi dist ile bayt-eş. `npm test` 233/233, tipografi T1–T6 ve standart panel state koşusu 4/4. Ek proxy’li panel state koşusunda ilk aday denemesinde B/C zaman aşımına uğradı; tekrar aday 4/4, 2.14 tabanı A1 zaman aşımıyla 3/4. Typecheck/lint/build-local çıkış 0; `generic-veri-tara` 47 dosyada 0. Derlemede mevcut Dart Sass API uyarısı var.
 - **Dist SHA-256:** `1ccc8ed99faaf6a3481fe55e3436c579971f0558282e3d3e4e7dfb8f0db6671a`. Kareler: `01-aile-ikonu`, `02-aile-paneli`, `02b-uc-bolum`, `03-aile-bos`. Kurulum, push ve merge yok.
 
 ---
