@@ -8,8 +8,9 @@ export function installFamily(mode) {
   const cover = n => ({url:`https://i.scdn.co/image/fixture-${n}`});
   const uri = `spotify:track:${id(1)}`;
   const player = Spicetify.Player;
-  const item = {uri, name:'After Hours', artists:[{name:'Weekend Frequency', uri:`spotify:artist:${id(9)}`, genres:['House','Deep House','Synth-Pop']}], metadata:{image_url:cover(9).url}};
-  if (scenario === 'none') item.artists[0].genres = [];
+  const item = {uri, name:'After Hours', artists:[{name:'Weekend Frequency', uri:`spotify:artist:${id(9)}`, genres:['House','Garage Rock','Synth-Pop']}], metadata:{image_url:cover(9).url}};
+  if (scenario === 'none') item.artists[0] = {name:'Weekend Frequency'};
+  if (scenario === 'narrow') delete item.artists[0].uri;
   player.data.item = item;
   localStorage.removeItem('whatsthatgenre:manual');
   localStorage.removeItem('wtg:genre-cache:v1');
@@ -52,7 +53,7 @@ export function installFamily(mode) {
     if (def.name === 'searchGenres') return result('genres', term === 'HOUSE' ? [] : [{__typename:'Genre',name:term,uri:`spotify:genre:${term.toLowerCase().replaceAll(' ','-')}`}]);
     if (def.name === 'searchArtists') {
       await new Promise(resolve=>setTimeout(resolve,180));
-      const entries = {House:[9,11,12,13],'Deep House':[12,14],Leftfield:[12,15,16],'Synth-Pop':[17,18],'Future Bass':[19,20]};
+      const entries = {House:[9,12,11,13,14,15,16,19],'Garage Rock':[12,14],Leftfield:[12,15,16],'Synth-Pop':[17,18],'Future Bass':[19,20]};
       if (scenario === 'partial' && term === 'Leftfield') throw Error('fixture partial search outage');
       const candidates = scenario === 'narrow' ? (term === 'House' ? [12,13] : [])
         : scenario === 'seed' ? (term === 'House' ? [12,9,13] : [])
@@ -60,7 +61,7 @@ export function installFamily(mode) {
       return result('artists', candidates.map(artist));
     }
     if (def.name === 'queryArtistOverview') {
-      if (scenario === 'partial') throw Error('fixture overview outage');
+      if (scenario === 'partial' || scenario === 'empty') throw Error('fixture overview outage');
       await new Promise(resolve=>setTimeout(resolve,240));
       const n = Number(vars.uri.split(':').at(-1));
       const album = {uri:`spotify:album:${id(n)}`,name:`Album ${n}`,coverArt:{sources:[cover(n)]}};
@@ -109,7 +110,7 @@ export async function testFamily({send,evaluate:ev,poll,mouse,base,dest}) {
       await shot('04-aile-dar-iki-parca');
     } else if (mode === 'seed') {
       assert.equal(rows.filter(row=>row?.startsWith('Track 9.')).length,1,'F1-b: seed artist contributes exactly one eligible track');
-      assert.deepEqual(rows,['Track 12.1','Track 9.2','Track 13.1'],'F1-b: score order, without the current track');
+      assert.deepEqual(rows,['Track 9.2','Track 12.1','Track 13.1'],'F1-b: seed rung first, without the current track');
     } else {
       assert.deepEqual(artists,['Artist 12','Artist 13'],'F1-c: seed artist excluded from similar artists');
       assert.deepEqual(albums,['Album 12','Album 13'],'F1-c: seed albums excluded');
@@ -130,16 +131,16 @@ export async function testFamily({send,evaluate:ev,poll,mouse,base,dest}) {
     const readyMs = await ev('performance.now()-qa.clicked');
     assert.ok(readyMs<=8000);
     assert.deepEqual(await ev('qa.routes'),[]);
-    assert.deepEqual(await dom(chip,'nodes.filter(x=>!x.hidden).map(x=>x.textContent.toLowerCase())'),['house','leftfield','future bass','deep house']);
+    assert.deepEqual(await dom(chip,'nodes.filter(x=>!x.hidden).map(x=>x.textContent.toLowerCase())'),['house · discogs','leftfield · discogs','future bass · discogs','garage rock · spotify']);
     await hit('.wtg-family-more-genres');
-    assert.deepEqual(await dom(chip,'nodes.map(x=>x.textContent.toLowerCase())'),['house','leftfield','future bass','deep house','synth-pop']);
+    assert.deepEqual(await dom(chip,'nodes.map(x=>x.textContent.toLowerCase())'),['house · discogs','leftfield · discogs','future bass · discogs','garage rock · spotify','synth-pop · spotify']);
     await hit('.wtg-family-more-genres');
-    assert.deepEqual(await ev(`qa.familyCalls.filter(([name])=>name==='searchArtists').map(([,term])=>term).sort()`),['Deep House','Future Bass','House','Leftfield','Synth-Pop']);
+    assert.deepEqual(await ev(`qa.familyCalls.filter(([name])=>name==='searchArtists').map(([,term])=>term).sort()`),['House']);
     const wideRows = await tracks();
     assert.equal(wideRows.length,8);
     assert.equal(new Set(wideRows.map(row=>row?.split('.')[0])).size,8,'F1-d: eight different track artists in the wide fixture');
     console.log('F1-d',wideRows);
-    assert.equal(await dom('.wtg-family-track','el.textContent.includes("Track 12.1") && el.textContent.includes("3:05")'),true);
+    assert.equal(await dom('.wtg-family-track','el.textContent.includes("Track 9.2") && el.textContent.includes("3:05")'),true);
     assert.equal(await dom('.wtg-family-artist','nodes.filter(x=>!x.hidden).length'),6);
     assert.equal(await dom('.wtg-family-artist','el.textContent.includes("Artist 12")'),true);
     await hit('.wtg-family-more-artists');
@@ -153,7 +154,7 @@ export async function testFamily({send,evaluate:ev,poll,mouse,base,dest}) {
     await dom(`${panel} .wtg-artist-scroll`, 'el.scrollTop = 120');
     await shot('02b-uc-bolum');
     await hit('.wtg-family-track');
-    assert.deepEqual(await ev('qa.familyPlays'),[`spotify:track:${id(121)}`]);
+    assert.deepEqual(await ev('qa.familyPlays'),[`spotify:track:${id(92)}`]);
     assert.deepEqual(await ev('qa.routes'),[]);
     await hit(radio);
     const expectedRadio = `spotify:radio:track:${id(1)}`;
@@ -161,7 +162,7 @@ export async function testFamily({send,evaluate:ev,poll,mouse,base,dest}) {
     const context = await ev('Spicetify.Player.data.context.uri');
     assert.equal(context,expectedRadio);
     const [trackPlayUri, radioPlayUri, ...unexpectedPlays] = await ev('qa.familyPlays');
-    assert.deepEqual([trackPlayUri, radioPlayUri, ...unexpectedPlays],[`spotify:track:${id(121)}`,expectedRadio]);
+    assert.deepEqual([trackPlayUri, radioPlayUri, ...unexpectedPlays],[`spotify:track:${id(92)}`,expectedRadio]);
     const radioRequestPaths = await ev('qa.familyRadioRequests');
     assert.deepEqual(radioRequestPaths,[`/seed_to_playlist/spotify:track:${id(1)}`]);
     assert.deepEqual(await ev('qa.routes'),[]);

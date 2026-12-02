@@ -1,3 +1,33 @@
+# 2.19.0 — Parça merkezli aile paneli
+
+**Yerel aday:** Ağsız Modjo senaryosunda Taylor Swift **1 → 0**, French House komşuları **0 → 4** (Daft Punk, Stardust, Cassius, Alan Braxe). Beş öneri var; liste sekize tamamlanmıyor. Alt çubuk ve tür kartının tür merkezli keşfi değişmedi.
+
+| Çip | Kaynak | Granülerlik | Öneri kaynağı |
+| --- | --- | --- | --- |
+| French House (Modjo) | Discogs | İnce stil, ilk çip | `Stil · Discogs`: stil terimiyle Spotify adayları. Discogs yanıtı yoksa fikstürde `Stil · MusicBrainz`. |
+| House (Modjo) | MusicBrainz | French House yanında daha geniş, soluk | Açıklama; Modjo testinde öneri araması başlatmaz. |
+| Pop (Modjo) | iTunes | Geniş, soluk | Yakın sonuçlar yoksa `Geniş · iTunes`; normal Modjo senaryosunda Pop araması yok. |
+| Dance (Thank You) | iTunes | Geniş | Çip korunur; öneri `Sanatçı · Spotify` ve `Plak şirketi · MusicBrainz`. |
+| Türden bağımsız | Spotify, MusicBrainz | Çalan kayıt/ilk sanatçı; eşleşen resmî albüm ve doğrulanmış plak şirketi | `Sanatçı · Spotify` → `Albüm · MusicBrainz` → `Plak şirketi · MusicBrainz` → ince stil; geniş tür ancak bunların tümü boşsa. |
+
+**Birleştirme:** Aynı tür yazımının tek çipi kalır; eşit granülerlikte Discogs → MusicBrainz → Last.fm → Spotify → iTunes sırası uygulanır. Last.fm sıralamada tanımlı; bu sürüm ayrı bir Last.fm ağ isteği yapmaz. Daha geniş, farklı etiket silinmez; soluk çip olur. Oynatılabilir sonuçlar Spotify parça/album URI’si ve sanatçı ID’siyle birleşir; ada göre birleşmez. Aynı kimliğe dair en yakın bağ (sanatçı, albüm, şirket, ince stil, geniş) kazanır. Benzer parçalar en çok 8 ve sanatçı başına en çok 1; çalan parça hariç. Kaynak sanatçılar benzer sanatçı ve albüm bölümlerinden hariç.
+
+## Modjo — önce / sonra
+
+| Taban 2.18.0 | Aday 2.19.0 |
+| --- | --- |
+| ![Modjo: yalnız Pop ve Taylor Swift](qa/evidence-219/modjo-once.png) | ![Modjo: French House önde ve dört komşu](qa/evidence-219/modjo-sonra.png) |
+
+[Thank You](qa/evidence-219/thank-you.png) · [320 px Modjo](qa/evidence-219/modjo-320px.png). Başsız Chrome, ses kapalı, gerçek CDP tıklaması ve dış ağ engelli. Karelerdeki parça/Spotify önerileri ve Discogs stil yanıtı `qa/cases/modjo.json` ve ilgili QA fikstüründen; canlı öneri sayımı değildir. Salt-okur canlı sorgularda iTunes `Pop`, MusicBrainz’in [kayıt künyesi](https://musicbrainz.org/recording/388b09af-f87d-4e35-91d0-b41f03f364ad/tags) `French House` döndürdü. Discogs API kimlik doğrulama istedi; canlı `French House · Discogs` gösterimi ve Spotify komşu listesi ölçülmedi. [Discogs albüm sayfası](https://www.discogs.com/master/101110-Modjo-Modjo) parçanın albümde olduğunu gösterir; sayfa, fikstürdeki Discogs stil alanını doğrulamaz.
+
+**Kanıt:** `WTG_QA_SEED=1 WTG_QA_POINTER=1 node qa/discovery-headless.mjs <çıktı>`: eski dist ile Modjo ve Thank You hedefleri kırmızı; aday beş senaryoda yeşil (normal Modjo, Thank You, MusicBrainz yedeği, geniş son çare, albüm). 320 px’de panel taşması ve kesilen kaynak rozeti 0. `node qa/family-seed-mutants.mjs`: **4/4 kırmızı**; `node qa/track-family-mutants.mjs`: **9/9 kırmızı**, kontrol derlemeleri dist ile bayt-eş.
+
+**Regresyon:** `npm test` **265/265**, atlanan 0; 8 sıralama örneği ve 2 kimlik birleştirme testi dahil. Başsız QA: dayanıklılık 14/14, aile/radyo 7/7, panel durumu 4/4, panel churn, tipografi ve 2.18 Thank You yeşil. `typecheck`, `lint`, `build-local`, `git diff --check` başarılı; `generic-veri-tara` 53 dosyada **0 eşleşme**. Mevcut Sass legacy API uyarısı sürüyor.
+
+**Dist:** `dist/whatsThatGenre-plus.js`, 184.064 bayt, SHA-256 `65f3301b4018b9a6876bfc2d7cd4278b0b9e507be00425418e1274eeb37398bd`. Kurulum, canlı Spotify oturumu, push ve merge yok.
+
+---
+
 # 2.18.0 — Tür arama kapsamı
 
 **Yerel aday:** doğan-kırmızı «Tür bulunamadı» → **Dance · iTunes**. Canlı ağda sabit 60 parçanın 44 → **58** tanesinde bir kaynak doğrulanmış sonuç döndürdü (%73,3 → **%96,7**, ölçülmüş alt sınır).

@@ -1,129 +1,172 @@
 import { readArtistPanel, type PanelArtist } from "./artist-panel";
 import {
   artistRows,
-  mappedGenre,
   searchGenre,
-  withinDiscoveryBudget,
   type DiscoveryGraphQL,
 } from "./genre-discovery";
+import {
+  familyStage,
+  readFamilyCatalog,
+  resolveFamilyRecording,
+} from "./family-catalog";
+import {
+  mergeFamilyRows,
+  rankFamilyGenres,
+  type FamilyAttribution,
+  type GenreEvidence,
+} from "./family-evidence";
+import type { LookupDeps, TrackQuery } from "../utils";
 
 type Overview = NonNullable<Awaited<ReturnType<typeof readArtistPanel>>>;
-export type FamilyGenre = { name: string; label: string };
 export type TrackFamily = {
-  genres: FamilyGenre[];
-  artists: PanelArtist[];
-  tracks: Overview["tracks"];
-  albums: Overview["albums"];
+  genres: ReturnType<typeof rankFamilyGenres>;
+  artists: (PanelArtist & FamilyAttribution)[];
+  tracks: (Overview["tracks"][number] &
+    FamilyAttribution & { artistId: string; artistName?: string })[];
+  albums: (Overview["albums"][number] & FamilyAttribution)[];
+};
+export type FamilySeed = {
+  track: TrackQuery;
+  artist?: PanelArtist;
+  artistIds: Set<string>;
+  albumUri?: string;
 };
 
-export function uniqueFamilyGenres(values: readonly unknown[]) {
-  const labels = new Map<string, string>();
-  for (const value of values) {
-    if (typeof value !== "string") continue;
-    const name = value.trim().replace(/\s+/g, " ");
-    const key = name
-      .normalize("NFKC")
-      .toLowerCase()
-      .replace(/[-\s]+/g, " ");
-    if (key && !labels.has(key)) labels.set(key, name);
-  }
-  return [...labels.values()];
-}
-
-// Bounded stages preserve successful siblings even when a request ignores AbortSignal.
 export async function readTrackFamily(
   api: DiscoveryGraphQL | undefined,
-  names: string[],
-  seedUri: string,
-  seedArtists: Set<string>,
+  evidence: GenreEvidence[],
+  seed: FamilySeed,
   locale: string,
   lifetime: AbortSignal,
+  deps?: LookupDeps,
 ): Promise<TrackFamily | undefined> {
   const stage = <T>(ms: number, work: (signal: AbortSignal) => Promise<T>) =>
-    withinDiscoveryBudget(async (budget) => {
-      const signal = AbortSignal.any([budget, lifetime]);
-      if (!signal.aborted) return work(signal);
-    }, ms);
-  const mapped = await Promise.all(
-    names.map(async (name) => ({
-      name,
-      mapping: await stage(1350, async (signal) =>
-        mappedGenre(await searchGenre(api, "genres", name, signal), name),
-      ),
-    })),
-  );
-  if (lifetime.aborted) return;
-  const identities = new Set<string>();
-  const genres = mapped.flatMap(({ name, mapping }) => {
-    if (mapping && identities.has(mapping.uri)) return [];
-    if (mapping) identities.add(mapping.uri);
-    return [{ name, label: mapping?.name ?? name }];
-  });
-  const groups = await Promise.all(
-    genres.map(({ label }) =>
-      stage(2450, async (signal) =>
-        artistRows(await searchGenre(api, "artists", label, signal)),
-      ),
-    ),
-  );
-  if (lifetime.aborted) return;
-  const hits = new Map<
-    string,
-    { artist: PanelArtist; count: number; best: number }
-  >();
-  for (const rows of groups) {
-    rows?.forEach((artist, index) => {
-      const previous = hits.get(artist.spotifyId);
-      if (previous) {
-        previous.count++;
-        previous.best = Math.min(index, previous.best);
-      } else hits.set(artist.spotifyId, { artist, count: 1, best: index });
-    });
-  }
-  const ranked = [...hits.values()]
-    .sort((a, b) => b.count - a.count || a.best - b.best)
-    .map(({ artist }) => artist);
-  if (!ranked.length) return;
-  // A source artist is eligible for tracks, but is not similar to itself.
-  const artists = ranked.filter((artist) => !seedArtists.has(artist.spotifyId));
-  const trackCandidates = ranked.slice(0, 8);
-  // Albums are for discovery beyond the source artists' own discographies.
-  const albumCandidates = artists.slice(0, 8);
-  const candidates = new Set([...trackCandidates, ...albumCandidates]);
-  const overviews = new Map(
-    await Promise.all(
-      [...candidates].map(
-        async (artist) =>
-          [
-            artist.spotifyId,
-            await stage(3950, (signal) =>
-              readArtistPanel(api, artist, locale, signal),
-            ),
-          ] as const,
-      ),
-    ),
-  );
-  if (lifetime.aborted) return;
-  const tracks: TrackFamily["tracks"] = [],
-    albums: TrackFamily["albums"] = [];
-  const seen = new Set([seedUri]);
-  const trackArtists = new Set<string>();
-  for (const { spotifyId } of trackCandidates) {
-    for (const track of overviews.get(spotifyId)?.tracks ?? []) {
-      if (trackArtists.has(spotifyId) || seen.has(track.uri)) continue;
-      trackArtists.add(spotifyId);
-      seen.add(track.uri);
-      tracks.push(track);
+    familyStage(lifetime, ms, work);
+  const catalog = deps && readFamilyCatalog(seed.track, deps, lifetime);
+  const overviews = new Map<string, Promise<Overview | undefined>>();
+  const overview = (artist: PanelArtist) => {
+    let pending = overviews.get(artist.spotifyId);
+    if (!pending) {
+      pending = stage(2100, (signal) =>
+        readArtistPanel(api, artist, locale, signal),
+      );
+      overviews.set(artist.spotifyId, pending);
     }
+    return pending;
+  };
+  const own = seed.artist && overview(seed.artist);
+  const near =
+    catalog &&
+    catalog.neighborhood.then((rows) =>
+      Promise.all(
+        rows.map((row) =>
+          stage(1700, (signal) => resolveFamilyRecording(api, row, signal)),
+        ),
+      ),
+    );
+  const genres = rankFamilyGenres([
+    ...evidence,
+    ...((await catalog?.genres) ?? []),
+  ]);
+  if (lifetime.aborted) return;
+  const nearbyGenres = async (broad: boolean) => {
+    // Exactly one narrow query: other chips explain the track, but never vote in the ranking.
+    const genre = genres.find((g) => g.broad === broad);
+    if (!genre || lifetime.aborted) return;
+    const artists = await stage(1500, async (signal) =>
+      artistRows(await searchGenre(api, "artists", genre.name, signal)),
+    );
+    const attribution = {
+      reason: broad ? ("broad" as const) : ("fine" as const),
+      source: genre.source,
+    };
+    return { artists: artists ?? [], attribution };
+  };
+  const expand = async (group: Awaited<ReturnType<typeof nearbyGenres>>) => {
+    const artists = group?.artists ?? [];
+    const attribution = group?.attribution;
+    if (!attribution) return { artists: [], tracks: [], albums: [] };
+    const entries = await Promise.all(
+      artists.map(async (artist) => ({ artist, data: await overview(artist) })),
+    );
+    return {
+      artists: artists.map((artist) => ({ ...artist, ...attribution })),
+      tracks: entries.flatMap(
+        ({ artist, data }) =>
+          data?.tracks.map((track) => ({
+            ...track,
+            artistId: artist.spotifyId,
+            artistName: artist.name,
+            ...attribution,
+          })) ?? [],
+      ),
+      albums: [0, 1].flatMap((index) =>
+        entries.flatMap(({ artist, data }) => {
+          const album = data?.albums[index];
+          return album && !seed.artistIds.has(artist.spotifyId)
+            ? [{ ...album, ...attribution }]
+            : [];
+        }),
+      ),
+    };
+  };
+  const [seedOverview, releases, style] = await Promise.all([
+    own,
+    near,
+    nearbyGenres(false).then(expand),
+  ]);
+  if (lifetime.aborted) return;
+  const resolved = (releases ?? []).flatMap((row) =>
+    row && row.track.uri !== seed.track.uri ? [row] : [],
+  );
+  const closeTracks = (seedOverview?.tracks ?? []).map((track) => ({
+    ...track,
+    artistId: seed.artist!.spotifyId,
+    artistName: seed.artist!.name,
+    reason: "seed" as const,
+    source: "Spotify",
+  }));
+  const trackRows = [
+    ...closeTracks,
+    ...resolved.map((row) => row.track),
+    ...style.tracks,
+  ];
+  const artistRowsOut = [
+    ...resolved.map((row) => row.artist),
+    ...style.artists,
+  ];
+  const albumRows = [
+    ...resolved.flatMap((row) =>
+      row.album && !seed.artistIds.has(row.artist.spotifyId) ? [row.album] : [],
+    ),
+    ...style.albums,
+  ];
+  if (
+    !trackRows.some((row) => row.uri !== seed.track.uri) &&
+    !artistRowsOut.some((row) => !seed.artistIds.has(row.spotifyId)) &&
+    !albumRows.some((row) => row.uri !== seed.albumUri)
+  ) {
+    const fallback = await expand(await nearbyGenres(true));
+    trackRows.push(...fallback.tracks);
+    artistRowsOut.push(...fallback.artists);
+    albumRows.push(...fallback.albums);
   }
-  for (let index = 0; index < 2; index++) {
-    for (const { spotifyId } of albumCandidates) {
-      const album = overviews.get(spotifyId)?.albums[index];
-      if (albums.length < 4 && album && !seen.has(album.uri)) {
-        seen.add(album.uri);
-        albums.push(album);
-      }
-    }
-  }
-  return { genres, artists, tracks, albums };
+  if (lifetime.aborted) return;
+  const usedArtists = new Set<string>();
+  const tracks = mergeFamilyRows(trackRows, "uri")
+    .filter((row) => {
+      if (row.uri === seed.track.uri || usedArtists.has(row.artistId))
+        return false;
+      usedArtists.add(row.artistId);
+      return true;
+    })
+    .slice(0, 8);
+  const artists = mergeFamilyRows(artistRowsOut, "spotifyId").filter(
+    (row) => !seed.artistIds.has(row.spotifyId),
+  );
+  const albums = mergeFamilyRows(albumRows, "uri")
+    .filter((row) => row.uri !== seed.albumUri)
+    .slice(0, 4);
+  if (!tracks.length && !artists.length && !albums.length) return;
+  return { genres, tracks, artists, albums };
 }

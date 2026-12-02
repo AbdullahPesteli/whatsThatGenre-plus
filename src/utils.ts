@@ -215,7 +215,7 @@ export const MSG_SERVICE_ERROR = "Couldn't get the genre right now";
 export const MSG_UPDATE_FAILED = "Update failed";
 export const MSG_RETRY = "Try again";
 export const MSG_SEARCH_AGAIN = "Search again";
-export const EXTENSION_VERSION = "2.18.0";
+export const EXTENSION_VERSION = "2.19.0";
 
 /** User-facing source name (stored value "Apple Music" is shown as iTunes). */
 export const sourceLabel = trackSourceLabel;
@@ -1459,6 +1459,100 @@ function creditMatches(track: TrackQuery, candidate: string) {
   // Match the primary credit, including an intact multi-word band name.
   return target.length > 0 && target.every((name, i) => name === credits[i]);
 }
+export async function familyDiscogsStyles(track: TrackQuery, deps: LookupDeps) {
+  if (
+    !track.artist ||
+    !isOnline() ||
+    !sourceAllowed(deps.storage, "Discogs", nowOf(deps))
+  )
+    return [];
+  const field = track.album ? "release_title" : "track";
+  const url = `https://api.discogs.com/database/search?artist=${encodeURIComponent(artistNamesFor(track)[0] || track.artist)}&${field}=${encodeURIComponent(track.album || track.title)}&type=release&per_page=10`;
+  const outcome = await fetchJson(
+    url,
+    deps,
+    { "User-Agent": DISCOGS_USER_AGENT },
+    "Discogs",
+  );
+  if (outcome.kind !== "ok" || !Array.isArray(outcome.json?.results)) return [];
+  return [
+    ...new Set<string>(
+      outcome.json.results.flatMap((row: any) => {
+        if (typeof row?.title !== "string" || !Array.isArray(row.style))
+          return [];
+        const [credit, ...release] = row.title.split(" - ");
+        if (
+          normalizeText(credit) !==
+            normalizeText(artistNamesFor(track)[0] || track.artist) ||
+          ![track.album, track.title].some(
+            (name) =>
+              name &&
+              identityTitle(name) === identityTitle(release.join(" - ")),
+          )
+        )
+          return [];
+        return row.style.filter((value: unknown) => typeof value === "string");
+      }),
+    ),
+  ].slice(0, 5);
+}
+
+export async function familyMusicBrainzRecording(
+  track: TrackQuery,
+  deps: LookupDeps,
+) {
+  if (
+    !track.title ||
+    !track.artist ||
+    !isOnline() ||
+    !sourceAllowed(deps.storage, "MusicBrainz", nowOf(deps))
+  )
+    return;
+  const result = await fetchFamilyMusicBrainz(
+    mbSearchUrl(track.title, artistNamesFor(track)[0] || track.artist),
+    deps,
+  );
+  const matches = parseMbSearch(result)?.filter(
+    (r) =>
+      r.score >= 90 &&
+      identityTitle(r.title) === identityTitle(track.title) &&
+      !isDerivativeName(r.title, track.title) &&
+      r.artists.some(
+        (name) =>
+          normalizeText(name) ===
+          normalizeText(artistNamesFor(track)[0] || track.artist),
+      ) &&
+      (!r.length ||
+        !track.durationMs ||
+        Math.abs(r.length - track.durationMs) <= 10000),
+  );
+  const rank = (r: NonNullable<typeof matches>[number]) =>
+    r.releases.some(
+      (rel) =>
+        rel.status === "Official" &&
+        identityTitle(rel.title ?? "") === identityTitle(track.album),
+    )
+      ? 0
+      : 1;
+  return matches?.sort(
+    (a, b) =>
+      rank(a) - rank(b) ||
+      Math.abs((a.length ?? track.durationMs) - track.durationMs) -
+        Math.abs((b.length ?? track.durationMs) - track.durationMs) ||
+      b.score - a.score,
+  )[0];
+}
+
+export async function fetchFamilyMusicBrainz(url: string, deps: LookupDeps) {
+  const outcome = await fetchJson(
+    url,
+    deps,
+    { "User-Agent": MB_USER_AGENT },
+    "MusicBrainz",
+  );
+  return outcome.kind === "ok" ? outcome.json : undefined;
+}
+
 function evaluateVariantSong(track: TrackQuery, item: AppleItem): Evaluation {
   const reject = {
     accept: false,

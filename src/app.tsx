@@ -14,9 +14,13 @@ import "./artist-panel.scss";
 import "./track-family.scss";
 import {
   readTrackFamily,
-  uniqueFamilyGenres,
+  type FamilySeed,
   type TrackFamily,
 } from "./sources/track-family";
+import type {
+  FamilyAttribution,
+  GenreEvidence,
+} from "./sources/family-evidence";
 import { readArtistPanel, type PanelArtist } from "./sources/artist-panel";
 import { artistTastingUri, createTasting, mountTastingButton } from "./tasting";
 import {
@@ -65,6 +69,7 @@ import {
   trackGenreIsStale,
   runCanary,
   sourceBadge,
+  sourceLabel,
   replaceAll,
   waitForElement,
   type GenreResult,
@@ -277,6 +282,22 @@ async function injectGenres(
     fetch: (url, init) => fetch(url, init),
     storage,
   };
+  const credits = [
+    ...(item.artists ?? []),
+    { name: artist, uri: metadata.artist_uri },
+  ].flatMap((credit) => {
+    const uri = (credit as { uri?: string }).uri;
+    return uri && /^spotify:artist:[A-Za-z0-9]{22}$/.test(uri)
+      ? [{ spotifyId: uri.slice(15), name: credit.name }]
+      : [];
+  });
+  const familySeed: FamilySeed = {
+    track,
+    artist: credits[0],
+    artistIds: new Set(credits.map((credit) => credit.spotifyId)),
+    albumUri:
+      (item.album as { uri?: string } | undefined)?.uri ?? metadata.album_uri,
+  };
   const manual = getManualGenre(storage, trackUri);
   const saved = manual ? undefined : savedTrackGenre(track, deps);
   // A verified host genre is also eligible for the offline dictionary. A title
@@ -301,6 +322,8 @@ async function injectGenres(
       result.confidence,
       item,
       controller.signal,
+      familySeed,
+      deps,
     );
   const loading = () => {
     const span = document.createElement("span");
@@ -345,13 +368,15 @@ async function injectGenres(
       button.textContent = T(MSG_RETRY);
       button.addEventListener("click", () => void run());
       genreContainer.replaceChildren(message, button);
-      if (uniqueFamilyGenres(hostFamilyGenres(item)).length)
+      if (familySeed.artist || hostFamilyGenres(item).length)
         mountFamilyTrigger(
           genreContainer,
           [],
           item,
           controller.signal,
           currentLang(storage),
+          familySeed,
+          deps,
         );
       layoutGenreContainer(genreContainer);
     }
@@ -360,13 +385,15 @@ async function injectGenres(
   if (visible) await paint(visible);
   else {
     loading();
-    if (uniqueFamilyGenres(hostFamilyGenres(item)).length)
+    if (familySeed.artist || hostFamilyGenres(item).length)
       mountFamilyTrigger(
         genreContainer,
         [],
         item,
         controller.signal,
         currentLang(storage),
+        familySeed,
+        deps,
       );
     await mountGenreContainer(genreContainer);
   }
@@ -1070,6 +1097,8 @@ async function renderGenres(
   confidence = 1,
   item?: Spicetify.PlayerTrack,
   lifetime?: AbortSignal,
+  seed?: FamilySeed,
+  deps?: LookupDeps,
 ) {
   genreContainer.className = "main-trackInfo-genres";
   genreContainer.innerHTML = "";
@@ -1088,8 +1117,16 @@ async function renderGenres(
     genreContainer.appendChild(genreTag);
   }
 
-  if (item && lifetime)
-    mountFamilyTrigger(genreContainer, genres, item, lifetime, lang);
+  if (item && lifetime && seed && deps)
+    mountFamilyTrigger(
+      genreContainer,
+      genres.map((name) => ({ name, source })),
+      item,
+      lifetime,
+      lang,
+      seed,
+      deps,
+    );
   const badge = document.createElement("span");
   badge.className = "genre-source-badge";
   badge.textContent = sb.text.toUpperCase();
@@ -1118,20 +1155,28 @@ function hostFamilyGenres(item: Spicetify.PlayerTrack) {
     item.metadata?.genre,
     ...(Array.isArray(item.metadata?.genres) ? item.metadata.genres : []),
     ...artists.flatMap(({ genres }) => (Array.isArray(genres) ? genres : [])),
-  ];
+  ].filter(
+    (value): value is string =>
+      typeof value === "string" && Boolean(value.trim()),
+  );
 }
 
 function mountFamilyTrigger(
   container: HTMLElement,
-  genres: string[],
+  genres: GenreEvidence[],
   item: Spicetify.PlayerTrack,
   lifetime: AbortSignal,
   lang: Lang,
+  seed: FamilySeed,
+  deps: LookupDeps,
 ) {
-  const names = uniqueFamilyGenres([...genres, ...hostFamilyGenres(item)]);
+  const evidence = [
+    ...genres,
+    ...hostFamilyGenres(item).map((name) => ({ name, source: "Spotify" })),
+  ];
   const title = item.name || item.metadata?.title;
   if (
-    !names.length ||
+    (!evidence.length && !seed.artist) ||
     !title ||
     !/^spotify:track:[A-Za-z0-9]{22}$/.test(item.uri)
   )
@@ -1159,26 +1204,14 @@ function mountFamilyTrigger(
     pending.setAttribute("aria-label", tr("Finding track family", lang));
     button.after(pending);
     const intent = genreRequestId;
-    const artistIds = new Set(
-      [
-        item.metadata?.artist_uri,
-        ...(item.artists ?? []).map(
-          (artist) => (artist as { uri?: string }).uri,
-        ),
-      ].flatMap((uri) =>
-        typeof uri === "string" && /^spotify:artist:[A-Za-z0-9]{22}$/.test(uri)
-          ? [uri.slice(15)]
-          : [],
-      ),
-    );
     try {
       cached ??= await readTrackFamily(
         Spicetify.GraphQL,
-        names,
-        item.uri,
-        artistIds,
+        evidence,
+        seed,
         discoveryLocale(),
         lifetime,
+        deps,
       );
       if (!active()) return;
       if (!cached) {
@@ -1193,6 +1226,20 @@ function mountFamilyTrigger(
       button.removeAttribute("aria-busy");
     }
   });
+}
+
+function familySource(text: string, prefix = "") {
+  const badge = document.createElement("span");
+  badge.className = "wtg-family-source";
+  badge.textContent = prefix + text;
+  return badge;
+}
+
+function familyRowDetail(name: string, source: HTMLElement) {
+  const detail = document.createElement("span");
+  detail.className = "wtg-family-row-detail";
+  detail.append(relatedName(name), source);
+  return detail;
 }
 
 function showFamily(
@@ -1286,13 +1333,17 @@ function showFamily(
   chips.className = "wtg-family-chips";
   disclose(
     chips,
-    family.genres.map(({ name, label }) =>
-      buttonFor(
-        camelize(label),
-        "wtg-family-chip",
+    family.genres.map(({ name, source, broad }) => {
+      const chip = buttonFor(
+        "",
+        `wtg-family-chip${broad ? " wtg-family-chip--broad" : ""}`,
         () => void clickGenreTag(name),
-      ),
-    ),
+      );
+      const label = document.createElement("span");
+      label.textContent = camelize(name);
+      chip.append(label, familySource(sourceLabel(source, lang), " · "));
+      return chip;
+    }),
     4,
     "wtg-family-more-genres",
     `+${family.genres.length - 4}`,
@@ -1318,6 +1369,18 @@ function showFamily(
       playing = false;
     }
   };
+  const attribution = ({ reason, source }: FamilyAttribution) => {
+    const labels = {
+      seed: "Artist",
+      album: "Album",
+      label: "Record label",
+      fine: "Style",
+      broad: "Broad",
+    } as const;
+    return familySource(
+      `${tr(labels[reason], lang)} · ${sourceLabel(source, lang)}`,
+    );
+  };
   if (family.tracks.length) {
     const { group } = discoverySection(tr("Similar tracks", lang));
     family.tracks.forEach((track, index) => {
@@ -1336,10 +1399,20 @@ function showFamily(
         duration.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
       }
       row.title = track.name;
+      const detail = document.createElement("span");
+      detail.className = "wtg-family-row-detail";
+      detail.append(relatedName(track.name));
+      if (track.artistName) {
+        const credit = document.createElement("span");
+        credit.className = "wtg-family-credit";
+        credit.textContent = track.artistName;
+        detail.append(credit);
+      }
+      detail.append(attribution(track));
       row.append(
         rank,
         imageFor(track.image, track.name, "wtg-info-cover"),
-        relatedName(track.name),
+        detail,
         duration,
       );
       group.append(row);
@@ -1357,7 +1430,7 @@ function showFamily(
       row.title = artist.name;
       row.append(
         imageFor(artist.image, artist.name, "wtg-info-related-avatar"),
-        relatedName(artist.name),
+        familyRowDetail(artist.name, attribution(artist)),
       );
       return row;
     });
@@ -1381,7 +1454,7 @@ function showFamily(
       row.title = album.name;
       row.append(
         imageFor(album.image, album.name, "wtg-info-cover"),
-        relatedName(album.name),
+        familyRowDetail(album.name, attribution(album)),
       );
       group.append(row);
     }

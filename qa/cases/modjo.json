@@ -1,0 +1,7 @@
+{
+  "input": {"title":"Music Takes You Back","artist":"Modjo","album":"Modjo","durationMs":252266},
+  "itunes":"Pop",
+  "discogs":{"results":[{"title":"Modjo - Modjo","genre":["Electronic"],"style":["French House"]},{"title":"Modjo Tribute - Modjo","genre":["Pop"],"style":["Power Pop"]}]},
+  "artists":["Modjo","Daft Punk","Stardust","Cassius","Alan Braxe","Taylor Swift"],
+  "tracks":["Lady (Hear Me Tonight)","Around the World","Music Sounds Better with You","1999","Intro","Shake It Off"]
+}

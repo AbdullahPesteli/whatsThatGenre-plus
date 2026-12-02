@@ -59,9 +59,20 @@ function fixture(candidates) {
 function family(candidates) {
   return readTrackFamily(
     fixture(candidates),
-    ["House"],
-    uri("track", 1),
-    new Set([id(9)]),
+    [{ name: "House", source: "Discogs" }],
+    {
+      track: {
+        uri: uri("track", 1),
+        title: "Seed",
+        artist: "Artist 9",
+        album: "Album 9",
+        durationMs: 0,
+      },
+      artist: candidates.includes(9)
+        ? { spotifyId: id(9), name: "Artist 9" }
+        : undefined,
+      artistIds: new Set([id(9)]),
+    },
     "tr",
     new AbortController().signal,
   );
@@ -75,11 +86,11 @@ test("five tracks each from two artists still produce only two recommendations",
   );
 });
 
-test("the source artist can contribute an eligible track at its scored position", async () => {
+test("the source artist can contribute an eligible track in the first rung, excluding the current track", async () => {
   const { tracks } = await family([12, 9, 13]);
   assert.deepEqual(
     tracks.map(({ uri }) => uri),
-    [uri("track", 121), uri("track", 92), uri("track", 131)],
+    [uri("track", 92), uri("track", 121), uri("track", 131)],
   );
 });
 
