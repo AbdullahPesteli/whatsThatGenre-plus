@@ -1,0 +1,246 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { build } from "esbuild";
+
+const root =
+  process.env.WTG_LADDER_SRC ?? new URL("../", import.meta.url).pathname;
+const { outputFiles } = await build({
+  entryPoints: [`${root}/utils.ts`],
+  bundle: true,
+  platform: "node",
+  format: "esm",
+  write: false,
+});
+const api = await import(
+  `data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString("base64")}`
+);
+const fixture = JSON.parse(
+  await readFile(
+    new URL("../../qa/cases/thank-you.json", import.meta.url),
+    "utf8",
+  ),
+);
+const empty = () => Response.json({ results: [], recordings: [] });
+
+test("Thank You: verified iTunes Dance, stop at the first hit and cache its source", async () => {
+  const values = new Map();
+  const storage = {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+  };
+  const calls = [];
+  const result = await api.refreshTrackGenre(fixture.input, {
+    storage,
+    fetch: async (address) => {
+      const url = new URL(address);
+      calls.push(url);
+      return url.hostname === "itunes.apple.com" &&
+        url.searchParams.get("entity") === "song" &&
+        url.searchParams.get("term") === fixture.lookupTerm
+        ? Response.json(fixture.songResponse)
+        : empty();
+    },
+  });
+  assert.equal(result?.genres[0] ?? "Tür bulunamadı", fixture.expected.genre);
+  assert.equal(api.sourceBadge(result).text, fixture.expected.badge);
+  assert.equal(
+    api.savedTrackGenre(fixture.input, { storage }).source,
+    result.source,
+  );
+  assert.equal(calls.length, 1);
+});
+
+const vectors = [
+  [
+    "Thank You (Not So Bad)",
+    "Dimitri Vegas & Like Mike, Tiësto, Dido, W&W",
+    [
+      "Thank You (Not So Bad) Dimitri Vegas",
+      "Thank You (Not So Bad) Dimitri Vegas Like Mike",
+      "Thank You Dimitri Vegas",
+      "Thank You",
+    ],
+  ],
+  [
+    "Song [Live] - Single",
+    "A, B",
+    ["Song [Live] - Single A", "Song [Live] - Single A B", "Song A", "Song"],
+  ],
+  ["Song", "A and B", ["Song A", "Song A B", "Song"]],
+  ["Song", "A x B", ["Song A", "Song A B", "Song"]],
+  ["Song", "W&W", ["Song W&W", "Song"]],
+  ["Song", "Lead&Guest", ["Song Lead", "Song Lead Guest", "Song"]],
+  [
+    "  Song   (Edit)  ",
+    "  An   Artist  ",
+    ["Song (Edit) An Artist", "Song An Artist", "Song"],
+  ],
+  ["Şımarık", "Tarkan", ["Şımarık Tarkan", "Şımarık"]],
+  ["曲 (演奏)", "坂本龍一", ["曲 (演奏) 坂本龍一", "曲 坂本龍一", "曲"]],
+  ["Song — EP", "A, A & B", ["Song — EP A", "Song — EP A B", "Song A", "Song"]],
+  ["(Untitled)", "A", ["(Untitled) A", "(Untitled)"]],
+  ["Song [Mix (Edit)]", "", ["Song"]],
+];
+for (const [title, artist, expected] of vectors) {
+  test(`variant order: ${title} / ${artist}`, () => {
+    assert.deepEqual(
+      api.genreSearchVariants(title, artist).map(({ term }) => term),
+      expected,
+    );
+  });
+}
+
+const track = {
+  title: "Blue Hour [Remastered]",
+  artist: "Lead, Guest",
+  album: "Late Nights",
+  durationMs: 180000,
+};
+const song = {
+  trackName: track.title,
+  artistName: "Lead & Guest",
+  collectionName: track.album,
+  trackTimeMillis: track.durationMs,
+  primaryGenreName: "Jazz",
+};
+
+test("title-only search does not accept other artists, derivatives or a different edit", async () => {
+  const wrong = [
+    { ...song, artistName: "Lead Tribute Band" },
+    { ...song, artistName: "Leading" },
+    { ...song, trackName: "Blue Hour (Dance Remix)" },
+    { ...song, trackTimeMillis: 200000 },
+  ];
+  const search = async (results) => {
+    api.resetLookupState();
+    return api.refreshTrackGenre(track, {
+      fetch: async (address) => {
+        const u = new URL(address);
+        if (u.hostname !== "itunes.apple.com")
+          return new Response(null, { status: 403 });
+        return u.searchParams.get("term") === "Blue Hour" &&
+          u.searchParams.get("entity") === "song"
+          ? Response.json({ results })
+          : empty();
+      },
+    });
+  };
+  assert.equal(await search(wrong), undefined);
+  assert.deepEqual(
+    (await search([{ ...song, trackName: "Blue Hour" }]))?.genres,
+    ["Jazz"],
+  );
+});
+
+test("album: only the matching credit and release ID may supply the genre; album precedes artist", async () => {
+  api.resetLookupState();
+  const stages = [];
+  const result = await api.refreshTrackGenre(track, {
+    fetch: async (address) => {
+      const u = new URL(address);
+      const entity = u.searchParams.get("entity");
+      stages.push(
+        u.hostname === "itunes.apple.com" ? (entity ?? u.pathname) : u.hostname,
+      );
+      if (entity === "album")
+        return Response.json({
+          results: [
+            {
+              artistName: "Other",
+              collectionName: "Late Nights",
+              collectionId: 21,
+            },
+            {
+              artistName: "Lead",
+              collectionName: "Late Nights - Single",
+              collectionId: 42,
+            },
+          ],
+        });
+      if (u.pathname === "/lookup") {
+        assert.equal(u.searchParams.get("id"), "42");
+        return Response.json({
+          results: [
+            {
+              wrapperType: "collection",
+              collectionId: 999,
+              primaryGenreName: "Rock",
+            },
+            {
+              wrapperType: "collection",
+              collectionId: 42,
+              primaryGenreName: "Jazz",
+            },
+          ],
+        });
+      }
+      return empty();
+    },
+  });
+  assert.deepEqual(result?.genres, ["Jazz"]);
+  assert.equal(api.sourceBadge(result).text, "Albüm");
+  assert.ok(stages.lastIndexOf("song") < stages.indexOf("musicbrainz.org"));
+  assert.ok(
+    stages.indexOf("musicbrainz.org") < stages.indexOf("api.discogs.com"),
+  );
+  assert.ok(stages.indexOf("api.discogs.com") < stages.indexOf("album"));
+  assert.equal(stages.at(-1), "/lookup");
+  assert.ok(!stages.includes("musicArtist"));
+});
+
+test("artist: weighted union deduplicates and limits to three, with a distinct source", async () => {
+  api.resetLookupState();
+  const queried = [];
+  const genres = new Map([
+    ["Lead", "Jazz"],
+    ["Guest", "Rock"],
+    ["Third", "rock"],
+    ["Fourth", "Folk"],
+    ["Fifth", "Pop"],
+  ]);
+  const result = await api.refreshTrackGenre(
+    { ...track, artistNames: [...genres.keys()] },
+    {
+      fetch: async (address) => {
+        const u = new URL(address);
+        if (u.searchParams.get("entity") !== "musicArtist") return empty();
+        const name = u.searchParams.get("term");
+        queried.push(name);
+        return Response.json({
+          results: [
+            { artistName: `${name} Tribute Band`, primaryGenreName: "Metal" },
+            { artistName: name, primaryGenreName: genres.get(name) },
+          ],
+        });
+      },
+    },
+  );
+  assert.deepEqual(queried, [...genres.keys()]);
+  assert.deepEqual(result?.genres, ["Jazz", "Rock", "Folk"]);
+  assert.equal(api.sourceBadge(result).text, "~Sanatçı");
+});
+
+test("track change aborts in-flight I/O and starts no later rungs", async () => {
+  api.resetLookupState();
+  const controller = new AbortController();
+  let start;
+  const started = new Promise((resolve) => {
+    start = resolve;
+  });
+  const calls = [];
+  const pending = api.refreshTrackGenre(track, {
+    signal: controller.signal,
+    fetch: (address, { signal }) => {
+      calls.push(new URL(address).hostname);
+      start(signal);
+      return new Promise(() => {});
+    },
+  });
+  const signal = await started;
+  controller.abort();
+  assert.equal(await pending, undefined);
+  assert.equal(signal.aborted, true);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(calls, ["itunes.apple.com"]);
+});

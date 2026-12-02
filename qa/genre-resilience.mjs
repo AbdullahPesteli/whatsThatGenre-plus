@@ -124,7 +124,12 @@ export async function testResilience({send,evaluate:ev,poll,mouse,base,dest}) {
   });
   await check('race',async()=>{
     await hit('Downtempo');
-    assert.deepEqual((await ev('qa.aborts')).sort(),['discogs','musicbrainz']);
+    if (process.env.WTG_LEGACY_RESILIENCE) {
+      assert.deepEqual((await ev('qa.aborts')).sort(),['discogs','musicbrainz']);
+    } else {
+      assert.deepEqual(await ev('qa.trackCalls.map(x=>x.source)'),['itunes']);
+      assert.deepEqual(await ev('qa.aborts'),[]);
+    }
     const counters = await diag();
     assert.equal(counters['Apple Music']?.ok,1);
     assert.equal(counters.Discogs?.fail ?? 0,0);
@@ -142,11 +147,19 @@ export async function testResilience({send,evaluate:ev,poll,mouse,base,dest}) {
     assert.ok(await count()>0);
   });
   await check('budget',async()=>{
-    await poll(async()=> (await text(message)) === 'Tür bulunamadı',5500);
+    const legacy = Boolean(process.env.WTG_LEGACY_RESILIENCE);
+    await poll(async()=> (await text(message)) === 'Tür bulunamadı',legacy ? 5500 : 6500);
     const elapsed = await ev('performance.now()-qa.trackStart');
-    assert.ok(elapsed>=4700 && elapsed<=5500,`deadline ${elapsed}`);
-    assert.ok((await ev('qa.aborts')).length>=3);
-    assert.ok((await diag())['Apple Music']?.fail === 2);
+    assert.ok(elapsed >= (legacy ? 4700 : 5700) && elapsed <= (legacy ? 5500 : 6500),`deadline ${elapsed}`);
+    const aborts = await ev('qa.aborts');
+    assert.ok(aborts.length>=3);
+    assert.equal((await diag())['Apple Music']?.fail,2);
+    if (!legacy) {
+      const calls = await ev('qa.trackCalls');
+      assert.equal(calls[0].source,'itunes');
+      assert.ok(calls[1].at-calls[0].at >= 1400 && calls[1].at-calls[0].at <= 1650);
+      assert.deepEqual([...new Set(aborts)].sort(), ['discogs','itunes','musicbrainz']);
+    }
     const current = await count();
     await sleep(350);
     assert.equal(await count(),current,'No network work after the deadline');

@@ -12,6 +12,7 @@ import { testPointerInventory } from './pointer-inventory.mjs';
 
 import { installFamily, testFamily } from './track-family.mjs';
 import { installResilience, testResilience } from './genre-resilience.mjs';
+import { installThankYou, testThankYou, thankYou } from './thank-you-headless.mjs';
 
 const scratch = resolve('.scratch');
 await mkdir(scratch, { recursive:true });
@@ -26,7 +27,7 @@ const site = createServer((req, res) => {
   const mode = url.searchParams.get('mode');
   const genre = url.searchParams.get('genre') ?? relevanceGenres[mode] ?? 'House';
   if (!mode?.startsWith('artist-state-') && !mode?.startsWith('pointer-') && !['normal','empty','error','slow','english','no-id','radio-error','tasting','related-tr','related-en','related-empty','related-40'].includes(mode) && !(mode in relevanceGenres)) return res.writeHead(404).end();
-  const family = mode.startsWith('pointer-family-') ? `(${installFamily.toString()})(${JSON.stringify(mode)});` : '';
+  const family = mode.startsWith('pointer-family-') ? `(${installFamily.toString()})(${JSON.stringify(mode)});` : mode === 'pointer-thank-you' ? `(${installThankYou.toString()})(${JSON.stringify(thankYou)});` : '';
   const resilience = mode.startsWith('pointer-resilience-') ? `(${installResilience.toString()})(${JSON.stringify(mode)});` : '';
   res.writeHead(200, {'Content-Type':'text/html; charset=utf-8'}).end(`<!doctype html><meta charset="utf-8"><style>
   * { box-sizing:border-box; } body{margin:0;background:#191919;color:#fff;font:14px system-ui,sans-serif;--spice-text:#fff;--spice-main:#191919;--spice-highlight:#292929;--spice-button:#1ed760;--spice-rgb-selected-row:255,255,255}
@@ -102,7 +103,9 @@ try {
   async function ready(mode) {
     await poll(() => evaluate(`document.querySelector('.wtg-info-attribution') && !document.querySelector('.wtg-info-card [aria-busy]') && (location.search.includes('empty') || location.search.includes('slow') || location.search.includes('error') || !!document.querySelector('.wtg-info-playlist-meta')) ? true : false`),mode==='slow'?9800:5500);
   }
-  if (process.env.WTG_QA_FAMILY) {
+  if (process.env.WTG_QA_THANK_YOU) {
+    await testThankYou({send,evaluate,poll,base,dest});
+  } else if (process.env.WTG_QA_FAMILY) {
     await testFamily({send,evaluate,poll,mouse,base,dest});
   } else if (process.env.WTG_QA_RESILIENCE) {
     await testResilience({send,evaluate,poll,mouse,base,dest});

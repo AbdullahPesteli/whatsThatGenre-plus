@@ -83,11 +83,12 @@ export async function sourceBudget<T>(
 export async function withinGenreDeadline<T>(
   run: (signal: AbortSignal) => Promise<T>,
   parent?: AbortSignal,
+  totalMs = TOTAL_MS,
 ): Promise<T | undefined> {
   const clock = new AbortController();
   const timer = setTimeout(
     () => clock.abort(new DOMException("Lookup timed out", "TimeoutError")),
-    TOTAL_MS,
+    totalMs,
   );
   const signal = parent
     ? AbortSignal.any([parent, clock.signal])

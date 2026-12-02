@@ -8,7 +8,7 @@ export const MB_MAX_RELEASE_LOOKUPS = 2;
 const esc = (s: string) => s.replace(/(["\\])/g, "\\$1");
 
 export function mbSearchUrl(title: string, artist: string): string {
-  const q = `recording:"${esc(title)}" AND artist:"${esc(artist)}"`;
+  const q = `recording:"${esc(title)}"${artist ? ` AND artist:"${esc(artist)}"` : ""}`;
   return `https://musicbrainz.org/ws/2/recording?query=${encodeURIComponent(q)}&fmt=json&limit=25`;
 }
 

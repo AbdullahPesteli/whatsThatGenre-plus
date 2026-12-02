@@ -50,13 +50,7 @@ import {
   radioPlaylist,
   trackRadioContext,
 } from "./sources/discovery-extras";
-import {
-  currentLang,
-  getManualGenre,
-  loadSettings,
-  tr,
-  type Lang,
-} from "./settings/store";
+import { currentLang, getManualGenre, tr, type Lang } from "./settings/store";
 import { isOnline } from "./sources/resilience";
 import {
   cacheKeyFor,
@@ -268,12 +262,20 @@ async function injectGenres(
   trackLookup?.abort();
   const controller = new AbortController();
   trackLookup = controller;
-  const track = { artistId, title, artist, album, durationMs, uri: trackUri };
+  const artistNames = item.artists?.map(({ name }) => name).filter(Boolean);
+  const track = {
+    artistId,
+    title,
+    artist,
+    artistNames,
+    album,
+    durationMs,
+    uri: trackUri,
+  };
   const storage = safeStorage();
   const deps: LookupDeps = {
     fetch: (url, init) => fetch(url, init),
     storage,
-    sourceOrder: loadSettings(storage).sourceOrder,
   };
   const manual = getManualGenre(storage, trackUri);
   const saved = manual ? undefined : savedTrackGenre(track, deps);
@@ -321,7 +323,10 @@ async function injectGenres(
     });
     running = false;
     if (!current()) return;
-    if (found && (!visible || found.confidence >= 0.85)) {
+    if (
+      found &&
+      (!visible || found.source !== "artist" || visible.source === "artist")
+    ) {
       const changed =
         visible?.source !== found.source ||
         visible?.confidence !== found.confidence ||
@@ -1069,8 +1074,8 @@ async function renderGenres(
   genreContainer.className = "main-trackInfo-genres";
   genreContainer.innerHTML = "";
 
-  const sb = sourceBadge({ source, confidence });
   const lang = currentLang(safeStorage());
+  const sb = sourceBadge({ source, confidence }, lang);
   for (const genre of genres) {
     const genreTag = document.createElement("a");
     genreTag.className =

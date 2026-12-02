@@ -1,3 +1,108 @@
+# 2.18.0 — Tür arama kapsamı
+
+**Yerel aday:** doğan-kırmızı «Tür bulunamadı» → **Dance · iTunes**. Canlı ağda sabit 60 parçanın 44 → **58** tanesinde bir kaynak doğrulanmış sonuç döndürdü (%73,3 → **%96,7**, ölçülmüş alt sınır).
+
+## Arama ve kanıt
+
+- İlk sonuç kazanır: iTunes parça → MusicBrainz recording → Discogs release → iTunes albüm araması ve koleksiyon kimliğiyle lookup → sanatçı (iTunes; gerekirse MusicBrainz). Ayarlarda yeni sabit sıra gösterilir; eski tercih verisi silinmez.
+- Sıralı ve yinelenmeyen sorgular: tam başlık + ilk kredi; tam başlık + ilk iki kredi; temiz başlık + ilk kredi; temiz başlık. Arama metni eşleşme ölçütü değildir: özgün parça adı, birincil kredi, varyant kimliği ve varsa süre korunur. `W&W` gibi tek harfli birleşik adlar bölünmez.
+- Varyant başına en fazla 1,5 s, toplam 6 s. Sonsuza dek bekleyen sağlayıcılar sonraki basamakları tüketmesin diye üst bütçeler: iTunes 2,5 s; MusicBrainz 1,5 s; Discogs 0,5 s; Albüm 0,7 s; Sanatçı 1,5 s; tümüne ortak 6 s tavan. Hızlı cevaplardan kalan süre boşa beklenmez. İsabetten sonra sonraki basamak başlamaz; süre ve parça değişimi sinyalleri ağ işini iptal eder.
+- Sanatçı: ilk kredi 2, kalanlar 1 ağırlık; kaynak içindeki sırayla ağırlık azalır. En fazla 8 ayrı kredi, 3 benzersiz tür. Albüm/sanatçı sonucu parça düzeyinde katalog kanıtı değildir; rozet ayrıdır. Sanatçı tahmini bilinen parça/albüm sonucunun üzerine yazılmaz; diğer geçerli isabetler 2.14 parça önbelleğine girer.
+
+| Varyant | Sağlayıcı | İsabet | Süre |
+| --- | --- | --- | --- |
+| Thank You (Not So Bad) Dimitri Vegas & Like Mike | 2.16.1, ağsız başsız test | Tür bulunamadı | 5025 ms (ekrana kadar) |
+| Thank You (Not So Bad) Dimitri Vegas | 2.18.0, ağsız başsız test | Dance · iTunes | 32 ms (ekrana kadar) |
+| Thank You (Not So Bad) Dimitri Vegas | iTunes, 60 parça canlı koşusu | Dance | 63 ms |
+
+## Sabit liste — canlı ve eşli ölçüm
+
+`node qa/genre-coverage .scratch/218-base/src` (taban `422d599`, güncel aday; anahtarsız GET, Node, kullanıcı önbelleği yok). Sıra çift/tek satırda dönüşümlü. Tür sonucu dönmediyse erişim hatası, kaynak soğuma süresi veya zaman aşımı `UNMEASURED`; bu satırlar `MISS` kabul edilmedi. Başarı yalnız dönen etiket sayımıdır, bağımsız tür taksonomisi doğruluğu değildir. Kaynaklar bazen 4xx/503 döndürdüğü için sıfır canlı MusicBrainz/Discogs isabeti bu kataloglarda hiç veri bulunmadığını göstermez. Süreler tek koşunun toplam duvar saati; Spotify içi canlı gecikme değildir. Süresi bilinmeyen parçada süre eşleşmesi yapılmadı.
+
+| Basamak | Taban | Aday |
+| --- | ---: | ---: |
+| iTunes | 42 | 42 |
+| MusicBrainz | 2 | 2 |
+| Discogs | 0 | 0 |
+| Albüm | 0 | 6 |
+| Sanatçı | 0 | 8 |
+| MISS | 0 | 0 |
+| UNMEASURED | 16 | 2 |
+| **Doğrulanan kapsam / 60** | **44/60 (%73,3)** | **58/60 (%96,7)** |
+
+| # | Grup | Parça — sanatçı | Taban (ms) | Aday (ms) |
+| ---: | --- | --- | --- | --- |
+| 1 | TR pop | Şımarık — Tarkan | iTunes: Turkish Pop (325) | iTunes: Turkish Pop (25) |
+| 2 | TR pop | Kuzu Kuzu — Tarkan | iTunes: Turkish Pop (54) | iTunes: Turkish Pop (35) |
+| 3 | TR pop | Gülümse — Sezen Aksu | iTunes: Pop (82) | iTunes: Pop (94) |
+| 4 | TR pop | Hadi Bakalım — Sezen Aksu | UNMEASURED (2502) | Albüm: Pop (1689) |
+| 5 | TR pop | Yaparım Bilirsin — Kenan Doğulu | iTunes: Pop (15) | iTunes: Pop (27) |
+| 6 | TR pop | Araba — Mustafa Sandal | iTunes: Pop (173) | iTunes: Pop (46) |
+| 7 | TR pop | Aşkın Olayım — Simge | iTunes: Pop (49) | iTunes: Pop (57) |
+| 8 | TR pop | Bir Sebebi Var — İzel | UNMEASURED (2502) | Albüm: Pop (1728) |
+| 9 | TR pop | Yalnız Kuş — Yalın | UNMEASURED (2502) | Albüm: Turkish Pop (1645) |
+| 10 | EDM | Thank You (Not So Bad) — Dimitri Vegas & Like Mike, Tiësto, Dido, W&W | UNMEASURED (2501) | iTunes: Dance (63) |
+| 11 | EDM | Levels — Avicii | iTunes: Dance (105) | iTunes: Dance (20) |
+| 12 | EDM | One More Time — Daft Punk | iTunes: Dance (169) | iTunes: Dance (48) |
+| 13 | EDM | Strobe — deadmau5 | iTunes: Electronic (17) | iTunes: Electronic (15) |
+| 14 | EDM | Animals — Martin Garrix | iTunes: Dance (16) | iTunes: Dance (20) |
+| 15 | EDM | Adagio for Strings — Tiësto | iTunes: Dance (51) | iTunes: Dance (97) |
+| 16 | EDM | Satisfaction — Benny Benassi | iTunes: Dance (94) | iTunes: Dance (19) |
+| 17 | EDM | Insomnia — Faithless | iTunes: Dance (12) | iTunes: Dance (14) |
+| 18 | EDM | A Moment Apart — ODESZA | iTunes: Electronic (41) | iTunes: Electronic (30) |
+| 19 | Rock | Bohemian Rhapsody — Queen | iTunes: Rock (17) | iTunes: Rock (82) |
+| 20 | Rock | Creep — Radiohead | UNMEASURED (2501) | Sanatçı: Alternative (1709) |
+| 21 | Rock | Smells Like Teen Spirit — Nirvana | iTunes: Rock (21) | iTunes: Rock (23) |
+| 22 | Rock | Black Dog — Led Zeppelin | iTunes: Rock (65) | iTunes: Rock (50) |
+| 23 | Rock | Dream On — Aerosmith | iTunes: Hard Rock (89) | iTunes: Hard Rock (12) |
+| 24 | Rock | Paint It Black — The Rolling Stones | iTunes: Rock (150) | iTunes: Rock (127) |
+| 25 | Rock | Everlong — Foo Fighters | iTunes: Rock (18) | iTunes: Rock (16) |
+| 26 | Rock | Du Hast — Rammstein | iTunes: Metal (56) | iTunes: Metal (356) |
+| 27 | Klasik | Clair de lune — Claude Debussy | UNMEASURED (3825) | Sanatçı: Classical (1712) |
+| 28 | Klasik | The Four Seasons: Spring — Antonio Vivaldi | UNMEASURED (2501) | Sanatçı: Classical (2326) |
+| 29 | Klasik | The Blue Danube — Johann Strauss II | iTunes: Classical (152) | iTunes: Classical (21) |
+| 30 | Klasik | Für Elise — Ludwig van Beethoven | iTunes: Instrumental (14) | iTunes: Instrumental (21) |
+| 31 | Klasik | Gymnopédie No. 1 — Erik Satie | iTunes: Alternative (41) | iTunes: Alternative (66) |
+| 32 | Klasik | Pavane, Op. 50 — Gabriel Fauré | UNMEASURED (2502) | UNMEASURED (2153) |
+| 33 | Klasik | Boléro — Maurice Ravel | iTunes: Classical (82) | Sanatçı: Classical (2116) |
+| 34 | Klasik | Spiegel im Spiegel — Arvo Pärt | UNMEASURED (2501) | UNMEASURED (2161) |
+| 35 | Hip-hop | Lose Yourself — Eminem | iTunes: Soundtrack (15) | iTunes: Soundtrack (16) |
+| 36 | Hip-hop | Juicy — The Notorious B.I.G. | iTunes: Hip-Hop/Rap (18) | iTunes: Hip-Hop/Rap (67) |
+| 37 | Hip-hop | N.Y. State of Mind — Nas | iTunes: Hip-Hop/Rap (46) | iTunes: Hip-Hop/Rap (46) |
+| 38 | Hip-hop | HUMBLE. — Kendrick Lamar | iTunes: Hip-Hop/Rap (47) | iTunes: Hip-Hop/Rap (29) |
+| 39 | Hip-hop | Ms. Jackson — Outkast | UNMEASURED (2501) | MusicBrainz: hip hop / dirty south / electronic (1326) |
+| 40 | Hip-hop | C.R.E.A.M. — Wu-Tang Clan | UNMEASURED (2502) | Albüm: Pop (1686) |
+| 41 | Hip-hop | Alright — Kendrick Lamar | iTunes: Hip-Hop/Rap (24) | iTunes: Hip-Hop/Rap (17) |
+| 42 | Hip-hop | California Love — 2Pac, Dr. Dre, Roger Troutman | UNMEASURED (2501) | Sanatçı: Hip-Hop/Rap / Gangsta Rap (3322) |
+| 43 | Indie | Reptilia — The Strokes | iTunes: Alternative (15) | iTunes: Alternative (31) |
+| 44 | Indie | Fluorescent Adolescent — Arctic Monkeys | iTunes: Alternative (74) | iTunes: Alternative (53) |
+| 45 | Indie | 1901 — Phoenix | iTunes: Pop (88) | iTunes: Pop (25) |
+| 46 | Indie | Skinny Love — Bon Iver | iTunes: Alternative (11) | iTunes: Alternative (40) |
+| 47 | Indie | Myth — Beach House | iTunes: Alternative (25) | iTunes: Alternative (18) |
+| 48 | Indie | Heartbeats — The Knife | iTunes: Electronic (17) | iTunes: Electronic (15) |
+| 49 | Indie | My Girls — Animal Collective | iTunes: Alternative (70) | iTunes: Alternative (86) |
+| 50 | Indie | The Less I Know the Better — Tame Impala | MusicBrainz: psychedelic rock / neo-psychedelia / rock (1107) | Sanatçı: Alternative (2142) |
+| 51 | Niche | An Ending (Ascent) — Brian Eno | iTunes: Ambient (36) | iTunes: Ambient (17) |
+| 52 | Niche | Rhubarb — Aphex Twin | MusicBrainz: ambient / experimental / electronic (1154) | Sanatçı: Electronic (2203) |
+| 53 | Niche | Dopesmoker — Sleep | iTunes: Metal (46) | iTunes: Metal (79) |
+| 54 | Niche | Storm — Godspeed You! Black Emperor | UNMEASURED (3001) | MusicBrainz: post-rock / experimental / instrumental (2238) |
+| 55 | Niche | Shut Up and Dance — DJ Rashad | UNMEASURED (2509) | Sanatçı: Electronic (2229) |
+| 56 | Niche | Xtal — Aphex Twin | iTunes: Electronic (18) | iTunes: Electronic (18) |
+| 57 | Niche | Djed — Tortoise | iTunes: Alternative (11) | iTunes: Alternative (12) |
+| 58 | Niche | The Great Silence — The Caretaker | UNMEASURED (2502) | Albüm: Electronic (2107) |
+| 59 | Niche | A I A : Alien Observer — Grouper | UNMEASURED (2501) | Albüm: Alternative (1851) |
+| 60 | Niche | Feral Love — Chelsea Wolfe | iTunes: Alternative (12) | iTunes: Alternative (58) |
+
+## Kapılar
+
+- `npm test`: 253/253; 12 sıralı varyant örneği, albüm kimliği, sanatçı ağırlığı, yanlış eşleşme ve sonucu önbelleğe yazma.
+- `node qa/genre-ladder-mutants.mjs`: kontrol yeşil, 4/4 mutant davranış assert’inde kırmızı (parantez, albüm, sanatçı, sıra).
+- `WTG_QA_RESILIENCE=1 node qa/discovery-headless.mjs`: 14/14. Taban eski yarış ve 5 s sınırı ile 14/14; aday ilk isabetten sonra yeni istek açmama ve 6 s tavanı ile 14/14. Ortak çevrimdışı, önbellek, yeniden dene, yeniden bağlanma, tür kartı ve harita beklentileri korundu. Başsız Chrome `--headless=new --mute-audio`.
+- `npm run typecheck`, `npm run lint`, `npm run build-local`: çıkış 0. `python3 scripts/generic-veri-tara.py`: 50 dosya, 0 eşleşme. Sass derleyicisinin mevcut eski API uyarısı sürüyor.
+- Dist SHA-256: `3f2fa4a24c8de6b38abac3ca95d1370825e1615c82600c7342dd0c8d312411fd`. Kurulum, push, merge veya deploy yok.
+
+---
+
 # 2.15.0 — Parçanın ailesi
 
 **Yerel aday hazır.** Jack’in güncel kabulüne göre radyo çağrısını başsız testte doğrulamak yeterli; canlı Spotify’da gerçek çalma kurulum sonrasında tek tıkla kontrol edilecek. Aşağıdaki örnekler başsız test fikstüründen; gerçek katalog verisi veya Sam Gellaitry için öneri iddiası değildir.

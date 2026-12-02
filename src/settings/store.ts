@@ -14,6 +14,19 @@ export type SourceId = (typeof SOURCE_IDS)[number];
 export type Lang = "en" | "tr";
 export type LangSetting = "auto" | Lang;
 
+export function trackSourceLabel(source: string, lang: Lang = "tr"): string {
+  switch (source) {
+    case "Apple Music":
+      return "iTunes";
+    case "album":
+      return lang === "tr" ? "Albüm" : "Album";
+    case "artist":
+      return lang === "tr" ? "Sanatçı" : "Artist";
+    default:
+      return source;
+  }
+}
+
 export type Settings = {
   v: 1;
   sourceOrder: SourceId[];
@@ -327,8 +340,7 @@ const PANEL: Record<Lang, Record<PanelKey, string>> = {
     version: "Version",
     tipRightClick: "Right-click the genre row to open this panel any time.",
     secSource: "Where to look for the genre?",
-    descSource:
-      "The first place we ask; the others are used if it has no answer.",
+    descSource: "If no track matches, try its album and then its artists.",
     secLang: "Language",
     descLang: "Language of this panel and the notes under the genre.",
     secTrack: "This track",
@@ -353,7 +365,7 @@ const PANEL: Record<Lang, Record<PanelKey, string>> = {
     tipRightClick:
       "Tür satırına sağ tıklayarak bu paneli her zaman açabilirsin.",
     secSource: "Türü nereden arasın?",
-    descSource: "Önce burada aranır; cevap yoksa diğerlerine bakılır.",
+    descSource: "Parça eşleşmezse önce albümüne, sonra sanatçılarına bakılır.",
     secLang: "Dil",
     descLang: "Bu panelin ve türün altındaki notların dili.",
     secTrack: "Bu parça",

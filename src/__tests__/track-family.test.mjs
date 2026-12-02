@@ -69,23 +69,28 @@ function family(candidates) {
 
 test("five tracks each from two artists still produce only two recommendations", async () => {
   const { tracks } = await family([12, 13]);
-  assert.deepEqual(tracks.map(({ uri }) => uri), [
-    uri("track", 121),
-    uri("track", 131),
-  ]);
+  assert.deepEqual(
+    tracks.map(({ uri }) => uri),
+    [uri("track", 121), uri("track", 131)],
+  );
 });
 
 test("the source artist can contribute an eligible track at its scored position", async () => {
   const { tracks } = await family([12, 9, 13]);
-  assert.deepEqual(tracks.map(({ uri }) => uri), [
-    uri("track", 121),
-    uri("track", 92),
-    uri("track", 131),
-  ]);
+  assert.deepEqual(
+    tracks.map(({ uri }) => uri),
+    [uri("track", 121), uri("track", 92), uri("track", 131)],
+  );
 });
 
 test("the source artist and their albums do not appear in discovery sections", async () => {
   const { artists, albums } = await family([12, 9, 13]);
-  assert.deepEqual(artists.map(({ spotifyId }) => spotifyId), [id(12), id(13)]);
-  assert.deepEqual(albums.map(({ uri }) => uri), [uri("album", 12), uri("album", 13)]);
+  assert.deepEqual(
+    artists.map(({ spotifyId }) => spotifyId),
+    [id(12), id(13)],
+  );
+  assert.deepEqual(
+    albums.map(({ uri }) => uri),
+    [uri("album", 12), uri("album", 13)],
+  );
 });
