@@ -1,5 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFile } from "node:fs/promises";
+
+const recordedRelated = JSON.parse(
+  await readFile(
+    new URL("../../qa/fixtures/spotify-related-recorded.json", import.meta.url),
+    "utf8",
+  ),
+).response.data.artist;
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
@@ -150,6 +158,67 @@ test("a seed track cannot suppress genuine related artists for a broad genre", a
     [id(9), id(13)],
   );
 });
+test("recorded Spotify related artist identity and artwork reach the panel ahead of Deezer", async () => {
+  const requests = [];
+  const seed = {
+    spotifyId: recordedRelated.id,
+    name: recordedRelated.profile.name,
+  };
+  const result = await readTrackFamily(
+    {
+      async Request({ name }, { uri: artistUri }) {
+        requests.push(name);
+        return {
+          data: {
+            artistUnion:
+              artistUri === recordedRelated.uri
+                ? recordedRelated
+                : { uri: artistUri },
+          },
+        };
+      },
+    },
+    [{ name: "Pop", source: "deezer-album" }],
+    {
+      track: {
+        uri: uri("track", 1),
+        title: "Seed",
+        artist: seed.name,
+        album: "",
+        durationMs: 0,
+      },
+      artist: seed,
+      artistIds: new Set([seed.spotifyId]),
+    },
+    "tr",
+    new AbortController().signal,
+    {
+      fetch: async () => {
+        requests.push("Deezer");
+        return Response.json({});
+      },
+    },
+  );
+  assert.deepEqual(
+    result?.artists.map(({ spotifyId, name, image, source }) => ({
+      spotifyId,
+      name,
+      image,
+      source,
+    })),
+    [
+      {
+        spotifyId: "1wRPtKGflJrBx9BmLsSwlU",
+        name: "Pritam",
+        image:
+          "https://i.scdn.co/image/ab6761610000e5ebcb6926f44f620555ba444fca",
+        source: "Spotify",
+      },
+    ],
+  );
+  assert.deepEqual(requests, ["queryArtistOverview", "queryArtistOverview"]);
+});
+
 test("Spotify related precedes Deezer and never searches for a genre as an artist", async () => {
   const terms = [];
   const api = fixture([12], {}, [13]);
@@ -188,6 +257,66 @@ test("Spotify related precedes Deezer and never searches for a genre as an artis
   );
   assert.deepEqual(terms, []);
   assert.deepEqual(hosts, []);
+});
+
+test("an ambiguous Deezer artist name resolves through the exact seed recording", async () => {
+  const paths = [];
+  const result = await readTrackFamily(
+    fixture([12], { 12: "Verified Act" }),
+    [],
+    {
+      track: {
+        uri: uri("track", 1),
+        title: "Seed Song",
+        artist: "Artist 9",
+        album: "Original Album",
+        durationMs: 200000,
+      },
+      artist: { spotifyId: id(9), name: "Artist 9" },
+      artistIds: new Set([id(9)]),
+    },
+    "tr",
+    new AbortController().signal,
+    {
+      fetch: async (address) => {
+        const { pathname } = new URL(address);
+        paths.push(pathname);
+        const recording = (id, title, duration, album) => ({
+          title,
+          duration,
+          artist: { id, name: "Artist 9" },
+          album: { title: album },
+        });
+        switch (pathname) {
+          case "/search/artist":
+            return Response.json({
+              data: [
+                { id: 41, name: "Artist 9" },
+                { id: 42, name: "Artist 9" },
+              ],
+            });
+          case "/search":
+            return Response.json({
+              data: [
+                recording(41, "Seed Song", 200, "Wrong Album"),
+                recording(41, "Seed Song", 80, "Original Album"),
+                recording(42, "Seed Song", 200, "Original Album"),
+              ],
+            });
+          case "/artist/42/related":
+            return Response.json({ data: [{ id: 100, name: "Verified Act" }] });
+          default:
+            return Response.json({});
+        }
+      },
+    },
+  );
+  assert.deepEqual(paths, ["/search/artist", "/search", "/artist/42/related"]);
+  assert.ok(
+    result?.tracks.some(
+      (row) => row.artistId === id(12) && row.source === "Deezer",
+    ),
+  );
 });
 
 test("Deezer related uses an exact seed ID and bridges only unambiguous Spotify names", async () => {

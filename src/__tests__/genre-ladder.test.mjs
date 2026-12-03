@@ -344,6 +344,54 @@ test("independent providers corroborate the same chip without inventing agreemen
   assert.match(api.sourceBadge(result).title, /MusicBrainz/);
 });
 
+test("MusicBrainz recording retries one 503 with a short Retry-After", async () => {
+  api.resetLookupState();
+  const attempts = [];
+  const result = await api.refreshTrackGenre(track, {
+    fetch: async (address) => {
+      const url = new URL(address);
+      if (!url.pathname.endsWith("/recording")) return empty();
+      attempts.push(address);
+      if (attempts.length === 1)
+        return new Response(null, {
+          status: 503,
+          headers: { "Retry-After": "1" },
+        });
+      return Response.json({
+        recordings: [
+          {
+            id: "r",
+            title: track.title,
+            score: 100,
+            length: track.durationMs,
+            "artist-credit": [{ name: "Lead" }],
+            genres: [{ name: "Modal Jazz", count: 3 }],
+          },
+        ],
+      });
+    },
+  });
+  assert.deepEqual(attempts, [attempts[0], attempts[0]]);
+  assert.deepEqual(result?.genres, ["Modal Jazz"]);
+});
+
+test("MusicBrainz does not retry a recording before a long Retry-After", async () => {
+  api.resetLookupState();
+  let attempts = 0;
+  await api.refreshTrackGenre(track, {
+    fetch: async (address) => {
+      const url = new URL(address);
+      if (!url.pathname.endsWith("/recording")) return empty();
+      attempts++;
+      return new Response(null, {
+        status: 503,
+        headers: { "Retry-After": "60" },
+      });
+    },
+  });
+  assert.equal(attempts, 1);
+});
+
 test("slow verified MusicBrainz recordings survive beyond the old stage deadline", async () => {
   api.resetLookupState();
   const result = await api.refreshTrackGenre(track, {

@@ -1,0 +1,35 @@
+{
+  "provenance": "https://spotify.checkleaked.cc/endpoints/artists/artist-related — published recorded sample, 2026-10-22; one related item retained; data.artist wrapper as published",
+  "response": {
+    "data": {
+      "artist": {
+        "id": "4YRxDV8wJFPHPTeXepOstw",
+        "uri": "spotify:artist:4YRxDV8wJFPHPTeXepOstw",
+        "profile": { "name": "Arijit Singh" },
+        "relatedContent": {
+          "relatedArtists": {
+            "totalCount": 40,
+            "items": [
+              {
+                "id": "1wRPtKGflJrBx9BmLsSwlU",
+                "uri": "spotify:artist:1wRPtKGflJrBx9BmLsSwlU",
+                "profile": { "name": "Pritam" },
+                "visuals": {
+                  "avatarImage": {
+                    "sources": [
+                      {
+                        "url": "https://i.scdn.co/image/ab6761610000e5ebcb6926f44f620555ba444fca",
+                        "width": 640,
+                        "height": 640
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

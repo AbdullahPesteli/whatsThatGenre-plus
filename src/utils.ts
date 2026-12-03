@@ -454,7 +454,7 @@ export type LookupDeps = {
 
 export type FetchOutcome =
   | { kind: "ok"; json: any }
-  | { kind: "http"; status: number }
+  | { kind: "http"; status: number; stopVariants?: boolean }
   | { kind: "network"; error: unknown };
 
 export function parseRetryAfter(
@@ -474,15 +474,33 @@ export async function fetchJson(
   deps: LookupDeps,
   headers?: Record<string, string>,
   source?: string,
+  retryRecording = false,
 ): Promise<FetchOutcome> {
   if (deps.signal) {
     const signal = deps.signal;
     try {
-      if (source)
-        await takeSlot(source, deps.now ?? Date.now, (ms) => pause(ms, signal));
-      signal.throwIfAborted();
-      const res = await abortable(deps.fetch(url, { headers, signal }), signal);
-      if (!res.ok) return { kind: "http", status: res.status };
+      const request = async () => {
+        if (source)
+          await takeSlot(source, deps.now ?? Date.now, (ms) =>
+            pause(ms, signal),
+          );
+        signal.throwIfAborted();
+        return abortable(deps.fetch(url, { headers, signal }), signal);
+      };
+      let res = await request();
+      const temporary = (status: number) => status === 429 || status === 503;
+      if (retryRecording && temporary(res.status)) {
+        const delay = parseRetryAfter(res.headers?.get("Retry-After"));
+        // Never retry early when the provider requests a longer cooldown.
+        if (delay <= 1000) {
+          if (delay) await pause(delay, signal);
+          res = await request();
+        }
+      }
+      if (!res.ok)
+        return retryRecording && temporary(res.status)
+          ? { kind: "http", status: res.status, stopVariants: true }
+          : { kind: "http", status: res.status };
       return { kind: "ok", json: await abortable(res.json(), signal) };
     } catch (error) {
       return { kind: "network", error };
@@ -522,6 +540,7 @@ type Probe = {
   /** HTTP 200 but the expected fields were missing (kept apart from not_found). */
   schema: number;
   lastErr?: string;
+  stopVariants?: boolean;
 };
 
 const nowOf = (deps: LookupDeps) => (deps.now ?? Date.now)();
@@ -710,8 +729,10 @@ async function lookupMusicBrainz(
     deps,
     headers,
     "MusicBrainz",
+    true,
   );
   note(probe, search, deps, "MusicBrainz");
+  if (search.kind === "http" && search.stopVariants) probe.stopVariants = true;
   if (search.kind !== "ok") return;
   const recs = parseMbSearch(search.json);
   if (!recs) {
@@ -1820,7 +1841,11 @@ async function deezerJson(path: string, deps: LookupDeps, probe: Probe) {
 const deezerId = (value: unknown): value is number =>
   typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 
-export async function deezerRelatedNames(artist: string, deps: LookupDeps) {
+export async function deezerRelatedNames(
+  artist: string,
+  deps: LookupDeps,
+  seed?: TrackQuery,
+) {
   if (!artist || !sourceAllowed(deps.storage, "Deezer", nowOf(deps))) return [];
   const probe: Probe = { answered: 0, failed: 0, typeErrors: 0, schema: 0 };
   const search = await deezerJson(
@@ -1839,6 +1864,35 @@ export async function deezerRelatedNames(artist: string, deps: LookupDeps) {
       )
         ids.add(row.id);
     }
+  if (ids.size !== 1 && seed?.title && seed.album && seed.durationMs > 0) {
+    // Resolve namesakes only with recording, release and duration evidence.
+    const tracks = await deezerJson(
+      `/search?${new URLSearchParams({ q: `${seed.title} ${artist}` })}`,
+      deps,
+      probe,
+    );
+    const title = identityTitle(seed.title);
+    const album = identityTitle(seed.album);
+    const verified = new Set<number>();
+    if (title && album && Array.isArray(tracks?.data))
+      for (const row of tracks.data) {
+        if (
+          deezerId(row?.artist?.id) &&
+          typeof row.artist.name === "string" &&
+          normalizeText(row.artist.name) === key &&
+          typeof row.title === "string" &&
+          identityTitle(row.title) === title &&
+          !isDerivativeName(row.title, seed.title) &&
+          typeof row.album?.title === "string" &&
+          identityTitle(row.album.title) === album &&
+          typeof row.duration === "number" &&
+          Math.abs(row.duration * 1000 - seed.durationMs) <= 6000
+        )
+          verified.add(row.artist.id);
+      }
+    ids.clear();
+    for (const id of verified) ids.add(id);
+  }
   if (ids.size !== 1 || deps.signal?.aborted) return [];
   const [id] = ids;
   const related = await deezerJson(
@@ -1982,6 +2036,7 @@ export async function refreshTrackGenre(track: TrackQuery, deps: LookupDeps) {
         track.artistNames?.join(", ") || track.artist,
       );
       let appleSongRefused = false;
+      let musicBrainzBusy = false;
       const run = async (
         stage: AbortSignal,
         source: string,
@@ -2019,6 +2074,8 @@ export async function refreshTrackGenre(track: TrackQuery, deps: LookupDeps) {
             const error =
               probe.lastErr ?? (signal.aborted ? "timeout" : undefined);
             diagnose(deps.storage, source, error);
+            if (source === "MusicBrainz" && probe.stopVariants)
+              musicBrainzBusy = true;
             if (
               source === "Apple Music" &&
               (error === "http401" || error === "http403")
@@ -2080,6 +2137,7 @@ export async function refreshTrackGenre(track: TrackQuery, deps: LookupDeps) {
           if (
             signal.aborted ||
             (source === "Apple Music" && appleSongRefused) ||
+            (source === "MusicBrainz" && musicBrainzBusy) ||
             !sourceAllowed(deps.storage, source, nowOf(deps))
           )
             break;

@@ -1,0 +1,4286 @@
+{
+  "summary": {
+    "tracks": 120,
+    "initialPrimary": {
+      "deezer-album": 101,
+      "Apple Music": 16,
+      "artist": 3
+    },
+    "finalPrimary": {
+      "deezer-album": 91,
+      "Apple Music": 12,
+      "artist": 2,
+      "MusicBrainz": 15
+    },
+    "corroborated": 2,
+    "unmeasured": 91
+  },
+  "rows": [
+    {
+      "id": "tr01",
+      "current": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22G%C3%BClpembe%22%20AND%20artist%3A%22Bar%C4%B1%C5%9F%20Man%C3%A7o%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/f8924907-e492-4bd7-a7dd-48dfe7979b70?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/287f7370-c267-43ee-bae7-fba60082d7de?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr02",
+      "current": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22D%C3%B6nence%22%20AND%20artist%3A%22Bar%C4%B1%C5%9F%20Man%C3%A7o%22&fmt=json&limit=25",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22D%C3%B6nence%22%20AND%20artist%3A%22Bar%C4%B1%C5%9F%20Man%C3%A7o%22&fmt=json&limit=25",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr03",
+      "current": {
+        "genres": [
+          "Pop",
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Pop",
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Alla%20Beni%20Pulla%20Beni%22%20AND%20artist%3A%22Bar%C4%B1%C5%9F%20Man%C3%A7o%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/9659ae66-2a19-4176-9f19-27c2f435b0f5?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/da625a37-0cbb-4d66-bb86-e6c8caaa38c8?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr04",
+      "current": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Da%C4%9Flar%20Da%C4%9Flar%22%20AND%20artist%3A%22Bar%C4%B1%C5%9F%20Man%C3%A7o%22&fmt=json&limit=25",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Da%C4%9Flar%20Da%C4%9Flar%22%20AND%20artist%3A%22Bar%C4%B1%C5%9F%20Man%C3%A7o%22&fmt=json&limit=25",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr05",
+      "current": {
+        "genres": [
+          "Rock",
+          "Indie Rock/Pop Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rock",
+          "Indie Rock/Pop Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Fesuphanallah%22%20AND%20artist%3A%22Erkin%20Koray%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/6c377004-f614-4cf6-89c8-0a0af9944903?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/e09983fb-eb46-42f9-8de8-b9b20730bff1?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr06",
+      "current": {
+        "genres": [
+          "Rock",
+          "Indie Rock/Pop Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rock",
+          "Indie Rock/Pop Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Estarabim%22%20AND%20artist%3A%22Erkin%20Koray%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/351a9d0a-6d91-4ba4-9f3f-be4f482b9862?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/b08ddcce-316b-4383-8615-245960a0bfcf?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr07",
+      "current": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Resimdeki%20G%C3%B6zya%C5%9Flar%C4%B1%22%20AND%20artist%3A%22Cem%20Karaca%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/b9986da5-8e0a-468f-891b-d4db355652a0?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/5ea71983-7887-4a7b-9289-278748ff87c1?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr08",
+      "current": {
+        "genres": [
+          "Rock",
+          "Folk"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rock",
+          "Folk"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Namus%20Belas%C4%B1%22%20AND%20artist%3A%22Cem%20Karaca%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/c7e1c427-1d63-4630-9129-0947d435703f?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/686e87a3-cc3a-4144-8238-14162627af72?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr09",
+      "current": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Hadi%20Bakal%C4%B1m%22%20AND%20artist%3A%22Sezen%20Aksu%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/25f654c3-f7ec-4f96-97e5-398deff6534e?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/54e67b99-bb72-48d9-82ea-178d3c1ccead?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr10",
+      "current": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95,
+        "corroboratedBy": [
+          "MusicBrainz"
+        ]
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer; also matched by MusicBrainz"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Kutlama%22%20AND%20artist%3A%22Sezen%20Aksu%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/675e5a66-90d8-4fa1-ae52-3ed7ef47d804?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "tr11",
+      "current": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Firuze%22%20AND%20artist%3A%22Sezen%20Aksu%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/2fe0a368-3ff9-3f29-8c70-cb901b47d28e?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/32c0d4ea-896f-446b-8c51-aa2e1a15f22d?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr12",
+      "current": {
+        "genres": [
+          "Turkish Pop"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Turkish Pop"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "iTunes",
+        "title": "Source: iTunes"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Kuzu%20Kuzu%22%20AND%20artist%3A%22Tarkan%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/4cad8a27-7160-4537-9e16-977b33a8fd4e?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/39a72717-1477-43ab-90e7-83d429bf85e1?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr13",
+      "current": {
+        "genres": [
+          "pop",
+          "turkish"
+        ],
+        "source": "artist",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "pop",
+          "turkish"
+        ],
+        "source": "artist",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Sanatçı",
+        "title": "Source: Sanatçı"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Dudu%22%20AND%20artist%3A%22Tarkan%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/8a7f2dd5-f70e-4a74-a5b2-3bc035212ef3?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/3ad7d77e-8a7e-467a-b60b-04fda562fae6?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr14",
+      "current": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22%C3%96l%C3%BCr%C3%BCm%20Sana%22%20AND%20artist%3A%22Tarkan%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/c6515c9a-f6b8-4854-89b8-9fd609cab6f6?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/e69e863e-7129-461b-a8a0-7ee722123252?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr15",
+      "current": {
+        "genres": [
+          "Pop",
+          "Türkçe Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Pop",
+          "Türkçe Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Kimler%20Geldi%20Kimler%20Ge%C3%A7ti%22%20AND%20artist%3A%22Ajda%20Pekkan%22&fmt=json&limit=25",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Kimler%20Geldi%20Kimler%20Ge%C3%A7ti%22%20AND%20artist%3A%22Ajda%20Pekkan%22&fmt=json&limit=25",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr16",
+      "current": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Pet'r%20Oil%22%20AND%20artist%3A%22Ajda%20Pekkan%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/964d32a2-35da-4751-9e26-9b613382b46a?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/46909426-8b34-4343-a8db-2af0a7e645f2?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr17",
+      "current": {
+        "genres": [
+          "Pop",
+          "Türkçe Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Pop",
+          "Türkçe Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Ho%C5%9Fg%C3%B6r%20Sen%22%20AND%20artist%3A%22Ajda%20Pekkan%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/f2f58793-6e7f-43c0-8f4c-048a60601648?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/dce5a223-5a49-4f53-a9c9-277fcece2cf8?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr18",
+      "current": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Son%20Arzum%22%20AND%20artist%3A%22Nil%C3%BCfer%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/bb403fda-8d6d-470e-9ee0-192778656325?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/f5aaf01a-b9cf-3f3c-aa83-4b6832f35ed1?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr19",
+      "current": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Erkekler%20A%C4%9Flamaz%22%20AND%20artist%3A%22Nil%C3%BCfer%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "tr20",
+      "current": {
+        "genres": [
+          "Pop",
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Pop",
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Ele%20G%C3%BCne%20Kar%C5%9F%C4%B1%22%20AND%20artist%3A%22MF%C3%96%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/4c2a70c7-7e8d-48a8-9851-626d20d0dbb3?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/14c9ffe1-0b26-3257-9a50-cee1db3fa402?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr21",
+      "current": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Sak%C4%B1n%20Gelme%22%20AND%20artist%3A%22MF%C3%96%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "tr22",
+      "current": {
+        "genres": [
+          "Pop",
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Pop",
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Cambaz%22%20AND%20artist%3A%22Mor%20ve%20%C3%96tesi%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/2a9f2540-11b9-44c5-b161-78acea918bd8?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/7af6881e-8249-4824-b352-b38f642b6c85?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr23",
+      "current": {
+        "genres": [
+          "Pop",
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Pop",
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Bir%20Derdim%20Var%22%20AND%20artist%3A%22Mor%20ve%20%C3%96tesi%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/2a9f2540-11b9-44c5-b161-78acea918bd8?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/7af6881e-8249-4824-b352-b38f642b6c85?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr24",
+      "current": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Her%20%C5%9Eeyi%20Yak%22%20AND%20artist%3A%22Duman%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/1cd98910-6837-47cf-b0c7-2e2e596b1045?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/e90fa91c-47b6-4aae-86f7-17a4ec645319?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr25",
+      "current": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22K%C3%B6pr%C3%BCalt%C4%B1%22%20AND%20artist%3A%22Duman%22&fmt=json&limit=25",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22K%C3%B6pr%C3%BCalt%C4%B1%22%20AND%20artist%3A%22Duman%22&fmt=json&limit=25",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr26",
+      "current": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Senden%20Daha%20G%C3%BCzel%22%20AND%20artist%3A%22Duman%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/4f0e96fc-6449-4718-a237-2be8e4ce301a?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/1a5bdc81-eac3-47c8-94c2-854d0aa1518c?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr27",
+      "current": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Parampar%C3%A7a%22%20AND%20artist%3A%22Teoman%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/e6c01821-e898-4e8e-9469-c62980a8c3b8?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/710eb9ce-1301-4725-9877-09345991a01f?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr28",
+      "current": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22%C4%B0stanbul'da%20Sonbahar%22%20AND%20artist%3A%22Teoman%22&fmt=json&limit=25",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22%C4%B0stanbul'da%20Sonbahar%22%20AND%20artist%3A%22Teoman%22&fmt=json&limit=25",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr29",
+      "current": {
+        "genres": [
+          "Alternatif",
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Alternatif",
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Sigara%22%20AND%20artist%3A%22%C5%9Eebnem%20Ferah%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/425264c3-cc01-4921-bdf5-819c0e5fc7e0?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/146dc92d-9b49-43bb-9373-81cb30e9ca94?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr30",
+      "current": {
+        "genres": [
+          "Alternatif",
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95,
+        "corroboratedBy": [
+          "MusicBrainz"
+        ]
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer; also matched by MusicBrainz"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Bu%20A%C5%9Fk%20Fazla%20Sana%22%20AND%20artist%3A%22%C5%9Eebnem%20Ferah%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/88483fad-16c5-41b3-aa14-517e40ba5619?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "tr31",
+      "current": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Every%20Way%20That%20I%20Can%22%20AND%20artist%3A%22Sertab%20Erener%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/ee8b32af-9262-49d8-b6f6-e1ae5fc174b0?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/a873a994-959b-4670-92f9-46eb724c48a1?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr32",
+      "current": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Yanar%C4%B1m%22%20AND%20artist%3A%22Sertab%20Erener%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/a2944b61-6632-4792-8985-557c35f9cc7f?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/6815a87e-299d-4502-938c-415918514957?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr33",
+      "current": {
+        "genres": [
+          "turkish"
+        ],
+        "source": "artist",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "turkish"
+        ],
+        "source": "artist",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Sanatçı",
+        "title": "Source: Sanatçı"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Zalim%22%20AND%20artist%3A%22Yal%C4%B1n%22&fmt=json&limit=25",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Zalim%22%20AND%20artist%3A%22Yal%C4%B1n%22&fmt=json&limit=25",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr34",
+      "current": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Her%20%C5%9Eey%20Sensin%22%20AND%20artist%3A%22Yal%C4%B1n%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/739600aa-9bbd-4b11-b79d-8247d594fe92?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/23aa5f4a-515e-4605-abc1-a7df4c5e96de?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr35",
+      "current": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Tutam%C4%B1yorum%20Zaman%C4%B1%22%20AND%20artist%3A%22Kenan%20Do%C4%9Fulu%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/12d42183-d533-4697-a21f-eede9a98af9c?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/6c6fab9b-f4cb-4388-bb01-882e47f685e6?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr36",
+      "current": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22%C3%87akk%C4%B1d%C4%B1%22%20AND%20artist%3A%22Kenan%20Do%C4%9Fulu%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/45070583-51b8-4473-96f5-9938f55a6634?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/98b5fb5e-5386-42aa-980e-3d0e215c2385?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr37",
+      "current": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Dans%C3%B6z%22%20AND%20artist%3A%22Serdar%20Orta%C3%A7%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/8bb32148-9289-4d21-b0a4-2008acf2c282?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "tr38",
+      "current": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22%C5%9Eerefime%20Namusuma%22%20AND%20artist%3A%22Demet%20Akal%C4%B1n%22&fmt=json&limit=25",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22%C5%9Eerefime%20Namusuma%22%20AND%20artist%3A%22Demet%20Akal%C4%B1n%22&fmt=json&limit=25",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr39",
+      "current": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22D%C3%BCm%20Tek%20Tek%22%20AND%20artist%3A%22Hadise%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/1befbbfc-714a-4968-a535-704321b01281?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/5390da64-b104-470c-9076-48b019e08e77?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "tr40",
+      "current": {
+        "genres": [
+          "Rock",
+          "Türkçe Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rock",
+          "Türkçe Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22D%C3%B6n%20Bak%20D%C3%BCnyaya%22%20AND%20artist%3A%22Pinhani%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/123a952b-a61b-4f58-963b-9d8d5bb98474?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/110fe5f9-377b-46b8-8c85-cac48c76856a?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "el01",
+      "current": {
+        "genres": [
+          "Dance"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Dance"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "iTunes",
+        "title": "Source: iTunes"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22One%20More%20Time%22%20AND%20artist%3A%22Daft%20Punk%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/dd3aae48-0219-4a81-82fe-066e16180cc1?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/1b5c6dd1-462d-48bf-a9c0-abf5e1fb8c6b?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "el02",
+      "current": {
+        "genres": [
+          "Dans"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "french house"
+        ],
+        "source": "MusicBrainz",
+        "confidence": 1
+      },
+      "badge": {
+        "text": "MusicBrainz",
+        "title": "Source: MusicBrainz"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Around%20the%20World%22%20AND%20artist%3A%22Daft%20Punk%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/1ca31e9e-67a3-4028-98de-deaed8f13779?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "el03",
+      "current": {
+        "genres": [
+          "Elektronik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "french house"
+        ],
+        "source": "MusicBrainz",
+        "confidence": 1
+      },
+      "badge": {
+        "text": "MusicBrainz",
+        "title": "Source: MusicBrainz"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Digital%20Love%22%20AND%20artist%3A%22Daft%20Punk%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/69b198ff-fbaa-492a-bd2e-55f7aef7c29e?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "el04",
+      "current": {
+        "genres": [
+          "Elektronik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Elektronik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22D.A.N.C.E.%22%20AND%20artist%3A%22Justice%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/4c250004-a155-4dc9-9808-35c119d5abb4?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/4c280b71-7438-428e-9f4d-c8d9cb1b48a6?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "el06",
+      "current": {
+        "genres": [
+          "Elektronik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Elektronik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Galvanize%22%20AND%20artist%3A%22The%20Chemical%20Brothers%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/a09c3d28-5f95-4c80-b7a8-110bc6aa7d02?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/7f12a4f6-4252-4532-bf9b-2cd005bd1ff9?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "el08",
+      "current": {
+        "genres": [
+          "Elektronik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Elektronik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Firestarter%22%20AND%20artist%3A%22The%20Prodigy%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/4efa69f7-16b6-4afa-9b43-f805dedbf45f?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/a1ccc66b-c44d-4d53-b816-da5201312ff7?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "el09",
+      "current": {
+        "genres": [
+          "Elektronik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Elektronik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Breathe%22%20AND%20artist%3A%22The%20Prodigy%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/c0ababe0-4f1a-4880-82b2-94b92b4a195d?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/814acdc9-8de5-4b91-b168-286d5901c6e9?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "el10",
+      "current": {
+        "genres": [
+          "big beat",
+          "electronic",
+          "british"
+        ],
+        "source": "artist",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "big beat",
+          "breakbeat"
+        ],
+        "source": "MusicBrainz",
+        "confidence": 1
+      },
+      "badge": {
+        "text": "MusicBrainz",
+        "title": "Source: MusicBrainz"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Praise%20You%22%20AND%20artist%3A%22Fatboy%20Slim%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/e18ffd99-db01-4284-832b-69526d053e15?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "el12",
+      "current": {
+        "genres": [
+          "Alternatif",
+          "Elektronik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Alternatif",
+          "Elektronik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Windowlicker%22%20AND%20artist%3A%22Aphex%20Twin%22&fmt=json&limit=25",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Windowlicker%22%20AND%20artist%3A%22Aphex%20Twin%22&fmt=json&limit=25",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "el14",
+      "current": {
+        "genres": [
+          "Alternatif",
+          "Elektronik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Alternatif",
+          "Elektronik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Roygbiv%22%20AND%20artist%3A%22Boards%20of%20Canada%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/fbac6ae1-ede5-498c-837a-631e9623835d?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/1a8207d9-75fa-44d7-9a83-04801b0619f3?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "el15",
+      "current": {
+        "genres": [
+          "Elektronik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Elektronik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Kerala%22%20AND%20artist%3A%22Bonobo%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/7e90dc4d-4283-42de-9eb1-49ece4737641?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "el16",
+      "current": {
+        "genres": [
+          "Elektronik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Elektronik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Two%20Thousand%20and%20Seventeen%22%20AND%20artist%3A%22Four%20Tet%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/33b99156-c740-4c5e-9557-5384a88ed9a1?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "el17",
+      "current": {
+        "genres": [
+          "Elektronik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Elektronik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Gosh%22%20AND%20artist%3A%22Jamie%20xx%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/04f92ff4-6804-47e8-9591-cadb9ded0ab1?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "el18",
+      "current": {
+        "genres": [
+          "Elektronik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Elektronik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Glue%22%20AND%20artist%3A%22Bicep%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/7e567033-10f8-40d8-835e-67a8ad8865e9?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/c43a3d4d-1b57-4194-a470-e8e27bd449c6?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "el19",
+      "current": {
+        "genres": [
+          "Elektronik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Elektronik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Latch%22%20AND%20artist%3A%22Disclosure%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/2eb719da-0903-484f-b86f-f778615758ce?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/ed1a7b2c-e01e-4775-b884-2cefa4f1b859?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "el20",
+      "current": {
+        "genres": [
+          "Elektronik",
+          "Dans"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Elektronik",
+          "Dans"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Marea%20(We've%20Lost%20Dancing)%22%20AND%20artist%3A%22Fred%20again..%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/7300d402-6394-47ba-b0d3-edb9ef015a05?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/a3dfc3c6-9319-425c-b464-836795eb797e?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "el21",
+      "current": {
+        "genres": [
+          "Dans"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Dans"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Don't%20You%20Worry%20Child%22%20AND%20artist%3A%22Swedish%20House%20Mafia%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/fa42805b-fc4a-41db-9e84-44cb03ce1b0d?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/38800101-13d4-41a4-8ebd-b94ba89759c6?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "el22",
+      "current": {
+        "genres": [
+          "Dance"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Dance"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "iTunes",
+        "title": "Source: iTunes"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Levels%22%20AND%20artist%3A%22Avicii%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/9875ee75-aec7-413b-a1ba-a9423e437c71?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/2e8a28cc-37f9-4630-a169-e6f8d15901f8?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "el23",
+      "current": {
+        "genres": [
+          "Electronic"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "progressive house",
+          "electro"
+        ],
+        "source": "MusicBrainz",
+        "confidence": 1
+      },
+      "badge": {
+        "text": "MusicBrainz",
+        "title": "Source: MusicBrainz"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Strobe%22%20AND%20artist%3A%22deadmau5%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/38c782ac-8bcc-40bf-a695-24f2402587b7?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "el24",
+      "current": {
+        "genres": [
+          "Elektronik",
+          "Dans"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Elektronik",
+          "Dans"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Opus%22%20AND%20artist%3A%22Eric%20Prydz%22&fmt=json&limit=25",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Opus%22%20AND%20artist%3A%22Eric%20Prydz%22&fmt=json&limit=25",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "el25",
+      "current": {
+        "genres": [
+          "Dans"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "dance-pop",
+          "electro house"
+        ],
+        "source": "MusicBrainz",
+        "confidence": 1
+      },
+      "badge": {
+        "text": "MusicBrainz",
+        "title": "Source: MusicBrainz"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Feel%20So%20Close%22%20AND%20artist%3A%22Calvin%20Harris%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/62b7cd8d-ff04-4e8b-a615-6fab903535bd?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "el26",
+      "current": {
+        "genres": [
+          "Elektronik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Elektronik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Kackvogel%22%20AND%20artist%3A%22Solomun%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/75235e19-566c-4035-8756-05a6065aedfc?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/ba924826-8b56-4b74-8c60-866f32d4b082?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "el27",
+      "current": {
+        "genres": [
+          "Elektronik",
+          "Techno/House"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Elektronik",
+          "Techno/House"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Ghetto%20Kraviz%22%20AND%20artist%3A%22Nina%20Kraviz%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/07e54a1d-8583-4ce7-88a0-ec8582b20c09?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/f57f058c-62c4-48a9-8c0a-e59b0865e099?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "el28",
+      "current": {
+        "genres": [
+          "Elektronik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "techno"
+        ],
+        "source": "MusicBrainz",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "MusicBrainz",
+        "title": "Source: MusicBrainz"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Spastik%22%20AND%20artist%3A%22Plastikman%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/6424e563-bf85-4829-860d-5b6d4bab76db?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "el30",
+      "current": {
+        "genres": [
+          "Dans"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Dans"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Children%22%20AND%20artist%3A%22Robert%20Miles%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/c9a23215-b6b1-4f42-bad3-db5887b2f544?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/416c284d-ba6c-436d-aeb3-3cddba58635b?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "el31",
+      "current": {
+        "genres": [
+          "Elektronik",
+          "Dans",
+          "Disko"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Elektronik",
+          "Dans",
+          "Disko"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%229%20PM%20(Till%20I%20Come)%22%20AND%20artist%3A%22ATB%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/9cba4d30-0344-4ab8-a66d-8549143ca729?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/0bcc17c8-ff4f-45e3-88a5-9adba00c97c5?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "el32",
+      "current": {
+        "genres": [
+          "Dance"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Dance"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "iTunes",
+        "title": "Source: iTunes"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Adagio%20for%20Strings%22%20AND%20artist%3A%22Ti%C3%ABsto%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/40645209-729a-4935-b709-e3bcd58ea508?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/0f1cdeb2-7994-421a-bb72-99deb6645efe?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "el33",
+      "current": {
+        "genres": [
+          "Dans",
+          "Trance"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Dans",
+          "Trance"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22This%20Is%20What%20It%20Feels%20Like%22%20AND%20artist%3A%22Armin%20van%20Buuren%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/dd3b7b92-1359-423c-96ec-c8e599ed829a?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/5842c869-f64d-4743-b170-5a04eb4e3157?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "el34",
+      "current": {
+        "genres": [
+          "Elektronik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "trip hop",
+          "downtempo"
+        ],
+        "source": "MusicBrainz",
+        "confidence": 1
+      },
+      "badge": {
+        "text": "MusicBrainz",
+        "title": "Source: MusicBrainz"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Teardrop%22%20AND%20artist%3A%22Massive%20Attack%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/0d33ef7a-1f5d-4365-b807-b412271b99c3?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "el35",
+      "current": {
+        "genres": [
+          "Electronic"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "dubstep",
+          "future garage"
+        ],
+        "source": "MusicBrainz",
+        "confidence": 1
+      },
+      "badge": {
+        "text": "MusicBrainz",
+        "title": "Source: MusicBrainz"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Archangel%22%20AND%20artist%3A%22Burial%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/76d4d6f5-bca8-40e1-9299-1278517ce024?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "hh01",
+      "current": {
+        "genres": [
+          "Rap/Hip Hop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rap/Hip Hop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Lose%20Yourself%22%20AND%20artist%3A%22Eminem%22&fmt=json&limit=25",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Lose%20Yourself%22%20AND%20artist%3A%22Eminem%22&fmt=json&limit=25",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "hh02",
+      "current": {
+        "genres": [
+          "Rap/Hip Hop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rap/Hip Hop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Stan%22%20AND%20artist%3A%22Eminem%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/e74d82d7-807f-40ed-821a-798121fa4aab?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/34ecf1fb-3d2e-43a4-aea6-93ba0949dce0?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "hh03",
+      "current": {
+        "genres": [
+          "Rap/Hip Hop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rap/Hip Hop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Still%20D.R.E.%22%20AND%20artist%3A%22Dr.%20Dre%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/096e1da1-984a-4118-86b3-d21c77188997?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/a99bc765-95ee-47fa-9880-43793e6744c9?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "hh04",
+      "current": {
+        "genres": [
+          "Rap/Hip Hop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rap/Hip Hop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22The%20Next%20Episode%22%20AND%20artist%3A%22Dr.%20Dre%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/27c60703-7c4d-464b-922a-49abf5fec77f?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/d2d84a14-b291-44e1-9efd-129169bae2b8?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "hh05",
+      "current": {
+        "genres": [
+          "Rap/Hip Hop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rap/Hip Hop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Gin%20and%20Juice%22%20AND%20artist%3A%22Snoop%20Dogg%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/4e27552e-8975-4780-8c07-0843da167ea4?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/7b4f4a95-9b53-40ae-a9f4-0df2bf1c41ad?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "hh06",
+      "current": {
+        "genres": [
+          "Rap/Hip Hop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rap/Hip Hop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22California%20Love%22%20AND%20artist%3A%222Pac%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/35019a97-6f97-46d9-a7e8-8a8386f271ff?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/3d903d34-b6bd-4b3f-bb14-843d660199d6?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "hh07",
+      "current": {
+        "genres": [
+          "Hip-Hop/Rap"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Hip-Hop/Rap"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "iTunes",
+        "title": "Source: iTunes"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Juicy%22%20AND%20artist%3A%22The%20Notorious%20B.I.G.%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/442098a8-db72-452b-9202-b295b588f486?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/a9ee0383-9707-4311-b913-f39b02c45f76?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "hh08",
+      "current": {
+        "genres": [
+          "Rap/Hip Hop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rap/Hip Hop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%2299%20Problems%22%20AND%20artist%3A%22Jay-Z%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/48f555f2-fba4-4481-97ea-36c3d2f7e226?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/dcb09143-f938-3381-bd4e-94034cc40d34?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "hh09",
+      "current": {
+        "genres": [
+          "Rap/Hip Hop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "pop rap",
+          "electropop"
+        ],
+        "source": "MusicBrainz",
+        "confidence": 1
+      },
+      "badge": {
+        "text": "MusicBrainz",
+        "title": "Source: MusicBrainz"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Stronger%22%20AND%20artist%3A%22Kanye%20West%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/4ee572d7-cf58-451c-af40-23a8827cdbfd?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "hh10",
+      "current": {
+        "genres": [
+          "Hip-Hop/Rap"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "conscious hip hop",
+          "west coast hip hop"
+        ],
+        "source": "MusicBrainz",
+        "confidence": 1
+      },
+      "badge": {
+        "text": "MusicBrainz",
+        "title": "Source: MusicBrainz"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22HUMBLE.%22%20AND%20artist%3A%22Kendrick%20Lamar%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/f3025206-030b-440b-bcf9-391434862d29?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "hh11",
+      "current": {
+        "genres": [
+          "Hip-Hop/Rap"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Hip-Hop/Rap"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "iTunes",
+        "title": "Source: iTunes"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Alright%22%20AND%20artist%3A%22Kendrick%20Lamar%22&fmt=json&limit=25",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Alright%22%20AND%20artist%3A%22Kendrick%20Lamar%22&fmt=json&limit=25",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "hh12",
+      "current": {
+        "genres": [
+          "Hip-Hop/Rap"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "pop rap"
+        ],
+        "source": "MusicBrainz",
+        "confidence": 1
+      },
+      "badge": {
+        "text": "MusicBrainz",
+        "title": "Source: MusicBrainz"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22God's%20Plan%22%20AND%20artist%3A%22Drake%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/ee6c6450-cd03-45d3-8c82-a0c131ca8098?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "hh13",
+      "current": {
+        "genres": [
+          "Hip-Hop/Rap"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Hip-Hop/Rap"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "iTunes",
+        "title": "Source: iTunes"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22SICKO%20MODE%22%20AND%20artist%3A%22Travis%20Scott%22&fmt=json&limit=25",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22SICKO%20MODE%22%20AND%20artist%3A%22Travis%20Scott%22&fmt=json&limit=25",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "hh14",
+      "current": {
+        "genres": [
+          "Hip-Hop/Rap"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Hip-Hop/Rap"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "iTunes",
+        "title": "Source: iTunes"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22No%20Role%20Modelz%22%20AND%20artist%3A%22J.%20Cole%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/19bdf9d5-8768-454f-a050-813728b4bf49?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "hh15",
+      "current": {
+        "genres": [
+          "Rap/Hip Hop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "gangsta rap",
+          "east coast hip hop"
+        ],
+        "source": "MusicBrainz",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "MusicBrainz",
+        "title": "Source: MusicBrainz"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22In%20da%20Club%22%20AND%20artist%3A%2250%20Cent%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/8852779f-b49e-3c5c-8360-765315520fae?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "hh16",
+      "current": {
+        "genres": [
+          "Rap/Hip Hop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rap/Hip Hop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Ms.%20Jackson%22%20AND%20artist%3A%22Outkast%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/3e8987fe-f6b9-42a7-a822-70f993a1e95c?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/de011ebf-77ee-4a64-8281-9d5ebe17239b?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "hh17",
+      "current": {
+        "genres": [
+          "R&B"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "R&B"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Get%20Ur%20Freak%20On%22%20AND%20artist%3A%22Missy%20Elliott%22&fmt=json&limit=25",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Get%20Ur%20Freak%20On%22%20AND%20artist%3A%22Missy%20Elliott%22&fmt=json&limit=25",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "hh18",
+      "current": {
+        "genres": [
+          "Rap/Hip Hop",
+          "Pop",
+          "East Coast"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rap/Hip Hop",
+          "Pop",
+          "East Coast"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22C.R.E.A.M.%22%20AND%20artist%3A%22Wu-Tang%20Clan%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/cc8f507b-040a-47d5-8b77-a77cb304712d?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/8bef5e92-a9c4-4837-9926-c16fef3fb545?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "hh19",
+      "current": {
+        "genres": [
+          "Hip-Hop/Rap"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Hip-Hop/Rap"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "iTunes",
+        "title": "Source: iTunes"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22N.Y.%20State%20of%20Mind%22%20AND%20artist%3A%22Nas%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/77476244-b82b-47e6-949e-3c2e7bc593fd?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/3dd02fe5-2623-4953-9383-c8f848dc4c6e?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "hh20",
+      "current": {
+        "genres": [
+          "Rap/Hip Hop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rap/Hip Hop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Geceler%22%20AND%20artist%3A%22Ezhel%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/2069ea4a-474c-4ed0-ab19-784607af0612?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/ef706913-875c-4936-9582-3496568bfa5a?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "rm01",
+      "current": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "iTunes",
+        "title": "Source: iTunes"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Smells%20Like%20Teen%20Spirit%22%20AND%20artist%3A%22Nirvana%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/8df96713-3d3b-43ff-a12e-84484cae44c0?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/17c46dac-ed8b-40df-a802-e050ae43482e?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "rm02",
+      "current": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "grunge"
+        ],
+        "source": "MusicBrainz",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "MusicBrainz",
+        "title": "Source: MusicBrainz"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Come%20as%20You%20Are%22%20AND%20artist%3A%22Nirvana%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/06d94866-6b57-4165-a051-e27e45821e56?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "rm03",
+      "current": {
+        "genres": [
+          "Alternatif"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Alternatif"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Creep%22%20AND%20artist%3A%22Radiohead%22&fmt=json&limit=25",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Creep%22%20AND%20artist%3A%22Radiohead%22&fmt=json&limit=25",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "rm04",
+      "current": {
+        "genres": [
+          "Alternatif"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Alternatif"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Karma%20Police%22%20AND%20artist%3A%22Radiohead%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/4427fb21-4465-480d-accc-899f481d3b38?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/c9d37134-3c39-4f96-bf3f-5bbb170877f1?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "rm05",
+      "current": {
+        "genres": [
+          "Alternatif",
+          "Rock",
+          "Indie Rock/Pop Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Alternatif",
+          "Rock",
+          "Indie Rock/Pop Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Hysteria%22%20AND%20artist%3A%22Muse%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/b67c042f-fd02-4b74-a1b4-24b5b84afbce?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/c3a12ca6-b9da-4204-974a-aaed7a04aca4?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "rm06",
+      "current": {
+        "genres": [
+          "Alternatif"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "alternative rock"
+        ],
+        "source": "MusicBrainz",
+        "confidence": 1
+      },
+      "badge": {
+        "text": "MusicBrainz",
+        "title": "Source: MusicBrainz"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Knights%20of%20Cydonia%22%20AND%20artist%3A%22Muse%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/ef15394f-279c-4805-bde8-05fe04dcac2c?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "rm07",
+      "current": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "iTunes",
+        "title": "Source: iTunes"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Everlong%22%20AND%20artist%3A%22Foo%20Fighters%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/56b033d4-3b6c-483a-a79a-60e82f6889bd?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/6f9744f1-baab-431a-bfb8-1cb03170b533?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "rm08",
+      "current": {
+        "genres": [
+          "Alternatif"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Alternatif"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Californication%22%20AND%20artist%3A%22Red%20Hot%20Chili%20Peppers%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/032b152f-b441-4b91-9e44-d3e28f477bb9?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/12c50dbf-71b4-4271-b812-ab199044c343?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "rm09",
+      "current": {
+        "genres": [
+          "Alternatif"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Alternatif"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Under%20the%20Bridge%22%20AND%20artist%3A%22Red%20Hot%20Chili%20Peppers%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/820c3d32-622e-4560-a6ff-29a994e6363f?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/7db197ed-28ab-4487-a1bf-c469193f3ae5?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "rm10",
+      "current": {
+        "genres": [
+          "Metal"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Metal"
+        ],
+        "source": "Apple Music",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "iTunes",
+        "title": "Source: iTunes"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Enter%20Sandman%22%20AND%20artist%3A%22Metallica%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/df9b5d31-33fa-4394-8aea-6d7031f24f22?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/97ccdb59-338a-42f4-8d60-4cde61c9e983?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "rm11",
+      "current": {
+        "genres": [
+          "Metal"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Metal"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Master%20of%20Puppets%22%20AND%20artist%3A%22Metallica%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/235a8456-034a-45e7-b0a2-1676ce6eccff?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/b3ad1be8-18bb-43b8-988a-af5ad4f85723?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "rm12",
+      "current": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22The%20Trooper%20(2015%20Remaster)%22%20AND%20artist%3A%22Iron%20Maiden%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "rm13",
+      "current": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Fear%20of%20the%20Dark%20(2015%20Remaster)%22%20AND%20artist%3A%22Iron%20Maiden%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "rm14",
+      "current": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Paranoid%22%20AND%20artist%3A%22Black%20Sabbath%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/b0993656-1a04-4815-91d8-07dbd6734b7d?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/e494a1a8-3a8f-4902-ba77-339b8b3affb0?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "rm15",
+      "current": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Kashmir%22%20AND%20artist%3A%22Led%20Zeppelin%22&fmt=json&limit=25",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Kashmir%22%20AND%20artist%3A%22Led%20Zeppelin%22&fmt=json&limit=25",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "rm16",
+      "current": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Stairway%20to%20Heaven%22%20AND%20artist%3A%22Led%20Zeppelin%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/eed827f7-e45d-429b-9651-e99355cf989a?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/91472550-9b13-46b8-bf2b-f4914dbff065?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "rm17",
+      "current": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rock"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Comfortably%20Numb%22%20AND%20artist%3A%22Pink%20Floyd%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/7046bb9a-0551-431c-bba5-4ab3b9d15f77?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/90d2e77c-1337-4627-a875-5ffec16aa6e9?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "rm18",
+      "current": {
+        "genres": [
+          "Rock",
+          "Hard Rock",
+          "Metal"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Rock",
+          "Hard Rock",
+          "Metal"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Schism%22%20AND%20artist%3A%22Tool%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/d33b5eb8-b771-4422-b22e-14170525a263?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/e820525e-2906-4feb-a587-d657cb408376?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "rm19",
+      "current": {
+        "genres": [
+          "Rock",
+          "Hard Rock",
+          "Metal"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "alternative metal",
+          "nu metal"
+        ],
+        "source": "MusicBrainz",
+        "confidence": 1
+      },
+      "badge": {
+        "text": "MusicBrainz",
+        "title": "Source: MusicBrainz"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Chop%20Suey!%22%20AND%20artist%3A%22System%20of%20a%20Down%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/99027354-1f1d-4bc0-b2c3-cb1407b4b09f?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "rm20",
+      "current": {
+        "genres": [
+          "Metal"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Metal"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Duality%22%20AND%20artist%3A%22Slipknot%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/a3233a00-ef81-4478-a4ab-d57e278aa1f8?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/f933f41c-018b-4033-913c-4411c2be0fe6?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "kc01",
+      "current": {
+        "genres": [
+          "Caz"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Caz"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22So%20What%22%20AND%20artist%3A%22Miles%20Davis%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/55db8111-3fbf-493a-87bd-a815b1f15d60?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/fb6dff61-91e5-4068-a705-49266851599b?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "kc02",
+      "current": {
+        "genres": [
+          "Caz"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Caz"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Giant%20Steps%22%20AND%20artist%3A%22John%20Coltrane%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/37a5fd41-3015-470c-98d0-69b22acd4935?inc=genres+release-groups&fmt=json",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/855ee3ca-f8c9-40de-a2c0-f094bd647597?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "kc03",
+      "current": {
+        "genres": [
+          "Caz"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Caz"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Take%20Five%22%20AND%20artist%3A%22The%20Dave%20Brubeck%20Quartet%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/05ca4e4f-09ba-432c-af3f-f1dd261f3b64?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/4f607a1f-bf39-4531-bcfb-a845367ed80f?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "kc04",
+      "current": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Pop"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Waltz%20for%20Debby%22%20AND%20artist%3A%22Bill%20Evans%22&fmt=json&limit=25",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Waltz%20for%20Debby%22%20AND%20artist%3A%22Bill%20Evans%22&fmt=json&limit=25",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "kc05",
+      "current": {
+        "genres": [
+          "Caz"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Caz"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22My%20Funny%20Valentine%22%20AND%20artist%3A%22Chet%20Baker%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/3e48bf91-952f-44f1-9082-e38d3bfdb311?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/5d7a9702-3eb0-4f30-9322-7f8ea0d68431?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "kc06",
+      "current": {
+        "genres": [
+          "Caz"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Caz"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Feeling%20Good%22%20AND%20artist%3A%22Nina%20Simone%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/315efa21-43fc-4dd4-afeb-ccfa56824154?inc=genres+release-groups&fmt=json",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "kc07",
+      "current": {
+        "genres": [
+          "Klasik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Klasik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Beethoven%3A%20Symphony%20No.%205%20in%20C%20Minor%2C%20Op.%2067%3A%20I.%20Allegro%20con%20brio%22%20AND%20artist%3A%22Herbert%20von%20Karajan%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    },
+    {
+      "id": "kc08",
+      "current": {
+        "genres": [
+          "Klasik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Klasik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Vivaldi%3A%20The%20Four%20Seasons%2C%20Violin%20Concerto%20in%20E%20Major%2C%20Op.%208%20No.%201%2C%20RV%20269%20%5C%22Spring%5C%22%3A%20I.%20Allegro%22%20AND%20artist%3A%22Itzhak%20Perlman%22&fmt=json&limit=25",
+          "status": 503,
+          "retryAfter": "1"
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Vivaldi%3A%20The%20Four%20Seasons%2C%20Violin%20Concerto%20in%20E%20Major%2C%20Op.%208%20No.%201%2C%20RV%20269%20%5C%22Spring%5C%22%3A%20I.%20Allegro%22%20AND%20artist%3A%22Itzhak%20Perlman%22&fmt=json&limit=25",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "kc09",
+      "current": {
+        "genres": [
+          "Klasik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Klasik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Cello%20Suite%20No.%201%20in%20G%20major%2C%20BWV%201007%3A%20I.%20Pr%C3%A9lude%22%20AND%20artist%3A%22Yo-Yo%20Ma%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        },
+        {
+          "url": "https://musicbrainz.org/ws/2/release/73f6c334-e1a4-4f56-acc2-d8c0b97df563?inc=genres+release-groups&fmt=json",
+          "error": "Error"
+        }
+      ]
+    },
+    {
+      "id": "kc10",
+      "current": {
+        "genres": [
+          "Klasik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "result": {
+        "genres": [
+          "Klasik"
+        ],
+        "source": "deezer-album",
+        "confidence": 0.95
+      },
+      "badge": {
+        "text": "Albüm · Deezer",
+        "title": "Source: Albüm · Deezer"
+      },
+      "responses": [
+        {
+          "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Nocturnes%2C%20Op.%209%3A%20No.%202%20in%20E-Flat%20Major.%20Andante%22%20AND%20artist%3A%22Arthur%20Rubinstein%22&fmt=json&limit=25",
+          "status": 200,
+          "retryAfter": null
+        }
+      ]
+    }
+  ]
+}

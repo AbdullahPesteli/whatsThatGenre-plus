@@ -135,6 +135,7 @@ export async function readTrackFamily(
               seed.track.artistNames?.[0] ??
               seed.track.artist,
             { ...deps, signal },
+            seed.track,
           ),
           signal,
         ),
