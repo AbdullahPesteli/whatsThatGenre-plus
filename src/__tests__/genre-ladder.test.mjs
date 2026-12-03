@@ -320,3 +320,60 @@ test("a confirmed narrow recording upgrades an already displayed broad Deezer re
     confidence: 0.95,
   });
 });
+test("independent providers corroborate the same chip without inventing agreement", async () => {
+  api.resetLookupState();
+  const broad = { genres: ["Jazz"], source: "deezer-album", confidence: 0.95 };
+  const deps = {
+    fetch: async () =>
+      Response.json({
+        recordings: [
+          {
+            id: "r",
+            title: track.title,
+            score: 100,
+            length: track.durationMs,
+            "artist-credit": [{ name: "Lead" }],
+            genres: [{ name: "Jazz", count: 3 }],
+          },
+        ],
+      }),
+  };
+  const result = await api.refineTrackGenre(track, broad, deps);
+  assert.deepEqual(result?.genres, ["Jazz"]);
+  assert.deepEqual(result?.corroboratedBy, ["MusicBrainz"]);
+  assert.match(api.sourceBadge(result).title, /MusicBrainz/);
+});
+
+test("slow verified MusicBrainz recordings survive beyond the old stage deadline", async () => {
+  api.resetLookupState();
+  const result = await api.refreshTrackGenre(track, {
+    fetch: async (address, { signal }) => {
+      const url = new URL(address);
+      if (!url.pathname.endsWith("/recording")) return empty();
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(resolve, 1650);
+        signal.addEventListener(
+          "abort",
+          () => {
+            clearTimeout(timer);
+            reject(signal.reason);
+          },
+          { once: true },
+        );
+      });
+      return Response.json({
+        recordings: [
+          {
+            id: "r",
+            title: track.title,
+            score: 100,
+            length: track.durationMs,
+            "artist-credit": [{ name: "Lead" }],
+            genres: [{ name: "Modal Jazz", count: 3 }],
+          },
+        ],
+      });
+    },
+  });
+  assert.equal(result?.source, "MusicBrainz");
+});

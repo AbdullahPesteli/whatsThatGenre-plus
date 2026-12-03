@@ -340,6 +340,7 @@ async function injectGenres(
       result.source,
       result.confidence,
       family.mount,
+      result.corroboratedBy,
     );
   };
   const loading = () => {
@@ -1117,12 +1118,13 @@ async function renderGenres(
   source: GenreResult["source"],
   confidence = 1,
   mountFamily?: () => void,
+  corroboratedBy?: string[],
 ) {
   genreContainer.className = "main-trackInfo-genres";
   genreContainer.innerHTML = "";
 
   const lang = currentLang(safeStorage());
-  const sb = sourceBadge({ source, confidence }, lang);
+  const sb = sourceBadge({ source, confidence, corroboratedBy }, lang);
   for (const genre of genres) {
     const genreTag = document.createElement("button");
     genreTag.type = "button";

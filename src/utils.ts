@@ -162,6 +162,8 @@ export type GenreResult = {
     | "artist"
     | "manual"
     | "local";
+  /** Additional independent evidence for labels shared by both providers. */
+  corroboratedBy?: string[];
   /** 0..1; low-confidence results are shown but never cached. */
   confidence: number;
 };
@@ -233,7 +235,7 @@ export const sourceLabel = trackSourceLabel;
 
 /** Badge text + tooltip; low confidence gets a leading `~`. */
 export function sourceBadge(
-  result: { source: string; confidence: number },
+  result: { source: string; confidence: number; corroboratedBy?: string[] },
   lang?: Lang,
 ): {
   text: string;
@@ -243,7 +245,7 @@ export function sourceBadge(
   const low = result.confidence < CACHE_MIN_CONFIDENCE;
   return {
     text: (low ? "~" : "") + label,
-    title: `Source: ${label}${low ? " (low confidence)" : ""}`,
+    title: `Source: ${label}${low ? " (low confidence)" : ""}${result.corroboratedBy?.length ? `; also matched by ${result.corroboratedBy.join(", ")}` : ""}`,
   };
 }
 
@@ -1964,7 +1966,7 @@ async function lookupDeezerArtist(
 
 const trackLookupStages = {
   itunes: ["Apple Music", lookupApple, 1800],
-  musicbrainz: ["MusicBrainz", lookupMusicBrainz, 1500],
+  musicbrainz: ["MusicBrainz", lookupMusicBrainz, 2200],
   discogs: ["Discogs", lookupDiscogs, 500],
 } as const;
 
@@ -1995,7 +1997,7 @@ export async function refreshTrackGenre(track: TrackQuery, deps: LookupDeps) {
         const timer = setTimeout(
           () =>
             clock.abort(new DOMException("Variant timed out", "TimeoutError")),
-          1500,
+          source === "MusicBrainz" ? 2200 : 1500,
         );
         const signal = AbortSignal.any([stage, clock.signal]);
         let value: GenreResult | undefined;
@@ -2212,6 +2214,17 @@ export async function refineTrackGenre(
         .filter(({ broad }) => !broad)
         .map(({ name }) => name);
       if (genres.length) return { ...found, genres };
+      if (current.source === found.source) return;
+      // Only credit a second provider for labels it independently returned;
+      // unrelated labels must never inherit the corroboration.
+      const confirmed = new Set(
+        canonicalGenreNames(found.genres).map(normalizeText),
+      );
+      const shared = current.genres.filter((name) =>
+        confirmed.has(normalizeText(name)),
+      );
+      if (shared.length)
+        return { ...current, genres: shared, corroboratedBy: [found.source] };
     },
     deps.signal,
     2200,
