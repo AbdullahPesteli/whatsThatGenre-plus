@@ -372,38 +372,29 @@ test("health record holds no artist/title/album/url", async () => {
   assert.deepEqual(Object.keys(h).sort(), ["s", "v"]);
 });
 
-test("canary: at most once per day, fixed 2 queries, result in health", async () => {
+test("canary: once per day, exercises recording identity, records schema failure", async () => {
   const st = mem();
-  const f = router({
-    discogs: () =>
-      json({
-        results: [
-          {
-            title: "Radiohead - OK Computer",
-            genre: ["Rock"],
-            style: ["Alt Rock"],
-          },
-        ],
-      }),
-    mbsearch: mbSearch,
-    mbrelease: () => mbRelease(),
-    itunes: itunesHit,
-  });
+  const f = router({ mbsearch: mbSearch });
   const r1 = await u.runCanary(deps(f, st, { now: () => T0 }));
-  assert.deepEqual(r1, { Discogs: "ok", MusicBrainz: "ok" });
-  assert.equal(f.calls.length, 2);
-  const r2 = await u.runCanary(deps(f, st, { now: () => T0 + 3600_000 }));
-  assert.equal(r2, null);
-  assert.equal(f.calls.length, 2);
+  assert.deepEqual(r1, { MusicBrainz: "ok" });
+  assert.equal(f.calls.length, 1);
+  assert.equal(f.calls[0].host, "mbsearch");
+  const url = new URL(f.calls[0].url);
+  assert.equal(
+    url.searchParams.get("query"),
+    'recording:"Creep" AND artist:"Radiohead"',
+  );
+  assert.equal(
+    await u.runCanary(deps(f, st, { now: () => T0 + 3600_000 })),
+    null,
+  );
+  assert.equal(f.calls.length, 1);
   const h = JSON.parse(st.getItem("wtg:health:v1"));
-  assert.equal(h.s.Discogs.r.length, 1);
-  // next day, MB shape broken -> schema
-  const f2 = router({
-    discogs: f.calls.length ? () => json({ results: [] }) : null,
-    mbrelease: () => json({ nothing: true }),
-  });
+  assert.equal(h.s.MusicBrainz.r.length, 1);
+  assert.equal(h.s.Discogs, undefined);
+  const f2 = router({ mbsearch: () => json({ recordings: [] }) });
   const r3 = await u.runCanary(deps(f2, st, { now: () => T0 + 25 * 3600_000 }));
-  assert.equal(r3.MusicBrainz, "schema");
+  assert.deepEqual(r3, { MusicBrainz: "schema" });
 });
 
 test("MB parse: release genres empty -> falls back to release-group genres, same count>=2 rule", () => {

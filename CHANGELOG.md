@@ -5,6 +5,11 @@ All notable changes to **What's That Genre? Plus** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.32.0] - 2026-12-03
+
+- Komşular ilk tıklamada 5/5: panelin MusicBrainz kuyruğu alt çubuktan ayrıldı (2/5 → 5/5). Sanatçı kimlikli çip hafızası `wtg:artist-genres` (7 gün TTL): aynı sanatçının parçalarında çip farkı %37 → %0, kaba tür farkı 0/27, ortak albüm 0/7; remix/canlı istisnası korunuyor.
+- Bu sayılar kayıtlı test örneklerine aittir; canlı Spotify kataloğunun tamamını temsil etmez.
+
 ## [2.26.0] - 2026-12-03
 
 - Komşu motoru yeniden: tür adıyla sanatçı araması kaldırıldı; Spotify related → Deezer related → albüm/label → oylu ince stil → oylu geniş tür. Panel doluluğu %47→%99 (120 parçalık fikstürde 56/120 → 119/120).

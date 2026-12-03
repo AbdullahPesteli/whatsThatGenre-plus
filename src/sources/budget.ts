@@ -20,10 +20,15 @@ export function resetBudgets() {
  * Reserve the next slot for `source` and return how long the caller must wait (ms).
  * Unknown sources are unbudgeted (0).
  */
-export function reserveSlot(source: string, now: number): number {
+export function reserveSlot(
+  source: string,
+  now: number,
+  context?: "panel",
+): number {
   const spec = BUDGETS[source];
   if (!spec) return 0;
-  const list = slots.get(source) ?? [];
+  const queue = context ? `${source}:${context}` : source;
+  const list = slots.get(queue) ?? [];
   let at = now;
   const last = list[list.length - 1];
   if (last !== undefined) at = Math.max(at, last + spec.minIntervalMs);
@@ -34,7 +39,7 @@ export function reserveSlot(source: string, now: number): number {
   list.push(at);
   if (list.length > spec.maxPerMinute)
     list.splice(0, list.length - spec.maxPerMinute);
-  slots.set(source, list);
+  slots.set(queue, list);
   return Math.max(0, at - now);
 }
 
@@ -42,7 +47,8 @@ export async function takeSlot(
   source: string,
   now: () => number,
   sleep: (ms: number) => Promise<void>,
+  context?: "panel",
 ): Promise<void> {
-  const wait = reserveSlot(source, now());
+  const wait = reserveSlot(source, now(), context);
   if (wait > 0) await sleep(wait);
 }
