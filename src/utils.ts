@@ -1507,44 +1507,6 @@ function creditMatches(track: TrackQuery, candidate: string) {
   // Match the primary credit, including an intact multi-word band name.
   return target.length > 0 && target.every((name, i) => name === credits[i]);
 }
-export async function familyDiscogsStyles(track: TrackQuery, deps: LookupDeps) {
-  if (
-    !track.artist ||
-    !isOnline() ||
-    !sourceAllowed(deps.storage, "Discogs", nowOf(deps))
-  )
-    return [];
-  const field = track.album ? "release_title" : "track";
-  const url = `https://api.discogs.com/database/search?artist=${encodeURIComponent(artistNamesFor(track)[0] || track.artist)}&${field}=${encodeURIComponent(track.album || track.title)}&type=release&per_page=10`;
-  const outcome = await fetchJson(
-    url,
-    deps,
-    { "User-Agent": DISCOGS_USER_AGENT },
-    "Discogs",
-  );
-  if (outcome.kind !== "ok" || !Array.isArray(outcome.json?.results)) return [];
-  return [
-    ...new Set<string>(
-      outcome.json.results.flatMap((row: any) => {
-        if (typeof row?.title !== "string" || !Array.isArray(row.style))
-          return [];
-        const [credit, ...release] = row.title.split(" - ");
-        if (
-          normalizeText(credit) !==
-            normalizeText(artistNamesFor(track)[0] || track.artist) ||
-          ![track.album, track.title].some(
-            (name) =>
-              name &&
-              identityTitle(name) === identityTitle(release.join(" - ")),
-          )
-        )
-          return [];
-        return row.style.filter((value: unknown) => typeof value === "string");
-      }),
-    ),
-  ].slice(0, 5);
-}
-
 export async function familyMusicBrainzRecording(
   track: TrackQuery,
   deps: LookupDeps,
@@ -2292,66 +2254,48 @@ export async function refineTrackGenre(
 export const trackGenreIsStale = (cached: SavedGenre, now = Date.now()) =>
   now - cached.cachedAt >= GENRE_TTL;
 
-/** Fixed canary queries (no user data). */
-export const CANARY_DISCOGS_URL =
-  "https://api.discogs.com/database/search?artist=Radiohead&release_title=OK%20Computer&type=release&per_page=5";
-/** Pablo Honey (Official release); stable MBID. */
-export const CANARY_MB_URL = mbReleaseUrl(
-  "287dca89-2bf4-42c2-ba32-b6eddceb835f",
-);
+/** Fixed recording query: same endpoint/parser as the chip ladder, no user data. */
+export const CANARY_MB_URL = mbSearchUrl("Creep", "Radiohead");
 
-/**
- * Daily self-test: 1 Discogs + 1 MusicBrainz request, verifies field shape,
- * writes the result to wtg:health:v1. Returns null when not due.
- */
 export async function runCanary(
   deps: LookupDeps,
-): Promise<{ Discogs: HealthCode; MusicBrainz: HealthCode } | null> {
+): Promise<{ MusicBrainz: HealthCode } | null> {
   const t = nowOf(deps);
   if (!canaryDue(deps.storage, t)) return null;
   markCanary(deps.storage, t);
-  const out = {} as { Discogs: HealthCode; MusicBrainz: HealthCode };
-  const probe: Probe = { answered: 0, failed: 0, typeErrors: 0, schema: 0 };
-  const run = async (
-    source: "Discogs" | "MusicBrainz",
-    url: string,
-    headers: Record<string, string>,
-    shapeOk: (json: any) => boolean,
-  ) => {
-    if (!sourceAllowed(deps.storage, source, nowOf(deps))) {
-      out[source] = "network";
-      return;
-    }
-    const o = await fetchJson(url, deps, headers, source);
-    note(probe, o, deps, source);
-    if (o.kind === "ok") {
-      const ok = shapeOk(o.json);
-      recordHealth(deps.storage, source, ok ? "ok" : "schema", nowOf(deps));
-      out[source] = ok ? "ok" : "schema";
-    } else
-      out[source] =
-        o.kind === "network"
-          ? "network"
-          : o.status === 429
-            ? "http429"
-            : o.status >= 500 || o.status === 0
-              ? "http5xx"
-              : "http4xx";
-  };
-  await run(
-    "Discogs",
-    CANARY_DISCOGS_URL,
-    { "User-Agent": DISCOGS_USER_AGENT },
-    (j) =>
-      discogsShapeOk(j) && Array.isArray(j.results) && j.results.length > 0,
-  );
-  await run(
-    "MusicBrainz",
+  const source = "MusicBrainz";
+  if (!sourceAllowed(deps.storage, source, t))
+    return { MusicBrainz: "network" };
+  const outcome = await fetchJson(
     CANARY_MB_URL,
+    deps,
     { "User-Agent": MB_USER_AGENT },
-    (j) => Array.isArray(j?.genres),
+    source,
   );
-  return out;
+  if (outcome.kind === "ok") {
+    const match = parseMbSearch(outcome.json)?.some(
+      (recording) =>
+        normalizeText(recording.title) === "creep" &&
+        recording.artists.some(
+          (artist) => normalizeText(artist) === "radiohead",
+        ),
+    );
+    const code = match ? "ok" : "schema";
+    recordHealth(deps.storage, source, code, nowOf(deps));
+    return { MusicBrainz: code };
+  }
+  const probe: Probe = { answered: 0, failed: 0, typeErrors: 0, schema: 0 };
+  note(probe, outcome, deps, source);
+  return {
+    MusicBrainz:
+      outcome.kind === "network"
+        ? "network"
+        : outcome.status === 429
+          ? "http429"
+          : outcome.status >= 500 || outcome.status === 0
+            ? "http5xx"
+            : "http4xx",
+  };
 }
 
 export { reserveSlot, BUDGETS } from "./sources/budget";

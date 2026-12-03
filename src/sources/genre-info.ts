@@ -86,21 +86,25 @@ const ua = {
     "WhatsThatGenre/2.3.3 (https://github.com/AbdullahPesteli/whatsThatGenre-plus)",
 };
 
+// Verified mirror spellings for labels whose mechanical normalization misses.
+const mirrorAliases = new Map([
+  ["house music", "house"],
+  ["r&b", "rb"],
+  ["deep house", "deep-house"],
+]);
+
 export function normalizeGenreName(name: string): string[] {
-  const raw = name.trim();
-  const base = raw
+  const base = name
+    .trim()
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
-  const variants = [
-    base.replace(/ /g, "-").replace(/:/g, ""),
-    raw,
-    base.replace(/[^a-z0-9 -]/g, ""),
-    base.replace(/&/g, "and").replace(/\//g, "-"),
-    base.replace(/[\s-]+/g, ""),
-  ];
-  return [...new Set(variants)].filter(Boolean).slice(0, 5);
+  const alias = mirrorAliases.get(base);
+  if (alias) return [alias];
+  const dashed = base.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return [...new Set([dashed, dashed.replace(/-/g, "")])].filter(Boolean);
 }
+
 function empty(query: string, lang: Lang): GenreInfo {
   return {
     query,

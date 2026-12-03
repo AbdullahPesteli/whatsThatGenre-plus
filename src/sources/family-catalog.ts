@@ -1,5 +1,4 @@
 import {
-  familyDiscogsStyles,
   familyMusicBrainzRecording,
   fetchFamilyMusicBrainz,
   normalizeText,
@@ -44,9 +43,6 @@ export function readFamilyCatalog(
   deps: LookupDeps,
   life: AbortSignal,
 ) {
-  const discogs = familyStage(life, 3400, (s) =>
-    familyDiscogsStyles(track, { ...deps, signal: s }),
-  );
   const mb = familyStage(life, 1900, (s) =>
     familyMusicBrainzRecording(track, { ...deps, signal: s }),
   );
@@ -75,17 +71,14 @@ export function readFamilyCatalog(
         ),
       );
   });
-  const genres = Promise.all([discogs, tags]).then(
-    ([styles, recording]): GenreEvidence[] => [
-      ...(styles ?? []).map((name) => ({ name, source: "Discogs" })),
-      // Only accept positive votes on recognized genre tags, not free-form mood or geographic tags.
-      ...rows(recording?.genres)
-        .filter((g) => mbid(g?.id) && text(g?.name) && Number(g?.count) > 0)
-        .sort((a, b) => b.count - a.count)
-        .slice(0, 12)
-        .map((g) => ({ name: text(g.name), source: "MusicBrainz" })),
-    ],
-  );
+  const genres = tags.then((recording): GenreEvidence[] => [
+    // Only accept positive votes on recognized genre tags, not free-form mood or geographic tags.
+    ...rows(recording?.genres)
+      .filter((g) => mbid(g?.id) && text(g?.name) && Number(g?.count) > 0)
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 12)
+      .map((g) => ({ name: text(g.name), source: "MusicBrainz" })),
+  ]);
   const neighborhood = release.then(async (data) => {
     const rec = await mb;
     const recordings = (release: any) =>

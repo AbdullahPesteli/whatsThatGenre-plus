@@ -1,3 +1,4 @@
+import { createChipUnion, type ChipEvidence } from "./sources/chip-union";
 import { findTrackInfoHost } from "./host";
 import { bindCoverMenu, type CoverAction } from "./cover-menu";
 import {
@@ -239,6 +240,8 @@ export default async function main() {
   await refresh();
 }
 
+const mergeAlbumChips = createChipUnion();
+
 async function injectGenres(
   genreContainer: HTMLDivElement,
   connectionChanged = false,
@@ -269,14 +272,21 @@ async function injectGenres(
   const album = item.album?.name || metadata.album_title || "";
   const durationMs =
     item.duration?.milliseconds || Number(metadata.duration || 0);
-  const artistId = metadata.artist_uri?.split(":")[2] || "";
+  const leadUri =
+    (item.artists?.[0] as { uri?: string } | undefined)?.uri ??
+    metadata.artist_uri;
+  const artistId =
+    /^spotify:artist:([A-Za-z0-9]{22})$/.exec(leadUri ?? "")?.[1] ?? "";
   const trackUri = item.uri;
+  const albumUri =
+    (item.album as { uri?: string } | undefined)?.uri ?? metadata.album_uri;
   trackLookup?.abort();
   const controller = new AbortController();
   trackLookup = controller;
   const artistNames = item.artists?.map(({ name }) => name).filter(Boolean);
   const track = {
     artistId,
+    albumUri,
     title,
     artist,
     artistNames,
@@ -302,8 +312,7 @@ async function injectGenres(
     track,
     artist: credits[0],
     artistIds: new Set(credits.map((credit) => credit.spotifyId)),
-    albumUri:
-      (item.album as { uri?: string } | undefined)?.uri ?? metadata.album_uri,
+    albumUri,
   };
   const manual = getManualGenre(storage, trackUri);
   const saved = manual ? undefined : savedTrackGenre(track, deps);
@@ -334,13 +343,15 @@ async function injectGenres(
     family.setGenres(
       result.genres.map((name) => ({ name, source: result.source })),
     );
+    const chips = mergeAlbumChips(track, result);
     return renderGenres(
       genreContainer,
-      result.genres,
+      chips.map(({ name }) => name),
       result.source,
       result.confidence,
       family.mount,
       result.corroboratedBy,
+      chips,
     );
   };
   const loading = () => {
@@ -1119,13 +1130,16 @@ async function renderGenres(
   confidence = 1,
   mountFamily?: () => void,
   corroboratedBy?: string[],
+  evidence?: ChipEvidence[],
 ) {
   genreContainer.className = "main-trackInfo-genres";
   genreContainer.innerHTML = "";
 
   const lang = currentLang(safeStorage());
   const sb = sourceBadge({ source, confidence, corroboratedBy }, lang);
-  for (const genre of genres) {
+  for (const [index, genre] of genres.entries()) {
+    const origin = evidence?.[index]?.result;
+    const chipBadge = origin ? sourceBadge(origin, lang) : sb;
     const genreTag = document.createElement("button");
     genreTag.type = "button";
     genreTag.className =
@@ -1133,7 +1147,7 @@ async function renderGenres(
     genreTag.textContent = camelize(genre);
     genreTag.setAttribute("genre", genre);
     const note = seedNoteFor(lang, genre);
-    genreTag.title = note ? `${note}\n${sb.title}` : sb.title;
+    genreTag.title = note ? `${note}\n${chipBadge.title}` : chipBadge.title;
     genreTag.addEventListener("click", () => clickGenreTag(genre));
     genreContainer.appendChild(genreTag);
   }

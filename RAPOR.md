@@ -1,3 +1,56 @@
+# v2.26.0 — Yayın raporu
+
+**HÜKÜM: GEÇER (16/16).** v2.26.0, GitHub’da en güncel kararlı sürüm olarak yayımlandı. Spotify’a kurulum yapılmadı.
+
+- [GitHub sürümü](https://github.com/AbdullahPesteli/whatsThatGenre-plus/releases/tag/v2.26.0) · [indirilebilir JavaScript](https://github.com/AbdullahPesteli/whatsThatGenre-plus/releases/download/v2.26.0/whatsThatGenre-plus.js) (201.889 bayt).
+- `main` ve `v2.26.0`: `cae1a46aa36845d249686ab81973b65cf2339a56`. Önceki yayımlanmış `main` (`0e77666bba14836a88c1fb86ed814a4354291ab3`) üstüne tek fast-forward commit; force-push yok. Ayrık yerel geçmiş değiştirilmedi. İncelenen aday `993a38c91cf59cbb5ed62181898b3c3d6e79716c`; aday dist SHA-256 `7107eeb38fe1c340b4d7f1f382a944482240856348ce048bff5fc4e8efd8f184`. Yayın dist’iyle farkı yalnız iki sürüm dizesi (`2.20.0`, `2.22.0` → `2.26.0`).
+- Temiz aday ve yayın kopyalarında ayrı `npm ci`, `npm test` (**287/287**, 0 atlanan), `npm run typecheck`, `npm run lint`, `npm run build-local`, `python3 scripts/generic-veri-tara.py` (**57 dosya, 0 eşleşme**) geçti. [GitHub CI](https://github.com/AbdullahPesteli/whatsThatGenre-plus/actions/runs/47027588302): tam yayın commit’inde **2/2** (`Typecheck`, `dist/ in sync with source`).
+
+| Doğrudan indirilen kopya | SHA-256 |
+| --- | --- |
+| [GitHub Release varlığı](https://github.com/AbdullahPesteli/whatsThatGenre-plus/releases/download/v2.26.0/whatsThatGenre-plus.js) | `f38780399b47fdbb8ece62c7573d84aa15a9ffbb8317c944746eb442e0a732b1` |
+| [GitHub Raw `main`](https://raw.githubusercontent.com/AbdullahPesteli/whatsThatGenre-plus/main/dist/whatsThatGenre-plus.js) | `f38780399b47fdbb8ece62c7573d84aa15a9ffbb8317c944746eb442e0a732b1` |
+| [jsDelivr `@main`](https://cdn.jsdelivr.net/gh/AbdullahPesteli/whatsThatGenre-plus@main/dist/whatsThatGenre-plus.js) | `f38780399b47fdbb8ece62c7573d84aa15a9ffbb8317c944746eb442e0a732b1` |
+
+İlk okumada CDN eski `a3abbb1c…` paketini döndürdü. Dosya bazlı purge `rITr33IYey5FTdPO` tamamlandı; üç uç tekrar indirildi, yayın dosyasıyla üçü de `cmp` ile bayt eşit.
+
+- Komşular paneli aynı 120 parçalık fikstürde 56/120 → 119/120 dolu. Canlı Spotify oynatılabilirliği ve eksik MusicBrainz yanıtları ölçülmüş sayılmadı.
+- `WTG_QA_SEED=1`: bağımsız incelemede anında tıklama 3/5, 3,5 sn bekleme ile 5/5. Rapor satırı düzeltildi; ürün takibi `t_722375f0`.
+- `npm audit --omit=dev`: 0 bulgu. Değişmeyen geliştirme/derleme bağımlılıklarıyla tam denetim 6 bulgu (5 orta, 1 kritik); bu sürümde bağımlılık yükseltmesi yapılmadı.
+
+---
+
+# v2.25.0 — Yayın raporu
+
+**HÜKÜM: GEÇER (9/9).** v2.25.0, GitHub’da en güncel kararlı sürüm olarak yayımlandı. Jack’in kapanış kararıyla depoya özel sosyal önizleme yüklemek isteğe bağlıdır; yayın kapısı değildir.
+
+- [GitHub sürümü](https://github.com/AbdullahPesteli/whatsThatGenre-plus/releases/tag/v2.25.0) · [indirilebilir JavaScript](https://github.com/AbdullahPesteli/whatsThatGenre-plus/releases/download/v2.25.0/whatsThatGenre-plus.js), 197.280 bayt.
+- `main` ve `v2.25.0`: `0e77666bba14836a88c1fb86ed814a4354291ab3`. GitHub ana dalı `e8125f0846af5bd15f138d7b224b829e85b01f44` üzerine tek fast-forward yayın commit’i; force-push yok. İncelenen `0cc294fdf8924a59540ec63c03df0496489e8689` adayıyla `src` birebir aynı. Yayın dist’i adaydan yalnız `2.22.0` → `2.25.0` sürüm dizesinde farklı.
+- Bağımsız yeniden inceleme: `INCELEME-225.md`, 9/9; kaynak rozeti 9,25:1. Canlı Komşular çipi arızası bağımsız başsız koşuda yeniden üretilmedi; normal veri akışında çip doğrulandı, Jack kurulu adayın çalıştığını bildirdi.
+- Yerel aday ve yayına alınan sürüm: iki ayrı `npm ci`, `npm test` (**271/271**, 0 atlanan), `npm run typecheck`, `npm run lint`, `npm run build-local`; `generic-veri-tara`: **56 dosyada 0 eşleşme**. [GitHub CI](https://github.com/AbdullahPesteli/whatsThatGenre-plus/actions/runs/47008431206): tam yayın commit’inde **2/2** (`Typecheck`, `dist/ in sync with source`).
+
+| Doğrudan indirilen kopya | SHA-256 |
+| --- | --- |
+| [Yayın eki](https://github.com/AbdullahPesteli/whatsThatGenre-plus/releases/download/v2.25.0/whatsThatGenre-plus.js) | `a3abbb1c2e4a23d03b46093caea5db94a358980d8565bf94fff34091e099ba43` |
+| [Raw main](https://raw.githubusercontent.com/AbdullahPesteli/whatsThatGenre-plus/main/dist/whatsThatGenre-plus.js) | `a3abbb1c2e4a23d03b46093caea5db94a358980d8565bf94fff34091e099ba43` |
+| [jsDelivr @main](https://cdn.jsdelivr.net/gh/AbdullahPesteli/whatsThatGenre-plus@main/dist/whatsThatGenre-plus.js) | `a3abbb1c2e4a23d03b46093caea5db94a358980d8565bf94fff34091e099ba43` |
+
+Üç kopya yerel dist ile `cmp` ile bayt bayt eşleşti. jsDelivr ilk okumada v2.13.0’ı verdi; purge `finished` döndü ve ardından üç standart URL okuması da yeni SHA’yı verdi.
+
+| Yayımlanan kare | Boyut |
+| --- | ---: |
+| `01-genre-card.png` | 238.808 bayt |
+| `02-artist-panel.png` | 389.454 bayt |
+| `04-bar-chips.png` | 26.780 bayt |
+
+Jack’in 3 Aralık 2026 tarihli gerçek Spotify kareleri kırpıldı; panel karesi ayrıca küçültüldü. Üç README bağlantısının GitHub’dan indirilen PNG’leri yayın kopyasıyla bayt-eş. Jack’in güncel üç kare kapısı uygulandı; `03-neighbours.png` yok ve ana README’de bağlantısı bulunmuyor.
+
+GitHub açıklaması, yedi topic (`discogs`, `genre`, `genres`, `music-discovery`, `spicetify`, `spicetify-extensions`, `spotify`) ve [website](https://github.com/AbdullahPesteli/whatsThatGenre-plus/releases/latest) canlı doğrulandı. [Sosyal kart PNG’si](https://github.com/AbdullahPesteli/whatsThatGenre-plus/blob/main/docs/social-preview.png) depoda ve [ekran görüntüleri README’sinde](https://github.com/AbdullahPesteli/whatsThatGenre-plus/blob/main/docs/screens/README.md) bağlantılı. Özel Open Graph önizlemesi ayarlanmadı: izole tarayıcı [Settings](https://github.com/AbdullahPesteli/whatsThatGenre-plus/settings) için `Page not found` döndü; dışarıdan görülen `og:image` GitHub’ın otomatik görseli. Jack’in kararıyla Settings → Social preview yüklemesi isteğe bağlı bir depo sahibi adımıdır.
+
+Yayın işçisi Spotify’a dokunmadı. Jack, yayınla aynı SHA’ya sahip dosyanın kullanıcının Spotify’ında kurulu ve çalışır olduğunu doğruladı.
+
+---
+
 # 2.24.2 — Benzer sanatçı tıklaması ve Komşular tanısı
 
 **Yerel aday hazır.** Kurulu 2.22.0 dist’inde kapanma başsız Chrome’da gerçek pointer ile yeniden üretildi; adayda aynı panel açık kalıyor, başlık seçilen sanatçıya dönüyor ve veri beklerken üç iskelet satırı çıkıyor. Veri hatasında aynı panelde «Sanatçı bilgisi yüklenemedi · Yeniden dene» görünür. Yeniden deneme başarılı yanıtı aynı panele çizer.
@@ -227,6 +280,25 @@ Başsız Chrome, Spotify’ın varsayılan oynatıcı renkleriyle oluşturulan y
 - `WTG_QA_RESILIENCE=1 node qa/discovery-headless.mjs`: 14/14. Taban eski yarış ve 5 s sınırı ile 14/14; aday ilk isabetten sonra yeni istek açmama ve 6 s tavanı ile 14/14. Ortak çevrimdışı, önbellek, yeniden dene, yeniden bağlanma, tür kartı ve harita beklentileri korundu. Başsız Chrome `--headless=new --mute-audio`.
 - `npm run typecheck`, `npm run lint`, `npm run build-local`: çıkış 0. `python3 scripts/generic-veri-tara.py`: 50 dosya, 0 eşleşme. Sass derleyicisinin mevcut eski API uyarısı sürüyor.
 - Dist SHA-256: `3f2fa4a24c8de6b38abac3ca95d1370825e1615c82600c7342dd0c8d312411fd`. Kurulum, push, merge veya deploy yok.
+
+---
+
+# v2.13.0 — Yayın raporu
+
+**HÜKÜM: GEÇER** — bağımsız inceleme 38/38. v2.13.0, GitHub’da en güncel kararlı sürüm olarak yayımlandı.
+
+- Yayın: https://github.com/AbdullahPesteli/whatsThatGenre-plus/releases/tag/v2.13.0
+- `main` ve `v2.13.0`: `e8125f0846af5bd15f138d7b224b829e85b01f44`. Yayın commit’i GitHub `main` üzerine tek commit olarak fast-forward ile gönderildi; kaynak aday `0743adb571012fbe2634a4dc18f0dd170bcdf28e`.
+- Yerel taban ve yayın adayı: `npm ci`, `npm test` (**230/230**, atlanan 0), `npm run typecheck`, `npm run lint`, `npm run build-local` başarılı. `generic-veri-tara`: 43 dosyada **0 eşleşme**. Paket, kilit ve manifest zaten `2.13.0` damgalıydı; yeniden derleme SHA’yı değiştirmedi.
+- [GitHub CI](https://github.com/AbdullahPesteli/whatsThatGenre-plus/actions/runs/46884986953): aynı yayın commit’inde **2/2** başarılı (`Typecheck`, `dist/ in sync with source`).
+
+| Uç nokta (2026-12-02 12:50:33 UTC) | SHA-256 |
+| --- | --- |
+| [Yayın dosyası](https://github.com/AbdullahPesteli/whatsThatGenre-plus/releases/download/v2.13.0/whatsThatGenre-plus.js) | `e1873444d7122ece787230e291f0cfd80dbb032c19e71eaecf56ca8c8c905018` |
+| [Raw main](https://raw.githubusercontent.com/AbdullahPesteli/whatsThatGenre-plus/main/dist/whatsThatGenre-plus.js) | `e1873444d7122ece787230e291f0cfd80dbb032c19e71eaecf56ca8c8c905018` |
+| [jsDelivr @main](https://cdn.jsdelivr.net/gh/AbdullahPesteli/whatsThatGenre-plus@main/dist/whatsThatGenre-plus.js) | `e1873444d7122ece787230e291f0cfd80dbb032c19e71eaecf56ca8c8c905018` |
+
+jsDelivr ilk okumada eski dosyayı verdi. Önbellek temizliğinden sonra üç uç yeniden indirildi; hepsi incelenen 151.843 baytlık dosyayla `cmp` üzerinden birebir eşleşti. Spotify’a kurulum yapılmadı, uygulama yeniden başlatılmadı ve force-push kullanılmadı. Yayın sonrası doğrulama bu yerel rapora eklendi; bunun için ikinci bir commit atılmadı.
 
 ---
 
@@ -647,7 +719,8 @@ Kalan takipler: sanatçı düzeyinde anlamsal çip tutarlılığı (P1), öneril
 ## Kapı ve tekrar üretim
 
 - `npm test`: **287/287**, 0 atlanan, çıkış 0; `npm run typecheck`, `npm run lint`, `npm run build-local`, `python3 scripts/generic-veri-tara.py`: çıkış 0 (57 dosya, 0 eşleşme). `git diff --check`: 0. Eski davranış güvenlik, kontrast ve panel iddiaları silinmedi; değişen ürün sözleşmeleri için fikstürler güncellendi: renk, gerçek ilişki kaynağı ve albüm komşusunun başka bir sanatçı olması.
-- Başsız Chrome/CDP: `WTG_QA_CHIP_KEYBOARD=1`, `WTG_QA_POINTER=1` (26 eylem), `WTG_QA_FAMILY=1` (7), `WTG_QA_FAMILY_ENTRY=1` (6), `WTG_QA_SEED=1` (5), `WTG_QA_MICRO=1` (3), `WTG_QA_TYPOGRAPHY=1` ve `WTG_QA_SOURCE_BADGE=1`. Bunlar gerçek Spotify hesabı değil; gerçek tuş ve pointer olayları ürün derlemesinde fikstürle yürütüldü.
+- Başsız Chrome/CDP: `WTG_QA_CHIP_KEYBOARD=1`, `WTG_QA_POINTER=1` (26 eylem), `WTG_QA_FAMILY=1` (7), `WTG_QA_FAMILY_ENTRY=1` (6), `WTG_QA_MICRO=1` (3), `WTG_QA_TYPOGRAPHY=1` ve `WTG_QA_SOURCE_BADGE=1`. Bunlar gerçek Spotify hesabı değil; gerçek tuş ve pointer olayları ürün derlemesinde fikstürle yürütüldü.
+- `WTG_QA_SEED=1`: bağımsız incelemede `993a38c` üzerinde anında tıklamayla **3/5 geçti**; 3,5 sn beklemeli kontrol **5/5**. Beklemeli sonuç normal akışın geçtiği anlamına gelmez; MusicBrainz kuyruğu çakışması ayrı ürün takibidir.
 - Görsel kırmızı→yeşil: `git show 0cc294f:dist/whatsThatGenre-plus.js > .scratch/fix-base.js`; `WTG_QA_DIST=.scratch/fix-base.js WTG_QA_AUDIT_VISUAL=1 WTG_VISUAL_LABEL=once node qa/discovery-headless.mjs qa/fix` → 1/üç iddia kırmızı. `WTG_QA_AUDIT_VISUAL=1 WTG_VISUAL_LABEL=sonra node qa/discovery-headless.mjs qa/fix` → 0/üç iddia yeşil. Altı kare `qa/fix/` altında.
 
 ### Yeni çevrimdışı karşılaştırmaları tekrarla
@@ -655,3 +728,18 @@ Kalan takipler: sanatçı düzeyinde anlamsal çip tutarlılığı (P1), öneril
 - `mkdir -p .scratch/fix-replay-base .scratch/fix-original`; `git archive 4b73dd6 src | tar -x -C .scratch/fix-replay-base`; `git archive 0cc294f src | tar -x -C .scratch/fix-original`.
 - Panel: `node qa/replay-deezer-family.mjs qa/fix/deezer-panel-responses.json .scratch/panel.json <src> gate` — `.scratch/fix-replay-base/src` kırmızı, `src` yeşil. Gerçek sonuçlar `qa/fix/deezer-panel-before.json` ve `qa/fix/deezer-panel-after.json`.
 - Çipler: `node qa/measure-chip-sources.mjs qa/fix/deezer-panel-responses.json .scratch/chips.json <src> qa/fix/chip-sources-recorded.json gate` — `.scratch/fix-original/src` kırmızı, `src` yeşil. Sağlayıcı kayıtları ürünün okuduğu alanlara daraltıldı; tam kayıtla özet ve tüm sonuçlar aynı SHA-256 verdi.
+
+## 2.27.0 — kalan maddeler, yerel aday
+
+| Madde | Ölçüm | Karar | Test |
+|---|---|---|---|
+| Sanatçı çipleri | A2’nin donmuş kayıtlarından 27 sanatçı × 2–3 parça (60 parça, 39 çift). Herhangi bir farkı olan sanatçı: 11/27 (%40,7) → soğuk 11/27 → yeniden ziyarette 10/27 (%37,0). Tüm çiftler 16/39 → 17/39 → 15/39. Ortak albüm kanıtlı 7 çift 2/7 → 2/7 → 0/7. | Aynı sanatçı ve albüm kimliğine sahip, oturumda görülen parçaların güvenilir otomatik çipleri birleşir. Kaynak her çipte ayrı gösterilir; arama/önbellek/komşu kanıtı değişmez. Genel ≤%10 hedefi **tutmadı**; yalnız ortak albüm dilimi tuttu. İlk ziyarette henüz bilinmeyen kardeş kanıtı yoktur. | `node qa/replay-chip-union.mjs .scratch/227/chips.json`; `227-chip-union.test.mjs` (birleşim ve yenileme kırmızı→yeşil; kimlik ve istisnalar korunur). Katalog kökeni Deezer vekili ve MusicBrainz kaydıdır, gerçek Spotify oturumu değildir. |
+| Bütçe | Eşleştirilmiş canlı HTTP, aynı 60 parça: 2500/6000/8000 → 2500/7500/8500, kapsam 59/60 → 60/60 (+1,67 puan), p95 2543 → 2367 ms (−176 ms). Tek yeni isabet Yalın — Zalim, Apple albümünden 4022 ms’de. | **Mevcut bütçe kalsın**: kapsam +3 puanı geçmedi. Tek isabet zaten 6000 ms altındaydı; farkı bütçeye atfetmiyoruz (iTunes ve MusicBrainz yanıtları koşular arasında değişti). | `node qa/compare-genre-budgets.mjs .scratch/227/budgets.json`: her ikinci A2 satırı, sıralı ve dönüşümlü A/B, soğuk oturum, ilk başarılı sonuç veya kullanıcıya gösterilen son kaçırma süresi; p95 en yakın üst sıra. Native Spotify gecikmesi değil. |
+| Musicalyst | 35 tür, 100 → 47 benzersiz slug; 404 sayısı 86 → 32, hiçbir eski isabet kaybolmadı; tür isabeti 15/35 → 16/35, ilk deneme 14 → 16. | Ölçülen takma adları öne al (`House Music` → `house`, `R&B` → `rb`); mekanik varyantları en fazla ikiye indir. Kalan 404’ler bilinmeyen türlerdeki sınırlandırılmış denemeler, kesin bir küresel engel listesi değil. | `node qa/measure-musicalyst.mjs .scratch/227/slugs-final.json`; `227-maintenance.test.mjs` takma ad regresyonu. |
+| Tarayıcı sağlık kanaryası | Başsız Chrome, gerçek Spotify albüm embed sayfası: doğru albüm kimliği, widget ve 12 satır, ilk satır Airbag. MusicBrainz sabit kayıt ucu da HTTP 200 verdi. | Fikstür yerine ürünün yararlandığı Spotify katalog bağlamında kanarya; embed sunucu DOM sözleşmesini ölçer, masaüstü çalışma zamanı veya oynatmayı ölçmez. Günlük kaynak kontrolü ürünün kullandığı MusicBrainz kayıt araması ve ayrıştırıcısına taşındı. | `node qa/browser-health-canary.mjs .scratch/227/browser.json`; kaynak testi günlük tek istek, beklenen kayıt kimliği ve bozuk şema ayrımını sınar. |
+| Anonim Discogs keşif | Bütçe koşusunda iki anonim arama 401; [Discogs API sözleşmesi](https://www.discogs.com/developers/#page:authentication) kimlik doğrulama gerektiriyor. | Aile/komşu keşfinden ve günlük kanaryadan anonim Discogs araması kaldırıldı. Ayrı parça kaynak zinciri ve kullanıcının açtığı Discogs web bağlantısı değiştirilmedi. | `227-maintenance.test.mjs`: MusicBrainz boşken dahi aile yolunda Discogs isteği yok. `WTG_QA_FAMILY=1`: adayda geçti; mevcut kaynak zinciri sırası, kota, yedekler ve rozet testleri korundu. |
+| Panel kapalıyken Esc | **UNMEASURED (host doğrulaması gerekli)**: önceki ön kontrolde izole VM kapalıydı ve SSH zaman aşımına uğradı (`exit 255`). | A4 bulgusu kusur olarak yeniden sınıflandırılmadı. Jack’in kabul kararına göre kartı bloklamaz. Takip: **izole host doğrulaması, VM açıldığında**. | Gerçek Spicetify testi koşulmadı; önceki `vm_get` ve SSH yalnız erişim ön kontrolüdür. Embed ve fikstür host davranışının kanıtı değildir. VM/SSH yeniden denenmedi; ana makinede canlı arayüze dokunulmadı. |
+
+**Çip istisnaları.** Farklı albüm kimlikleri, derleme/yeniden basım ayrımı ve eksik ya da farklı sanatçı kimliği, kanıtsız tür aktarımını önlemek için ayrıdır. Açıkça belirtilmiş canlı kayıt ve DJ/continuous mix, parantezli veya tireli remix, akustik ve demo sürümleri özgün çiplerini korur. Elle girilen ve yerel sözlükten gelen etiketler ile düşük güvenli sonuçlar paylaşılmaz. Ölçümde sıcak durumda kalan 15 farklı çiftin tamamı farklı albümdedir: Barış Manço, Cem Karaca, Tarkan, Ajda Pekkan, MFÖ, Şebnem Ferah, Yalın, Daft Punk, Kendrick Lamar ve Muse. Aynı albümde kapanan çiftler Daft Punk (`Discovery`) ve Nirvana (`Nevermind (Remastered)`). Yakın zamanda edinilen çipler ilk geçişte henüz her parçaya ulaşmadığı için soğuk çift metriği bir çift kötüleşti; bu sonuç gizlenmedi.
+
+Ham ölçümler `.scratch/227/` altında. Yayımlama, commit, kurulum veya gerçek oynatma yok.
