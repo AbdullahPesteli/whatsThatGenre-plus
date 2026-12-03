@@ -293,3 +293,30 @@ test("a verified recording with voted genres supplies a chip even without releas
   assert.equal(result?.source, "MusicBrainz");
   assert.deepEqual(result.genres, ["Modal Jazz"]);
 });
+test("a confirmed narrow recording upgrades an already displayed broad Deezer result", async () => {
+  api.resetLookupState();
+  const broad = { genres: ["Jazz"], source: "deezer-album", confidence: 0.95 };
+  const refined = await api.refineTrackGenre(track, broad, {
+    fetch: async (address) => {
+      const url = new URL(address);
+      assert.equal(url.hostname, "musicbrainz.org");
+      return Response.json({
+        recordings: [
+          {
+            id: "r",
+            title: track.title,
+            score: 100,
+            length: track.durationMs,
+            "artist-credit": [{ name: "Lead" }],
+            genres: [{ name: "Modal Jazz", count: 3 }],
+          },
+        ],
+      });
+    },
+  });
+  assert.deepEqual(refined, {
+    genres: ["Modal Jazz"],
+    source: "MusicBrainz",
+    confidence: 0.95,
+  });
+});

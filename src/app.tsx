@@ -74,6 +74,7 @@ import {
   debounce,
   savedTrackGenre,
   refreshTrackGenre,
+  refineTrackGenre,
   isArtistGenre,
   trackGenreIsStale,
   runCanary,
@@ -380,6 +381,19 @@ async function injectGenres(
       visible = found;
       if (found.confidence >= 0.85) genreContainer.dataset.genreCache = "fresh";
       if (changed) await paint(found);
+      const baseline = found;
+      void refineTrackGenre(track, baseline, {
+        ...deps,
+        signal: controller.signal,
+      })
+        .then(async (refined) => {
+          if (!refined || !current() || visible !== baseline) return;
+          // Do not steal focus or rebuild the row while its controls are in use.
+          if (genreContainer.contains(document.activeElement)) return;
+          visible = refined;
+          await paint(refined);
+        })
+        .catch(() => undefined);
     } else if (!visible) {
       const message = document.createElement("span");
       message.className = "genre-unavailable";

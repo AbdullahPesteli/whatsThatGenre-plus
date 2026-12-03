@@ -27,6 +27,7 @@ import {
 } from "./sources/resilience";
 import { takeSlot, resetBudgets } from "./sources/budget";
 import { deezerGenreNames } from "./sources/deezer-genre-names";
+import { rankFamilyGenres } from "./sources/family-evidence";
 import {
   recordHealth,
   sourceAllowed,
@@ -2173,6 +2174,44 @@ export async function refreshTrackGenre(track: TrackQuery, deps: LookupDeps) {
     },
     deps.signal,
     LADDER_MS,
+  );
+}
+
+/** Upgrade automatic broad results without delaying their first paint. */
+export async function refineTrackGenre(
+  track: TrackQuery,
+  current: GenreResult,
+  deps: LookupDeps,
+): Promise<GenreResult | undefined> {
+  if (
+    current.source === "manual" ||
+    current.source === "local" ||
+    !(deps.isOnline ?? isOnline)()
+  )
+    return;
+  if (
+    rankFamilyGenres(
+      current.genres.map((name) => ({ name, source: current.source })),
+    ).some(({ broad }) => !broad)
+  )
+    return;
+  return withinGenreDeadline(
+    async (signal) => {
+      const probe: Probe = { answered: 0, failed: 0, typeErrors: 0, schema: 0 };
+      const found = await lookupMusicBrainz(track, { ...deps, signal }, probe, {
+        title: track.title,
+        artist: track.artist,
+      });
+      if (!found || signal.aborted) return;
+      const genres = rankFamilyGenres(
+        found.genres.map((name) => ({ name, source: found.source })),
+      )
+        .filter(({ broad }) => !broad)
+        .map(({ name }) => name);
+      if (genres.length) return { ...found, genres };
+    },
+    deps.signal,
+    2200,
   );
 }
 
