@@ -1,3 +1,25 @@
+# 2.24.1 — Kaynak rozeti ve metin alt sınırı
+
+**Yerel aday hazır.** Kaynak rozeti artık **10 px**, tam opak, `#1ed760`, `font-weight: 600` ve `letter-spacing: .02em`. Kod ve README, dekoratif olmayan metin için 10 px alt sınırını ve 10–11 px için en az 7:1 kontrastı kaydediyor. Kaynak taramasında 8 px metin kalmadı; 9 px avatar baş harfi stili de kaldırılarak ortak 11 px stiline dönüldü. Oynatma simgeleri ve boşluk ölçüleri değişmedi.
+
+| Senaryo | Boyut | Renk | Zemin | Oran | Kapı |
+| --- | ---: | --- | --- | ---: | --- |
+| Taban | 8 px | `#1db954` · %80 opak | `#181818` | **4,81:1** | KIRMIZI · boyut + kontrast |
+| Aday | 10 px | `#1ed760` · %100 opak | `#181818` | **9,25:1** | YEŞİL |
+| Mutant: eski boyut | 8 px | `#1ed760` · %100 opak | `#181818` | **9,25:1** | KIRMIZI · boyut |
+| Mutant: eski opaklık | 10 px | `#1ed760` · %80 opak | `#181818` | **6,30:1** | KIRMIZI · kontrast |
+| Mutant: eski renk | 10 px | `#1db954` · %100 opak | `#181818` | **6,87:1** | KIRMIZI · kontrast |
+
+Başsız Chrome, Spotify’ın varsayılan oynatıcı renkleriyle oluşturulan yerel fikstürde gerçek dist’i çalıştırdı. Aynı test görünür tür satırı metinlerinin hesaplanan CSS değerlerini okur, ön planı alfa ve opaklıkla zemine bileştirir, WCAG bağıl parlaklığı üzerinden oranı hesaplar ve ≥7:1 ile ≥10 px eşiklerini doğrular. Adayın 9,25:1 değeri sabit beklenen sayı değil, ölçüm sonucudur. Taban aynı testte 1, aday 0 ile çıktı. Mutantların her biri ayrı kaynak kopyasında derlendi ve hedeflenen nedenle 1 ile çıktı; değişiklik yapılmayan kontrol kopyası adayla bayt-eş.
+
+![Başsız Chrome’da 10 px MANUAL kaynak rozeti, 3× piksel yoğunluğunda yakın plan](qa/evidence-2241/source-badge.png)
+
+- `WTG_QA_POINTER=1 WTG_QA_SOURCE_BADGE=1 node qa/discovery-headless.mjs .scratch/badge` ve `node qa/source-badge-mutants.mjs`: aday yeşil, **3/3 mutant kırmızı**.
+- `npm test`: **271/271**, atlanan 0. `generic-veri-tara`: **56 dosyada 0 eşleşme**. `typecheck`, `lint`, `build-local`, `git diff --check`, başsız tipografi **T1–T6 (20 rol)** ve aile girişi **6/6** geçti.
+- `dist/whatsThatGenre-plus.js`: **196.470 bayt**, SHA-256 `a4177149af647b2d063114f14a4e9d742d12dcb2919ebe1caa6bf57dd073cc0c`; yeniden derleme bayt-eş. Kurulum, canlı Spotify etkileşimi, push ve merge yapılmadı.
+
+---
+
 # 2.21.1 — Tür araması: 2,5 / 6 / 8 saniye
 
 **Yerel aday hazır.** Türün henüz bilinmediği ilk karede «Tür aranıyor…» görünür. İlk isabet gerçek kaynak rozetiyle yazılır; arka plan isabeti aynı satıra sessizce gelir. Ağ kapalı olsa veya tüm kaynaklar erken boş dönse de son-çare satırı 8. saniyeden önce çıkmaz. Geçerli önbellek, yerel sözlük ve manuel seçim ekranda kalır; hareketi azaltma tercihinde metin nabızsızdır.

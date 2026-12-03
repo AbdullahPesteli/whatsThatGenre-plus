@@ -48,6 +48,8 @@ spicetify apply
 
 Katalogda tür bilgisi olmayan ya da güvenilir eşleşme bulunamayan parçalar türsüz kalabilir. Önceden seçilmiş iki [ölçüm kümesinde](./RAPOR.md#canlı-kapsam--önce--sonra) sırasıyla **59/60** ve **17/20** parçada tür sonucu döndü. Bu sayılar tüm Spotify kataloğunu ya da her etiketin doğruluğunu temsil etmez.
 
+Metin en az **10 px** olmalı; **10–11 px** metin için kontrast en az **7:1** olmalı. Dekoratif olmayan hiçbir metin 10 px altında olamaz.
+
 ## Katkı
 
 [Hata bildirirken](https://github.com/AbdullahPesteli/whatsThatGenre-plus/issues) eklenti, Spotify ve Spicetify sürümlerini ve sorunu gördüğün parçanın bağlantısını ekle.

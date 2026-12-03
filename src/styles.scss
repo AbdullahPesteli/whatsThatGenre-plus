@@ -279,6 +279,8 @@
   }
 }
 
+// Metin en az 10 px; 10–11 px metin en az 7:1 kontrast sağlar.
+// Dekoratif olmayan hiçbir metin 10 px altında olamaz.
 .genre-source-badge {
   align-self: center;
   flex: 0 0 auto; /* flex-shrink:0 - badge is never clipped */
@@ -287,12 +289,12 @@
   padding: 1px 4px;
   border: 1px solid var(--spice-button);
   border-radius: 4px;
-  color: var(--spice-button);
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  color: #1ed760;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   line-height: 1.2;
-  opacity: 0.8;
+  opacity: 1;
 }
 
 .genre-local-note {
@@ -666,7 +668,6 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     .wtg-info-related-avatar {
       width: 20px;
       height: 20px;
-      font-size: 9px;
     }
   }
   .wtg-info-related-avatar {

@@ -39,6 +39,7 @@ const site = createServer((req, res) => {
   * { box-sizing:border-box; } body{margin:0;background:#191919;color:#fff;font:14px system-ui,sans-serif;--spice-text:#fff;--spice-main:#191919;--spice-highlight:#292929;--spice-button:#1ed760;--spice-rgb-selected-row:255,255,255}
   .main-nowPlayingWidget-trackInfo{max-width:100%}
   .app-name{margin:24px;font-size:17px;font-weight:700}.scene{position:fixed;bottom:0;width:100%;padding:18px;background:#0e0e0e}.main-nowPlayingWidget-trackInfo{width:${mode === 'pointer-overflow' ? 155 : 420}px}.genre-tag{cursor:pointer}
+  ${mode === 'pointer-badge' ? '.scene{top:80px;bottom:auto;--spice-button:#1db954;--spice-player:#181818;--text-subdued:#b3b3b3;background:var(--spice-player)}' : ''}
   generic-modal .GenericModal__overlay{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:100}generic-modal .GenericModal{max-height:100vh;display:flex;border-radius:8px;overflow:hidden}generic-modal :where(.spicetify-popup-container){display:flex;flex-direction:column;width:524px;min-height:0}generic-modal :where(.spicetify-popup-header){display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px}generic-modal :where(.spicetify-popup-title){margin:0;font-size:24px}generic-modal :where(.spicetify-popup-content){overflow:hidden;padding:0 24px 24px}generic-modal :where(.spicetify-popup-closeBtn){width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:#b3b3b3;font-size:23px;cursor:pointer}
   </style><div class="app-name">Spotify · Genre discovery QA</div><div class="scene"${mode.startsWith('pointer-family-') ? ' data-testid="now-playing-widget" style="display:flex;gap:12px;align-items:center"' : ''}>${mode.startsWith('pointer-family-') ? '<div data-testid="CoverSlotContainer"><img width="56" height="56" alt="Album cover" src="https://i.scdn.co/image/fixture-9"></div>' : ''}<div class="main-nowPlayingWidget-trackInfo"><b>After Hours</b><div>Weekend Frequency</div></div></div><script>(${installFixture.toString()})(${JSON.stringify(mode)},${JSON.stringify(labels)},${JSON.stringify(lists)},${JSON.stringify(genre).replaceAll('<','\\u003c')});${resilience}${family}${deezer}${timing}</script><script src="/dist.js"></script>`);
 });
@@ -142,6 +143,9 @@ try {
   } else if (process.env.WTG_QA_PANEL_HISTORY) {
     const { testArtistHistory } = await import('./artist-history.mjs');
     await testArtistHistory({send,evaluate,poll,load,tag,dest,key,opened});
+  } else if (process.env.WTG_QA_SOURCE_BADGE) {
+    const { testSourceBadge } = await import('./source-badge.mjs');
+    await testSourceBadge({send,evaluate,load,dest});
   } else if (process.env.WTG_QA_TYPOGRAPHY) {
     const { testTypography } = await import('./typography.mjs');
     await testTypography({send,evaluate,poll,load,tag,dest,key});
