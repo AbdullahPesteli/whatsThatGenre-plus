@@ -1,0 +1,1531 @@
+{
+  "summary": {
+    "tracks": 120,
+    "artists": 86,
+    "tracksWithCandidates": 56,
+    "tracksWithSix": 56,
+    "note": "Public Deezer candidates only; not playable Spotify rows or an authenticated Cosmos test."
+  },
+  "rows": [
+    {
+      "id": "tr01",
+      "artist": "Barış Manço",
+      "names": [
+        "Cem Karaca",
+        "Erkin Koray",
+        "Sezen Aksu",
+        "Özdemir Erdoğan",
+        "Edip Akbayram",
+        "Erol Evgin",
+        "Nilüfer",
+        "Ajda Pekkan"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "tr02",
+      "artist": "Barış Manço",
+      "names": [
+        "Cem Karaca",
+        "Erkin Koray",
+        "Sezen Aksu",
+        "Özdemir Erdoğan",
+        "Edip Akbayram",
+        "Erol Evgin",
+        "Nilüfer",
+        "Ajda Pekkan"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "tr03",
+      "artist": "Barış Manço",
+      "names": [
+        "Cem Karaca",
+        "Erkin Koray",
+        "Sezen Aksu",
+        "Özdemir Erdoğan",
+        "Edip Akbayram",
+        "Erol Evgin",
+        "Nilüfer",
+        "Ajda Pekkan"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "tr04",
+      "artist": "Barış Manço",
+      "names": [
+        "Cem Karaca",
+        "Erkin Koray",
+        "Sezen Aksu",
+        "Özdemir Erdoğan",
+        "Edip Akbayram",
+        "Erol Evgin",
+        "Nilüfer",
+        "Ajda Pekkan"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "tr05",
+      "artist": "Erkin Koray",
+      "names": [
+        "Barış Manço",
+        "Cem Karaca",
+        "Mogollar",
+        "Mavi Işıklar",
+        "Fikret Kızılok",
+        "Nur Yoldas",
+        "Özdemir Erdoğan",
+        "Neşe Karaböcek"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "tr06",
+      "artist": "Erkin Koray",
+      "names": [
+        "Barış Manço",
+        "Cem Karaca",
+        "Mogollar",
+        "Mavi Işıklar",
+        "Fikret Kızılok",
+        "Nur Yoldas",
+        "Özdemir Erdoğan",
+        "Neşe Karaböcek"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "tr07",
+      "artist": "Cem Karaca",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "tr08",
+      "artist": "Cem Karaca",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "tr09",
+      "artist": "Sezen Aksu",
+      "names": [
+        "Nilüfer",
+        "Candan Erçetin",
+        "Ajda Pekkan",
+        "Sertab Erener",
+        "Funda Arar",
+        "Goksel",
+        "Mehmet Erdem",
+        "Kayahan"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "tr10",
+      "artist": "Sezen Aksu",
+      "names": [
+        "Nilüfer",
+        "Candan Erçetin",
+        "Ajda Pekkan",
+        "Sertab Erener",
+        "Funda Arar",
+        "Goksel",
+        "Mehmet Erdem",
+        "Kayahan"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "tr11",
+      "artist": "Sezen Aksu",
+      "names": [
+        "Nilüfer",
+        "Candan Erçetin",
+        "Ajda Pekkan",
+        "Sertab Erener",
+        "Funda Arar",
+        "Goksel",
+        "Mehmet Erdem",
+        "Kayahan"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "tr12",
+      "artist": "Tarkan",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "tr13",
+      "artist": "Tarkan",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "tr14",
+      "artist": "Tarkan",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "tr15",
+      "artist": "Ajda Pekkan",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "tr16",
+      "artist": "Ajda Pekkan",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "tr17",
+      "artist": "Ajda Pekkan",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "tr18",
+      "artist": "Nilüfer",
+      "names": [
+        "Ajda Pekkan",
+        "Sezen Aksu",
+        "Kayahan",
+        "Candan Erçetin",
+        "Aşkın Nur Yengi",
+        "Nazan Öncel",
+        "Erol Evgin",
+        "Levent Yüksel"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "tr19",
+      "artist": "Nilüfer",
+      "names": [
+        "Ajda Pekkan",
+        "Sezen Aksu",
+        "Kayahan",
+        "Candan Erçetin",
+        "Aşkın Nur Yengi",
+        "Nazan Öncel",
+        "Erol Evgin",
+        "Levent Yüksel"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "tr20",
+      "artist": "MFÖ",
+      "names": [
+        "Nilüfer",
+        "Ezginin Günlügü",
+        "Yeni Türkü",
+        "Nazan Öncel",
+        "Mazhar Alanson",
+        "Gündoğarken",
+        "Yaşar",
+        "Feridun Düzagaç"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "tr21",
+      "artist": "MFÖ",
+      "names": [
+        "Nilüfer",
+        "Ezginin Günlügü",
+        "Yeni Türkü",
+        "Nazan Öncel",
+        "Mazhar Alanson",
+        "Gündoğarken",
+        "Yaşar",
+        "Feridun Düzagaç"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "tr22",
+      "artist": "Mor ve Ötesi",
+      "names": [
+        "Teoman",
+        "Redd",
+        "Şebnem Ferah",
+        "Hayko Cepkin",
+        "Pilli Bebek",
+        "Duman",
+        "Athena",
+        "Adamlar"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "tr23",
+      "artist": "Mor ve Ötesi",
+      "names": [
+        "Teoman",
+        "Redd",
+        "Şebnem Ferah",
+        "Hayko Cepkin",
+        "Pilli Bebek",
+        "Duman",
+        "Athena",
+        "Adamlar"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "tr24",
+      "artist": "Duman",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "tr25",
+      "artist": "Duman",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "tr26",
+      "artist": "Duman",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "tr27",
+      "artist": "Teoman",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "tr28",
+      "artist": "Teoman",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "tr29",
+      "artist": "Şebnem Ferah",
+      "names": [
+        "Mor ve Ötesi",
+        "Teoman",
+        "Hayko Cepkin",
+        "Athena",
+        "Vega",
+        "Duman",
+        "maNga",
+        "Pilli Bebek"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "tr30",
+      "artist": "Şebnem Ferah",
+      "names": [
+        "Mor ve Ötesi",
+        "Teoman",
+        "Hayko Cepkin",
+        "Athena",
+        "Vega",
+        "Duman",
+        "maNga",
+        "Pilli Bebek"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "tr31",
+      "artist": "Sertab Erener",
+      "names": [
+        "Goksel",
+        "Kenan Dogulu",
+        "Sezen Aksu",
+        "Candan Erçetin",
+        "Nazan Öncel",
+        "Nilüfer",
+        "Harun Kolçak",
+        "Nil Karaibrahimgil"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "tr32",
+      "artist": "Sertab Erener",
+      "names": [
+        "Goksel",
+        "Kenan Dogulu",
+        "Sezen Aksu",
+        "Candan Erçetin",
+        "Nazan Öncel",
+        "Nilüfer",
+        "Harun Kolçak",
+        "Nil Karaibrahimgil"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "tr33",
+      "artist": "Yalın",
+      "names": [
+        "Gökhan Türkmen",
+        "Kenan Dogulu",
+        "Hande Yener",
+        "Sıla",
+        "Sezen Aksu",
+        "Mabel Matiz",
+        "Fettah Can",
+        "Sertab Erener"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "tr34",
+      "artist": "Yalın",
+      "names": [
+        "Gökhan Türkmen",
+        "Kenan Dogulu",
+        "Hande Yener",
+        "Sıla",
+        "Sezen Aksu",
+        "Mabel Matiz",
+        "Fettah Can",
+        "Sertab Erener"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "tr35",
+      "artist": "Kenan Doğulu",
+      "names": [
+        "Sezen Aksu",
+        "Mustafa Sandal",
+        "Ajda Pekkan",
+        "Sertab Erener",
+        "Hande Yener",
+        "Burcu Güneş",
+        "Nazan Öncel",
+        "Emre Altug"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "tr36",
+      "artist": "Kenan Doğulu",
+      "names": [
+        "Sezen Aksu",
+        "Mustafa Sandal",
+        "Ajda Pekkan",
+        "Sertab Erener",
+        "Hande Yener",
+        "Burcu Güneş",
+        "Nazan Öncel",
+        "Emre Altug"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "tr37",
+      "artist": "Serdar Ortaç",
+      "names": [
+        "Gülşen",
+        "Hande Yener",
+        "Demet Akalın",
+        "Ebru Gündes",
+        "Bengü",
+        "Mustafa Sandal",
+        "Gülben Ergen",
+        "Gökhan Özen"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "tr38",
+      "artist": "Demet Akalın",
+      "names": [
+        "Serdar Ortaç",
+        "Bengü",
+        "Hande Yener",
+        "Ziynet Sali",
+        "Gülşen",
+        "Berkay",
+        "İrem Derici",
+        "Ozan Doğulu"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "tr39",
+      "artist": "Hadise",
+      "names": [
+        "Hande Yener",
+        "Demet Akalın",
+        "Edis",
+        "Simge",
+        "Emrah Karaduman",
+        "Buray",
+        "Serdar Ortaç",
+        "Bengü"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "tr40",
+      "artist": "Pinhani",
+      "names": [
+        "Teoman",
+        "Gripin",
+        "Şebnem Ferah",
+        "Can Bonomo",
+        "Duman",
+        "Yüksek Sadakat",
+        "Cihan Mürtezaoğlu",
+        "Model"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "el01",
+      "artist": "Daft Punk",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "el02",
+      "artist": "Daft Punk",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "el03",
+      "artist": "Daft Punk",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "el04",
+      "artist": "Justice",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "el06",
+      "artist": "The Chemical Brothers",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "el08",
+      "artist": "The Prodigy",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "el09",
+      "artist": "The Prodigy",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "el10",
+      "artist": "Fatboy Slim",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "el12",
+      "artist": "Aphex Twin",
+      "names": [
+        "Autechre",
+        "µ-Ziq",
+        "Plaid",
+        "Squarepusher",
+        "Boards of Canada",
+        "Mouse on Mars",
+        "The Future Sound of London",
+        "Two Lone Swordsmen"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "el14",
+      "artist": "Boards of Canada",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "el15",
+      "artist": "Bonobo",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "el16",
+      "artist": "Four Tet",
+      "names": [
+        "Mount Kimbie",
+        "Plaid",
+        "Caribou",
+        "Burial",
+        "Daniel Avery",
+        "Pantha Du Prince",
+        "NOSAJ THING",
+        "DJ Koze"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "el17",
+      "artist": "Jamie xx",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "el18",
+      "artist": "Bicep",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "el19",
+      "artist": "Disclosure",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "el20",
+      "artist": "Fred again..",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "el21",
+      "artist": "Swedish House Mafia",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "el22",
+      "artist": "Avicii",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "el23",
+      "artist": "deadmau5",
+      "names": [
+        "Kaskade",
+        "Wolfgang Gartner",
+        "Eric Prydz",
+        "Pryda",
+        "Benny Benassi",
+        "Steve Angello",
+        "Swedish House Mafia",
+        "Mat Zo"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "el24",
+      "artist": "Eric Prydz",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "el25",
+      "artist": "Calvin Harris",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "el26",
+      "artist": "Solomun",
+      "names": [
+        "Maceo Plex",
+        "Super Flu",
+        "Kölsch",
+        "Oxia",
+        "HOSH",
+        "Booka Shade",
+        "Andhim",
+        "Oliver Koletzki"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "el27",
+      "artist": "Nina Kraviz",
+      "names": [
+        "Anja Schneider",
+        "Kink",
+        "Christian Smith",
+        "Maceo Plex",
+        "Dense & Pika",
+        "Anfisa Letyago",
+        "Carl Cox",
+        "Kölsch"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "el28",
+      "artist": "Plastikman",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "el30",
+      "artist": "Robert Miles",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "el31",
+      "artist": "ATB",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "el32",
+      "artist": "Tiësto",
+      "names": [
+        "Armin van Buuren",
+        "David Guetta",
+        "Afrojack",
+        "Steve Aoki",
+        "Nicky Romero",
+        "R3HAB",
+        "Sander van doorn",
+        "Calvin Harris"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "el33",
+      "artist": "Armin van Buuren",
+      "names": [
+        "Andrew Rayel",
+        "Tiësto",
+        "Cosmic Gate",
+        "Gareth Emery",
+        "Orjan Nilsen",
+        "Dash Berlin",
+        "Giuseppe Ottaviani",
+        "Mark Sixma"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "el34",
+      "artist": "Massive Attack",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "el35",
+      "artist": "Burial",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "hh01",
+      "artist": "Eminem",
+      "names": [
+        "D12",
+        "Bad Meets Evil",
+        "Dr. Dre",
+        "Slaughterhouse",
+        "DMX",
+        "50 Cent",
+        "B.o.B",
+        "Obie Trice"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "hh02",
+      "artist": "Eminem",
+      "names": [
+        "D12",
+        "Bad Meets Evil",
+        "Dr. Dre",
+        "Slaughterhouse",
+        "DMX",
+        "50 Cent",
+        "B.o.B",
+        "Obie Trice"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "hh03",
+      "artist": "Dr. Dre",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "hh04",
+      "artist": "Dr. Dre",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "hh05",
+      "artist": "Snoop Dogg",
+      "names": [
+        "Ice Cube",
+        "Warren G",
+        "2Pac",
+        "Kurupt",
+        "The Game",
+        "Tha Dogg Pound",
+        "Xzibit",
+        "The Notorious B.I.G."
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "hh06",
+      "artist": "2Pac",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "hh07",
+      "artist": "The Notorious B.I.G.",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "hh08",
+      "artist": "Jay-Z",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "hh09",
+      "artist": "Kanye West",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "hh10",
+      "artist": "Kendrick Lamar",
+      "names": [
+        "Kanye West",
+        "JAY Z",
+        "Schoolboy Q",
+        "A$AP Rocky",
+        "J. Cole",
+        "Tyler, The Creator",
+        "JID",
+        "Black Hippy"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "hh11",
+      "artist": "Kendrick Lamar",
+      "names": [
+        "Kanye West",
+        "JAY Z",
+        "Schoolboy Q",
+        "A$AP Rocky",
+        "J. Cole",
+        "Tyler, The Creator",
+        "JID",
+        "Black Hippy"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "hh12",
+      "artist": "Drake",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "hh13",
+      "artist": "Travis Scott",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "hh14",
+      "artist": "J. Cole",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "hh15",
+      "artist": "50 Cent",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "hh16",
+      "artist": "Outkast",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "hh17",
+      "artist": "Missy Elliott",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "hh18",
+      "artist": "Wu-Tang Clan",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "hh19",
+      "artist": "Nas",
+      "names": [
+        "Mobb Deep",
+        "Busta Rhymes",
+        "JAY Z",
+        "The Notorious B.I.G.",
+        "AZ",
+        "Method Man",
+        "Prodigy",
+        "Snoop Dogg"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "hh20",
+      "artist": "Ezhel",
+      "names": [
+        "Uzi",
+        "Bege",
+        "Patron",
+        "Cakal",
+        "Ben Fero",
+        "Velet",
+        "Ati242",
+        "Güneş"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "rm01",
+      "artist": "Nirvana",
+      "names": [
+        "Red Hot Chili Peppers",
+        "The Smashing Pumpkins",
+        "Foo Fighters",
+        "Blur",
+        "Rage Against the Machine",
+        "Soundgarden",
+        "Pearl Jam",
+        "The Cranberries"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "rm02",
+      "artist": "Nirvana",
+      "names": [
+        "Red Hot Chili Peppers",
+        "The Smashing Pumpkins",
+        "Foo Fighters",
+        "Blur",
+        "Rage Against the Machine",
+        "Soundgarden",
+        "Pearl Jam",
+        "The Cranberries"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "rm03",
+      "artist": "Radiohead",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "rm04",
+      "artist": "Radiohead",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "rm05",
+      "artist": "Muse",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "rm06",
+      "artist": "Muse",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "rm07",
+      "artist": "Foo Fighters",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "rm08",
+      "artist": "Red Hot Chili Peppers",
+      "names": [
+        "Nirvana",
+        "Foo Fighters",
+        "Pearl Jam",
+        "Lenny Kravitz",
+        "The Smashing Pumpkins",
+        "Soundgarden",
+        "Green Day",
+        "Jet"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "rm09",
+      "artist": "Red Hot Chili Peppers",
+      "names": [
+        "Nirvana",
+        "Foo Fighters",
+        "Pearl Jam",
+        "Lenny Kravitz",
+        "The Smashing Pumpkins",
+        "Soundgarden",
+        "Green Day",
+        "Jet"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "rm10",
+      "artist": "Metallica",
+      "names": [
+        "Iron Maiden",
+        "Megadeth",
+        "Guns N' Roses",
+        "Motörhead",
+        "Slash",
+        "Ozzy Osbourne",
+        "Pantera",
+        "AC/DC"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "rm11",
+      "artist": "Metallica",
+      "names": [
+        "Iron Maiden",
+        "Megadeth",
+        "Guns N' Roses",
+        "Motörhead",
+        "Slash",
+        "Ozzy Osbourne",
+        "Pantera",
+        "AC/DC"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "rm12",
+      "artist": "Iron Maiden",
+      "names": [
+        "Judas Priest",
+        "Ozzy Osbourne",
+        "Dio",
+        "Bruce Dickinson",
+        "Black Sabbath",
+        "Metallica",
+        "Accept",
+        "Paul Dianno"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "rm13",
+      "artist": "Iron Maiden",
+      "names": [
+        "Judas Priest",
+        "Ozzy Osbourne",
+        "Dio",
+        "Bruce Dickinson",
+        "Black Sabbath",
+        "Metallica",
+        "Accept",
+        "Paul Dianno"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "rm14",
+      "artist": "Black Sabbath",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "rm15",
+      "artist": "Led Zeppelin",
+      "names": [
+        "The Who",
+        "Jimi Hendrix",
+        "Deep Purple",
+        "The Rolling Stones",
+        "Pink Floyd",
+        "The Doors",
+        "Aerosmith",
+        "Jimmy Page"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "rm16",
+      "artist": "Led Zeppelin",
+      "names": [
+        "The Who",
+        "Jimi Hendrix",
+        "Deep Purple",
+        "The Rolling Stones",
+        "Pink Floyd",
+        "The Doors",
+        "Aerosmith",
+        "Jimmy Page"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "rm17",
+      "artist": "Pink Floyd",
+      "names": [
+        "Roger Waters",
+        "David Gilmour",
+        "The Doors",
+        "Dire Straits",
+        "The Rolling Stones",
+        "Supertramp",
+        "The Who",
+        "Led Zeppelin"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "rm18",
+      "artist": "Tool",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "rm19",
+      "artist": "System of a Down",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "rm20",
+      "artist": "Slipknot",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "kc01",
+      "artist": "Miles Davis",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "kc02",
+      "artist": "John Coltrane",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "kc03",
+      "artist": "The Dave Brubeck Quartet",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "kc04",
+      "artist": "Bill Evans",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "kc05",
+      "artist": "Chet Baker",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "kc06",
+      "artist": "Nina Simone",
+      "names": [],
+      "requests": [
+        200
+      ]
+    },
+    {
+      "id": "kc07",
+      "artist": "Herbert von Karajan",
+      "names": [
+        "Wiener Philharmoniker",
+        "Philharmonia Orchestra",
+        "Wolfgang Amadeus Mozart",
+        "Berliner Philharmoniker",
+        "Sir Neville Marriner",
+        "Yehudi Menuhin",
+        "Anne-Sophie Mutter",
+        "Riccardo Muti"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "kc08",
+      "artist": "Itzhak Perlman",
+      "names": [
+        "Berliner Philharmoniker",
+        "Wiener Philharmoniker",
+        "Renaud Capuçon",
+        "Emmanuel Pahud",
+        "Joshua Bell",
+        "Anne-Sophie Mutter",
+        "Yo-Yo Ma",
+        "London Philharmonic Orchestra"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "kc09",
+      "artist": "Yo-Yo Ma",
+      "names": [
+        "Itzhak Perlman",
+        "Daniel Hope",
+        "Alexandre Tharaud",
+        "Lang Lang",
+        "Sheku Kanneh-Mason",
+        "Renaud Capuçon",
+        "Martin Fröst",
+        "Fazıl Say"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "kc10",
+      "artist": "Arthur Rubinstein",
+      "names": [
+        "Daniel Barenboim",
+        "Maria João Pires",
+        "Martha Argerich",
+        "Alfred Brendel",
+        "Wilhelm Kempff",
+        "Claudio Arrau",
+        "Vladimir Ashkenazy",
+        "Brigitte Engerer"
+      ],
+      "requests": [
+        200,
+        200
+      ]
+    }
+  ]
+}
