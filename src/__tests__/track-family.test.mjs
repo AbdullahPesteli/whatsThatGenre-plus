@@ -24,12 +24,16 @@ const artist = (n) => ({
   profile: { name: `Artist ${n}` },
 });
 
-function fixture(candidates) {
+function fixture(candidates, names = {}, related = []) {
+  const entry = (n) => ({
+    ...artist(n),
+    profile: { name: names[n] ?? `Artist ${n}` },
+  });
   return {
     async Request({ name }, { uri: artistUri }) {
       if (name === "searchGenres") return {};
       if (name === "searchArtists") {
-        const items = candidates.map((n) => ({ data: artist(n) }));
+        const items = candidates.map((n) => ({ data: entry(n) }));
         return { data: { searchV2: { artists: { items } } } };
       }
       assert.equal(name, "queryArtistOverview");
@@ -44,7 +48,10 @@ function fixture(candidates) {
       return {
         data: {
           artistUnion: {
-            ...artist(n),
+            ...entry(n),
+            relatedContent: {
+              relatedArtists: { items: n === 9 ? related.map(entry) : [] },
+            },
             discography: {
               topTracks: { items },
               albums: { items: [{ releases: { items: [album] } }] },
@@ -56,10 +63,10 @@ function fixture(candidates) {
   };
 }
 
-function family(candidates) {
+function family(candidates, { names, related, evidence } = {}) {
   return readTrackFamily(
-    fixture(candidates),
-    [{ name: "House", source: "Discogs" }],
+    fixture(candidates, names, related),
+    evidence ?? [{ name: "House", source: "Discogs" }],
     {
       track: {
         uri: uri("track", 1),
@@ -68,9 +75,10 @@ function family(candidates) {
         album: "Album 9",
         durationMs: 0,
       },
-      artist: candidates.includes(9)
-        ? { spotifyId: id(9), name: "Artist 9" }
-        : undefined,
+      artist:
+        candidates.includes(9) || related?.length
+          ? { spotifyId: id(9), name: "Artist 9" }
+          : undefined,
       artistIds: new Set([id(9)]),
     },
     "tr",
@@ -103,5 +111,33 @@ test("the source artist and their albums do not appear in discovery sections", a
   assert.deepEqual(
     albums.map(({ uri }) => uri),
     [uri("album", 12), uri("album", 13)],
+  );
+});
+test("a genre-named artist is not evidence of genre membership", async () => {
+  const result = await family([12, 13, 14], {
+    names: { 12: "Alternative & Rock", 14: "Alternative Roots" },
+    evidence: [{ name: "Alternative Rock", source: "MusicBrainz" }],
+  });
+  assert.deepEqual(
+    result.artists.map((row) => row.spotifyId),
+    [id(13), id(14)],
+  );
+  assert.deepEqual(
+    result.tracks.map((row) => row.artistId),
+    [id(13), id(14)],
+  );
+});
+test("a seed track cannot suppress genuine related artists for a broad genre", async () => {
+  const result = await family([9, 14], {
+    related: [13],
+    evidence: [{ name: "Rock", source: "deezer-album" }],
+  });
+  assert.deepEqual(
+    result.artists.map((row) => row.spotifyId),
+    [id(13)],
+  );
+  assert.deepEqual(
+    result.tracks.map((row) => row.artistId),
+    [id(9), id(13)],
   );
 });

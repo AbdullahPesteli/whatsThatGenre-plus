@@ -234,3 +234,47 @@ test("rejected Cosmos requests never escape or hide an existing iTunes cache", a
   assert.ok(cosmosCalls > 0);
   assert.ok(!fetchHosts.has("api.deezer.com"));
 });
+test("localized Deezer album genres resolve to canonical labels before caching", async () => {
+  const result = await api.refreshTrackGenre(fixture.input, {
+    fetch: async (address) => {
+      const url = new URL(address);
+      if (url.hostname !== "api.deezer.com") return empty();
+      if (!url.pathname.startsWith("/album/")) return Response.json(reply(url));
+      return Response.json({
+        id: fixture.album.id,
+        genres: {
+          data: [
+            "Dans",
+            "Dance",
+            "Caz",
+            "Elektronik",
+            "Klasik",
+            "Alternatif",
+            "Disko",
+          ].map((name) => ({ name })),
+        },
+      });
+    },
+  });
+  assert.deepEqual(result?.genres, [
+    "Dance",
+    "Jazz",
+    "Electronic",
+    "Classical",
+    "Alternative",
+    "Disco",
+  ]);
+});
+test("a verified Deezer album arriving at 900 ms retains its genre", async () => {
+  const result = await api.refreshTrackGenre(fixture.input, {
+    fetch: async (address) => {
+      const url = new URL(address);
+      if (url.hostname !== "api.deezer.com") return empty();
+      if (url.pathname.startsWith("/album/"))
+        await new Promise((resolve) => setTimeout(resolve, 900));
+      return Response.json(reply(url));
+    },
+  });
+  assert.equal(result?.source, "deezer-album");
+  assert.deepEqual(result?.genres, ["Pop"]);
+});

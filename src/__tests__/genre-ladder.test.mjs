@@ -244,3 +244,52 @@ test("track change aborts in-flight I/O and starts no later rungs", async () => 
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(calls, ["itunes.apple.com"]);
 });
+test("an iTunes 403 sends the track to Deezer without retrying refused song requests", async () => {
+  api.resetLookupState();
+  const calls = [];
+  const result = await api.refreshTrackGenre(track, {
+    fetch: async (address) => {
+      const url = new URL(address);
+      calls.push(url.hostname);
+      if (url.hostname === "itunes.apple.com")
+        return new Response(null, { status: 403 });
+      return Response.json({
+        data: [
+          {
+            title: track.title,
+            artist: { name: "Lead" },
+            genres: [{ name: "Jazz" }],
+          },
+        ],
+      });
+    },
+  });
+  assert.equal(result?.source, "Deezer");
+  assert.deepEqual(calls, ["itunes.apple.com", "api.deezer.com"]);
+});
+test("a verified recording with voted genres supplies a chip even without releases", async () => {
+  api.resetLookupState();
+  const result = await api.refreshTrackGenre(track, {
+    fetch: async (address) => {
+      const url = new URL(address);
+      if (!url.pathname.endsWith("/recording")) return empty();
+      return Response.json({
+        recordings: [
+          {
+            id: "r",
+            title: track.title,
+            score: 100,
+            length: track.durationMs,
+            "artist-credit": [{ name: "Lead" }],
+            genres: [
+              { name: "Modal Jazz", count: 3 },
+              { name: "Noise", count: 1 },
+            ],
+          },
+        ],
+      });
+    },
+  });
+  assert.equal(result?.source, "MusicBrainz");
+  assert.deepEqual(result.genres, ["Modal Jazz"]);
+});

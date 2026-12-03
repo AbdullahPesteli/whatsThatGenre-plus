@@ -10,7 +10,7 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
     overflow: hidden;
-    background: #202020;
+    background: #1c1c1c;
     border-left: 1px solid rgba(255, 255, 255, 0.12);
   }
   .wtg-artist-scroll {
@@ -72,6 +72,7 @@
     white-space: nowrap;
   }
   .wtg-artist-listeners {
+    font-variant-numeric: tabular-nums;
     margin-top: 4px;
   }
   .wtg-artist-content {
@@ -122,12 +123,12 @@
     }
     &[aria-pressed="true"] {
       .wtg-info-related-name {
-        color: #1ed760;
+        color: #fff;
       }
       .wtg-artist-rank {
         width: 8px;
         height: 10px;
-        border-inline: 2px solid #1ed760;
+        border-inline: 2px solid var(--wtg-accent);
         font-size: 0;
       }
     }

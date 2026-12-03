@@ -141,6 +141,7 @@ class Element extends EventTarget {
     return document.body.contains(this);
   }
   getBoundingClientRect() {
+    if (this.matches(".genre-tag")) return rect(0, 0, 60, 16);
     return this.bounds ?? rect(0, 0, 0, 0);
   }
   get clientWidth() {

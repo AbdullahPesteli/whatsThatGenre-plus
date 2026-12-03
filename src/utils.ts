@@ -26,6 +26,7 @@ import {
   GENRE_TTL,
 } from "./sources/resilience";
 import { takeSlot, resetBudgets } from "./sources/budget";
+import { deezerGenreNames } from "./sources/deezer-genre-names";
 import {
   recordHealth,
   sourceAllowed,
@@ -744,6 +745,16 @@ async function lookupMusicBrainz(
     noteParsed(probe, deps, "MusicBrainz", "notfound");
     return;
   }
+  // Do not borrow recording votes from an ambiguous search result.
+  if (
+    new Set(matching.map(({ id }) => id)).size === 1 &&
+    matching[0].genres.length
+  )
+    return {
+      genres: matching[0].genres,
+      source: "MusicBrainz",
+      confidence: 0.95,
+    };
   // album-title matches first, then Official before the rest
   const qAlbum = normalizeText(track.album);
   const ranked = matching
@@ -1809,7 +1820,9 @@ function deezerGenres(value: any): string[] {
   for (const row of rows) {
     if (typeof row?.name !== "string") continue;
     // Deezer localizes genre names at the proxy's exit region. Its Pop ID is stable.
-    const name = row.id === 132 ? "Pop" : row.name.trim();
+    const raw = row.name.trim();
+    const name =
+      row.id === 132 ? "Pop" : (deezerGenreNames.get(raw.toLowerCase()) ?? raw);
     const key = normalizeText(name);
     if (key && !names.has(key)) names.set(key, name);
   }
@@ -1927,6 +1940,7 @@ export async function refreshTrackGenre(track: TrackQuery, deps: LookupDeps) {
         track.title,
         track.artistNames?.join(", ") || track.artist,
       );
+      let appleSongRefused = false;
       const run = async (
         stage: AbortSignal,
         source: string,
@@ -1960,6 +1974,13 @@ export async function refreshTrackGenre(track: TrackQuery, deps: LookupDeps) {
             const error =
               probe.lastErr ?? (signal.aborted ? "timeout" : undefined);
             diagnose(deps.storage, source, error);
+            if (
+              source === "Apple Music" &&
+              (error === "http401" || error === "http403")
+            ) {
+              appleSongRefused = true;
+              break;
+            }
             if (value || !error || signal.aborted || !retry || attempt === 1)
               break;
             await retryDelay(signal);
@@ -2013,6 +2034,7 @@ export async function refreshTrackGenre(track: TrackQuery, deps: LookupDeps) {
         for (const variant of variants) {
           if (
             signal.aborted ||
+            (source === "Apple Music" && appleSongRefused) ||
             !sourceAllowed(deps.storage, source, nowOf(deps))
           )
             break;
@@ -2046,7 +2068,7 @@ export async function refreshTrackGenre(track: TrackQuery, deps: LookupDeps) {
         albumIds.size &&
         sourceAllowed(deps.storage, "Deezer", nowOf(deps))
       ) {
-        result = await stage(850, async (signal) => {
+        result = await stage(1000, async (signal) => {
           for (const id of albumIds) {
             if (signal.aborted) break;
             const hit = await run(

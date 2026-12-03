@@ -10,6 +10,7 @@ import {
   resolveFamilyRecording,
 } from "./family-catalog";
 import {
+  genreKey,
   mergeFamilyRows,
   rankFamilyGenres,
   type FamilyAttribution,
@@ -69,18 +70,29 @@ export async function readTrackFamily(
     ...((await catalog?.genres) ?? []),
   ]);
   if (lifetime.aborted) return;
-  const nearbyGenres = async (broad: boolean) => {
+  const nearbyGenres = async () => {
     // Exactly one narrow query: other chips explain the track, but never vote in the ranking.
-    const genre = genres.find((g) => g.broad === broad);
+    const genre = genres.find((g) => !g.broad);
     if (!genre || lifetime.aborted) return;
     const artists = await stage(1500, async (signal) =>
       artistRows(await searchGenre(api, "artists", genre.name, signal)),
     );
-    const attribution = {
-      reason: broad ? ("broad" as const) : ("fine" as const),
+    const attribution: FamilyAttribution = {
+      reason: "fine",
       source: genre.source,
     };
-    return { artists: artists ?? [], attribution };
+    const words = (name: string) =>
+      genreKey(name)
+        .replace(/[^\p{L}\p{N}]+/gu, " ")
+        .trim()
+        .replace(/^the /, "");
+    const genreName = words(genre.name);
+    return {
+      artists: (artists ?? []).filter(
+        (artist) => words(artist.name) !== genreName,
+      ),
+      attribution,
+    };
   };
   const expand = async (group: Awaited<ReturnType<typeof nearbyGenres>>) => {
     const artists = group?.artists ?? [];
@@ -113,7 +125,7 @@ export async function readTrackFamily(
   const [seedOverview, releases, style] = await Promise.all([
     own,
     near,
-    nearbyGenres(false).then(expand),
+    nearbyGenres().then(expand),
   ]);
   if (lifetime.aborted) return;
   const resolved = (releases ?? []).flatMap((row) =>
@@ -142,11 +154,19 @@ export async function readTrackFamily(
     ...style.albums,
   ];
   if (
-    !trackRows.some((row) => row.uri !== seed.track.uri) &&
+    !trackRows.some(
+      (row) => row.uri !== seed.track.uri && !seed.artistIds.has(row.artistId),
+    ) &&
     !artistRowsOut.some((row) => !seed.artistIds.has(row.spotifyId)) &&
     !albumRows.some((row) => row.uri !== seed.albumUri)
   ) {
-    const fallback = await expand(await nearbyGenres(true));
+    // A direct Spotify artist relationship is independent of the genre chip.
+    const fallback = await expand({
+      artists: (seedOverview?.related ?? [])
+        .filter(({ spotifyId }) => !seed.artistIds.has(spotifyId))
+        .slice(0, 8),
+      attribution: { reason: "related", source: "Spotify" },
+    });
     trackRows.push(...fallback.tracks);
     artistRowsOut.push(...fallback.artists);
     albumRows.push(...fallback.albums);

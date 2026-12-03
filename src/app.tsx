@@ -1110,7 +1110,8 @@ async function renderGenres(
   const lang = currentLang(safeStorage());
   const sb = sourceBadge({ source, confidence }, lang);
   for (const genre of genres) {
-    const genreTag = document.createElement("a");
+    const genreTag = document.createElement("button");
+    genreTag.type = "button";
     genreTag.className =
       "TextElement-marginal-textSubdued-text encore-text-marginal genre-tag";
     genreTag.textContent = camelize(genre);
@@ -1568,6 +1569,7 @@ function showFamily(
       album: "Album",
       label: "Record label",
       fine: "Style",
+      related: "Similar artists",
       broad: "Broad",
     } as const;
     return familySource(
