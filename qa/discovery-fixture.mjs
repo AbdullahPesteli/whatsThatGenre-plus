@@ -11,7 +11,7 @@ export function installFixture(mode, labels, lists, genre = 'House') {
   const id = (n) => String(n).padStart(22, "0");
   const response = (kind, entries) => ({ data: { searchV2: { [kind]: { items: entries.map((data) => ({ data })), totalCount: entries.length, pagingInfo: { nextOffset: null } } } } });
   const art = (n) => ({ url: `https://i.scdn.co/image/fixture-${n}`, width: 64, height: 64 });
-  if (mode === 'pointer-cila') {
+  if (mode.startsWith('pointer-density') || mode === 'pointer-cila') {
     labels[0] = 'Fixture ensemble with an exceptionally long collaborating artist name';
     labels.length = 6;
     localStorage.setItem('wtg:artist-genres:v1', JSON.stringify({[id(101)]: {
@@ -19,8 +19,8 @@ export function installFixture(mode, labels, lists, genre = 'House') {
       [`spotify:track:${id(601)}`]: { at: Date.now(), result: { genres: ['House'], source: 'Discogs', confidence: 1 } },
     }}));
   }
-  const artists = labels.map((name, i) => ({ __typename: "Artist", uri: `spotify:artist:${id(101+i)}`, profile: { name }, visuals: i === 1 ? {} : { avatarImage: { sources: [art(i)] } } }));
-  const playlists = lists.map((name, i) => ({ ...(mode === 'pointer-cila' ? { content: { totalCount: 64 + i } } : {}), __typename: "Playlist", uri: `spotify:playlist:${id(201+i)}`, name, images: { items: [{ sources: [art(8+i)] }] }, ownerV2: { data: { __typename: "User", name: ["Floor Archives", "Room 909", "Spotify", "Groove Club", "Night Shift"][i] } } }));
+  const artists = labels.map((name, i) => ({ __typename: "Artist", uri: `spotify:artist:${id(101+i)}`, profile: { name }, ...(mode.startsWith('pointer-density') && !(mode.endsWith('-partial') && i === 3) ? { stats: { monthlyListeners: [1_200_000, 548_000, 312_000, 124_000, 96_000, 45_000][i] } } : {}), visuals: i === 1 ? {} : { avatarImage: { sources: [art(i)] } } }));
+  const playlists = lists.map((name, i) => ({ ...((mode === 'pointer-cila' || mode.startsWith('pointer-density')) ? { content: { totalCount: 64 + i } } : {}), __typename: "Playlist", uri: `spotify:playlist:${id(201+i)}`, name, images: { items: [{ sources: [art(8+i)] }] }, ownerV2: { data: { __typename: "User", name: ["Floor Archives", "Room 909", "Spotify", "Groove Club", "Night Shift"][i] } } }));
   const artist = (n, name, monthlyListeners) => ({__typename:'Artist', uri:`spotify:artist:${id(n)}`, profile:{name}, visuals:{avatarImage:{sources:[art(n)]}}, stats:{monthlyListeners}});
   const playlist = (n, name, type = 'playlist') => ({__typename:'Playlist', uri:`spotify:${type}:${id(n)}`, name, images:{items:[{sources:[art(n)]}]}, ownerV2:{data:{__typename:'User',name:'Fixture Music'}}});
   const pointer = mode.startsWith('pointer-');
@@ -111,7 +111,7 @@ export function installFixture(mode, labels, lists, genre = 'House') {
           return {data:{artistUnion:{uri:vars.uri,profile:{name:relatedMode && i===101 ? 'Syd Barrett' : name,biography:{text:'A biography from the overview.'}},stats:{monthlyListeners:123456},visuals:{avatarImage:{sources:[art(i)]}},discography:{topTracks:{items:isPanel ? top : items}},relatedContent:{relatedArtists:{items:similar}}}}};
         }
         if (name === 'searchTracks') {
-          if (mode === 'pointer-cila' && vars.searchTerm.startsWith('genre:')) {
+          if ((mode === 'pointer-cila' || mode.startsWith('pointer-density')) && vars.searchTerm.startsWith('genre:')) {
             const items = ['Afterglow', 'Night Transit', 'Out of Phase'].map((name, i) => ({item:{data:{name,uri:`spotify:track:${id(502+i)}`,albumOfTrack:{name:'After Hours Sessions',coverArt:{sources:[art(501+i)]}}}}}));
             return {data:{searchV2:{tracksV2:{items,totalCount:42}}}};
           }
@@ -136,7 +136,7 @@ export function installFixture(mode, labels, lists, genre = 'House') {
           if (kind === 'playlists' && mode === 'artist-state-playlist-error') throw Error('fixture playlist failure');
         }
         if (mode === "error") throw Error("fixture failure");
-        if (curated) entries = (['pointer-full', 'pointer-cila'].includes(mode) || ['normal','english','radio-error','no-id','tasting'].includes(mode))
+        if (curated) entries = ((['pointer-full', 'pointer-cila'].includes(mode) || mode.startsWith('pointer-density')) || ['normal','english','radio-error','no-id','tasting'].includes(mode))
           ? [{__typename:'Playlist', name:'The Sound of House',uri:`spotify:playlist:${id(302)}`,ownerV2:{data:{__typename:'User',username:'thesoundsofspotify'}}}] : [];
         if (mode === 'pointer-missing') entries = kind === 'artists' ? [artist(108,'No Play'), {...artist(110,'No URI'),uri:null}] : kind === 'playlists' ? [{...playlist(210,'House Without URI'),uri:null}] : [];
         if (mode === "empty") entries = near && kind === "playlists" ? playlists.slice(0, 2) : kind === "artists" && vars.searchTerm === "Source Artist" ? [artist(701, "Source Artist")] : [];

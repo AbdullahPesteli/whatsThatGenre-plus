@@ -301,6 +301,7 @@ const TR: Record<string, string> = {
   "Show more": "Daha fazla göster",
   Neighbors: "Komşular",
   Genre: "Tür",
+  track: "parça",
   tracks: "parça",
   artists: "sanatçı",
   "Top tracks · 30 sec taste": "En iyi parçalar · 30 sn tadım",

@@ -1,3 +1,40 @@
+# 2.36.0 — Yoğunluk turu / E1–E8
+
+**Yerel aday.** Tasarım kaynağı `qa/tasarim-263/2{a,b,c}-*.html`; referans değerler HTML tarayıcıda açılarak `getComputedStyle` ile okundu, aday dist aynı başsız Chrome ile ölçüldü. 900×800’de HTML’nin 760’lık artboard’u, 1280×800’de geniş artboard ölçüldü. Ürün, 1280 ekranında 24 px pencere kenarlarını koruyor; geniş artboard’un sütun düzeni korunuyor. Canlı Spotify kullanılmadı; fikstürün sayıları sentetik, alan yolları sağlayıcı sözleşmesinden.
+
+| Ölçü (px) | HTML | Ürün 900 | Ürün 1280 |
+| --- | ---: | ---: | ---: |
+| Kart tavanı | 752 | 752 | 752 |
+| Sanatçı hücresi | 48 | 48 | 48 |
+| **Sanatçı hücresi düzeni**: 32 px avatar, tam metin sütunu, tek satır ellipsis; hücrede Radyo yok | 32 | 32 | 32 |
+| Dinleyici fontu | 12 | 12 | 12 |
+| Dinleyici satır yüksekliği | 16 | 16 | 16 |
+| Tadım satırı | 40 | 40 | 40 |
+| Topluluk satırı | 40 | 40 | 40 |
+| Bölüm başlığı → ilk satır | 8 | 8 | 8 |
+| Panel parça satırı | 40 | 40 | 40 |
+| Komşu parça satırı | 48 | 48 | 48 |
+
+**10/10 birebir, iki genişlikte de.** Bölüm arası ayrıca 20 px. 32 px, önceki ürün kararıydı; 2. tur HTML’de artık aynı. Topluluk 2→3, Komşular sanatçı 3→4 sütun; satır yükseklikleri sabit. Küratör varsa başlığın altındaki ilk liste, aynı liste iki kez gösterilmez. Liste sayısı `content.totalCount` varsa `Spotify · 64 parça`; sayı yoksa mevcut sahip/takipçi bilgisi korunur. Aktif tadım 2 px kırmızı şerit, dört çubuk ve sağda tabular süre. Keşfet mevcut bağlantıları açılan bir kutuda gösterir.
+
+| Davranış | Başsız Chrome kanıtı |
+| --- | --- |
+| Dinleyici ve Radyo | `pointer-density`: 900 ve 1280’de 6/6 görünür, kesilmeden sığan 12/16, %65 beyaz dinleyici satırı. `Narrow Groove` kesilmez; özellikle uzun ad tek satırda ellipsis. Hücre içi Radyo **0**; başlıkta **1**, ilk önerinin radyosuna gider; diğer sanatçıların radyosu kendi panellerinde. Dar panelde uzun dinleyici metni ellipsis ve tam metin ipucuyla. |
+| Eksik dinleyici | `pointer-density-partial` (760): 5 görünür satır; verisi eksik hücrede **0 düğüm**, hücre **48 px**. |
+| TÜRLERİ | `2 parça`, `1 parça`; birimsiz sayaç **0**. Sayı hafıza gözlemidir, katalog toplamı değildir. |
+| İçeriğe bağlı kart | Boş/dolu 900’de **450→750 px**, 1280’de **450→710 px**. 12 px taşma probunda kart **752 px**, gövde 12 px kaydı, alt bant alt kenarı **775→775 px**. |
+| 2b dar alt bant | **760 ve 900’de 55 px**, `12px 16px`; çipler ve Keşfet tek satır. Altı çiple stres koşusunda da **55 px**; şerit sırasıyla 397 / 349 px yatay kaydı. |
+
+## Kapılar ve yeniden üretim
+
+- `WTG_QA_DENSITY=1 node qa/discovery-headless.mjs qa/cila-236`: 8 ana kare (çip satırı, tür, sanatçı paneli, Komşular × 900/1280) ve ham `olcum.json`. Komşu açılımı 6→8, yatay gövde taşması 0.
+- `node qa/density-mutants.mjs`: iki ayrı derleme, **2/2 KIRMIZI**. Dinleyiciyi CSS ile gizlemek `6 visible listener rows required`; hücreye gerçek Radyo düğümü eklemek `no Radio node inside artist tile` doğrulamasında exit 1.
+- `WTG_QA_SEED=1 WTG_QA_POINTER=1 node qa/discovery-headless.mjs <çıktı>`: **SEED 5/5** (`modjo`, `thank`, `mb`, `broad`, `album`, ek bekleme yok) **ve pointer 26/26**; bunlar ayrı sayaçlar ve ayrı kanıt dosyaları. Keşfet önce gerçek pointer tıklamasıyla açılır, `details[open]` doğrulanır, hedef ve güvenilir olay kontrolleri korunur. Aynı düzeltilmiş harness, **e34be60 dist ile kırmızı**: `24-avatar-paneli` merkezinde tadım düğmesi tıklamayı kapatıyor; `11-resmi-liste` artık geçiyor. Önceki incelemenin daha eski `bfee65d` tabanındaki `02-fazla-tur` sonucu ayrı ölçümdür.
+- `npm test` **307/307**, atlanan 0; `npm run design-lint` **0 ihlal, 0/138**, mevcut tek izinli boşluk; `npm run typecheck`, `npm run lint`, `npm run build-local`, `git diff --check` başarılı. `python3 scripts/generic-veri-tara.py`: **63 dosya / 0 eşleşme**. Panel durumu 4/4 (30:00 sınırı), geçmiş 11 ileri / 10 geri, Esc ve odak geri dönüşü.
+- Dist SHA-256: `49d3bf0335951bdd6cd9d09377cf7dabefb6563395dfeac7ae87c3adcfc293a6`; kurulu dosya değişmedi (`1149ec7642199ae6ae965e5c9b9ce90030e967296411dc45e62d52d2f5aa6419`). Kurulum, push, merge ve canlı GUI etkileşimi yok.
+
+---
+
 # 2.34.0 — Claude Design sadakat raporu
 
 Yerel aday; taban `bfee65d`. 900×800 ve 1280×800’de, sessiz başsız Chrome ve yalıtılmış Spotify fikstürü. Kurulum, push, merge ve canlı Spotify etkileşimi yok. Fikstür adları/sayıları yalnız QA girdileridir.
@@ -7,7 +44,7 @@ Yerel aday; taban `bfee65d`. 900×800 ve 1280×800’de, sessiz başsız Chrome 
 | Pencere kompozisyonu | Tür kartı 696 px; açık sanatçı ve komşu çizimleri tek başına 760 px | 696 px tür; 760 px birleşik tür + sanatçı ve 760 px Komşular; görünür tek başlık katmanı | SADELEŞTİ: sanatçı, tür kartının kullanılabilir kalması ve mevcut gezinme/state için sağ panel; Komşular ek albüm/sanatçı bölümlerini korur. |
 | Bölüm etiketi | 11/16 px, uppercase, 700, .08em; HTML #b0b0b0 | 11/16 px, uppercase, 700, .08em; karttaki %55 beyaz; sayaçlar DOM verisinden | TAM geometri; SADELEŞTİ: HTML ve kartın renk tanımı farklı, karttaki açık değer uygulandı. |
 | Tür başlığı | Tür → 24/28 ad → sayaçlar; HTML kaynak özet satırında | 24/28, 13/18 sayaçlar, gerçek çip kaynağı + × üstte | SADELEŞTİ: kaynağın konumu kart metnine göre; kaynak ve toplam bilinmiyorsa gösterilmez; açıklama ve atıf korunur. |
-| Sanatçı hücresi | 3 sütun; HTML 40 px avatar, 14/20 ad | 3 sütun; karttaki 32 px avatar, 13/18; salt tek satır; varsa 12/16 dinleyici | SADELEŞTİ: açık istek 32 px; gerçek fotoğraf, radyo ve tadım korunur; fotoğrafsız harf tonu renk kapısı için nötr; panel açıkken tür tarafı 2 sütun. |
+| Sanatçı hücresi | 3 sütun; HTML 40 px avatar, 14/20 ad; hücrede Radyo yok | 3 sütun; 32 px avatar, 13/18 tek satır ad; varsa 12/16 dinleyici; hücre içi Radyo sağdan 64 px ayırır | SADELEŞTİ: 32 px önceki ürün kararıydı, HTML ölçüsü değildi. Hücre içi Radyo nedeniyle ad alanı 86–91 px; `Narrow Groove` kesildi. 2.36.0’da giderildi. |
 | Tadım parçaları | Çalan şerit, ekolayzer, kapak, parça/ albüm, süre | 2 px şerit, dört çubuk, 32 px kapak, 13/18 ve 12/16, tabular geçen süre / 0:30 | TAM kart tarifi; SADELEŞTİ: HTML 40 px kapak/üç çubuk; sonuç yoksa bölüm yok. |
 | Topluluk | Üç sütun ve kısa meta, 52 px satır | Üç sütun, 52 px satır, 13/18 ve 12/16 | SADELEŞTİ: mevcut kapak/tadım korunur; gerçek parça sayısı yoksa eski sahip/takipçi bilgisi. |
 | Alt eylem | Çizgi, ilgili çipler, beyaz Keşfet | Çizgi, %18 kenar, 999 px, 12/16; beyaz Keşfet düğmesi mevcut hedefleri açar | TAM görsel öncelik; SADELEŞTİ: birden fazla gerçek Keşfet hedefi açılır listede. |
@@ -22,7 +59,7 @@ Yerel aday; taban `bfee65d`. 900×800 ve 1280×800’de, sessiz başsız Chrome 
 
 ## Hesaplanan stil (px)
 
-Her iki genişlik aynı sonucu verdi. HTML ile kart tarifi çeliştiği yerde fark saklanmadı: HTML’ye göre **9/10** ölçü ±1 px, açık ürün hedeflerine göre **10/10** ±1 px. Kaynak renk ve panel başlığındaki diğer farklar sadakat tablosunda.
+Her iki genişlik aynı sonucu verdi. HTML ↔ ürün: **8/10 birebir, 9/10 ±1 px**. Tek tolerans dışı ölçü önceki ürün kararı olan 32 px avatar (HTML 40 px). Kaynak renk ve panel başlığındaki diğer farklar sadakat tablosunda.
 
 | Ölçü | HTML | Ürün 900 | Ürün 1280 | HTML farkı |
 | --- | ---: | ---: | ---: | ---: |
@@ -42,7 +79,7 @@ Her iki genişlik aynı sonucu verdi. HTML ile kart tarifi çeliştiği yerde fa
 - `WTG_QA_CLAUDE=1 node qa/discovery-headless.mjs qa/cila-234`: 8/8 ana kare, 2 topluluk detay karesi ve `olcum.json`. Pencere ve scroller sınırlarında yatay taşma yok; uzun ad kasıtlı tek satır ellipsis, uzun içerik dikey kaydırılır. Aktif tadım, gerçek hafıza alanından türeyen 2/1 tür gözlemi, 6→8 ve Esc sınandı.
 - `npm test`: 307/307. `npm run typecheck`, `npm run lint`, `npm run build-local`: geçti. `python3 scripts/generic-veri-tara.py`: 0 eşleşme.
 - `npm run design-lint`: 0 ihlal, 0/132 sapma, eski 1 izinli `.genre-source-badge` dikey 1 px boşluğu (sabit çip yüksekliği). `node qa/claude-label-mutant.mjs`: 13 px mutantı doğru nedenle exit 1, temiz aday yeşil.
-- Beklemesiz Komşular ilk tıklama 5/5 (`WTG_QA_POINTER=1 WTG_QA_SEED=1`). `node qa/replay-artist-chips.mjs <çıktı>` 27 sanatçı/60 parça: ikinci geçiş farkı 0/27, ortak albüm 0/7.
+- Beklemesiz Komşular ilk tıklama 5/5: SEED (`modjo`, `thank`, `mb`, `broad`, `album`). O sürümde iki değişken birlikte verildiğinde yalnız SEED çalıştı; bu sayı pointer envanteri değildir. `node qa/replay-artist-chips.mjs <çıktı>` 27 sanatçı/60 parça: ikinci geçiş farkı 0/27, ortak albüm 0/7.
 - `WTG_QA_PANEL_STATE=1` 4/4: aynı ve farklı tür, yeniden çizim ve oynatma, 29:59.999 / 30:00 sınırı. `WTG_QA_PANEL_HISTORY=1`: 900 ve 320 px, 11 ileri / 10 geri ve Esc/odak.
 
 ---

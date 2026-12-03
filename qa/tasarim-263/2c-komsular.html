@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Komşular — whatsThatGenre+ · 2. tur</title>
+<style>
+/* whatsThatGenre+ · 2. tur — yoğunluk/boşluk. Token'lar 1. turla aynı; yalnız ölçüler sıkılaştı.
+   Kontrast (WCAG, en kötü zemin #1e1e1e): --t2 13.0:1 · --t3 10.4:1 · --t4 7.8:1
+   RİTİM (8 px ızgarası, 4'lük ara adım serbest):
+   kart iç boşluk 20 · bölüm arası 20 · bölüm başlığı 24 → ilk satır 8
+   parça satırı 40 · çalma listesi satırı 40 · komşu satırı 48 · sanatçı hücresi 48 */
+:root{
+  --page:#121212; --card:#181818; --raised:#1e1e1e; --side:#1c1c1c;
+  --line:rgba(255,255,255,.12); --line-strong:rgba(255,255,255,.28);
+  --accent:#E5484D; --src:#1ed760;
+  --t1:#ffffff; --t2:#dcdcdc; --t3:#c4c4c4; --t4:#b0b0b0;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --ease:cubic-bezier(.2,0,0,1);
+  --pad:20px; --gap:20px; --head-gap:8px;
+  --row-track:40px; --row-list:40px; --row-nbr:48px; --row-artist:48px;
+  --card-max:752px; /* 800 px görünümde 24/24 kenar */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--page)}
+body{color:var(--t1);font-family:var(--font);-webkit-font-smoothing:antialiased;font-size:14px;line-height:20px}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{display:block;flex:none}
+
+/* ---------- sunum sahnesi (artboard dışı) ---------- */
+.stage{padding:32px;display:flex;flex-direction:column;gap:48px;align-items:flex-start}
+.stage-title{display:flex;flex-direction:column;gap:4px}
+.stage-title h1{font-size:16px;line-height:24px;font-weight:700}
+.stage-title p{font-size:12px;line-height:16px;color:var(--t3);max-width:96ch}
+.frame-label{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:12px;line-height:16px;color:var(--t3)}
+.frame-label b{color:var(--t1);font-weight:700}
+.frame-label .h{font-variant-numeric:tabular-nums;color:var(--t2)}
+.frame-row{display:flex;gap:8px;align-items:flex-start}
+
+/* ---------- tipografi ---------- */
+.t1{font-size:24px;line-height:28px;font-weight:700;letter-spacing:-.015em}
+.t2{font-size:20px;line-height:24px;font-weight:700;letter-spacing:-.01em}
+.eyebrow{font-size:11px;line-height:16px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--t4);white-space:nowrap}
+.eyebrow .cnt{font-weight:500;letter-spacing:.04em;margin-left:6px}
+.row-title{font-size:14px;line-height:20px;font-weight:600;color:var(--t1)}
+.meta{font-size:12px;line-height:16px;font-weight:400;color:var(--t3)}
+.meta b{font-weight:600;color:var(--t2)}
+.body-text{font-size:13px;line-height:20px;color:var(--t2)}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.ellip{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dot-sep::before{content:"·";margin:0 6px;color:var(--t4)}
+.grow{flex:1;min-width:0}
+
+/* ---------- kart: yükseklik İÇERİKTEN, tavan 752; taşarsa yalnız gövde kayar ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;
+  max-height:var(--card-max);overflow:hidden;container-type:inline-size;flex:none}
+.card-body{flex:0 1 auto;min-height:0;overflow:auto;padding-bottom:var(--pad);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.24) transparent}
+.rule{height:1px;background:var(--line);flex:none}
+
+/* ---------- bölüm ---------- */
+.sec{padding:var(--gap) var(--pad) 0}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:16px;height:24px;margin-bottom:var(--head-gap);padding:0 8px}
+
+/* ---------- etkileşim ---------- */
+.hit{transition:background-color .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease)}
+.hit:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.hit{transition:none}}
+
+/* ---------- düğmeler ---------- */
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap;flex:none}
+.btn.primary{background:#fff;color:#121212}
+.btn.ghost{border:1px solid var(--line);color:var(--t1)}
+.btn.ghost:hover{border-color:var(--line-strong)}
+.btn.mini{height:24px;padding:0 8px;gap:6px;font-size:12px;font-weight:600;color:var(--t2);margin-right:-8px}
+.btn.mini:hover{background:var(--raised);color:var(--t1)}
+.icon-btn{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--t3);flex:none}
+.icon-btn:hover{background:var(--raised);color:var(--t1)}
+
+/* ---------- çip ---------- */
+.chip{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;background:var(--raised);
+  border:1px solid var(--line);font-size:13px;line-height:18px;font-weight:500;color:var(--t2);white-space:nowrap;flex:none}
+.chip:hover{border-color:var(--line-strong);color:var(--t1)}
+.chip .cnt{margin-left:8px;padding-left:8px;border-left:1px solid var(--line);color:var(--t3);align-self:stretch;display:flex;align-items:center}
+.chip .via{margin-left:6px;color:var(--t3);font-size:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;min-width:0}
+
+/* ---------- kaynak rozeti (yeşil = yalnız kaynak noktası, 1. turdan kalan tek istisna) ---------- */
+.src{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:16px;font-weight:500;color:var(--t3);white-space:nowrap}
+.src i{width:6px;height:6px;border-radius:50%;background:var(--src)}
+
+/* ---------- görseller (yer tutucu) ---------- */
+.av{border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;position:relative}
+.av32{width:32px;height:32px;font-size:11px}
+.av40{width:40px;height:40px;font-size:13px}
+.cv{border-radius:4px;display:grid;place-items:center;flex:none;overflow:hidden;position:relative}
+.cv32{width:32px;height:32px}.cv40{width:40px;height:40px}
+.cv svg{width:100%;height:100%}
+.play{position:absolute;inset:0;border-radius:inherit;display:grid;place-items:center;background:rgba(0,0,0,.6);opacity:0;transition:opacity .16s var(--ease)}
+
+/* ---------- parça satırı 40 ---------- */
+.trow{position:relative;display:grid;grid-template-columns:24px 32px minmax(0,1fr) auto;align-items:center;column-gap:12px;
+  height:var(--row-track);padding:0 8px;border-radius:6px}
+.trow:hover{background:var(--raised)}
+.trow .idx{font-size:13px;color:var(--t3);text-align:center;display:grid;place-items:center}
+.trow .txt{min-width:0;display:flex;flex-direction:column}
+.trow .row-title{font-weight:500}
+.trow .end{font-size:12px;line-height:16px;color:var(--t3);text-align:right}
+.trow.is-playing{background:var(--raised)}
+.trow.is-playing::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:2px;border-radius:2px;background:var(--accent)}
+.trow.is-playing .idx{color:var(--t1)}
+.trow.is-playing .end{color:var(--t1)}
+/* komşu satırı 48 (40'lık kapak + gerekçe satırı) */
+.trow.nbr{grid-template-columns:24px 40px minmax(0,1fr) auto;height:var(--row-nbr)}
+
+/* ---------- sanatçı hücresi 48: 32 avatar + ad (tek satır) + dinleyici ---------- */
+.agrid{--acols:3;display:grid;grid-template-columns:repeat(var(--acols),minmax(0,1fr));column-gap:8px}
+@container (max-width:439px){.agrid{--acols:2}}
+@container (min-width:1000px){.agrid{--acols:4}}
+.acell{display:flex;align-items:center;gap:12px;height:var(--row-artist);padding:0 8px;border-radius:8px;min-width:0}
+.acell:hover{background:var(--raised)}
+.acell:hover .play,.acell:focus-visible .play{opacity:1}
+.acell .txt{display:flex;flex-direction:column;min-width:0}
+.acell[aria-current="true"]{background:var(--raised);box-shadow:none;outline:1px solid var(--line-strong);outline-offset:-1px}
+
+/* ---------- çalma listesi hücresi 40 ---------- */
+.pgrid{--pcols:2;display:grid;grid-template-columns:repeat(var(--pcols),minmax(0,1fr));column-gap:8px}
+@container (max-width:439px){.pgrid{--pcols:1}}
+@container (min-width:1000px){.pgrid{--pcols:3}}
+.pcell{display:flex;align-items:center;gap:12px;height:var(--row-list);padding:0 8px;border-radius:6px;min-width:0}
+.pcell:hover{background:var(--raised)}
+.pcell:hover .play{opacity:1}
+.pcell .txt{display:flex;flex-direction:column;min-width:0}
+.pcell .row-title{font-weight:500}
+.curator{background:var(--raised);color:var(--t2)}
+</style>
+</head><body>
+<style>
+.nhead{display:flex;align-items:center;gap:12px;padding:16px 12px 16px var(--pad);flex:none}
+.nid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+/* neden kutusu: 12/16 iç boşluk, çip satırı + tek satır açıklama */
+.why{margin:var(--gap) var(--pad) 0;padding:12px 16px;background:var(--raised);border:1px solid var(--line);border-radius:8px}
+.why-top{display:flex;align-items:center;gap:12px}
+.why-text{margin-top:8px}
+.why .chip{background:var(--card)}
+.sec-head .src{margin-right:0}
+</style>
+
+<template id="tpl">
+ <section class="card npanel" aria-label="Komşular paneli">
+  <header class="nhead">
+   <span class="cv cv40" style="background:#36504a"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="9" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/></svg></span>
+   <div class="nid"><h1 class="t2">Komşular</h1><span class="meta ellip">After Hours<span class="dot-sep"></span>Weekend Frequency</span></div>
+   <a class="btn ghost hit" href="#"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="1.6" fill="currentColor"/><path d="M5.2 10.8a4 4 0 010-5.6M10.8 5.2a4 4 0 010 5.6M3.1 12.9a7 7 0 010-9.8M12.9 3.1a7 7 0 010 9.8"/></svg> Radyo başlat</a>
+   <button class="icon-btn hit" aria-label="Paneli kapat"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+  </header>
+  <div class="rule"></div>
+  <div class="card-body">
+   <div class="why">
+    <div class="why-top">
+     <div class="chips grow"><a class="chip hit" href="#">House</a><a class="chip hit" href="#">Leftfield<span class="via">· Discogs</span></a><a class="chip hit" href="#">Future Bass<span class="via">· Discogs</span></a><a class="chip hit" href="#">Garage Rock<span class="via">· Spotify</span></a><a class="chip hit" href="#">+1</a></div>
+     <span class="src"><i></i>Discogs</span>
+    </div>
+    <p class="why-text body-text">House<span class="dot-sep"></span>Alt tür<span class="dot-sep"></span>Discogs<span class="dot-sep"></span><span class="num">8 komşu</span></p>
+   </div>
+
+   <section class="sec">
+    <div class="sec-head"><h2 class="eyebrow">En yakın parçalar<span class="cnt num">6 / 8</span></h2><a class="btn mini hit" href="#">Daha fazla göster</a></div>
+    <div class="trow nbr hit" tabindex="0"><span class="idx num">1</span><span class="cv cv40" style="background:#36504a"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="9" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/></svg></span><span class="txt"><span class="row-title ellip">Track 9.2</span><span class="meta ellip">Weekend Frequency<span class="dot-sep"></span>aynı sanatçı<span class="dot-sep"></span>Spotify</span></span><span class="end num">3:05</span></div>
+    <div class="trow nbr hit" tabindex="0"><span class="idx num">2</span><span class="cv cv40" style="background:#4f4470"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="9" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/></svg></span><span class="txt"><span class="row-title ellip">Track 12.1</span><span class="meta ellip">Artist 12<span class="dot-sep"></span>benzer sanatçı<span class="dot-sep"></span>Spotify</span></span><span class="end num">3:05</span></div>
+    <div class="trow nbr hit" tabindex="0"><span class="idx num">3</span><span class="cv cv40" style="background:#3a5468"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="9" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/></svg></span><span class="txt"><span class="row-title ellip">Track 11.1</span><span class="meta ellip">Artist 11<span class="dot-sep"></span>benzer sanatçı<span class="dot-sep"></span>Spotify</span></span><span class="end num">3:05</span></div>
+    <div class="trow nbr hit" tabindex="0"><span class="idx num">4</span><span class="cv cv40" style="background:#4d5a34"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="9" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/></svg></span><span class="txt"><span class="row-title ellip">Track 13.1</span><span class="meta ellip">Artist 13<span class="dot-sep"></span>benzer sanatçı<span class="dot-sep"></span>Spotify</span></span><span class="end num">3:05</span></div>
+    <div class="trow nbr hit" tabindex="0"><span class="idx num">5</span><span class="cv cv40" style="background:#36504a"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="9" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/></svg></span><span class="txt"><span class="row-title ellip">Track 14.1</span><span class="meta ellip">Artist 14<span class="dot-sep"></span>benzer sanatçı<span class="dot-sep"></span>Spotify</span></span><span class="end num">3:05</span></div>
+    <div class="trow nbr hit" tabindex="0"><span class="idx num">6</span><span class="cv cv40" style="background:#7a4a3a"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="9" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/></svg></span><span class="txt"><span class="row-title ellip">Track 15.1</span><span class="meta ellip">Artist 15<span class="dot-sep"></span>benzer sanatçı<span class="dot-sep"></span>Spotify</span></span><span class="end num">3:05</span></div>
+   </section>
+
+   <section class="sec">
+    <div class="sec-head"><h2 class="eyebrow">Benzer sanatçılar<span class="cnt num">2</span></h2><span class="src"><i></i>Spotify</span></div>
+    <div class="agrid">
+     <a class="acell hit" href="#" title="Artist 12"><span class="av av32" style="background:#4f4470">A<span class="play"><svg width="12" height="12" viewBox="0 0 12 12" fill="#fff"><path d="M3 1.5v9l7.5-4.5z"/></svg></span></span><span class="txt"><span class="row-title ellip">Artist 12</span></span></a>
+     <a class="acell hit" href="#" title="Artist 11"><span class="av av32" style="background:#3a5468">A<span class="play"><svg width="12" height="12" viewBox="0 0 12 12" fill="#fff"><path d="M3 1.5v9l7.5-4.5z"/></svg></span></span><span class="txt"><span class="row-title ellip">Artist 11</span></span></a>
+    </div>
+   </section>
+  </div>
+ </section>
+</template>
+
+<main class="stage">
+ <div class="stage-title">
+  <h1>2c · Komşular — sıkılaştırılmış</h1>
+  <p>Tek düğmelik alt bant (65 px) kalktı: «Radyo başlat» başlığa çıktı. «6 / 8 komşu · Daha fazla göster» satırı (52 px + çizgi) bölüm başlığına taşındı. Komşu satırı 48 px (40'lık kapak + gerekçe satırı). Benzer sanatçı hücreleri yeni 48 px hücre; ürün bu listede dinleyici alanı göndermediği için tek satır — her hücrede tekrarlanan «Benzer sanatçılar · Spotify» yazısı başlıktaki kaynak rozetine indi.</p>
+ </div>
+ <div><div class="frame-label"><b>760 px</b><span>sanatçı 3 sütun</span><span class="h" data-for="a"></span></div><div class="slot" id="a" style="width:760px"></div></div>
+ <div><div class="frame-label"><b>1280 px</b><span>sanatçı 4 sütun · satır yükseklikleri aynı</span><span class="h" data-for="b"></span></div><div class="slot" id="b" style="width:1280px"></div></div>
+</main>
+<script>
+for (const id of ["a","b"]) document.getElementById(id).append(document.getElementById("tpl").content.cloneNode(true));
+requestAnimationFrame(()=>{for(const id of ["a","b"]){const c=document.querySelector("#"+id+" .card"),b=c.querySelector(".card-body");
+ document.querySelector('[data-for="'+id+'"]').textContent="kart yüksekliği: "+Math.round(c.getBoundingClientRect().height)+" px"+(b.scrollHeight>b.clientHeight?" (gövde kayıyor, +"+(b.scrollHeight-b.clientHeight)+" px)":" (içerikten)");}});
+</script>
+
+</body></html>

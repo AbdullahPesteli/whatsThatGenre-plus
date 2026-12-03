@@ -5,16 +5,38 @@ generic-modal
   ) {
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 12px;
+  height: auto;
+  max-height: min(752px, max(0px, calc(100vh - 48px)));
+  .spicetify-popup-content {
+    display: flex;
+    flex-direction: column;
+    flex: 0 1 auto;
+    > main {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+  }
+  .wtg-info-card {
+    position: relative;
+    min-height: 0;
+  }
   > .spicetify-popup-header {
     display: none;
   }
 }
 generic-modal .spicetify-popup-container:has(.wtg-design-genre) {
-  width: min(696px, calc(100vw - 24px));
+  width: min(760px, calc(100vw - 24px));
+  @media (min-width: 1200px) {
+    width: min(1280px, calc(100vw - 48px));
+  }
 }
 generic-modal
   .spicetify-popup-container:has(.wtg-info-card.wtg-design-neighbors) {
   width: min(760px, calc(100vw - 24px));
+  @media (min-width: 1200px) {
+    width: min(1280px, calc(100vw - 48px));
+  }
 }
 @media (min-width: 760px) {
   generic-modal
@@ -26,6 +48,21 @@ generic-modal
   .wtg-design-genre.wtg-info-card:has(> .wtg-info-artist-panel:not([hidden])) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
     column-gap: 0;
+    align-items: start;
+    > :is(.wtg-design-column, .wtg-info-artist-panel) {
+      max-height: 100%;
+    }
+  }
+}
+@media (min-width: 1200px) {
+  generic-modal
+    .spicetify-popup-container:has(
+      .wtg-design-genre > .wtg-info-artist-panel:not([hidden])
+    ) {
+    width: min(1280px, calc(100vw - 48px));
+  }
+  .wtg-design-genre.wtg-info-card:has(> .wtg-info-artist-panel:not([hidden])) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 9fr);
   }
 }
 
@@ -94,9 +131,9 @@ generic-modal
   }
   .wtg-artist-header {
     box-sizing: border-box;
-    min-height: 81px;
-    padding: 0 56px 0 24px;
-    gap: 16px;
+    min-height: 72px;
+    padding: 16px 56px 16px 20px;
+    gap: 12px;
     border-color: var(--wtg-design-rule);
     > .wtg-info-related-avatar {
       width: 40px;
@@ -120,8 +157,17 @@ generic-modal
     padding: 20px;
     scrollbar-color: #666 #202020;
   }
-  .wtg-artist-content {
-    gap: 24px;
+  .wtg-artist-content,
+  .wtg-artist-content:has(> .wtg-artist-bio + *) {
+    gap: 20px;
+    > .wtg-artist-tracks + .wtg-info-related-body {
+      margin-top: 0;
+    }
+  }
+  :is(.wtg-artist-content, .wtg-family-body) :is(h3, h5) {
+    min-height: 24px;
+    display: flex;
+    align-items: center;
   }
   .wtg-design-artist-genres > div {
     display: flex;
@@ -131,6 +177,9 @@ generic-modal
     min-height: 36px;
     font-size: 13px;
     font-variant-numeric: tabular-nums;
+    > span {
+      white-space: nowrap;
+    }
   }
   @media (min-width: 760px) {
     .wtg-artist-content:has(.wtg-design-artist-genres) {
@@ -152,26 +201,33 @@ generic-modal
   }
   .wtg-info-artist-related-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: 0 8px;
+    @media (min-width: 1200px) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
   .wtg-info-related-artist {
-    height: 56px;
+    height: 48px;
     gap: 12px;
   }
   .wtg-artist-actions {
     background: #1e1e1e;
     border-color: var(--wtg-design-rule);
-    padding: 16px 24px;
+    padding: 12px 20px;
   }
   button.wtg-artist-track {
     position: relative;
-    height: 52px;
-    grid-template-columns: 24px 40px minmax(0, 1fr) auto;
-    gap: 16px;
+    height: 40px;
+    grid-template-columns: 24px 32px minmax(0, 1fr) auto;
+    gap: 12px;
     padding: 0 8px;
     .wtg-info-cover {
-      width: 40px;
-      height: 40px;
+      width: 32px;
+      height: 32px;
+    }
+    .wtg-artist-duration {
+      font-size: 12px;
+      text-align: end;
     }
     .wtg-design-meta {
       color: rgba(255, 255, 255, 0.6);
@@ -186,7 +242,7 @@ generic-modal
       &::before {
         content: "";
         position: absolute;
-        inset: 10px auto 10px 0;
+        inset: 8px auto 8px 0;
         width: 2px;
         border-radius: 2px;
         background: #e5484d;
@@ -234,14 +290,21 @@ generic-modal
 }
 
 .wtg-design-genre.wtg-info-card {
+  .wtg-design-column {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    container-type: inline-size;
+  }
   .wtg-info-main {
-    padding: 20px;
-    gap: 24px;
-    grid-template-rows: auto;
+    padding: 16px 20px 20px;
+    gap: 20px;
+    grid-auto-rows: max-content;
     scrollbar-color: #666 #202020;
   }
   .wtg-info-main > header {
-    padding: 0 0 16px;
+    padding: 0 8px 16px;
     border-bottom: 1px solid var(--wtg-design-rule);
   }
   .wtg-design-head {
@@ -282,14 +345,36 @@ generic-modal
     border: 0;
     padding: 0;
   }
+  .wtg-info-main > section > h3,
+  .wtg-design-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 24px;
+    gap: 8px;
+    padding: 0 8px;
+    margin: 0 0 8px;
+  }
+  .wtg-design-section-head h3 {
+    margin: 0;
+  }
+  .wtg-design-artists > .wtg-info-radio-status:empty {
+    display: none;
+  }
   .wtg-info-artists {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px 16px;
+    gap: 0 8px;
   }
   .wtg-info-artist-tile {
     display: block;
     height: auto;
     text-align: start;
+    &:has(> [aria-current="true"]) {
+      outline-color: rgba(255, 255, 255, 0.28);
+      &::after {
+        content: none;
+      }
+    }
   }
   button.wtg-info-artist {
     grid-template-columns: 32px minmax(0, 1fr);
@@ -297,8 +382,12 @@ generic-modal
     justify-items: stretch;
     gap: 12px;
     padding: 0 8px;
-    height: 56px;
+    height: 48px;
     text-align: start;
+    .wtg-design-name {
+      font-size: 14px;
+      line-height: 20px;
+    }
   }
   .wtg-info-avatar {
     width: 32px;
@@ -328,40 +417,32 @@ generic-modal
   }
   .wtg-tasting-overlay-artist {
     left: 8px;
-    top: 12px;
+    top: 8px;
     width: 32px;
     height: 32px;
-  }
-  button.wtg-info-radio {
-    margin-inline-start: 8px;
-    margin-bottom: 4px;
-  }
-  @media (min-width: 551px) {
-    &:not(:has(> .wtg-info-artist-panel:not([hidden]))) {
-      .wtg-info-artist-tile:has(> .wtg-info-radio) > .wtg-info-artist {
-        padding-inline-end: 64px;
-      }
-      .wtg-info-artist-tile > button.wtg-info-radio {
-        position: absolute;
-        inset: 16px 8px auto auto;
-        margin: 0;
-      }
+    button.wtg-tasting {
+      // Keep the separate taste hitbox clear of the avatar's center.
+      right: -8px;
     }
   }
-  .wtg-design-tastes button.wtg-artist-track {
-    grid-template-columns: 24px 32px minmax(0, 1fr) auto;
-    .wtg-info-cover {
-      width: 32px;
-      height: 32px;
-    }
+  .wtg-design-section-head button.wtg-info-radio {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+    border: 0;
+    font-size: 12px;
+    font-weight: 600;
   }
   .wtg-design-playlists .wtg-info-playlists {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 8px;
   }
   .wtg-design-playlists .wtg-info-playlist {
-    height: 52px;
+    height: 40px;
+    padding: 0 8px;
+    gap: 12px;
     grid-template-columns: 32px minmax(0, 1fr);
   }
   .wtg-design-playlists :is(.wtg-info-cover, .wtg-tasting-overlay-playlist) {
@@ -369,24 +450,25 @@ generic-modal
     height: 32px;
   }
   .wtg-design-playlists .wtg-tasting-overlay-playlist {
-    top: 10px;
+    top: 4px;
+    left: 8px;
   }
-  .wtg-info-main > .wtg-design-footer {
+  .wtg-design-footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px 16px;
-    flex-wrap: wrap;
-    position: sticky;
-    bottom: -20px;
+    gap: 8px;
+    flex: none;
+    position: relative;
     z-index: 1;
-    margin-inline: -20px;
-    padding: 12px 20px;
+    padding: 8px 20px;
+    border: 0;
+    border-radius: 0;
     background: #181818;
     border-top: 1px solid var(--wtg-design-rule);
     details {
       margin-inline-start: auto;
-      min-width: 0;
+      flex: none;
     }
     summary {
       display: flex;
@@ -407,33 +489,69 @@ generic-modal
       }
     }
     .wtg-info-links {
-      margin-top: 8px;
+      position: absolute;
+      inset: auto 8px 100%;
+      padding: 8px;
+      max-height: min(320px, 50vh);
+      overflow: auto;
+      background: #1e1e1e;
+      border: 1px solid var(--wtg-design-rule);
+      border-radius: 8px;
     }
     .wtg-info-related {
       align-items: center;
       margin: 0;
       gap: 8px;
+      flex-wrap: nowrap;
       min-width: 0;
+      > .wtg-design-label {
+        flex: none;
+      }
     }
-    &:has(details[open]) {
-      flex-wrap: wrap;
+    .wtg-design-related-strip {
+      display: flex;
+      gap: 8px;
+      overflow: auto hidden;
+      scrollbar-width: none;
     }
     .wtg-info-related button {
+      flex: none;
+      height: 32px;
+      padding: 0 12px;
+      white-space: nowrap;
+      background: #1e1e1e;
       border-color: rgba(255, 255, 255, 0.18);
       font-size: 12px;
       line-height: 16px;
     }
   }
-  &:has(> .wtg-info-artist-panel:not([hidden])) {
-    .wtg-info-artists,
-    .wtg-design-playlists .wtg-info-playlists {
+  @container (max-width: 439px) {
+    .wtg-info-artists {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-  }
-  @media (max-width: 550px) {
-    .wtg-info-artists,
     .wtg-design-playlists .wtg-info-playlists {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .wtg-design-footer {
+      // 30px control + 24px padding + 1px rule = 55px, even with many chips.
+      padding: 12px 16px;
+      summary {
+        min-height: 30px;
+      }
+      .wtg-info-related button {
+        height: 30px;
+      }
+      .wtg-info-related > .wtg-design-label {
+        display: none;
+      }
+    }
+  }
+  @container (min-width: 1000px) {
+    .wtg-info-artists {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .wtg-design-playlists .wtg-info-playlists {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 }
@@ -444,12 +562,22 @@ generic-modal
     line-height: 24px;
   }
   .wtg-family-body {
-    gap: 24px;
+    gap: 20px;
   }
   .wtg-family-body > section {
     border: 0;
     background: transparent;
     padding: 0;
+  }
+  @media (min-width: 760px) {
+    .wtg-family-panel .wtg-family-body > section:has(.wtg-family-artist) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1200px) {
+    .wtg-family-panel .wtg-family-body > section:has(.wtg-family-artist) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
   .wtg-design-context {
     display: grid;
@@ -475,7 +603,12 @@ generic-modal
     }
   }
   .wtg-family-body button.wtg-family-track {
-    height: 52px;
+    height: 48px;
+    grid-template-columns: 24px 40px minmax(0, 1fr) auto;
+    .wtg-info-cover {
+      width: 40px;
+      height: 40px;
+    }
     .wtg-family-row-detail {
       display: flex;
       flex-wrap: wrap;
