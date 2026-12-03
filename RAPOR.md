@@ -1,3 +1,24 @@
+# 2.30.0 — Komşular ilk tıklama, yerel aday
+
+**Aynı beş fikstür ilk tıklamada 5/5.** `993a38c` tabanında ilk tıklama **2/5 geçti, 3/5 başarısız**; 3,5 sn beklemeli kontrol **5/5**. Kartta 3/5 dolu denmişti; bağımsız incelemenin F1 bölümü ve bu koşunun üç hatası, 3/5’in başarısız vaka sayısı olduğunu gösteriyor. Adaya veya normal test akışına bekleme eklenmedi.
+
+| Senaryo | Önce | Sonra | Kanıt |
+|---|---|---|---|
+| `modjo` / `broad` | Tarihsel tabanda 2/2 geçti | 2/2 ilk tıklamada; ince/geniş stil kaynakları doğru | Modjo’da 2.27’den beri panel anonim Discogs kullanmıyor; `French House · MusicBrainz` zorunlu. Tarihsel tabanda `French House · Discogs` ayrı ve kesin beklenti. |
+| `thank` | Panel açılmadı, panel katalog kayıt isteği fetch’e ulaşmadı | `Mammoth` ve `Label Recording · Plak şirketi` | Doğrudan taban (`ee5d6cd`): tıklama 36 ms; çubuk kayıt 15 ms, canary 1016 ms, çubuk sürümü 2019 ms. Tıklama + 1900 ms süresi dolmadan panel kaydına sıra gelmedi. Aday: tıklama 36 ms, panel kayıt 38 ms, etiket 1045 ms, sürüm 2039 ms, label 3042 ms. Çubuk ve canary de tamamlandı. |
+| `mb` / `album` | Sırasıyla yalnız `Pop · iTunes` ve hatalı `Stil` yedeği | `French House · MusicBrainz` ve `Around the World · Albüm` | Tarihsel taban/aday başsız CDP çıktıları. |
+| Sıra ve öneri kalitesi | Doğrudan tabanda 3,5 sn beklemeyle 5/5; beklemesiz 0/5 | Beklemesiz 5/5 | Aynı beş vakada çipler, sıralı öneriler, kaynaklar, GraphQL çağrıları ve MB panel alt-adımları beklemeli doğrudan tabanla birebir eşit. Spotify related → Deezer related → albüm/label → oylu ince → oylu geniş koduna dokunulmadı. |
+| İptal / tek-uçuş | Sorun ortak rezervasyon defteri; bazı panel istekleri kendi süreleri dolduğu için ağdan önce kesiliyor | Aynı URL’ye iki bağlamdan bağımsız istek; bir çağıranın iptali diğerini kesmiyor | Sahte saatle aynı anda iki fetch (kırmızı tabanda yalnız bir fetch); ayrı iptal testleri. Panel katalog kaydı çubuğun `inflight` tablosuna zaten girmiyor; katalog kendi kayıt sonucunu etiket ve sürüm dalları arasında paylaşmaya devam ediyor. |
+| `Retry-After` ve süre sınırları | 429/503 kısa: bir tekrar; uzun: tekrar yok | Aynı; kısa tekrar panel sırasını işgal etmiyor. FAST/LADDER/TOTAL **2500/6000/8000 ms** | 1 sn için 429 ve 503, 2 ve 60 sn için tekrarsızlık; başsız zamanlama 4/4. Ortak kuyruk ve gevşetilmiş Retry-After sınırı mutantları 2/2 kırmızı. |
+
+`MusicBrainz` çubuk/refine/canary için değişmez; panelin kayıt, sürüm, label ve stil istekleri `MusicBrainz:panel` rezervasyonlarını kullanır. Her kuyruk kendi içinde 1000 ms / 60 dk⁻¹ ile sınırlı; bu artık **birleşik sağlayıcı limiti değildir**. İki bağlam çakıştığında gerçek sağlayıcıya giden istekler birbirine 1 sn’den yakın olabilir. Canlı Spotify ve canlı MusicBrainz kota davranışı ölçülmedi. Sağlayıcı uygunluğu, kaynak atfı ve mevcut yeniden deneme politikası değişmedi.
+
+**Kapılar:** `npm test` 298/298, 0 atlanan; `npm run typecheck`, `npm run lint`, `npm run build-local`, `git diff --check`: çıkış 0. `python3 scripts/generic-veri-tara.py`: 60 dosyada 0 eşleşme. Sass’ın mevcut legacy API uyarısı sürüyor. Önceki yerel commit’in içe aktardığı ama izlemeye almadığı `chip-union.ts` ve iki regresyon dosyası değiştirilmeden teslim ağacına dahil edildi.
+
+**Dist:** `dist/whatsThatGenre-plus.js`, 202032 bayt; iki yerel derleme aynı SHA-256: `34d8afcd8e0e6dcc62ad90fcd24e26ca61367a2b1b929121f107669405a229e1`. Bu yerel adaydır; paket/yayın sürüm dizesi değiştirilmedi. Kurulum, push ve merge yok.
+
+**Tekrar üretim:** `WTG_QA_POINTER=1 WTG_QA_SEED=1 node qa/discovery-headless.mjs .scratch/230/after`; tarihsel taban için `git show 993a38c:dist/whatsThatGenre-plus.js > .scratch/230/base.js` ve aynı komuta `WTG_QA_DIST=.scratch/230/base.js WTG_QA_SEED_LEGACY_DISCOGS=1` ekle. `WTG_QA_SEED_SETTLE=1` yalnız 3,5 sn kontrolü içindir. Başsız ve sessiz tarayıcı, sahte sağlayıcılar ve CDP tıklaması kullanıldı. JSON ve koşu günlükleri `.scratch/230/` altında.
+
 # v2.26.0 — Yayın raporu
 
 **HÜKÜM: GEÇER (16/16).** v2.26.0, GitHub’da en güncel kararlı sürüm olarak yayımlandı. Spotify’a kurulum yapılmadı.

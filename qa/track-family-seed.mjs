@@ -44,8 +44,14 @@ export function installSeed(mode, modjo, thankYou) {
   };
   const label = {id:mbid(8), name:'Example Imprint',type:'Original Production'};
   const credit = n => [{'name':names[n-1],artist:{name:names[n-1]}}];
-  window.fetch=async (url) => {
+  qa.seedRequests=[];
+  window.fetch=async (url, {signal}={}) => {
     const parsed=new URL(url,location.href), {hostname,path}= {hostname:parsed.hostname,path:parsed.pathname};
+    if (['musicbrainz.org','api.deezer.com','api.discogs.com'].includes(hostname)) {
+      const call={host:hostname,path,query:parsed.search,time:Math.round(performance.now())};
+      qa.seedRequests.push(call);
+      signal?.addEventListener('abort',()=>{call.signalEnded=Math.round(performance.now());},{once:true});
+    }
     const params=parsed.searchParams;
     if (hostname==='itunes.apple.com' && params.get('entity')==='song') return Response.json(thank ? (params.get('term')===thankYou.lookupTerm ? thankYou.songResponse : {results:[]}) : {results:[{trackName:input.title,artistName:input.artist,collectionName:input.album,trackTimeMillis:input.durationMs,primaryGenreName:modjo.itunes}]});
     if (hostname==='api.discogs.com' && !thank && !mbOnly && !broad && params.get('release_title')===input.album) return Response.json(modjo.discogs);
@@ -66,6 +72,8 @@ export function installSeed(mode, modjo, thankYou) {
 export async function testFamilySeed({send,evaluate:ev,poll,mouse,base,dest}) {
   const cases = process.env.WTG_QA_SEED_CASE ? [process.env.WTG_QA_SEED_CASE] : ['modjo','thank','mb','broad','album'];
   const expectBase = process.env.WTG_QA_SEED_BASE === '1';
+  // 993a38c still fetched anonymous Discogs in the panel, removed in 2.27.
+  const legacyDiscogs = process.env.WTG_QA_SEED_LEGACY_DISCOGS === '1';
   const failures=[];
   if (process.env.WTG_QA_SEED_NARROW) await send('Emulation.setDeviceMetricsOverride',{width:320,height:720,deviceScaleFactor:1,mobile:false});
   for (const mode of cases) {
@@ -73,8 +81,18 @@ export async function testFamilySeed({send,evaluate:ev,poll,mouse,base,dest}) {
     await poll(()=>ev(`location.search.endsWith('-${mode}') && document.querySelector('.genre-tag')?.textContent === '${mode==='thank'?'Dance':'Pop'}'`),8000);
     const bar=await ev(`document.querySelector('.main-trackInfo-genres').textContent`);
     const entry = expectBase ? '.wtg-family-trigger' : '.wtg-family-all';
-    await mouse(entry);
-    await poll(()=>ev(`document.querySelector('.wtg-family-panel:not([hidden])') ? true : false`),10000);
+    if (process.env.WTG_QA_SEED_SETTLE === '1') await new Promise(resolve=>setTimeout(resolve,3500));
+    await ev('qa.seedClicked=Math.round(performance.now())');
+    try {
+      await mouse(entry);
+      await poll(()=>ev(`document.querySelector('.wtg-family-panel:not([hidden])') ? true : false`),10000);
+    } catch (error) {
+      const trace=await ev('({clicked:qa.seedClicked,requests:qa.seedRequests,searches:qa.seedSearches,errors:qa.errors})');
+      await writeFile(join(dest,`${mode}.json`),JSON.stringify({bar,...trace,failure:error.message},null,2)+'\n');
+      console.log(mode,JSON.stringify(trace));
+      failures.push(`${mode}: ${error.message}`);
+      continue;
+    }
     await ev(`Promise.all((document.querySelector('.wtg-family-panel')?.getAnimations() ?? []).map(a=>a.finished.catch(()=>{}))).then(()=>true)`);
     const result=await ev(`(() => {
       const chips=[...document.querySelectorAll('.wtg-family-chip')].map(x=>({text:x.textContent, muted:x.classList.contains('wtg-family-chip--broad')}));
@@ -86,7 +104,7 @@ export async function testFamilySeed({send,evaluate:ev,poll,mouse,base,dest}) {
       const box=panel?.getBoundingClientRect();
       const clip=box && shell ? Math.max(0,Math.round(box.right-shell.right)) : 0;
       const clippedSources=[...document.querySelectorAll('.wtg-family-row-detail .wtg-family-source')].filter(x=>x.clientWidth && x.scrollWidth>x.clientWidth).length;
-      return {chips,rows,sources,searches:qa.seedSearches,errors:qa.errors,clip,clippedSources,overflow:scroll ? scroll.scrollWidth-scroll.clientWidth : 0};
+      return {chips,rows,sources,searches:qa.seedSearches,requests:qa.seedRequests,clicked:qa.seedClicked,errors:qa.errors,clip,clippedSources,overflow:scroll ? scroll.scrollWidth-scroll.clientWidth : 0};
     })()`);
     result.bar=bar;
     await writeFile(join(dest,`${mode}.json`),JSON.stringify(result,null,2)+'\n');
@@ -121,7 +139,8 @@ export async function testFamilySeed({send,evaluate:ev,poll,mouse,base,dest}) {
         assert.match(result.rows[0].source,/Sanatçı · Spotify/);
         assert.ok(result.rows.some(x=>x.title==='Label Recording' && x.source==='Plak şirketi · MusicBrainz'));
       } else {
-        assert.equal(result.chips[0]?.text,mode==='mb'?'French House · MusicBrainz':'French House · Discogs');
+        const source = mode==='modjo' && legacyDiscogs ? 'Discogs' : 'MusicBrainz';
+        assert.equal(result.chips[0]?.text,`French House · ${source}`);
         assert.deepEqual(result.chips.find(x=>x.text.startsWith('Pop')),{text:'Pop · iTunes',muted:true});
         assert.equal(result.rows[0]?.title,modjo.tracks[0]);
         assert.ok(!result.rows.slice(0,8).some(x=>x.title==='Shake It Off'));

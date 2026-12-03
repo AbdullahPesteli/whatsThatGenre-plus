@@ -23,6 +23,99 @@ const fixture = JSON.parse(
 );
 const empty = () => Response.json({ results: [], recordings: [] });
 
+test("panel MusicBrainz recording starts independently of occupied bar slots", async (t) => {
+  t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 1000 });
+  api.resetLookupState();
+  const calls = [];
+  const deps = {
+    fetch: async (url) => {
+      calls.push([url, Date.now()]);
+      return Response.json({ id: url });
+    },
+  };
+  const bar = new AbortController();
+  const panel = new AbortController();
+  const url = "https://musicbrainz.org/ws/2/recording?fmt=json";
+  const barRequest = () =>
+    api.fetchJson(url, { ...deps, signal: bar.signal }, {}, "MusicBrainz");
+  const panelRequest = (signal) =>
+    api.fetchFamilyMusicBrainz(url, { ...deps, signal });
+  await barRequest();
+  const queuedBar = barRequest();
+  const firstPanel = panelRequest(panel.signal);
+  await Promise.resolve();
+  assert.deepEqual(calls, [
+    [url, 1000],
+    [url, 1000],
+  ]);
+  assert.deepEqual(await firstPanel, { id: url });
+
+  const queuedPanel = panelRequest(panel.signal);
+  const livePanel = panelRequest(new AbortController().signal);
+  panel.abort();
+  assert.equal(await queuedPanel, undefined);
+  assert.equal(calls.length, 2);
+  t.mock.timers.tick(1000);
+  assert.equal((await queuedBar).kind, "ok");
+  assert.deepEqual(
+    calls.map(([, at]) => at),
+    [1000, 1000, 2000],
+  );
+  t.mock.timers.tick(1000);
+  assert.deepEqual(await livePanel, { id: url });
+  assert.deepEqual(
+    calls.map(([, at]) => at),
+    [1000, 1000, 2000, 3000],
+  );
+});
+
+test("panel and bar retain independent MusicBrainz minute budgets", () => {
+  api.resetLookupState();
+  for (let index = 0; index < 60; index++) {
+    assert.equal(api.reserveSlot("MusicBrainz", 1000), index * 1000);
+    assert.equal(api.reserveSlot("MusicBrainz", 1000, "panel"), index * 1000);
+  }
+  assert.equal(api.reserveSlot("MusicBrainz", 1000), 60000);
+  assert.equal(api.reserveSlot("MusicBrainz", 1000, "panel"), 60000);
+  api.resetLookupState();
+  assert.equal(api.reserveSlot("MusicBrainz", 1000), 0);
+  assert.equal(api.reserveSlot("MusicBrainz", 1000, "panel"), 0);
+});
+
+test("cancelling an in-flight bar request does not cancel the panel's same URL", async () => {
+  api.resetLookupState();
+  const url = "https://musicbrainz.org/ws/2/recording?fmt=json";
+  const bar = new AbortController();
+  const panel = new AbortController();
+  const calls = [];
+  const fetch = async (address, { signal }) => {
+    calls.push([address, signal]);
+    if (signal === bar.signal) return new Promise(() => {});
+    return Response.json({ id: address });
+  };
+  const pending = api.fetchJson(
+    url,
+    { fetch, signal: bar.signal },
+    {},
+    "MusicBrainz",
+  );
+  await Promise.resolve();
+  const neighbor = api.fetchFamilyMusicBrainz(url, {
+    fetch,
+    signal: panel.signal,
+  });
+  bar.abort();
+  assert.equal((await pending).kind, "network");
+  assert.deepEqual(await neighbor, { id: url });
+  assert.deepEqual(
+    calls.map(([address, signal]) => [address, signal.aborted]),
+    [
+      [url, true],
+      [url, false],
+    ],
+  );
+});
+
 test("Thank You: verified iTunes Dance, stop at the first hit and cache its source", async () => {
   const values = new Map();
   const storage = {
@@ -388,6 +481,78 @@ test("MusicBrainz does not retry a recording before a long Retry-After", async (
         headers: { "Retry-After": "60" },
       });
     },
+  });
+  assert.equal(attempts, 1);
+});
+
+for (const status of [429, 503]) {
+  test(`MusicBrainz ${status}: a bar retry does not delay the next panel slot`, async (t) => {
+    t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 1000 });
+    api.resetLookupState();
+    const calls = [];
+    const barUrl = "https://musicbrainz.org/ws/2/recording?fmt=json";
+    const panelUrl = "https://musicbrainz.org/ws/2/artist?fmt=json";
+    const deps = {
+      signal: new AbortController().signal,
+      fetch: async (url) => {
+        calls.push([url, Date.now()]);
+        return calls.length === 1
+          ? new Response(null, { status, headers: { "Retry-After": "1" } })
+          : Response.json({ id: url });
+      },
+    };
+    const bar = api.fetchJson(barUrl, deps, {}, "MusicBrainz", true);
+    await new Promise(setImmediate);
+    const firstPanel = api.fetchFamilyMusicBrainz(panelUrl, deps);
+    await Promise.resolve();
+    assert.deepEqual(calls, [
+      [barUrl, 1000],
+      [panelUrl, 1000],
+    ]);
+    assert.deepEqual(await firstPanel, { id: panelUrl });
+    const nextPanel = api.fetchFamilyMusicBrainz(panelUrl, deps);
+    t.mock.timers.tick(1000);
+    assert.deepEqual(await nextPanel, { id: panelUrl });
+    assert.deepEqual(await bar, { kind: "ok", json: { id: barUrl } });
+    assert.deepEqual(calls.slice(0, 2), [
+      [barUrl, 1000],
+      [panelUrl, 1000],
+    ]);
+    assert.deepEqual(calls.slice(2).sort(), [
+      [panelUrl, 2000],
+      [barUrl, 2000],
+    ]);
+  });
+}
+
+test("MusicBrainz declines a 2-second Retry-After even when the caller can wait", async (t) => {
+  t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 1000 });
+  api.resetLookupState();
+  let attempts = 0;
+  const signal = new AbortController().signal;
+  const result = api.fetchJson(
+    "https://musicbrainz.org/ws/2/recording?fmt=json",
+    {
+      signal,
+      fetch: async () => {
+        attempts++;
+        return new Response(null, {
+          status: 503,
+          headers: { "Retry-After": "2" },
+        });
+      },
+    },
+    {},
+    "MusicBrainz",
+    true,
+  );
+  // Let fetch and its continuation schedule any retry before advancing time.
+  await new Promise(setImmediate);
+  t.mock.timers.tick(2000);
+  assert.deepEqual(await result, {
+    kind: "http",
+    status: 503,
+    stopVariants: true,
   });
   assert.equal(attempts, 1);
 });

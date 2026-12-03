@@ -475,14 +475,18 @@ export async function fetchJson(
   headers?: Record<string, string>,
   source?: string,
   retryRecording = false,
+  context?: "panel",
 ): Promise<FetchOutcome> {
   if (deps.signal) {
     const signal = deps.signal;
     try {
       const request = async () => {
         if (source)
-          await takeSlot(source, deps.now ?? Date.now, (ms) =>
-            pause(ms, signal),
+          await takeSlot(
+            source,
+            deps.now ?? Date.now,
+            (ms) => pause(ms, signal),
+            context,
           );
         signal.throwIfAborted();
         return abortable(deps.fetch(url, { headers, signal }), signal);
@@ -510,7 +514,7 @@ export async function fetchJson(
     deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   for (let attempt = 0; attempt < 2; attempt++) {
     // client rate budget: over-budget requests wait in line, they are never dropped
-    if (source) await takeSlot(source, deps.now ?? Date.now, sleep);
+    if (source) await takeSlot(source, deps.now ?? Date.now, sleep, context);
     const controller = new AbortController();
     const timer = setTimeout(
       () => controller.abort(),
@@ -1559,6 +1563,8 @@ export async function fetchFamilyMusicBrainz(url: string, deps: LookupDeps) {
     deps,
     { "User-Agent": MB_USER_AGENT },
     "MusicBrainz",
+    false,
+    "panel",
   );
   return outcome.kind === "ok" ? outcome.json : undefined;
 }
