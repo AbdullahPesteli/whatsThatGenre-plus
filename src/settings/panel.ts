@@ -4,7 +4,6 @@
  */
 import pkg from "../../package.json";
 import {
-  SOURCE_IDS,
   clearWtgCache,
   currentLang,
   getManualGenre,
@@ -13,7 +12,6 @@ import {
   removeManualGenre,
   saveSettings,
   setManualGenre,
-  validSourceOrder,
   type KV,
   type LangSetting,
   type PanelKey,
@@ -105,23 +103,12 @@ export function buildPanel(hooks: PanelHooks): unknown {
         ...kids,
       );
 
-    const sourceSelect = h(
-      "select",
-      {
-        "aria-label": t("sourceFirst"),
-        value: settings.sourceOrder[0],
-        style: { ...ctl, width: "100%" },
-        onChange: (e: any) =>
-          update({
-            sourceOrder:
-              validSourceOrder(
-                promoteSource(settings.sourceOrder, e.target.value as SourceId),
-              ) ?? settings.sourceOrder,
-          }),
-      },
-      SOURCE_IDS.map((id) =>
-        h("option", { key: id, value: id }, t(`source_${id}` as PanelKey)),
-      ),
+    const sourceOrder = h(
+      "p",
+      null,
+      ["itunes", "musicbrainz", "discogs"]
+        .map((id) => t(`source_${id}` as PanelKey))
+        .join(" → "),
     );
     const langSelect = h(
       "select",
@@ -165,7 +152,7 @@ export function buildPanel(hooks: PanelHooks): unknown {
           lineHeight: 1.5,
         },
       },
-      section(t("secSource"), sourceSelect, hint(t("descSource"))),
+      section(t("secSource"), sourceOrder, hint(t("descSource"))),
       section(t("secLang"), langSelect, hint(t("descLang"))),
       section(
         t("secTrack"),

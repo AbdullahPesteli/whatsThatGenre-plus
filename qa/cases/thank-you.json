@@ -1,0 +1,21 @@
+{
+  "input": {
+    "title": "Thank You (Not So Bad)",
+    "artist": "Dimitri Vegas & Like Mike, Tiësto, Dido, W&W",
+    "album": "Thank You (Not So Bad)",
+    "durationMs": 140000
+  },
+  "lookupTerm": "Thank You (Not So Bad) Dimitri Vegas",
+  "songResponse": {
+    "results": [
+      {
+        "trackName": "Thank You (Not So Bad)",
+        "artistName": "Dimitri Vegas & Like Mike, Tiësto & Dido",
+        "collectionName": "Thank You (Not So Bad) - Single",
+        "trackTimeMillis": 140000,
+        "primaryGenreName": "Dance"
+      }
+    ]
+  },
+  "expected": {"genre": "Dance", "badge": "iTunes"}
+}

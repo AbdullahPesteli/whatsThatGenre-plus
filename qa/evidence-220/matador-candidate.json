@@ -1,0 +1,14 @@
+{
+  "genre": "Pop",
+  "miss": "",
+  "badge": "ALBÜM · DEEZER",
+  "retry": "",
+  "alert": [],
+  "unexpectedText": "",
+  "errors": [],
+  "calls": [
+    "cosmos:/search",
+    "cosmos:/album/971361821"
+  ],
+  "ms": 64
+}

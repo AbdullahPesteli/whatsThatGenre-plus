@@ -1,0 +1,122 @@
+{
+  "steady": {
+    "title": null,
+    "open": false,
+    "retry": null,
+    "overlay": [
+      {
+        "inside": false,
+        "defaultPrevented": false
+      }
+    ],
+    "hides": 1,
+    "requests": [
+      "101",
+      "801"
+    ],
+    "errors": [],
+    "click": 1,
+    "select": 1,
+    "dismiss": {
+      "popup-detached": 1
+    }
+  },
+  "clone": {
+    "title": null,
+    "open": false,
+    "retry": null,
+    "overlay": [
+      {
+        "inside": false,
+        "defaultPrevented": false
+      }
+    ],
+    "hides": 1,
+    "requests": [
+      "101",
+      "801"
+    ],
+    "errors": [],
+    "click": 1,
+    "select": 1,
+    "dismiss": {
+      "popup-detached": 1
+    }
+  },
+  "click-detach": {
+    "title": "Midnight Circuit",
+    "open": true,
+    "retry": null,
+    "overlay": [
+      {
+        "inside": true,
+        "defaultPrevented": false
+      }
+    ],
+    "hides": 0,
+    "requests": [
+      "101"
+    ],
+    "errors": [],
+    "click": 1,
+    "select": 0,
+    "dismiss": {}
+  },
+  "failure": {
+    "title": null,
+    "open": false,
+    "retry": null,
+    "overlay": [
+      {
+        "inside": false,
+        "defaultPrevented": false
+      }
+    ],
+    "hides": 1,
+    "requests": [
+      "101",
+      "801"
+    ],
+    "errors": [],
+    "click": 1,
+    "select": 1,
+    "dismiss": {
+      "popup-detached": 1
+    }
+  },
+  "sample": {
+    "oneSample": false,
+    "afterTwo": {
+      "popup-detached": 1
+    }
+  },
+  "family": {
+    "trusted": true,
+    "panel": true,
+    "graphqlCalls": 9,
+    "notices": [],
+    "entry": null,
+    "routes": [],
+    "errors": []
+  },
+  "family-empty": {
+    "trusted": true,
+    "panel": false,
+    "graphqlCalls": 2,
+    "notices": [
+      "Bu parça için tür birleşimi yok"
+    ],
+    "entry": null,
+    "routes": [],
+    "errors": []
+  },
+  "family-disabled": {
+    "trusted": true,
+    "panel": false,
+    "graphqlCalls": 0,
+    "notices": [],
+    "entry": null,
+    "routes": [],
+    "errors": []
+  }
+}

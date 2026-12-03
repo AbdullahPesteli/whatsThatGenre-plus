@@ -73,6 +73,21 @@ export function readArtistPanel(
         ];
       })
       .slice(0, 5);
+    const albums = rows(value.discography?.albums?.items)
+      .flatMap((item) =>
+        rows(item?.releases?.items).flatMap((album) => {
+          const uri = album?.uri;
+          const name = text(album?.name);
+          if (
+            typeof uri !== "string" ||
+            !/^spotify:album:[a-zA-Z0-9]{22}$/.test(uri) ||
+            !name
+          )
+            return [];
+          return [{ uri, name, image: image(album.coverArt?.sources) }];
+        }),
+      )
+      .slice(0, 2);
     const seenArtists = new Set([artist.spotifyId]);
     const related = rows(value.relatedContent?.relatedArtists?.items).flatMap(
       (item) => {
@@ -100,6 +115,7 @@ export function readArtistPanel(
       },
       biography: text(value.profile?.biography?.text),
       tracks,
+      albums,
       related,
     };
   });

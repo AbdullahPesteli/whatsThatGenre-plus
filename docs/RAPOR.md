@@ -1,0 +1,26 @@
+# 2.23.0 — GitHub vitrini
+
+**Yerel vitrin teslimi (2026-12-03):** README ve sosyal kart hazır; GitHub künyesi güncellendi. README, bu belge kartının numarasını eklenti sürümü diye kullanmaz: kaynak ve dist sürümü **2.22.0** (`89d3d0d`); doğrulama anındaki son yayımlanmış sürüm **v2.13.0**.
+
+KARELER: JACK
+
+Gerçek Spotify pencere kareleri **0/4**. Jack, kurulumdan sonra sahibin uygulamasından sağlayacak. Karelerin eksikliği vitrin kartının yerel teslimini değil, **yayını** engeller.
+
+| İddia | Kanıt |
+| --- | --- |
+| Alt çubukta tür çipleri ve `+N` | [`src/app.tsx:982–1140`](../src/app.tsx#L982) çipleri yerleştirir ve taşan türleri listeler. `wtg-now-playing-dom.test.mjs` ve başsız tıklama turunda tür çipi, `+N` ve açılan satır geçti. |
+| Tür kartı: tanım, sanatçı ızgarası, topluluk listeleri ve bağlantılar | [`src/app.tsx:1689–1710`](../src/app.tsx#L1689), [`1854–2000`](../src/app.tsx#L1854). `genre-info.test.mjs`, `genre-discovery.test.mjs`; başsız tıklama turunda tanım kaynağı, sanatçı ızgarası, liste ve keşif hedefleri doğrulandı. |
+| Sanatçı panelinde en iyi parçalar, benzer sanatçılar ve `←` geçmişi | [`src/app.tsx:2466`](../src/app.tsx#L2466), [`2574`](../src/app.tsx#L2574), [`2790–2920`](../src/app.tsx#L2790). Başsız turda parça satırları ve benzer sanatçıya geçiş; [`qa/artist-history.mjs`](../qa/artist-history.mjs) ile 900/320 px, 11 ileri / 10 geri. |
+| Komşular, kapak menüsü ve radyo | [`src/app.tsx:1192–1332`](../src/app.tsx#L1192), [`1527–1635`](../src/app.tsx#L1527), [`src/cover-menu.ts:147`](../src/cover-menu.ts#L147). Başsız giriş ve panel senaryoları geçti; radyo çalma isteği test ortamında yönlendirildi, canlı ses sınanmadı. `Parçanın ailesi`, eski çip adı değil, hâlen görünen kapak menüsü etiketidir ([çeviri](../src/settings/store.ts#L287)). |
+| Önbellek önce; iTunes, Deezer, MusicBrainz, Discogs ve yerel sözlük | [`src/app.tsx:307–320`](../src/app.tsx#L307), [`src/utils.ts:1914–2115`](../src/utils.ts#L1914). `genre-ladder.test.mjs`, `deezer.test.mjs`; başsız dayanıklılık 14/14 (önbellek, sözlük, çevrimdışı ve tekrar deneme dahil). |
+| Türkçe ve İngilizce | [`src/settings/store.ts:219–247`](../src/settings/store.ts#L219), varsayılan `auto`: Spotify Türkçeyse TR, aksi hâlde EN; elle seçim öncelikli. `settings.test.mjs` dil çözümünü, `wtg-now-playing-dom.test.mjs` Türkçe ve İngilizce kartı sınar. |
+| Bazı parçalarda güvenilir tür sonucu yok; kapsam **59/60** ve **17/20** | [`src/app.tsx:383–393`](../src/app.tsx#L383) sonuçsuz durum. [Ölçüm yöntemi ve iki küme](../RAPOR.md#canlı-kapsam--önce--sonra); bu kartta katalog taraması tekrarlanmadı. Sonuç dönmeyen örnekler katalog yokluğunu tek başına ispatlamaz. |
+| Kurulum, sürüm, dosya adı ve rozetler | [`package.json`](../package.json), [`manifest.json`](../manifest.json), [Spicetify uzantı kılavuzu](https://spicetify.app/docs/customization/extensions), [Marketplace](https://github.com/spicetify/marketplace). Marketplace listesindeki bu eklentinin varlığı doğrulanmadığı için README koşullu anlatır. CI ve release SVG uçları `CI - passing` ve `release: v2.13.0` döndürdü; bunlar GitHub `main` ve yayın durumudur, yerel aday CI sonucu değildir. |
+| MIT ve krediler | README’nin `## Credits` başlığından dosya sonuna kadar bölüm bayt bayt aynı; `LICENSE` değişmedi. Eski GIF ve eski sağlayıcı önceliği/sabit rozet iddiası README’den çıkarıldı. |
+| Sosyal PNG | [`social-preview.png`](social-preview.png): 1280×640, 71.035 bayt. Koyu nötr zemin, %2,5 opaklıkla 128×128 monokrom doku, `#E5484D` tek renkli vurgu. Başlık ve tek satır vaat 640×320 kopyada gözle okundu. GitHub ayarlarına yükleme yapılmadı; teslim, depodaki dosyadır. |
+| Canlı GitHub künyesi | `gh repo view AbdullahPesteli/whatsThatGenre-plus --json description,homepageUrl,repositoryTopics`: 105 karakterlik `Explore the current Spotify track’s genres, related artists, and playable recommendations with Spicetify.`; `spotify`, `spicetify`, `genres`, `music-discovery` mevcut, önceki diğer konular korundu. Website: [son yayımlanan sürüm](https://github.com/AbdullahPesteli/whatsThatGenre-plus/releases/latest), HTTP 200. Projenin Pages adresi HTTP 404 olduğu için kullanılmadı. Önceki website alanı boştu; önceki değerler yerel `.scratch/showcase-2230/repo-before.json` yedeğinde. |
+| Tarih damgalı dört gerçek pencere karesi | **Jack’e devredildi; henüz 0/4.** [Sabit dosya listesi ve yayın kabulü](screens/README.md). README galerisi hedef yolları şimdiden içerir; PNG’ler henüz yoktur. [2.22.0 QA kareleri](../qa/evidence-2220/RAPOR.md#kareler) başsız/temsili olduğu için bu karelerin yerine kullanılmadı. |
+
+Doğrulama: `npm test` 271/271 (0 atlanan), `npm run typecheck`, `npm run lint` ve `git diff --check` başarılı. Ek başsız tıklama testleri ayrı çalışma dizinlerine yazıldı; paket, uygulama ve testler değiştirilmedi. Push, merge ve kurulum yok.
+
+**Yayın kartı kabulü (push öncesi):** Jack’in sağladığı dört tarih damgalı 2× PNG’yi [sabit adlarla](screens/README.md) yayın ağacına ekle. Her karenin gerçek Spotify masaüstü penceresinden, yayımlanacak özellik setiyle çekildiğini ve en fazla 400.000 bayt olduğunu doğrula. README galerisinde dört görsel de açılmıyorsa veya bir karenin kaynağı, tarihi, ölçeği ya da boyutu doğrulanamıyorsa yayın kartı bloklanır; push ve yayın yapılmaz.

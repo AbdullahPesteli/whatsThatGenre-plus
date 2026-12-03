@@ -1,4 +1,5 @@
 import { findTrackInfoHost } from "./host";
+import { bindCoverMenu, type CoverAction } from "./cover-menu";
 import {
   anchorTop,
   rowCeiling,
@@ -11,6 +12,17 @@ import {
 import "./styles.scss";
 import "./tasting.scss";
 import "./artist-panel.scss";
+import "./track-family.scss";
+import "./micro-character.scss";
+import {
+  readTrackFamily,
+  type FamilySeed,
+  type TrackFamily,
+} from "./sources/track-family";
+import type {
+  FamilyAttribution,
+  GenreEvidence,
+} from "./sources/family-evidence";
 import { readArtistPanel, type PanelArtist } from "./sources/artist-panel";
 import { artistTastingUri, createTasting, mountTastingButton } from "./tasting";
 import {
@@ -19,7 +31,9 @@ import {
 } from "./settings/panel";
 import {
   fetchGenreInfo,
+  savedGenreInfo,
   seedNoteFor,
+  spotifyImage,
   safeHttps,
   type GenreInfo,
 } from "./sources/genre-info";
@@ -30,6 +44,7 @@ import {
   findPlaylists,
   pathForGenreUri,
   resolveGenreUri,
+  staleGenreUri,
   playlistFollowers,
   searchGenre,
   withinDiscoveryBudget,
@@ -39,28 +54,47 @@ import {
   curatorPlaylist,
   officialPlaylist,
   radioPlaylist,
+  trackRadioContext,
 } from "./sources/discovery-extras";
-import { currentLang, loadSettings, tr, type Lang } from "./settings/store";
 import {
+  currentLang,
+  familyChipLabel,
+  getManualGenre,
+  tr,
+  type Lang,
+} from "./settings/store";
+import { isOnline, waitForGenreMiss } from "./sources/resilience";
+import {
+  cacheKeyFor,
+  MSG_NOT_FOUND,
   MSG_LOOKING,
   MSG_RETRY,
   camelize,
   flushCacheIndex,
   debounce,
-  lookupGenres,
+  savedTrackGenre,
+  refreshTrackGenre,
+  isArtistGenre,
+  trackGenreIsStale,
   runCanary,
   sourceBadge,
+  sourceLabel,
   replaceAll,
   waitForElement,
   type GenreResult,
-  type LookupOutcome,
+  type LookupDeps,
 } from "./utils";
 
 // https://developer.spotify.com/documentation/web-api
 // https://github.com/DefinitelyTyped/DefinitelyTyped/blob/master/types/spotify-api/index.d.ts
 
-let cachedGenres: string[] = [];
-let lastTrackKey = "";
+// Explicit release metadata, not guesses based on song titles or artist names.
+// Soundway: https://soundwayrecords.com/release/219892-flamingo-pier-flamingo-pier
+const localTracks = new Map([
+  [cacheKeyFor("Flamingo Pier", "Deeper Soul"), "Disco"],
+]);
+let trackLookup: AbortController | undefined;
+const coverBindings = new WeakMap<HTMLElement, (host: HTMLElement) => void>();
 
 /** Upper bound for the genre row, in px. The real width is measured from the host (see layoutGenreContainer). */
 const MAX_GENRE_WIDTH = 640;
@@ -124,11 +158,7 @@ export default async function main() {
   teardownPrevious = undefined;
   disposed = false;
 
-  while (
-    !Spicetify?.Player ||
-    !Spicetify?.CosmosAsync ||
-    !Spicetify?.showNotification
-  ) {
+  while (!Spicetify?.Player || !Spicetify?.showNotification) {
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
   if (disposed) return;
@@ -145,10 +175,13 @@ export default async function main() {
   if (!settingsButtonRegistered)
     settingsButtonRegistered = registerSettingsButton(panelHooks);
 
-  const refresh = async () => {
+  const refresh = async (event?: Event) => {
     if (disposed) return;
     try {
-      await injectGenres(genreContainer);
+      await injectGenres(
+        genreContainer,
+        event?.type === "online" || event?.type === "offline",
+      );
     } catch (error) {
       console.error("[HermesGenre] render failed", error);
     }
@@ -163,9 +196,13 @@ export default async function main() {
   window.addEventListener("resize", onResize);
   // Back online: re-validate the current track (offline/stale records).
   window.addEventListener("online", refresh);
+  window.addEventListener("offline", refresh);
 
   // Spotify can restore a playing track without emitting songchange.
-  const restoreTimer = setTimeout(refresh, 1200);
+  const initialItem = Spicetify.Player.data?.item?.uri;
+  const restoreTimer = setTimeout(() => {
+    if (Spicetify.Player.data?.item?.uri !== initialItem) void refresh();
+  }, 1200);
 
   teardownPrevious = () => {
     disposed = true;
@@ -184,6 +221,10 @@ export default async function main() {
     disposeGenreLayoutWatch();
     clearTimeout(restoreTimer);
     window.removeEventListener("online", refresh);
+    window.removeEventListener("offline", refresh);
+    trackLookup?.abort();
+    trackLookup = undefined;
+    forceRefreshHook = undefined;
     flushCacheIndex(safeStorage());
     if (retryTimer) clearTimeout(retryTimer);
     retryTimer = undefined;
@@ -197,122 +238,183 @@ export default async function main() {
   await refresh();
 }
 
-async function injectGenres(genreContainer: HTMLDivElement) {
+async function injectGenres(
+  genreContainer: HTMLDivElement,
+  connectionChanged = false,
+) {
   if (retryTimer) clearTimeout(retryTimer);
   retryTimer = undefined;
 
   const data = Spicetify.Player.data;
-  if (!data?.item) {
+  const item = data?.item;
+  if (!item) {
+    trackLookup?.abort();
+    forceRefreshHook = undefined;
     if (!disposed)
       retryTimer = setTimeout(() => injectGenres(genreContainer), 1000);
     return;
   }
 
-  const metadata =
-    data.item.metadata || ({} as Spicetify.PlayerTrack["metadata"]);
-  const title = data.item.name || metadata.title || "";
+  const metadata = item.metadata || ({} as Spicetify.PlayerTrack["metadata"]);
+  const title = item.name || metadata.title || "";
   let artist =
-    data.item.artists?.[0]?.name ||
+    item.artists?.[0]?.name ||
     metadata.artist_name ||
     metadata.album_artist_name ||
     "";
   if (!artist && String(metadata.title || "").includes(" • ")) {
     artist = String(metadata.title).split(" • ").at(-1) || "";
   }
-  const album = data.item.album?.name || metadata.album_title || "";
+  const album = item.album?.name || metadata.album_title || "";
   const durationMs =
-    data.item.duration?.milliseconds || Number(metadata.duration || 0);
+    item.duration?.milliseconds || Number(metadata.duration || 0);
   const artistId = metadata.artist_uri?.split(":")[2] || "";
-  const trackUri = data.item.uri;
-  const trackKey = `${data.item.uri}|${title}|${artist}|${album}`;
-  lastTrackKey = trackKey;
-
-  genreContainer.className = "main-trackInfo-genres";
-  genreContainer.innerHTML = `<span class="genre-loading">${T(MSG_LOOKING)}</span>`;
-  await mountGenreContainer(genreContainer);
-  // daily self-test (max 1/day, 2 fixed requests, no user data)
-  void runCanary({
+  const trackUri = item.uri;
+  trackLookup?.abort();
+  const controller = new AbortController();
+  trackLookup = controller;
+  const artistNames = item.artists?.map(({ name }) => name).filter(Boolean);
+  const track = {
+    artistId,
+    title,
+    artist,
+    artistNames,
+    album,
+    durationMs,
+    uri: trackUri,
+  };
+  const storage = safeStorage();
+  const deps: LookupDeps = {
     fetch: (url, init) => fetch(url, init),
-    storage: safeStorage(),
-  }).catch(() => undefined);
-
-  const run = async (force = false) => {
-    const outcome = await lookupGenres(
-      { artistId, title, artist, album, durationMs, uri: trackUri },
-      {
-        fetch: (url, init) => fetch(url, init),
-        storage: safeStorage(),
-        force,
-        sourceOrder: loadSettings(safeStorage()).sourceOrder,
-      },
-    );
-    if (disposed || lastTrackKey !== trackKey) return;
-    await showOutcome(genreContainer, outcome, () => {
-      genreContainer.innerHTML = `<span class="genre-loading">${T(MSG_LOOKING)}</span>`;
-      void run(true);
-    });
+    storage,
   };
-  forceRefreshHook = () => {
-    if (disposed || lastTrackKey !== trackKey) return;
-    genreContainer.innerHTML = `<span class="genre-loading">${T(MSG_LOOKING)}</span>`;
-    void run(true);
+  const credits = [
+    ...(item.artists ?? []),
+    { name: artist, uri: metadata.artist_uri },
+  ].flatMap((credit) => {
+    const uri = (credit as { uri?: string }).uri;
+    return uri && /^spotify:artist:[A-Za-z0-9]{22}$/.test(uri)
+      ? [{ spotifyId: uri.slice(15), name: credit.name }]
+      : [];
+  });
+  const familySeed: FamilySeed = {
+    track,
+    artist: credits[0],
+    artistIds: new Set(credits.map((credit) => credit.spotifyId)),
+    albumUri:
+      (item.album as { uri?: string } | undefined)?.uri ?? metadata.album_uri,
   };
-  await run();
-}
-
-async function showOutcome(
-  genreContainer: HTMLDivElement,
-  outcome: LookupOutcome,
-  retry: () => void,
-) {
-  if (outcome.status === "ok") {
-    cachedGenres = outcome.result.genres;
-    await renderGenres(
-      genreContainer,
-      outcome.result.genres,
-      outcome.result.source,
-      outcome.result.confidence,
-    );
-    if (outcome.label) {
-      const note = document.createElement("span");
-      note.className = "genre-state-note";
-      note.textContent = T(outcome.label);
-      genreContainer.appendChild(note);
-    }
-    if (outcome.canRetry)
-      genreContainer.appendChild(retryButton(outcome, retry));
-    if (outcome.refresh) {
-      const trackKey = lastTrackKey;
-      const next = await outcome.refresh;
-      if (disposed || lastTrackKey !== trackKey) return;
-      await showOutcome(genreContainer, next, retry);
-    }
-    return;
-  }
-
-  cachedGenres = [];
-  genreContainer.innerHTML = "";
-  const span = document.createElement("span");
-  span.className =
-    outcome.status === "error" ? "genre-error" : "genre-unavailable";
-  span.textContent = T(outcome.message);
-  genreContainer.appendChild(span);
-  genreContainer.appendChild(retryButton(outcome, retry));
-  layoutGenreContainer(genreContainer);
-}
-
-function retryButton(
-  outcome: { retryLabel?: string } | object,
-  retry: () => void,
-): HTMLElement {
-  const button = document.createElement("a");
-  button.className = "genre-retry";
-  button.textContent = T(
-    (outcome as { retryLabel?: string }).retryLabel ?? MSG_RETRY,
+  const manual = getManualGenre(storage, trackUri);
+  const saved = manual ? undefined : savedTrackGenre(track, deps);
+  // A verified host genre is also eligible for the offline dictionary. A title
+  // that merely looks like a genre is not evidence about the recording.
+  const local = [
+    metadata.genre,
+    localTracks.get(cacheKeyFor(artist, title)),
+  ].find((name) => name && seedNoteFor("tr", name));
+  let visible: GenreResult | undefined = manual
+    ? { genres: [manual], source: "manual", confidence: 1 }
+    : (saved ??
+      (local
+        ? { genres: [local], source: "local", confidence: 1 }
+        : undefined));
+  let running = false;
+  const current = () => !disposed && !controller.signal.aborted;
+  const lang = currentLang(storage);
+  const family = setupTrackActions(
+    genreContainer,
+    item,
+    controller.signal,
+    lang,
+    familySeed,
+    deps,
   );
-  button.setAttribute("role", "button");
-  button.addEventListener("click", retry);
-  return button;
+  const paint = (result: GenreResult) => {
+    family.setGenres(
+      result.genres.map((name) => ({ name, source: result.source })),
+    );
+    return renderGenres(
+      genreContainer,
+      result.genres,
+      result.source,
+      result.confidence,
+      family.mount,
+    );
+  };
+  const loading = () => {
+    const span = document.createElement("span");
+    span.className = "genre-loading";
+    span.textContent = T(MSG_LOOKING);
+    span.setAttribute("role", "status");
+    genreContainer.replaceChildren(span);
+    family.mount();
+    layoutGenreContainer(genreContainer);
+  };
+  const run = async () => {
+    if (!current() || running || manual) return;
+    running = true;
+    const started = performance.now();
+    if (!visible && !genreContainer.querySelector(".genre-loading")) loading();
+    let found: GenreResult | undefined;
+    try {
+      found = await refreshTrackGenre(track, {
+        ...deps,
+        signal: controller.signal,
+      });
+      if (!found && !visible)
+        await waitForGenreMiss(started, controller.signal);
+    } finally {
+      running = false;
+    }
+    if (!current()) return;
+    if (
+      found &&
+      (!visible ||
+        !isArtistGenre(found.source) ||
+        isArtistGenre(visible.source))
+    ) {
+      const changed =
+        visible?.source !== found.source ||
+        visible?.confidence !== found.confidence ||
+        JSON.stringify(visible.genres) !== JSON.stringify(found.genres);
+      visible = found;
+      if (found.confidence >= 0.85) genreContainer.dataset.genreCache = "fresh";
+      if (changed) await paint(found);
+    } else if (!visible) {
+      const message = document.createElement("span");
+      message.className = "genre-unavailable";
+      message.textContent = T(MSG_NOT_FOUND);
+      message.setAttribute("role", "status");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "genre-retry";
+      button.textContent = T(MSG_RETRY);
+      button.addEventListener("click", () => void run());
+      genreContainer.replaceChildren(message, button);
+      family.mount();
+      layoutGenreContainer(genreContainer);
+    }
+  };
+  forceRefreshHook = () => void run();
+  if (visible) await paint(visible);
+  else {
+    loading();
+    // Do not spend the network budget waiting for the host to attach.
+    void mountGenreContainer(genreContainer);
+  }
+  if (!current()) return;
+  // A fresh value is also revalidated on track entry. The TTL distinguishes
+  // fresh/stale records for that entry; neither age is a deletion cutoff.
+  if (saved)
+    genreContainer.dataset.genreCache = trackGenreIsStale(saved)
+      ? "stale"
+      : "fresh";
+  else delete genreContainer.dataset.genreCache;
+  if (!connectionChanged || isOnline() || !visible) await run();
+  if (current() && isOnline()) {
+    // Run after the interactive lookup so the canary cannot consume its slot.
+    void runCanary(deps).catch(() => undefined);
+  }
 }
 
 function safeStorage() {
@@ -760,6 +862,7 @@ function layoutGenreContainer(genreContainer: HTMLDivElement) {
   const host = genreContainer.parentElement as HTMLElement | null;
   if (!host) return;
 
+  coverBindings.get(genreContainer)?.(host);
   const { box, watch } = resolveContentAnchor(host);
   // Re-measure on byline/host reflow (title/artist re-wrap) without a
   // window.resize; the watcher dedupes targets and never observes the row.
@@ -876,6 +979,7 @@ function updateOverflow(genreContainer: HTMLDivElement) {
   const badge = genreContainer.querySelector<HTMLElement>(
     ".genre-source-badge",
   );
+  const family = genreContainer.querySelector<HTMLElement>(".wtg-family-all");
   const width = genreContainer.clientWidth;
   if (width > 0 && tags.length > 1) {
     const badgeWidth = badge
@@ -884,7 +988,10 @@ function updateOverflow(genreContainer: HTMLDivElement) {
     const widths = tags.map((tag) =>
       Math.ceil(Math.max(tag.scrollWidth, tag.getBoundingClientRect().width)),
     );
-    const fit = fitTags(width, badgeWidth, widths);
+    const familyWidth = family
+      ? Math.ceil(family.getBoundingClientRect().width) + 6
+      : 0;
+    const fit = fitTags(width, badgeWidth + familyWidth, widths);
     const visible = new Set(fit.show);
     tags.forEach((tag, index) => {
       tag.style.display = visible.has(index) ? "" : "none";
@@ -910,7 +1017,7 @@ function updateOverflow(genreContainer: HTMLDivElement) {
           toggleHiddenGenres(chip, hidden);
         }
       });
-      genreContainer.insertBefore(chip, badge);
+      genreContainer.insertBefore(chip, family ?? badge);
     }
   } else existing?.remove();
   try {
@@ -995,12 +1102,13 @@ async function renderGenres(
   genres: string[],
   source: GenreResult["source"],
   confidence = 1,
+  mountFamily?: () => void,
 ) {
   genreContainer.className = "main-trackInfo-genres";
   genreContainer.innerHTML = "";
 
-  const sb = sourceBadge({ source, confidence });
   const lang = currentLang(safeStorage());
+  const sb = sourceBadge({ source, confidence }, lang);
   for (const genre of genres) {
     const genreTag = document.createElement("a");
     genreTag.className =
@@ -1013,16 +1121,585 @@ async function renderGenres(
     genreContainer.appendChild(genreTag);
   }
 
+  mountFamily?.();
   const badge = document.createElement("span");
   badge.className = "genre-source-badge";
   badge.textContent = sb.text.toUpperCase();
   badge.title = sb.title;
+  if (source === "local") {
+    const note = seedNoteFor(lang, genres[0]) ?? seedNoteFor("tr", genres[0]);
+    if (note) {
+      const line = document.createElement("span");
+      line.className = "genre-local-note";
+      line.lang = "tr";
+      line.textContent = note;
+      line.title = note;
+      genreContainer.appendChild(line);
+    }
+  }
   genreContainer.appendChild(badge);
 
   await mountGenreContainer(genreContainer);
   requestAnimationFrame(() => {
     if (!disposed) layoutGenreContainer(genreContainer);
   });
+}
+
+function hostFamilyGenres(item: Spicetify.PlayerTrack) {
+  const artists = (item.artists ?? []) as Array<{ genres?: unknown }>;
+  return [
+    item.metadata?.genre,
+    ...(Array.isArray(item.metadata?.genres) ? item.metadata.genres : []),
+    ...artists.flatMap(({ genres }) => (Array.isArray(genres) ? genres : [])),
+  ].filter(
+    (value): value is string =>
+      typeof value === "string" && Boolean(value.trim()),
+  );
+}
+
+function setupTrackActions(
+  container: HTMLDivElement,
+  item: Spicetify.PlayerTrack,
+  lifetime: AbortSignal,
+  lang: Lang,
+  seed: FamilySeed,
+  deps: LookupDeps,
+) {
+  const title = item.name || item.metadata?.title;
+  const validTrack = /^spotify:track:[A-Za-z0-9]{22}$/.test(item.uri);
+  const hostEvidence = hostFamilyGenres(item).map((name) => ({
+    name,
+    source: "Spotify",
+  }));
+  let evidence = hostEvidence;
+  let cached: TrackFamily | undefined;
+  let empty = false;
+  let opening = false;
+  let playing = false;
+  let chip: HTMLButtonElement | undefined;
+  let cover: HTMLElement | null = null;
+  let unbind: (() => void) | undefined;
+  const active = () =>
+    !lifetime.aborted &&
+    container.isConnected &&
+    Spicetify.Player.data?.item?.uri === item.uri;
+  const hasGenres = () =>
+    validTrack && Boolean(title && evidence.some(({ name }) => name.trim()));
+  const canOpen = () =>
+    !empty &&
+    hasGenres() &&
+    typeof Spicetify.PopupModal?.display === "function";
+  const notify = (message: string) =>
+    Spicetify.showNotification(tr(message, lang), true);
+  async function openFamily(from: HTMLElement) {
+    const debug = artistPanelDebug()?.family;
+    if (debug) debug.calls++;
+    if (!active()) {
+      if (debug) debug.last = "stale";
+      return;
+    }
+    if (opening) {
+      if (debug) debug.last = "busy";
+      return;
+    }
+    if (!canOpen() || !title) {
+      if (debug) debug.last = empty ? "empty" : "disabled";
+      notify("Could not find track family");
+      return;
+    }
+    if (debug) debug.last = "loading";
+    opening = true;
+    const currentChip = chip;
+    currentChip?.setAttribute("aria-busy", "true");
+    const request = genreRequestId;
+    const snapshot = evidence;
+    try {
+      const result =
+        cached ??
+        (await readTrackFamily(
+          Spicetify.GraphQL,
+          evidence,
+          seed,
+          discoveryLocale(),
+          lifetime,
+          deps,
+        ));
+      if (!active() || request !== genreRequestId) {
+        if (debug) debug.last = "stale";
+        return;
+      }
+      if (!result) {
+        if (debug) debug.last = "empty";
+        if (evidence === snapshot) {
+          empty = true;
+          const focused = chip === document.activeElement;
+          chip?.remove();
+          layoutGenreContainer(container);
+          if (focused) cover?.focus({ preventScroll: true });
+        }
+        notify("No genre combination for this track");
+        return;
+      }
+      if (evidence === snapshot) cached = result;
+      const opened = showFamily(result, item, title, lang, from);
+      if (debug) debug.last = opened ? "opened" : "error";
+      if (!opened) notify("Could not find track family");
+    } catch {
+      if (debug)
+        debug.last = active() && request === genreRequestId ? "error" : "stale";
+      if (active() && request === genreRequestId)
+        notify("Could not find track family");
+    } finally {
+      opening = false;
+      currentChip?.removeAttribute("aria-busy");
+    }
+  }
+  async function startRadio() {
+    if (playing || !active()) return;
+    playing = true;
+    try {
+      const context = await trackRadioContext(
+        Spicetify.Platform?.RequestBuilder,
+        item.uri,
+      );
+      if (!active()) return;
+      if (!context) throw Error("Unavailable playback context");
+      await Spicetify.Player.playUri(context);
+    } catch {
+      if (active()) notify("Could not start playback");
+    } finally {
+      playing = false;
+    }
+  }
+  const actions = (): CoverAction[] => {
+    if (!active()) return [];
+    const result: CoverAction[] = [];
+    if (canOpen())
+      result.push({
+        label: tr("This track’s family", lang),
+        run: (from) => void openFamily(from),
+      });
+    if (
+      validTrack &&
+      typeof Spicetify.Platform?.RequestBuilder?.build === "function" &&
+      typeof Spicetify.Player.playUri === "function"
+    )
+      result.push({
+        label: tr("Start radio", lang),
+        run: () => void startRadio(),
+      });
+    const artist = seed.artist;
+    if (
+      artist &&
+      typeof Spicetify.PopupModal?.display === "function" &&
+      typeof Spicetify.GraphQL?.Request === "function"
+    )
+      result.push({
+        label: tr("Artist profile", lang),
+        run: (from) => {
+          if (!active()) return;
+          const shell = openTrackPanel(
+            tr("Artist profile", lang),
+            lang,
+            `track-artist:${item.uri}`,
+            from,
+          );
+          if (shell) void shell.sidebar.openFromGrid(artist, from);
+        },
+      });
+    return result;
+  };
+  coverBindings.set(container, (host) => {
+    const scope =
+      host.closest(
+        '[data-testid="now-playing-widget"], .main-nowPlayingWidget',
+      ) ??
+      host.closest('[data-testid="now-playing-bar"]') ??
+      host;
+    const next = actions().length
+      ? scope.querySelector<HTMLElement>(
+          '[data-testid^="CoverSlot"], .main-nowPlayingWidget-coverArt',
+        )
+      : null;
+    if (next === cover) return;
+    unbind?.();
+    cover = next;
+    unbind = cover
+      ? bindCoverMenu(cover, tr("Album cover", lang), actions, lifetime)
+      : undefined;
+  });
+  lifetime.addEventListener(
+    "abort",
+    () => {
+      coverBindings.delete(container);
+      unbind?.();
+    },
+    { once: true },
+  );
+  return {
+    setGenres(genres: GenreEvidence[]) {
+      evidence = [...genres, ...hostEvidence];
+      cached = undefined;
+      empty = false;
+    },
+    mount() {
+      chip = undefined;
+      if (!canOpen() || !title) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "wtg-family-all";
+      button.textContent = familyChipLabel(safeStorage(), lang);
+      button.title = tr("Artists, tracks and albums close to this track", lang);
+      button.setAttribute("aria-label", button.title);
+      button.setAttribute("aria-haspopup", "dialog");
+      artistPanelDebug(); // Exposes calls=0 even when a pointer never reaches the chip.
+      button.addEventListener("click", () => void openFamily(button));
+      container.append(button);
+      chip = button;
+    },
+  };
+}
+
+function mountGrain(surface: HTMLElement) {
+  const grain = document.createElement("span");
+  grain.className = "wtg-grain";
+  grain.setAttribute("aria-hidden", "true");
+  surface.append(grain);
+}
+
+function familySource(text: string, prefix = "") {
+  const badge = document.createElement("span");
+  badge.className = "wtg-family-source";
+  badge.textContent = prefix + text;
+  return badge;
+}
+
+function familyRowDetail(name: string, source: HTMLElement) {
+  const detail = document.createElement("span");
+  detail.className = "wtg-family-row-detail";
+  detail.append(relatedName(name), source);
+  return detail;
+}
+
+function openTrackPanel(
+  label: string,
+  lang: Lang,
+  stateKey: string,
+  from: HTMLElement,
+  family = false,
+) {
+  retireGenreCard?.();
+  disposeGenreTasting?.();
+  const requestId = ++genreRequestId;
+  const card = document.createElement("div");
+  card.className = "wtg-info-card wtg-family-card";
+  card.dataset.wtgPopup = String(requestId);
+  const active = () => card.isConnected && requestId === genreRequestId;
+  const sidebar = attachArtistPanel(
+    card,
+    lang,
+    () => stateKey,
+    active,
+    undefined,
+    (reason) => {
+      retire(reason);
+      Spicetify.PopupModal.hide();
+      if (from.isConnected) from.focus({ preventScroll: true });
+    },
+  );
+  sidebar.panel.classList.add("wtg-track-panel");
+  if (family) sidebar.panel.classList.add("wtg-family-panel");
+  let missing = 0;
+  let timer: ReturnType<typeof setInterval> | undefined;
+  const replace = () => retire("replaced");
+  const retire = (reason: PanelDismissReason) => {
+    clearInterval(timer);
+    sidebar.dismiss(reason);
+    removeGenreCard(card);
+    if (retireGenreCard === replace) retireGenreCard = undefined;
+    if (reconcileGenreCard === reconcile) reconcileGenreCard = undefined;
+  };
+  const reconcile = () => {
+    if (!active()) {
+      const copy = document.querySelector(`[data-wtg-popup="${requestId}"]`);
+      if (!copy) return;
+      copy.replaceWith(card);
+    }
+    missing = 0;
+    if (sidebar.needsAnchor()) sidebar.reanchor();
+  };
+  retireGenreCard = replace;
+  reconcileGenreCard = reconcile;
+  try {
+    Spicetify.PopupModal.display({
+      title: label.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`),
+      content: card,
+    });
+  } catch {
+    replace();
+    return;
+  }
+  if (!active()) {
+    replace();
+    return;
+  }
+  if (typeof MutationObserver !== "undefined") {
+    watchGenreCards();
+    timer = setInterval(() => {
+      reconcile();
+      if (active()) missing = 0;
+      else if (++missing === 2) retire("popup-detached");
+    }, 500);
+  }
+  return { sidebar, active };
+}
+
+function showFamily(
+  family: TrackFamily,
+  item: Spicetify.PlayerTrack,
+  title: string,
+  lang: Lang,
+  from: HTMLElement,
+) {
+  const label = tr("Around {track}", lang).replace("{track}", () => title);
+  const shell = openTrackPanel(label, lang, `family:${item.uri}`, from, true);
+  if (!shell) return;
+  const { sidebar, active } = shell;
+
+  const buttonFor = (
+    label: string,
+    css: string,
+    action: (button: HTMLButtonElement) => void,
+    staysInPanel = false,
+  ) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = css;
+    button.textContent = label;
+    button.addEventListener("click", (event) => {
+      if (staysInPanel) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      if (active()) action(button);
+    });
+    return button;
+  };
+  const imageFor = (image: string | undefined, name: string, css: string) =>
+    rowImage(image, Array.from(name)[0] ?? "", css);
+  const disclose = (
+    parent: HTMLElement,
+    nodes: HTMLElement[],
+    count: number,
+    css: string,
+    label: string,
+  ) => {
+    parent.append(...nodes);
+    if (nodes.length <= count) return;
+    const toggle = buttonFor(label, css, () =>
+      paint(toggle.getAttribute("aria-expanded") !== "true"),
+    );
+    const paint = (expanded: boolean) => {
+      toggle.setAttribute("aria-expanded", String(expanded));
+      toggle.textContent = expanded ? tr("Show less", lang) : label;
+      nodes.slice(count).forEach((node) => {
+        node.hidden = !expanded;
+      });
+    };
+    paint(false);
+    parent.append(toggle);
+  };
+  const body = document.createElement("div");
+  body.className = "wtg-family-body";
+  const chips = document.createElement("div");
+  chips.className = "wtg-family-chips";
+  disclose(
+    chips,
+    family.genres.map(({ name, source, broad }) => {
+      const chip = buttonFor(
+        "",
+        `wtg-family-chip${broad ? " wtg-family-chip--broad" : ""}`,
+        () => void clickGenreTag(name),
+      );
+      const label = document.createElement("span");
+      label.textContent = camelize(name);
+      chip.append(label, familySource(sourceLabel(source, lang), " · "));
+      return chip;
+    }),
+    4,
+    "wtg-family-more-genres",
+    `+${family.genres.length - 4}`,
+  );
+  body.append(chips);
+  const status = document.createElement("span");
+  status.setAttribute("role", "status");
+  const trackRows = new Map<string, HTMLButtonElement>();
+  const player = Spicetify.Player;
+  const syncPlayingRows = () => {
+    const data = player.data;
+    for (const [uri, row] of trackRows) {
+      if (data?.item?.uri === uri && data.isPaused === false)
+        row.setAttribute("aria-current", "true");
+      else row.removeAttribute("aria-current");
+    }
+  };
+  let playing = false;
+  const play = async (uri: string, radio: boolean) => {
+    if (playing) return;
+    playing = true;
+    status.textContent = "";
+    try {
+      const context = radio
+        ? await trackRadioContext(Spicetify.Platform?.RequestBuilder, uri)
+        : uri;
+      if (!active()) return;
+      if (!context) throw Error("Unavailable playback context");
+      await player.playUri(context);
+      if (active()) syncPlayingRows();
+    } catch {
+      if (active()) status.textContent = tr("Could not start playback", lang);
+    } finally {
+      playing = false;
+    }
+  };
+  const attribution = ({ reason, source }: FamilyAttribution) => {
+    const labels = {
+      seed: "Artist",
+      album: "Album",
+      label: "Record label",
+      fine: "Style",
+      broad: "Broad",
+    } as const;
+    return familySource(
+      `${tr(labels[reason], lang)} · ${sourceLabel(source, lang)}`,
+    );
+  };
+  if (family.tracks.length) {
+    const { group } = discoverySection(tr("Similar tracks", lang));
+    family.tracks.forEach((track, index) => {
+      const row = buttonFor(
+        "",
+        "wtg-artist-track wtg-family-track",
+        () => void play(track.uri, false),
+      );
+      const rank = document.createElement("span");
+      rank.className = "wtg-artist-rank";
+      rank.textContent = String(index + 1);
+      const duration = document.createElement("span");
+      duration.className = "wtg-artist-duration";
+      if (track.duration !== undefined) {
+        const seconds = Math.floor(track.duration / 1000);
+        duration.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+      }
+      row.title = track.name;
+      trackRows.set(track.uri, row);
+      const detail = document.createElement("span");
+      detail.className = "wtg-family-row-detail";
+      detail.append(relatedName(track.name));
+      if (track.artistName) {
+        const credit = document.createElement("span");
+        credit.className = "wtg-family-credit";
+        credit.textContent = track.artistName;
+        detail.append(credit);
+      }
+      detail.append(attribution(track));
+      row.append(
+        rank,
+        imageFor(track.image, track.name, "wtg-info-cover"),
+        detail,
+        duration,
+      );
+      group.append(row);
+    });
+    body.append(group);
+  }
+  if (family.artists.length) {
+    const { group } = discoverySection(tr("Similar artists", lang));
+    const rows = family.artists.map((artist) => {
+      const row = buttonFor(
+        "",
+        "wtg-info-related-artist wtg-family-artist",
+        () => sidebar.openFromGrid(artist, from),
+        true,
+      );
+      row.title = artist.name;
+      row.append(
+        imageFor(artist.image, artist.name, "wtg-info-related-avatar"),
+        familyRowDetail(artist.name, attribution(artist)),
+      );
+      return row;
+    });
+    disclose(
+      group,
+      rows,
+      6,
+      "wtg-family-more-artists",
+      tr("+{count} more", lang).replace(
+        "{count}",
+        String(family.artists.length - 6),
+      ),
+    );
+    body.append(group);
+  }
+  if (family.albums.length) {
+    const { group } = discoverySection(tr("Albums", lang));
+    for (const album of family.albums) {
+      const row = infoLink("", album.uri, `/album/${album.uri.slice(14)}`);
+      row.className = "wtg-info-related-artist wtg-family-album";
+      row.title = album.name;
+      row.append(
+        imageFor(album.image, album.name, "wtg-info-cover"),
+        familyRowDetail(album.name, attribution(album)),
+      );
+      group.append(row);
+    }
+    body.append(group);
+  }
+  const artist =
+    item.artists
+      ?.map((a) => a.name)
+      .filter(Boolean)
+      .join(", ") ||
+    item.metadata?.artist_name ||
+    "";
+  const byline = document.createElement("span");
+  byline.className = "wtg-family-byline";
+  byline.textContent = artist;
+  const trackTitle = document.createElement("span");
+  trackTitle.className = "wtg-artist-name wtg-family-title";
+  trackTitle.textContent = trackTitle.title = title;
+  const cover = imageFor(
+    spotifyImage(item.metadata?.image_url) ??
+      spotifyImage(item.metadata?.image_xlarge_url),
+    title,
+    "wtg-info-cover wtg-family-cover",
+  );
+  const radio = buttonFor(
+    tr("Start radio", lang),
+    "wtg-artist-radio wtg-family-radio",
+    () => void play(item.uri, true),
+  );
+  const paintFamily = () =>
+    sidebar.showCustom(
+      from,
+      label,
+      cover,
+      [trackTitle, byline],
+      body,
+      [radio, status],
+      paintFamily,
+      () => {
+        syncPlayingRows();
+        for (const event of ["songchange", "onplaypause"])
+          player.addEventListener?.(event, syncPlayingRows);
+        return () => {
+          for (const event of ["songchange", "onplaypause"])
+            player.removeEventListener?.(event, syncPlayingRows);
+        };
+      },
+    );
+  paintFamily();
+  return true;
 }
 
 const genreTranslations = {
@@ -1062,7 +1739,9 @@ export async function clickGenreTag(genre: string) {
   main.className = "wtg-info-main";
   const header = document.createElement("header");
   const intro = document.createElement("div");
-  if (oneLiner) renderIntro(intro, fallback, oneLiner);
+  const cachedInfo = savedGenreInfo(genre, lang)?.info;
+  if (oneLiner || cachedInfo)
+    renderIntro(intro, cachedInfo ?? fallback, oneLiner);
   header.appendChild(intro);
   const artists = discoverySection(tr(genreTranslations.topArtists, lang));
   const playlists = discoverySection(tr("Community playlists", lang));
@@ -1084,11 +1763,13 @@ export async function clickGenreTag(genre: string) {
   main.append(header, artists.group, curator, playlists.group);
   if (targets.length) main.appendChild(discovery.group);
   card.append(main);
+  mountGrain(card);
   // The host interpolates the title into HTML and an attribute.
   Spicetify.PopupModal.display({
     title: title.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`),
     content: card,
   });
+  const cardNetwork = new AbortController();
   let activeCard = true;
   const current = () =>
     activeCard &&
@@ -1116,6 +1797,9 @@ export async function clickGenreTag(genre: string) {
   let timer: ReturnType<typeof setInterval> | undefined;
   function retire(reason: "popup-detached" | "replaced") {
     activeCard = false;
+    cardNetwork.abort();
+    window.removeEventListener?.("online", onCardOnline);
+    window.removeEventListener?.("offline", onCardOffline);
     clearInterval(timer);
     document.removeEventListener?.("click", onHostClose, true);
     sidebar.dismiss(reason);
@@ -1154,6 +1838,7 @@ export async function clickGenreTag(genre: string) {
         }
       }
       if (current()) {
+        missing = 0;
         shell = card.closest("generic-modal");
         popup = card.closest(".spicetify-popup-content");
         sidebar.reanchor();
@@ -1188,8 +1873,16 @@ export async function clickGenreTag(genre: string) {
     player.addEventListener?.("onplaypause", changed);
   }
   const api = Spicetify.GraphQL;
-  const genreUri = resolveGenreUri(api, genre, safeStorage());
-  const restorePanel = genreUri.then((uri) => {
+  let cardLookup = new AbortController();
+  const cardSignal = () =>
+    AbortSignal.any([cardNetwork.signal, cardLookup.signal]);
+  const resolveMapping = (signal: AbortSignal) =>
+    resolveGenreUri(api, genre, safeStorage(), Date.now(), signal);
+  const getDescription = (signal: AbortSignal) =>
+    fetchGenreInfo(genre, lang, { interactive: true, signal }).catch(
+      () => undefined,
+    );
+  const syncPanel = (uri?: string | null) => {
     if (!current()) return;
     const resolvedId = pathForGenreUri(uri)?.slice("/genre/".length);
     if (resolvedId) {
@@ -1202,12 +1895,23 @@ export async function clickGenreTag(genre: string) {
       genreId = resolvedId;
     }
     sidebar.restore();
-  });
-  const description = fetchGenreInfo(genre, lang).catch(() => undefined);
-  const updateIntro = description.then((found) => {
+  };
+  const cardStart = cardSignal();
+  const genreUri = resolveMapping(cardStart);
+  const savedUri = staleGenreUri(genre, safeStorage());
+  const restorePanel = savedUri
+    ? (syncPanel(savedUri), Promise.resolve())
+    : genreUri.then((uri) => {
+        if (!cardStart.aborted) syncPanel(uri);
+      });
+  const description = getDescription(cardStart);
+  let notes = cachedInfo;
+  const updateDetails = (found?: GenreInfo) => {
     if (!current()) return;
-    const info = found ?? fallback;
+    if (found?.description || !notes?.description) notes = found;
+    const info = notes ?? fallback;
     renderIntro(intro, info, oneLiner);
+    discovery.group.querySelector(".wtg-info-related")?.remove();
     if (found?.related.length && targets.length) {
       const related = document.createElement("div");
       related.className = "wtg-info-related";
@@ -1221,6 +1925,9 @@ export async function clickGenreTag(genre: string) {
       }
       discovery.group.appendChild(related);
     }
+  };
+  const updateIntro = description.then((found) => {
+    if (!cardStart.aborted) updateDetails(found);
   });
   const loadArtists = async () => {
     const rows = await withinDiscoveryBudget(async (signal) => {
@@ -1318,14 +2025,48 @@ export async function clickGenreTag(genre: string) {
       renderPlaylists(rows, lang, current, false, tasting),
     );
   });
-  const updateGenre = genreUri.then((uri) => {
+  let genreLink: HTMLElement | undefined;
+  let genreLinkPath: string | undefined;
+  const updateMapping = (uri?: string | null) => {
+    if (!current() || !targets.length) return;
     const path = pathForGenreUri(uri);
-    if (!current() || !path || !targets.length) return;
+    if (path === genreLinkPath) return;
+    genreLinkPath = path;
+    genreLink?.remove();
+    genreLink = undefined;
+    if (!path) return;
     const target = discoveryTargets(genre, lang, path).find(
       (item) => item.key === "genre",
     );
-    if (target) links.prepend(discoveryLink(target, lang));
+    if (target) {
+      genreLink = discoveryLink(target, lang);
+      links.prepend(genreLink);
+    }
+  };
+  if (savedUri) updateMapping(savedUri);
+  const updateGenre = genreUri.then((uri) => {
+    if (!cardStart.aborted) updateMapping(uri);
   });
+  function onCardOffline() {
+    cardLookup.abort();
+  }
+  function onCardOnline() {
+    if (!current()) return;
+    cardLookup.abort();
+    cardLookup = new AbortController();
+    const signal = cardSignal();
+    void getDescription(signal).then((info) => {
+      if (!signal.aborted) updateDetails(info);
+    });
+    void resolveMapping(signal).then((uri) => {
+      if (!signal.aborted && current()) {
+        updateMapping(uri);
+        if (genreId === fallbackId && pathForGenreUri(uri)) syncPanel(uri);
+      }
+    });
+  }
+  window.addEventListener?.("offline", onCardOffline);
+  window.addEventListener?.("online", onCardOnline);
   await Promise.all([
     updateIntro,
     restorePanel,
@@ -1701,6 +2442,18 @@ type PanelDebug = {
   dismiss: Partial<Record<PanelDismissReason, number>>;
   refetch: number;
   render: number;
+  family: {
+    calls: number;
+    last:
+      | "idle"
+      | "loading"
+      | "opened"
+      | "empty"
+      | "disabled"
+      | "busy"
+      | "stale"
+      | "error";
+  };
 };
 
 function artistPanelDebug() {
@@ -1713,6 +2466,7 @@ function artistPanelDebug() {
       dismiss: {},
       refetch: 0,
       render: 0,
+      family: { calls: 0, last: "idle" },
     });
   } catch {
     // Storage can be unavailable in the host.
@@ -1725,6 +2479,7 @@ function attachArtistPanel(
   stateKey: () => string,
   current: () => boolean,
   tasting?: ReturnType<typeof createTasting>,
+  closeCard?: (reason: "close" | "escape") => void,
 ) {
   const backdrop = document.createElement("div");
   backdrop.className = "wtg-artist-backdrop";
@@ -1737,11 +2492,23 @@ function attachArtistPanel(
   const player = Spicetify.Player;
   const debug = artistPanelDebug();
   let open = false;
+  let custom = false;
+  let returnToCustom: (() => void) | undefined;
+  const customBack = document.createElement("button");
+  customBack.type = "button";
+  customBack.className = "wtg-artist-back wtg-family-return";
+  customBack.textContent = "←";
+  customBack.setAttribute("aria-label", tr("Back to track family", lang));
+  customBack.hidden = true;
+  customBack.addEventListener("click", (event) => {
+    event.stopPropagation();
+    returnToCustom?.();
+  });
   let changedVisibility = false;
   const isOpen = () => open;
   const state = () => panelState.get(stateKey());
   const similarArtists = new Map<string, PanelArtist>();
-  let opener: HTMLButtonElement | undefined;
+  let opener: HTMLElement | undefined;
   const gridButtons = new Map<string, HTMLButtonElement>();
   let readyToScroll = false;
   // Render data, not navigation state: retained across a host redraw so a
@@ -1778,7 +2545,7 @@ function attachArtistPanel(
   scroll.append(content);
   const syncHeader = () => {
     header.className =
-      (state()?.scrollTop ?? 0) > 0
+      (custom ? scroll.scrollTop : (state()?.scrollTop ?? 0)) > 0
         ? "wtg-artist-header wtg-artist-header-scrolled"
         : "wtg-artist-header";
   };
@@ -1786,7 +2553,9 @@ function attachArtistPanel(
     "scroll",
     () => {
       const entry = state();
-      if (!open || !readyToScroll || !current() || !entry) return;
+      if (!open || !current()) return;
+      if (custom) return syncHeader();
+      if (!readyToScroll || !entry) return;
       const top = scroll.scrollTop;
       if (top !== entry.scrollTop) {
         entry.scrollTop = top;
@@ -1805,9 +2574,10 @@ function attachArtistPanel(
   close.setAttribute("aria-label", tr("Close artist panel", lang));
   panel.setAttribute("role", "complementary");
   // DOM order gives Tab heading → back; CSS places back on the left.
-  header.append(heading, back);
+  header.append(heading, back, customBack);
   panel.append(header, scroll, actions, close);
 
+  mountGrain(panel);
   card.append(backdrop, panel);
 
   function publish() {
@@ -1834,7 +2604,8 @@ function attachArtistPanel(
 
   function projectNavigation() {
     const entry = state();
-    back.hidden = !entry?.historyIds.length;
+    back.hidden = custom || !entry?.historyIds.length;
+    customBack.hidden = custom || !returnToCustom || !back.hidden;
     for (const [id, button] of gridButtons) {
       if (open && id === entry?.artistId)
         button.setAttribute("aria-current", "true");
@@ -1862,7 +2633,8 @@ function attachArtistPanel(
     content.removeAttribute("aria-busy");
     content.replaceChildren();
     actions.replaceChildren();
-    opener?.setAttribute("aria-expanded", "false");
+    if (opener?.getAttribute?.("aria-haspopup") !== "menu")
+      opener?.setAttribute("aria-expanded", "false");
     if (returnFocus && opener?.isConnected !== false)
       opener?.focus({ preventScroll: true });
     opener = undefined;
@@ -1873,14 +2645,27 @@ function attachArtistPanel(
     const artist = entry && previous && panelArtists.get(entry)?.get(previous);
     if (artist && open && current()) void select(artist, false);
   }
-  back.addEventListener("click", goBack);
-  close.addEventListener("click", () => dismiss("close", true));
+  back.addEventListener("click", (event) => {
+    event.stopPropagation();
+    goBack();
+  });
+  close.addEventListener("click", () =>
+    closeCard ? closeCard("close") : dismiss("close", true),
+  );
   backdrop.addEventListener("click", () => dismiss("backdrop", true));
   panel.addEventListener("click", (event) => {
-    const row = (event.target as Element | null)?.closest?.<HTMLElement>(
-      "button.wtg-info-related-artist[data-artist-id]",
+    // Use the original path: the host may redraw the content earlier in this click.
+    const path = event.composedPath();
+    const row = path.find(
+      (node): node is HTMLButtonElement =>
+        (node as Element).matches?.(
+          "button.wtg-info-related-artist[data-artist-id]",
+        ) === true,
     );
-    if (!row || !content.contains(row)) return;
+    if (!row || !path.includes(content)) return;
+    event.preventDefault();
+    // Loading removes the target synchronously; the host overlay would see it as outside.
+    event.stopPropagation();
     if (debug) debug.click++;
     const id = row.dataset.artistId;
     const artist = similarArtists.get(id ?? "");
@@ -1891,7 +2676,8 @@ function attachArtistPanel(
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
-      dismiss("escape", true);
+      if (closeCard) closeCard("escape");
+      else dismiss("escape", true);
     } else if (
       state()?.historyIds.length &&
       !event.defaultPrevented &&
@@ -1947,14 +2733,19 @@ function attachArtistPanel(
       listeners.textContent = `${new Intl.NumberFormat(lang).format(artist.monthlyListeners)} ${tr("monthly listeners", lang)}`;
       heading.append(listeners);
     }
+    header.querySelector(".wtg-family-cover")?.remove();
     const avatar = relatedAvatar(artist.name, lang, () => artist.image, active);
     header.querySelector(".wtg-info-related-avatar")?.remove();
     heading.before(avatar);
   }
 
   async function select(artist: PanelArtist, remember = true) {
-    if (!open || !current()) return;
-    const previous = state();
+    // The owning card retires/dismisses on replacement. Physical attachment
+    // can temporarily be false during a host redraw, even for a valid click.
+    if (!open) return;
+    const wasCustom = custom;
+    custom = false;
+    const previous = wasCustom ? undefined : state();
     if (previous?.artistId === artist.spotifyId && request) {
       heading.focus({ preventScroll: true });
       return;
@@ -2057,7 +2848,8 @@ function attachArtistPanel(
           lang === "tr" ? tr("Retry artist search", lang) : "Try again";
         retry.addEventListener(
           "click",
-          () => {
+          (event) => {
+            event.stopPropagation();
             if (!active()) return;
             if (debug) debug.refetch++;
             void loadArtist(artist, true);
@@ -2197,17 +2989,19 @@ function attachArtistPanel(
       }
     }
   }
-  function setOpener(from: HTMLButtonElement | undefined) {
-    opener?.setAttribute("aria-expanded", "false");
+  function setOpener(from: HTMLElement | undefined) {
+    if (opener?.getAttribute?.("aria-haspopup") !== "menu")
+      opener?.setAttribute("aria-expanded", "false");
     opener = from;
-    opener?.setAttribute("aria-expanded", "true");
+    if (opener?.getAttribute?.("aria-haspopup") !== "menu")
+      opener?.setAttribute("aria-expanded", "true");
   }
   function show() {
     open = true;
     projectNavigation();
     document.addEventListener?.("keydown", onPanelKey, true);
   }
-  function openFromGrid(artist: PanelArtist, from: HTMLButtonElement) {
+  function openFromGrid(artist: PanelArtist, from: HTMLElement) {
     if (!current()) return;
     changedVisibility = true;
     setOpener(from);
@@ -2245,6 +3039,41 @@ function attachArtistPanel(
     backdrop,
     panel,
     openFromGrid,
+    showCustom(
+      from: HTMLElement,
+      label: string,
+      cover: HTMLElement,
+      title: HTMLElement[],
+      body: HTMLElement,
+      footer: HTMLElement[],
+      returnToFamily: () => void,
+      subscribe: () => () => void,
+    ) {
+      request?.abort();
+      request = undefined;
+      detach?.();
+      detach = undefined;
+      repaint = undefined;
+      readyToScroll = false;
+      custom = true;
+      returnToCustom = returnToFamily;
+      setOpener(from);
+      if (!open) show();
+      else projectNavigation();
+      panel.setAttribute("aria-label", label);
+      header
+        .querySelector(".wtg-info-related-avatar, .wtg-family-cover")
+        ?.remove();
+      heading.before(cover);
+      heading.replaceChildren(...title);
+      content.removeAttribute("aria-busy");
+      content.replaceChildren(body);
+      actions.replaceChildren(...footer);
+      scroll.scrollTop = 0;
+      syncHeader();
+      detach = subscribe();
+      heading.focus({ preventScroll: true });
+    },
     registerGridButton,
     restore,
     dismiss,

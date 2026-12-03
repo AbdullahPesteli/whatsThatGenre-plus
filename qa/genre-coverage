@@ -1,0 +1,86 @@
+#!/usr/bin/env node
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { setTimeout as delay } from 'node:timers/promises';
+import { build } from 'esbuild';
+
+// node qa/genre-coverage /path/to/baseline/src [start=1] [end=60] [matrix=original|challengers]
+// One JSON line per track, so partial runs remain readable. All requests are keyless GETs.
+const [baseline, first = '1', lastArg, matrix = 'original'] = process.argv.slice(2);
+assert.ok(['original','challengers'].includes(matrix));
+const original = matrix === 'original';
+const last = lastArg ?? (original ? '60' : '20');
+assert.ok(baseline, 'Pass the unchanged baseline source directory');
+async function load(source) {
+  const {outputFiles} = await build({entryPoints:[source], bundle:true, write:false, platform:'node', format:'esm'});
+  return import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`);
+}
+const before = await load(resolve(baseline, 'utils.ts'));
+const after = await load(fileURLToPath(new URL('../src/utils.ts', import.meta.url)));
+const tracks = (await readFile(new URL(original ? './genre-coverage-tracks.tsv' : './genre-coverage-challengers.tsv', import.meta.url), 'utf8')).trimEnd().split('\n').map((line, i) => {
+  const [group, title, artist, album = '', ms = '0'] = line.split('\t');
+  return {id:i + 1, group, title, artist, album, durationMs:Number(ms)};
+});
+assert.equal(tracks.length, original ? 60 : 20);
+if (original) assert.equal(tracks.filter(({group}) => group === 'Niche').length, 10);
+assert.ok(+first >= 1 && +last <= tracks.length && +first <= +last);
+const allowed = new Set(['itunes.apple.com', 'musicbrainz.org', 'api.discogs.com', 'api.deezer.com']);
+const cooldown = new Map();
+async function measure(api, track) {
+  api.resetLookupState();
+  const requests = [], attempts = [];
+  const start = performance.now();
+  const result = await api.refreshTrackGenre(track, {
+    onGenreAttempt: (step) => attempts.push(step),
+    fetch: async (address, init) => {
+      const url = new URL(address);
+      assert.ok(url.protocol === 'https:' && allowed.has(url.hostname));
+      const t = performance.now();
+      const entry = { host:url.hostname, entity:url.searchParams.get('entity') ?? url.pathname, term:url.searchParams.get('term') ?? url.searchParams.get('query') ?? url.searchParams.get('q'), status:'aborted', ms:0 };
+      requests.push(entry);
+      try {
+        if ((cooldown.get(url.hostname) ?? 0) > Date.now()) {
+          entry.status = 'cooldown';
+          throw new Error('Provider cooldown');
+        }
+        const response = await fetch(url, {...init, method:'GET', redirect:'error'});
+        entry.status = response.status;
+        if ([401,403,429,503].includes(response.status)) {
+          const seconds = response.headers.get('retry-after');
+          const wait = seconds ? (/^\d+$/.test(seconds) ? +seconds * 1000 : Date.parse(seconds) - Date.now()) : 0;
+          cooldown.set(url.hostname, Date.now() + Math.max(Number.isFinite(wait) ? wait : 0, [401,403].includes(response.status) ? 180_000 : 30_000));
+        }
+        if (response.ok) {
+          const body = await response.json();
+          if (url.hostname === 'api.deezer.com') {
+            if (body?.error) entry.status = `deezer:${body.error.code}`;
+            else if (!Array.isArray(body?.data) && !Array.isArray(body?.genres?.data)) entry.status = 'schema';
+          } else if (!['results','recordings','genres','artists'].some((key) => Array.isArray(body?.[key]))) entry.status = 'schema';
+          return {ok:true, status:response.status, json:async () => body};
+        }
+        return response;
+      } catch (error) {
+        if (entry.status !== 'cooldown') entry.status = init?.signal?.aborted ? 'aborted' : 'network';
+        throw error;
+      } finally {
+        entry.ms = Math.round(performance.now() - t);
+      }
+    },
+  });
+  const ms = Math.round(performance.now() - start);
+  const degraded = !requests.length || requests.some(({status}) => typeof status !== 'number' || status >= 400);
+  return { status:result ? 'HIT' : degraded || ms >= 5900 ? 'ENGELLİ' : 'MISS', source:result ? api.sourceLabel(result.source) : null, genres:result?.genres ?? [], ms, requests, attempts };
+}
+for (const track of tracks.slice(+first - 1, +last)) {
+  // Alternate order to reduce systematic warming bias; no fake transport or user cache.
+  const editions = track.id % 2 ? [['before', before], ['after', after]] : [['after', after], ['before', before]];
+  const row = {track};
+  for (const [name, api] of editions) {
+    const start = performance.now();
+    row[name] = await measure(api, track);
+    await delay(Math.max(0, 2600 - (performance.now() - start)));
+  }
+  process.stdout.write(`${JSON.stringify(row)}\n`);
+}

@@ -13,18 +13,27 @@ const cases = [
     'if (copy) return;',
   ]], 'Popup yeniden çiziminden sonra gerçek tıklama başlığı değiştirmeli', true],
   ['body-observer', [[
-    '    watchGenreCards();',
+    '    watchGenreCards();\n    reconcile();',
     `    new MutationObserver(() => {
       if (!card.isConnected) retire("popup-detached");
     }).observe(document.body, {childList:true,subtree:true});
-    watchGenreCards();`,
+    watchGenreCards();
+    reconcile();`,
   ]], ['Yeniden çizimden sonra, tıklama öncesi seçilen sanatçı görünür', 'Popup yeniden çiziminden sonra gerçek tıklama başlığı değiştirmeli'], true],
   ['row-listener', [[
     `  panel.addEventListener("click", (event) => {
-    const row = (event.target as Element | null)?.closest?.<HTMLElement>(
-      "button.wtg-info-related-artist[data-artist-id]",
+    // Use the original path: the host may redraw the content earlier in this click.
+    const path = event.composedPath();
+    const row = path.find(
+      (node): node is HTMLButtonElement =>
+        (node as Element).matches?.(
+          "button.wtg-info-related-artist[data-artist-id]",
+        ) === true,
     );
-    if (!row || !content.contains(row)) return;
+    if (!row || !path.includes(content)) return;
+    event.preventDefault();
+    // Loading removes the target synchronously; the host overlay would see it as outside.
+    event.stopPropagation();
     if (debug) debug.click++;
     const id = row.dataset.artistId;
     const artist = similarArtists.get(id ?? "");

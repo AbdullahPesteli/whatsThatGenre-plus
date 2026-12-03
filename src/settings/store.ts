@@ -5,6 +5,7 @@
  */
 
 export const SETTINGS_KEY = "whatsthatgenre:settings";
+const FAMILY_LABEL_KEY = "wtg:family-label";
 export const MANUAL_KEY = "whatsthatgenre:manual";
 /** Only keys with these prefixes are touched by "clear cache". */
 export const WTG_CACHE_PREFIXES = ["wtg:", "hermesGenre:"];
@@ -13,6 +14,25 @@ export const SOURCE_IDS = ["discogs", "musicbrainz", "itunes"] as const;
 export type SourceId = (typeof SOURCE_IDS)[number];
 export type Lang = "en" | "tr";
 export type LangSetting = "auto" | Lang;
+
+export function trackSourceLabel(source: string, lang: Lang = "tr"): string {
+  switch (source) {
+    case "Apple Music":
+      return "iTunes";
+    case "local":
+      return lang === "tr" ? "Yerel sözlük" : "Local dictionary";
+    case "deezer-album":
+      return `${lang === "tr" ? "Albüm" : "Album"} · Deezer`;
+    case "deezer-artist":
+      return `${lang === "tr" ? "Sanatçı" : "Artist"} · Deezer`;
+    case "album":
+      return lang === "tr" ? "Albüm" : "Album";
+    case "artist":
+      return lang === "tr" ? "Sanatçı" : "Artist";
+    default:
+      return source;
+  }
+}
 
 export type Settings = {
   v: 1;
@@ -182,7 +202,12 @@ export function clearWtgCache(storage: KV | undefined): number {
     const len = storage.length ?? 0;
     for (let i = 0; i < len; i++) {
       const k = storage.key?.(i);
-      if (k && WTG_CACHE_PREFIXES.some((p) => k.startsWith(p))) doomed.push(k);
+      if (
+        k &&
+        k !== FAMILY_LABEL_KEY &&
+        WTG_CACHE_PREFIXES.some((p) => k.startsWith(p))
+      )
+        doomed.push(k);
     }
     for (const k of doomed) storage.removeItem?.(k);
   } catch {}
@@ -250,6 +275,28 @@ const TR: Record<string, string> = {
   "Search genre playlists": "Tür listelerini ara",
   "Spotify curator": "Spotify küratörü",
   "Similar artists": "Benzer sanatçılar",
+  "Around {track}": "{track} çevresi",
+  Artist: "Sanatçı",
+  Album: "Albüm",
+  "Record label": "Plak şirketi",
+  Style: "Stil",
+  Broad: "Geniş",
+  "Finding track family": "Aile aranıyor",
+  "No genre combination for this track": "Bu parça için tür birleşimi yok",
+  "Could not find track family": "Parçanın ailesi bulunamadı",
+  "This track’s family": "Parçanın ailesi",
+  "Artist profile": "Sanatçı profili",
+  "Album cover": "Albüm kapağı",
+  Neighbours: "Komşular",
+  Nearby: "Yakını",
+  "All genres": "Tüm türler",
+  "Artists, tracks and albums close to this track":
+    "Bu parçaya yakın sanatçı, parça ve albümler",
+  "Could not start playback": "Çalma başlatılamadı",
+  "Similar tracks": "Benzer parçalar",
+  Albums: "Albümler",
+  "Start radio": "Radyo başlat",
+  "Back to track family": "Parça ailesine dön",
   "Open profile": "Profili aç",
   "monthly listeners": "aylık dinleyici",
   "Top tracks": "En iyi parçalar",
@@ -279,6 +326,21 @@ const TR: Record<string, string> = {
   followers: "takipçi",
   "Search again": "Tekrar ara",
 };
+
+export function familyChipLabel(storage: KV | undefined, lang: Lang): string {
+  let label = "Neighbours";
+  try {
+    switch (storage?.getItem(FAMILY_LABEL_KEY)) {
+      case "yakini":
+        label = "Nearby";
+        break;
+      case "tumturler":
+        label = "All genres";
+        break;
+    }
+  } catch {} // Storage may be disabled; keep the default label.
+  return tr(label, lang);
+}
 
 /** Translate a user-visible message (EN in, EN/TR out). */
 export function tr(text: string, lang: Lang): string {
@@ -318,8 +380,7 @@ const PANEL: Record<Lang, Record<PanelKey, string>> = {
     version: "Version",
     tipRightClick: "Right-click the genre row to open this panel any time.",
     secSource: "Where to look for the genre?",
-    descSource:
-      "The first place we ask; the others are used if it has no answer.",
+    descSource: "If no track matches, try its album and then its artists.",
     secLang: "Language",
     descLang: "Language of this panel and the notes under the genre.",
     secTrack: "This track",
@@ -344,7 +405,7 @@ const PANEL: Record<Lang, Record<PanelKey, string>> = {
     tipRightClick:
       "Tür satırına sağ tıklayarak bu paneli her zaman açabilirsin.",
     secSource: "Türü nereden arasın?",
-    descSource: "Önce burada aranır; cevap yoksa diğerlerine bakılır.",
+    descSource: "Parça eşleşmezse önce albümüne, sonra sanatçılarına bakılır.",
     secLang: "Dil",
     descLang: "Bu panelin ve türün altındaki notların dili.",
     secTrack: "Bu parça",

@@ -31,8 +31,9 @@
     gap: 12px;
     padding: 12px;
     padding-inline-end: 52px; // Keep the heading clear of the close button.
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     &.wtg-artist-header-scrolled {
-      box-shadow: 0 1px rgba(255, 255, 255, 0.1);
+      border-bottom-color: rgba(255, 255, 255, 0.12);
     }
     > .wtg-info-related-avatar {
       flex: none;

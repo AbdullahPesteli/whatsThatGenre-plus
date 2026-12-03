@@ -5,6 +5,41 @@ All notable changes to **What's That Genre? Plus** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.25.0] - 2026-12-03
+
+- **Komşular:** Alt çubuktaki çip veya kapak menüsü parçanın çevresini açar. İlişkili parçaları, sanatçıları ve albümleri keşfedebilir, kapak menüsünden Spotify parça radyosunu başlatabilirsin.
+- **Sanatçı yan paneli:** Benzer sanatçıya tıklayınca panel kapanmaz; geri oku önceki sanatçıya döner. Tipografi ölçeği düzenlendi; kaynak rozeti 10 px ve tam opak.
+- **Tür kaynakları ve granülerlik:** Discogs > MusicBrainz > Deezer > iTunes. Çok sağlayıcılı arama iTunes, MusicBrainz, Discogs ve Deezer’ı kullanır. Önbellek önce, yerel sözlük yedek; hızlı arama 2,5 sn, sessiz arama 6 sn, sonuç yoksa hata ve yeniden deneme 8 sn.
+- **Vitrin:** Türkçe ve İngilizce README, üç gerçek Spotify ekran görüntüsü ve paylaşım için sosyal önizleme görseli.
+
+## [2.22.0] - 2026-12-03
+
+- Alt çubuktaki **Komşular** çipi (İngilizce: **Neighbours**) parçanın çevresini açar; panel başlığında parçanın adı yer alır.
+- Kart ve panellerde ince, statik doku; çalan satırda kırmızı işaret; çiplerde gölgesiz, 1 px hareket. Hareketi azaltma tercihi geçişleri kapatır.
+
+## [2.21.1] - 2026-12-03
+
+- Alt çubuk önbelleği ve yerel sözlüğü hemen gösterir; iTunes ve Deezer parça aramasının tavanı 2,5 saniye.
+- İlk yol sonuç bulamazsa albüm, kayıt ve sanatçı araması 6. saniyeye kadar sürer; sonuç ve kaynak rozeti sessizce güncellenir.
+- Sonuç yokken «Tür aranıyor…» görünür; «Tür bulunamadı» ve «Tekrar dene» ancak 8. saniyede çıkar.
+
+## [2.19.0] - 2026-12-03
+
+- Parça ailesi önerileri sanatçı, albüm ve plak şirketinden başlar; ince stil komşularıyla devam eder. Geniş tür yalnız daha yakın öneri yoksa kullanılır.
+- Aile panelinde tür çipleri ve öneriler kaynaklarını gösterir; tür kartı ayrı bir keşif yolu olarak kalır.
+
+## [2.15.0] - 2026-12-02
+
+- Alt çubuktaki aile ikonu, parçanın türlerini birlikte kullanarak benzer parça, sanatçı ve albümleri gösterir.
+- Aile panelinden parça çalınabilir, sanatçı yerinde incelenebilir ve Spotify’ın parça radyosu başlatılabilir.
+- Kurulum sonrası tek tık doğrulaması: Jack, «Radyo başlat» ile Spotify’ın gerçekten çalmaya başladığını kontrol edecek. Bu adayda radyo çağrısı başsız testte doğrulandı.
+
+## [2.14.0] - 2026-12-02
+
+- Alt çubuk son bilinen türü hemen gösterir; ağ yanıtı gelene kadar kayıtlı veya yerel bilgi ekranda kalır.
+- Ağ ve yerel kaynaklar sonuç vermezse kırmızı hata yerine «Tür bulunamadı» ve «Tekrar dene» görünür.
+- Tür kartı kayıtlı açıklamayı ve Spotify eşlemesini ağ hatasında korur; 250 tür için Türkçe tek satır çevrimdışı kullanılabilir.
+
 ## [2.13.0] - 2026-12-02
 
 Bu birleşik yayın 2.10, 2.11, 2.12 ve 2.13 değişikliklerini içerir.

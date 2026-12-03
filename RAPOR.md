@@ -1,3 +1,254 @@
+# 2.24.2 — Benzer sanatçı tıklaması ve Komşular tanısı
+
+**Yerel aday hazır.** Kurulu 2.22.0 dist’inde kapanma başsız Chrome’da gerçek pointer ile yeniden üretildi; adayda aynı panel açık kalıyor, başlık seçilen sanatçıya dönüyor ve veri beklerken üç iskelet satırı çıkıyor. Veri hatasında aynı panelde «Sanatçı bilgisi yüklenemedi · Yeniden dene» görünür. Yeniden deneme başarılı yanıtı aynı panele çizer.
+
+### Kök neden
+
+Taban `89d3d0d` dist’i; SHA-256 `5e1ddf9264264aed729dac5d413e3bc26ef3d731f2909177a53753a7178d17f1`. 1000×900 Chrome, sağ kolon, `isTrusted=true`. İlk fikstür yalnız popup’ın × dinleyicisini içerdiği için hata görünmedi. Yeni koşu [Spicetify v2.46.7 overlay dinleyicisinin](https://github.com/spicetify/cli/blob/v2.46.7/src/jsHelper/spicetifyWrapper/popup.js) `contains(event.target)` kararını aynı DOM sınırında çalıştırır; canlı Spotify oturumu değildir.
+
+| Çağrı | Ölçüm | Sonuç |
+| --- | --- | --- |
+| Satır → `select()` → iskelet | Sabit ve klonlanan kartta `click=1`, `select=1`, hedef sanatçı isteği başladı | Olağan kapanmada erken çıkış yok; senkron çizim tıklanan satırı DOM’dan çıkardı. |
+| Tık → host overlay | İki koşuda da overlay’e ulaştı, `inside=false`, `hide=1` | **Kapanmayı başlatan olay kabarması.** Host artık bağlı olmayan eski hedefi dış tık saydı. |
+| 500 ms bağlılık kontrolü → `dismiss(popup-detached)` | Taban `1`, aday satır tıklamalarında `0`. Ayrı sökme testinde ilk ölçüm açık, iki kalıcı kopuk ölçümde `1`. | Sayaç kabuğun kapanmasını sonradan kaydediyor; timer ilk sebep değil. |
+| Tık sırasında geçici kabuk kopması → `select()` | Taban `click=1`, `select=0`, `hide=0`; eski başlık kaldı. Aday `click=1`, `select=1`, `dismiss=0`, yeni başlık. | Erken çıkış ayrı bir **tepkisizlik** yolu, normal kapanmanın nedeni değil. |
+
+Satır tıklaması özgün olay yolu üzerinden tanınır; `preventDefault` ve `stopPropagation`, iskelet çiziminden önce çalışır. Tık sırasında geçici DOM kopması seçimi engellemez. Kullanıcı kapatmaları (×/Esc/backdrop) ve gerçek kabuk kopması ayrıdır; başka bir kart açıldığında eski kart emekliye ayrılır.
+
+### İki girişin ölçümü
+
+| Tıklama | handler_çağrıldı | panel_açıldı |
+| --- | --- | --- |
+| Benzer sanatçı, taban; churn’süz ve klonlu | 1 / 1 | Hayır; var olan panel kapandı. |
+| Benzer sanatçı, aday; churn’süz ve klonlu | 1 / 1 | Evet; aynı panel açık, yeni başlık, `dismiss=0`. |
+| Komşular, başsız normal katalog; taban → aday | Taban: 9 GraphQL çağrısıyla doğrulandı → aday: `calls=1`, `opened` | Evet → evet. |
+| Komşular, aday; veri boş / popup API kullanılamıyor / host kabuğu bağlamıyor | Her biri `calls=1`; sırasıyla `empty`, `disabled`, `error` | Hayır; gerekçe sayaçta, bildirim görünür. |
+| Komşular, operatörün canlı ölçümü (kurulu taban) | Ölçülmedi; canlı sayaç yok | Hayır, 0/3. |
+
+`localStorage.setItem('wtg:debug','1')` ile tanı açılır; çip kurulduğunda `window.__wtgPanelDebug.family` `calls=0`, `last=idle` ile başlar. Tıklama işleyiciye ulaşırsa sayaç artar; akış `loading`, `opened`, `empty`, `disabled`, `busy`, `stale` veya `error` ile ayırt edilir. Canlı Komşular vakasının hangi dala düştüğü doğrulanmadı; başsız verili başarı canlı doğrulama yerine geçmez. Veri yokken önceki sözleşme korunur: boş sonuç paneli açılmaz ve kullanıcıya bildirim gösterilir.
+
+### Kabul ve teslim
+
+- `WTG_QA_PANEL_CLICK=1 node qa/discovery-headless.mjs <çıktı>`: kurulu taban **kırmızı**, aday **9/9 yeşil**. [Önce](qa/evidence-2242/01-once.png) → [sonra](qa/evidence-2242/02-sonra.png) → [hata/yeniden dene](qa/evidence-2242/03-hata.png). [Taban ölçümü](qa/evidence-2242/baseline.json), [aday ölçümü](qa/evidence-2242/panel-click.json).
+- `node qa/panel-click-mutants.mjs`: kabarma engeli kaldırıldı, erken çıkış geri geldi ve tek ölçümle kapatma mutantları **3/3 kırmızı**. Eski churn kapısı **4/4 mutant kırmızı**; kontrol derlemeleri adayla bayt-eş.
+- `npm test` **271/271**, atlanan 0; `typecheck`, `lint`, `build-local`, `git diff --check` başarılı; `generic-veri-tara` **56 dosyada 0 eşleşme**. Başsız panel, klonlama, geçmiş, durum, sidebar, tipografi, aile ve aile girişi kapıları geçti.
+- `dist/whatsThatGenre-plus.js`: **197.280 bayt**, SHA-256 `db8d703867d239667f76c91064e45c7404fb8f2c9458b83c3a0e05254474d692` (paket damgası 2.22.0 olarak bırakıldı). Kurulum, canlı GUI etkileşimi, push ve merge yok.
+
+---
+
+# 2.24.1 — Kaynak rozeti ve metin alt sınırı
+
+**Yerel aday hazır.** Kaynak rozeti artık **10 px**, tam opak, `#1ed760`, `font-weight: 600` ve `letter-spacing: .02em`. Kod ve README, dekoratif olmayan metin için 10 px alt sınırını ve 10–11 px için en az 7:1 kontrastı kaydediyor. Kaynak taramasında 8 px metin kalmadı; 9 px avatar baş harfi stili de kaldırılarak ortak 11 px stiline dönüldü. Oynatma simgeleri ve boşluk ölçüleri değişmedi.
+
+| Senaryo | Boyut | Renk | Zemin | Oran | Kapı |
+| --- | ---: | --- | --- | ---: | --- |
+| Taban | 8 px | `#1db954` · %80 opak | `#181818` | **4,81:1** | KIRMIZI · boyut + kontrast |
+| Aday | 10 px | `#1ed760` · %100 opak | `#181818` | **9,25:1** | YEŞİL |
+| Mutant: eski boyut | 8 px | `#1ed760` · %100 opak | `#181818` | **9,25:1** | KIRMIZI · boyut |
+| Mutant: eski opaklık | 10 px | `#1ed760` · %80 opak | `#181818` | **6,30:1** | KIRMIZI · kontrast |
+| Mutant: eski renk | 10 px | `#1db954` · %100 opak | `#181818` | **6,87:1** | KIRMIZI · kontrast |
+
+Başsız Chrome, Spotify’ın varsayılan oynatıcı renkleriyle oluşturulan yerel fikstürde gerçek dist’i çalıştırdı. Aynı test görünür tür satırı metinlerinin hesaplanan CSS değerlerini okur, ön planı alfa ve opaklıkla zemine bileştirir, WCAG bağıl parlaklığı üzerinden oranı hesaplar ve ≥7:1 ile ≥10 px eşiklerini doğrular. Adayın 9,25:1 değeri sabit beklenen sayı değil, ölçüm sonucudur. Taban aynı testte 1, aday 0 ile çıktı. Mutantların her biri ayrı kaynak kopyasında derlendi ve hedeflenen nedenle 1 ile çıktı; değişiklik yapılmayan kontrol kopyası adayla bayt-eş.
+
+![Başsız Chrome’da 10 px MANUAL kaynak rozeti, 3× piksel yoğunluğunda yakın plan](qa/evidence-2241/source-badge.png)
+
+- `WTG_QA_POINTER=1 WTG_QA_SOURCE_BADGE=1 node qa/discovery-headless.mjs .scratch/badge` ve `node qa/source-badge-mutants.mjs`: aday yeşil, **3/3 mutant kırmızı**.
+- `npm test`: **271/271**, atlanan 0. `generic-veri-tara`: **56 dosyada 0 eşleşme**. `typecheck`, `lint`, `build-local`, `git diff --check`, başsız tipografi **T1–T6 (20 rol)** ve aile girişi **6/6** geçti.
+- `dist/whatsThatGenre-plus.js`: **196.470 bayt**, SHA-256 `a4177149af647b2d063114f14a4e9d742d12dcb2919ebe1caa6bf57dd073cc0c`; yeniden derleme bayt-eş. Kurulum, canlı Spotify etkileşimi, push ve merge yapılmadı.
+
+---
+
+# 2.21.1 — Tür araması: 2,5 / 6 / 8 saniye
+
+**Yerel aday hazır.** Türün henüz bilinmediği ilk karede «Tür aranıyor…» görünür. İlk isabet gerçek kaynak rozetiyle yazılır; arka plan isabeti aynı satıra sessizce gelir. Ağ kapalı olsa veya tüm kaynaklar erken boş dönse de son-çare satırı 8. saniyeden önce çıkmaz. Geçerli önbellek, yerel sözlük ve manuel seçim ekranda kalır; hareketi azaltma tercihinde metin nabızsızdır.
+
+| Aşama | Tavan | Ölçülen (medyan / p90, ms) | Kullanıcı ne görür |
+| --- | --- | --- | --- |
+| Hızlı — önbellek, sözlük, iTunes şarkı, Deezer şarkı | 2.500 ms | 676 / 707 → **669 / 710** (iTunes fikstürü) | Downtempo · iTunes; sonuç yoksa «Tür aranıyor…» |
+| Arka plan — Deezer albüm, MusicBrainz, Discogs, eski albüm/sanatçı basamakları | İlk başlangıçtan 6.000 ms | 3.339 / 3.382 → **2.857 / 2.860** (Deezer albüm fikstürü) | Jazz · Albüm · Deezer; kutu veya tıklama yok |
+| Tam sonuçsuzluk | Hata **8.000 ms'den önce yok** | 6.021 / 6.022 → **8.017 / 8.019** (asılı yanıtlar); erken boş yanıtta **8.018 / 8.020** | Nabızlı «Tür aranıyor…», ardından «Tür bulunamadı · Tekrar dene» |
+
+- Yukarıdaki süreler gerçek başsız Chrome'da (`--headless=new --mute-audio`) dış ağ kesikken görünür ilk kareye kadar ölçüldü; senaryo başına 5 tekrar. Son ağ iptali asılı yanıtlarda fikstür başlangıcından 6.009–6.016 sn: ağ tavanı isteğin başlangıcından 6 sn, ölçümde sayfa hazırlığı ve zamanlayıcı farkı da var. Aday **20/20**. Tabanın B/C senaryoları **10/10 kırmızı**: B'de sessiz güncelleme öncesi nabız yok; C'de hata yaklaşık 6. saniyede. Bu taban fikstüründe statik arama metni zaten görünüyordu.
+- `node qa/genre-timing-mutants.mjs`: merdivensiz, erken hata, arama durumsuz ve ayrık sabit **4/4 kırmızı**. Kontrol derlemesi dist ile bayt-eş; yalnız merkezî son sınırı 3 sn'ye alıp gerçek satırı ölçen kontrol yeşil, tüketiciye 8 sn sabitleyen mutant kırmızı.
+- `npm test` **271/271**, atlanan 0. `typecheck`, `lint`, `build-local`, `git diff --check` yeşil; `generic-veri-tara` **55 dosya / 0 eşleşme**. Başsız dayanıklılık 14/14, aile girişi, aile/radyo, Modjo, Thank You, Matador/CORS ve tipografi yeşil. Yeniden derleme bayt-eş; mevcut Sass legacy uyarısı değişmedi.
+- Kapsam listeleri değişmedi: 60 ve 20 parça aynen koşuldu. 60'lık tek geçişte 59 → 58 isabet: **Storm** adayda iTunes sanatçı isteğinin zaman aşımına uğradı; eşli tekrarda ikisi de aynı `Alternative · Sanatçı` sonucunu verdi (2.286 → 2.780 ms). **Rhubarb** iki tarafta da bulundu; tek geçişte aday MusicBrainz, taban sanatçı kaynağından döndü. 20'lik listede **17 → 17**, kaynak ve türler eşit. Canlı Node HTTPS medyanı 60 için 107,5 → 98 ms, 20 için 129,5 → 131,5 ms. Aşağıda 2.20.0 tarihsel değerleri korunup yalnız yeni ölçüm süresi eklendi; `†` ilk geçişteki zaman aşımıdır. Ham süre, 8 sn hata boyama süresi değildir.
+- Dist: 191.996 bayt, SHA-256 `c5fda15ddce64046ff53c5357d44c5a09259dc9c5d1355d7017c53870ecfce30`. Kurulum, canlı Spotify etkileşimi, push ve merge yok.
+
+---
+
+# 2.17.0 kartı — Parçanın ailesi girişleri (2.20.0 tabanı)
+
+**Yerel aday hazır.** Çift halka kaldırıldı. 24 px `Tümü` / `All` çipi, türlerin sonunda kaynak rozetinden önce yer alıyor. Tık ve Enter mevcut aile panelini rota değiştirmeden açıyor. Kapak menüsü sağ tık veya Shift+F10 ile açılıyor; Tab öğeleri dolaşıyor, Esc kapağa odak döndürüyor, dış tık ve parça değişimi menüyü kapatıyor.
+
+| Kabul | Ağsız başsız Chromium sonucu |
+| --- | --- |
+| A/B — birincil giriş | Tabanda çip yok ve eski ikon var; adayda bir `Tümü` çipi, eski ikon sayısı 0. Gerçek işaretçi ve Enter aile panelini açtı; rota değişimi 0. İngilizce etiket `All`. |
+| C — üç hedef | Menüden aile paneli; parça seed isteğinden `spotify:radio:track:<id>` ile `Player.playUri`; çalan sanatçının paneli ve doğrulanmış profil URI’si. |
+| D — klavye | Kapak Tab ile odaklanıyor. Shift+F10 aynı menüyü açıyor; Tab birinci → ikinci → üçüncü öğe; Esc kapatıyor. |
+| E — geçersiz seçenekler | Tür kanıtı yoksa aile çipi ve menü öğesi yok; sanatçı/parça kimliği yoksa ilgili öğe yok. Tür var ama sağlayıcılar hiç öneri döndürmezse boş panel açılmaz: bildirim gösterilir ve çip kaldırılır. |
+
+- Doğan kırmızı: `WTG_QA_FAMILY_ENTRY=1 WTG_QA_POINTER=1 WTG_QA_DIST=<taban-dist> node qa/discovery-headless.mjs <çıktı>` → taban 5/5 kırmızı, adayda aynı denetimler 5/5 yeşil. `node qa/track-family-entry-mutants.mjs` → 4/4 hedefte kırmızı: çip açmıyor, eski ikon geri geliyor, radyo hedefsiz, Esc kapatmıyor.
+- Regresyon: `npm test` **271/271**, atlanan 0. Başsız modlar: dayanıklılık **14/14**, aile/radyo **7/7**, tipografi, panel durumu **4/4**, panel churn, seed **5/5**, Thank You ve Matador yeşil. `node qa/track-family-mutants.mjs` → 5/5 kontrol yeşil, 9/9 mevcut mutant hedefte kırmızı; kontrol derlemeleri aday dist ile bayt-eş.
+- `typecheck`, `lint`, `build-local` ve `git diff --check` başarılı; `python3 scripts/generic-veri-tara.py`: **55 dosya / 0 eşleşme**. Dist: 191171 bayt, SHA-256 `d05db6f620b88dd32b6741b29e355e1ae43d98e90c024e7c4933e67b12e352e0`.
+- Üç kare `.scratch/217/verified/`: `01-tumu.png`, `02-kapak-menusu.png`, `03-menuden-aile.png` (After Hours test fikstürü; gerçek katalog veya canlı oynatma kanıtı değildir).
+- 2.17.0 kartı, daha yeni 2.20.0 tabanının üzerine uygulandı; paket, kilit ve manifest geriye çekilmedi. Kurulum, canlı Spotify etkileşimi, push ve merge yapılmadı.
+
+---
+
+# 2.19.0 — Parça merkezli aile paneli
+
+**Yerel aday:** Ağsız Modjo senaryosunda Taylor Swift **1 → 0**, French House komşuları **0 → 4** (Daft Punk, Stardust, Cassius, Alan Braxe). Beş öneri var; liste sekize tamamlanmıyor. Alt çubuk ve tür kartının tür merkezli keşfi değişmedi.
+
+| Çip | Kaynak | Granülerlik | Öneri kaynağı |
+| --- | --- | --- | --- |
+| French House (Modjo) | Discogs | İnce stil, ilk çip | `Stil · Discogs`: stil terimiyle Spotify adayları. Discogs yanıtı yoksa fikstürde `Stil · MusicBrainz`. |
+| House (Modjo) | MusicBrainz | French House yanında daha geniş, soluk | Açıklama; Modjo testinde öneri araması başlatmaz. |
+| Pop (Modjo) | iTunes | Geniş, soluk | Yakın sonuçlar yoksa `Geniş · iTunes`; normal Modjo senaryosunda Pop araması yok. |
+| Dance (Thank You) | iTunes | Geniş | Çip korunur; öneri `Sanatçı · Spotify` ve `Plak şirketi · MusicBrainz`. |
+| Türden bağımsız | Spotify, MusicBrainz | Çalan kayıt/ilk sanatçı; eşleşen resmî albüm ve doğrulanmış plak şirketi | `Sanatçı · Spotify` → `Albüm · MusicBrainz` → `Plak şirketi · MusicBrainz` → ince stil; geniş tür ancak bunların tümü boşsa. |
+
+**Birleştirme:** Aynı tür yazımının tek çipi kalır; eşit granülerlikte Discogs → MusicBrainz → Last.fm → Spotify → iTunes sırası uygulanır. Last.fm sıralamada tanımlı; bu sürüm ayrı bir Last.fm ağ isteği yapmaz. Daha geniş, farklı etiket silinmez; soluk çip olur. Oynatılabilir sonuçlar Spotify parça/album URI’si ve sanatçı ID’siyle birleşir; ada göre birleşmez. Aynı kimliğe dair en yakın bağ (sanatçı, albüm, şirket, ince stil, geniş) kazanır. Benzer parçalar en çok 8 ve sanatçı başına en çok 1; çalan parça hariç. Kaynak sanatçılar benzer sanatçı ve albüm bölümlerinden hariç.
+
+## Modjo — önce / sonra
+
+| Taban 2.18.0 | Aday 2.19.0 |
+| --- | --- |
+| ![Modjo: yalnız Pop ve Taylor Swift](qa/evidence-219/modjo-once.png) | ![Modjo: French House önde ve dört komşu](qa/evidence-219/modjo-sonra.png) |
+
+[Thank You](qa/evidence-219/thank-you.png) · [320 px Modjo](qa/evidence-219/modjo-320px.png). Başsız Chrome, ses kapalı, gerçek CDP tıklaması ve dış ağ engelli. Karelerdeki parça/Spotify önerileri ve Discogs stil yanıtı `qa/cases/modjo.json` ve ilgili QA fikstüründen; canlı öneri sayımı değildir. Salt-okur canlı sorgularda iTunes `Pop`, MusicBrainz’in [kayıt künyesi](https://musicbrainz.org/recording/388b09af-f87d-4e35-91d0-b41f03f364ad/tags) `French House` döndürdü. Discogs API kimlik doğrulama istedi; canlı `French House · Discogs` gösterimi ve Spotify komşu listesi ölçülmedi. [Discogs albüm sayfası](https://www.discogs.com/master/101110-Modjo-Modjo) parçanın albümde olduğunu gösterir; sayfa, fikstürdeki Discogs stil alanını doğrulamaz.
+
+**Kanıt:** `WTG_QA_SEED=1 WTG_QA_POINTER=1 node qa/discovery-headless.mjs <çıktı>`: eski dist ile Modjo ve Thank You hedefleri kırmızı; aday beş senaryoda yeşil (normal Modjo, Thank You, MusicBrainz yedeği, geniş son çare, albüm). 320 px’de panel taşması ve kesilen kaynak rozeti 0. `node qa/family-seed-mutants.mjs`: **4/4 kırmızı**; `node qa/track-family-mutants.mjs`: **9/9 kırmızı**, kontrol derlemeleri dist ile bayt-eş.
+
+**Regresyon:** `npm test` **265/265**, atlanan 0; 8 sıralama örneği ve 2 kimlik birleştirme testi dahil. Başsız QA: dayanıklılık 14/14, aile/radyo 7/7, panel durumu 4/4, panel churn, tipografi ve 2.18 Thank You yeşil. `typecheck`, `lint`, `build-local`, `git diff --check` başarılı; `generic-veri-tara` 53 dosyada **0 eşleşme**. Mevcut Sass legacy API uyarısı sürüyor.
+
+**Dist:** `dist/whatsThatGenre-plus.js`, 184.064 bayt, SHA-256 `65f3301b4018b9a6876bfc2d7cd4278b0b9e507be00425418e1274eeb37398bd`. Kurulum, canlı Spotify oturumu, push ve merge yok.
+
+---
+
+# 2.18.0 — Tür arama kapsamı
+
+**Yerel aday:** doğan-kırmızı «Tür bulunamadı» → **Dance · iTunes**. Canlı ağda sabit 60 parçanın 44 → **58** tanesinde bir kaynak doğrulanmış sonuç döndürdü (%73,3 → **%96,7**, ölçülmüş alt sınır).
+
+## Arama ve kanıt
+
+- İlk sonuç kazanır: iTunes parça → MusicBrainz recording → Discogs release → iTunes albüm araması ve koleksiyon kimliğiyle lookup → sanatçı (iTunes; gerekirse MusicBrainz). Ayarlarda yeni sabit sıra gösterilir; eski tercih verisi silinmez.
+- Sıralı ve yinelenmeyen sorgular: tam başlık + ilk kredi; tam başlık + ilk iki kredi; temiz başlık + ilk kredi; temiz başlık. Arama metni eşleşme ölçütü değildir: özgün parça adı, birincil kredi, varyant kimliği ve varsa süre korunur. `W&W` gibi tek harfli birleşik adlar bölünmez.
+- Varyant başına en fazla 1,5 s, toplam 6 s. Sonsuza dek bekleyen sağlayıcılar sonraki basamakları tüketmesin diye üst bütçeler: iTunes 2,5 s; MusicBrainz 1,5 s; Discogs 0,5 s; Albüm 0,7 s; Sanatçı 1,5 s; tümüne ortak 6 s tavan. Hızlı cevaplardan kalan süre boşa beklenmez. İsabetten sonra sonraki basamak başlamaz; süre ve parça değişimi sinyalleri ağ işini iptal eder.
+- Sanatçı: ilk kredi 2, kalanlar 1 ağırlık; kaynak içindeki sırayla ağırlık azalır. En fazla 8 ayrı kredi, 3 benzersiz tür. Albüm/sanatçı sonucu parça düzeyinde katalog kanıtı değildir; rozet ayrıdır. Sanatçı tahmini bilinen parça/albüm sonucunun üzerine yazılmaz; diğer geçerli isabetler 2.14 parça önbelleğine girer.
+
+| Varyant | Sağlayıcı | İsabet | Süre |
+| --- | --- | --- | --- |
+| Thank You (Not So Bad) Dimitri Vegas & Like Mike | 2.16.1, ağsız başsız test | Tür bulunamadı | 5025 ms (ekrana kadar) |
+| Thank You (Not So Bad) Dimitri Vegas | 2.18.0, ağsız başsız test | Dance · iTunes | 32 ms (ekrana kadar) |
+| Thank You (Not So Bad) Dimitri Vegas | iTunes, 60 parça canlı koşusu | Dance | 63 ms |
+
+## Sabit liste — canlı ve eşli ölçüm
+
+`node qa/genre-coverage .scratch/218-base/src` (taban `422d599`, güncel aday; anahtarsız GET, Node, kullanıcı önbelleği yok). Sıra çift/tek satırda dönüşümlü. Tür sonucu dönmediyse erişim hatası, kaynak soğuma süresi veya zaman aşımı `UNMEASURED`; bu satırlar `MISS` kabul edilmedi. Başarı yalnız dönen etiket sayımıdır, bağımsız tür taksonomisi doğruluğu değildir. Kaynaklar bazen 4xx/503 döndürdüğü için sıfır canlı MusicBrainz/Discogs isabeti bu kataloglarda hiç veri bulunmadığını göstermez. Süreler tek koşunun toplam duvar saati; Spotify içi canlı gecikme değildir. Süresi bilinmeyen parçada süre eşleşmesi yapılmadı.
+
+| Basamak | Taban | Aday |
+| --- | ---: | ---: |
+| iTunes | 42 | 42 |
+| MusicBrainz | 2 | 2 |
+| Discogs | 0 | 0 |
+| Albüm | 0 | 6 |
+| Sanatçı | 0 | 8 |
+| MISS | 0 | 0 |
+| UNMEASURED | 16 | 2 |
+| **Doğrulanan kapsam / 60** | **44/60 (%73,3)** | **58/60 (%96,7)** |
+
+| # | Grup | Parça — sanatçı | Taban (ms) | Aday (ms) |
+| ---: | --- | --- | --- | --- |
+| 1 | TR pop | Şımarık — Tarkan | iTunes: Turkish Pop (325) | iTunes: Turkish Pop (25) |
+| 2 | TR pop | Kuzu Kuzu — Tarkan | iTunes: Turkish Pop (54) | iTunes: Turkish Pop (35) |
+| 3 | TR pop | Gülümse — Sezen Aksu | iTunes: Pop (82) | iTunes: Pop (94) |
+| 4 | TR pop | Hadi Bakalım — Sezen Aksu | UNMEASURED (2502) | Albüm: Pop (1689) |
+| 5 | TR pop | Yaparım Bilirsin — Kenan Doğulu | iTunes: Pop (15) | iTunes: Pop (27) |
+| 6 | TR pop | Araba — Mustafa Sandal | iTunes: Pop (173) | iTunes: Pop (46) |
+| 7 | TR pop | Aşkın Olayım — Simge | iTunes: Pop (49) | iTunes: Pop (57) |
+| 8 | TR pop | Bir Sebebi Var — İzel | UNMEASURED (2502) | Albüm: Pop (1728) |
+| 9 | TR pop | Yalnız Kuş — Yalın | UNMEASURED (2502) | Albüm: Turkish Pop (1645) |
+| 10 | EDM | Thank You (Not So Bad) — Dimitri Vegas & Like Mike, Tiësto, Dido, W&W | UNMEASURED (2501) | iTunes: Dance (63) |
+| 11 | EDM | Levels — Avicii | iTunes: Dance (105) | iTunes: Dance (20) |
+| 12 | EDM | One More Time — Daft Punk | iTunes: Dance (169) | iTunes: Dance (48) |
+| 13 | EDM | Strobe — deadmau5 | iTunes: Electronic (17) | iTunes: Electronic (15) |
+| 14 | EDM | Animals — Martin Garrix | iTunes: Dance (16) | iTunes: Dance (20) |
+| 15 | EDM | Adagio for Strings — Tiësto | iTunes: Dance (51) | iTunes: Dance (97) |
+| 16 | EDM | Satisfaction — Benny Benassi | iTunes: Dance (94) | iTunes: Dance (19) |
+| 17 | EDM | Insomnia — Faithless | iTunes: Dance (12) | iTunes: Dance (14) |
+| 18 | EDM | A Moment Apart — ODESZA | iTunes: Electronic (41) | iTunes: Electronic (30) |
+| 19 | Rock | Bohemian Rhapsody — Queen | iTunes: Rock (17) | iTunes: Rock (82) |
+| 20 | Rock | Creep — Radiohead | UNMEASURED (2501) | Sanatçı: Alternative (1709) |
+| 21 | Rock | Smells Like Teen Spirit — Nirvana | iTunes: Rock (21) | iTunes: Rock (23) |
+| 22 | Rock | Black Dog — Led Zeppelin | iTunes: Rock (65) | iTunes: Rock (50) |
+| 23 | Rock | Dream On — Aerosmith | iTunes: Hard Rock (89) | iTunes: Hard Rock (12) |
+| 24 | Rock | Paint It Black — The Rolling Stones | iTunes: Rock (150) | iTunes: Rock (127) |
+| 25 | Rock | Everlong — Foo Fighters | iTunes: Rock (18) | iTunes: Rock (16) |
+| 26 | Rock | Du Hast — Rammstein | iTunes: Metal (56) | iTunes: Metal (356) |
+| 27 | Klasik | Clair de lune — Claude Debussy | UNMEASURED (3825) | Sanatçı: Classical (1712) |
+| 28 | Klasik | The Four Seasons: Spring — Antonio Vivaldi | UNMEASURED (2501) | Sanatçı: Classical (2326) |
+| 29 | Klasik | The Blue Danube — Johann Strauss II | iTunes: Classical (152) | iTunes: Classical (21) |
+| 30 | Klasik | Für Elise — Ludwig van Beethoven | iTunes: Instrumental (14) | iTunes: Instrumental (21) |
+| 31 | Klasik | Gymnopédie No. 1 — Erik Satie | iTunes: Alternative (41) | iTunes: Alternative (66) |
+| 32 | Klasik | Pavane, Op. 50 — Gabriel Fauré | UNMEASURED (2502) | UNMEASURED (2153) |
+| 33 | Klasik | Boléro — Maurice Ravel | iTunes: Classical (82) | Sanatçı: Classical (2116) |
+| 34 | Klasik | Spiegel im Spiegel — Arvo Pärt | UNMEASURED (2501) | UNMEASURED (2161) |
+| 35 | Hip-hop | Lose Yourself — Eminem | iTunes: Soundtrack (15) | iTunes: Soundtrack (16) |
+| 36 | Hip-hop | Juicy — The Notorious B.I.G. | iTunes: Hip-Hop/Rap (18) | iTunes: Hip-Hop/Rap (67) |
+| 37 | Hip-hop | N.Y. State of Mind — Nas | iTunes: Hip-Hop/Rap (46) | iTunes: Hip-Hop/Rap (46) |
+| 38 | Hip-hop | HUMBLE. — Kendrick Lamar | iTunes: Hip-Hop/Rap (47) | iTunes: Hip-Hop/Rap (29) |
+| 39 | Hip-hop | Ms. Jackson — Outkast | UNMEASURED (2501) | MusicBrainz: hip hop / dirty south / electronic (1326) |
+| 40 | Hip-hop | C.R.E.A.M. — Wu-Tang Clan | UNMEASURED (2502) | Albüm: Pop (1686) |
+| 41 | Hip-hop | Alright — Kendrick Lamar | iTunes: Hip-Hop/Rap (24) | iTunes: Hip-Hop/Rap (17) |
+| 42 | Hip-hop | California Love — 2Pac, Dr. Dre, Roger Troutman | UNMEASURED (2501) | Sanatçı: Hip-Hop/Rap / Gangsta Rap (3322) |
+| 43 | Indie | Reptilia — The Strokes | iTunes: Alternative (15) | iTunes: Alternative (31) |
+| 44 | Indie | Fluorescent Adolescent — Arctic Monkeys | iTunes: Alternative (74) | iTunes: Alternative (53) |
+| 45 | Indie | 1901 — Phoenix | iTunes: Pop (88) | iTunes: Pop (25) |
+| 46 | Indie | Skinny Love — Bon Iver | iTunes: Alternative (11) | iTunes: Alternative (40) |
+| 47 | Indie | Myth — Beach House | iTunes: Alternative (25) | iTunes: Alternative (18) |
+| 48 | Indie | Heartbeats — The Knife | iTunes: Electronic (17) | iTunes: Electronic (15) |
+| 49 | Indie | My Girls — Animal Collective | iTunes: Alternative (70) | iTunes: Alternative (86) |
+| 50 | Indie | The Less I Know the Better — Tame Impala | MusicBrainz: psychedelic rock / neo-psychedelia / rock (1107) | Sanatçı: Alternative (2142) |
+| 51 | Niche | An Ending (Ascent) — Brian Eno | iTunes: Ambient (36) | iTunes: Ambient (17) |
+| 52 | Niche | Rhubarb — Aphex Twin | MusicBrainz: ambient / experimental / electronic (1154) | Sanatçı: Electronic (2203) |
+| 53 | Niche | Dopesmoker — Sleep | iTunes: Metal (46) | iTunes: Metal (79) |
+| 54 | Niche | Storm — Godspeed You! Black Emperor | UNMEASURED (3001) | MusicBrainz: post-rock / experimental / instrumental (2238) |
+| 55 | Niche | Shut Up and Dance — DJ Rashad | UNMEASURED (2509) | Sanatçı: Electronic (2229) |
+| 56 | Niche | Xtal — Aphex Twin | iTunes: Electronic (18) | iTunes: Electronic (18) |
+| 57 | Niche | Djed — Tortoise | iTunes: Alternative (11) | iTunes: Alternative (12) |
+| 58 | Niche | The Great Silence — The Caretaker | UNMEASURED (2502) | Albüm: Electronic (2107) |
+| 59 | Niche | A I A : Alien Observer — Grouper | UNMEASURED (2501) | Albüm: Alternative (1851) |
+| 60 | Niche | Feral Love — Chelsea Wolfe | iTunes: Alternative (12) | iTunes: Alternative (58) |
+
+## Kapılar
+
+- `npm test`: 253/253; 12 sıralı varyant örneği, albüm kimliği, sanatçı ağırlığı, yanlış eşleşme ve sonucu önbelleğe yazma.
+- `node qa/genre-ladder-mutants.mjs`: kontrol yeşil, 4/4 mutant davranış assert’inde kırmızı (parantez, albüm, sanatçı, sıra).
+- `WTG_QA_RESILIENCE=1 node qa/discovery-headless.mjs`: 14/14. Taban eski yarış ve 5 s sınırı ile 14/14; aday ilk isabetten sonra yeni istek açmama ve 6 s tavanı ile 14/14. Ortak çevrimdışı, önbellek, yeniden dene, yeniden bağlanma, tür kartı ve harita beklentileri korundu. Başsız Chrome `--headless=new --mute-audio`.
+- `npm run typecheck`, `npm run lint`, `npm run build-local`: çıkış 0. `python3 scripts/generic-veri-tara.py`: 50 dosya, 0 eşleşme. Sass derleyicisinin mevcut eski API uyarısı sürüyor.
+- Dist SHA-256: `3f2fa4a24c8de6b38abac3ca95d1370825e1615c82600c7342dd0c8d312411fd`. Kurulum, push, merge veya deploy yok.
+
+---
+
+# 2.15.0 — Parçanın ailesi
+
+**Yerel aday hazır.** Jack’in güncel kabulüne göre radyo çağrısını başsız testte doğrulamak yeterli; canlı Spotify’da gerçek çalma kurulum sonrasında tek tıkla kontrol edilecek. Aşağıdaki örnekler başsız test fikstüründen; gerçek katalog verisi veya Sam Gellaitry için öneri iddiası değildir.
+
+| Bölüm | Kaynak | Örnek | Kapsam |
+| --- | --- | --- | --- |
+| Aile başlığı ve türler | Mevcut parça türleri + oynatıcının sunduğu sanatçı/parça türleri + `searchGenres` doğrulanmış eşlemesi | House / Leftfield / Future Bass / Deep House / Synth-Pop | Tekrarsız; 4 çip + açılır sayaç. Tür verisi hiç yoksa ikon çizilmez. |
+| Benzer parçalar | Tür başına `searchArtists`, sıralı adayların `queryArtistOverview.discography.topTracks` verisi | Track 12.1 · 3:05 | En çok 8; sırada tür eşleşmesi sayısı önde, kaynak sanatçılar hariç. Tıklama `playUri`; rota aynı. |
+| Benzer sanatçılar | Tür başına en çok 8 `searchArtists` sonucu | Artist 12, 3 tür aramasında yer alıyor | 6 görünür + kalanlar açılabilir; sanatçı detayı aynı panelde. |
+| Albümler | `queryArtistOverview.discography.albums.items[].releases.items[]` | Album 12 | Bir sanatçıdan en çok 2, toplam en çok 4; albüm rotasını açar. |
+| Radyo | Spotify masaüstünün «Radyoya git» eylemiyle aynı `inspiredby-mix/v2/seed_to_playlist/{uri}`; dönen Spotify bağlamı `playUri`'ye gider | Fikstür: `spotify:radio:track:0000000000000000000001` | Yerel öneri listesi veya kuyruk üretmez. Spotify hizmeti radyo URI'si veya Spotify playlist URI'si döndürürse o değer değiştirilmeden kullanılır. |
+
+- **Radyo kanıtı:** `src/sources/discovery-extras.ts:187–208` Spotify’ın parça radyosu hizmetinden gelen bağlamı doğrular; `src/app.tsx:1304–1309` bağlamı değiştirmeden `playUri`’ye geçirir. `src/__tests__/track-radio.test.mjs` doğru parça isteğini, tam radyo URI’sini, hizmetin döndürdüğü playlist bağlamını ve hatalı yanıtı sınar. Gerçek fare tıklamasında yakalanan `playUri` argümanı `spotify:radio:track:0000000000000000000001`; ham kayıt `qa/track-family-radio.json`. Canlı Spotify’da URI biçimi ve gerçek çalma ölçülmedi; kurulum sonrası tek tık doğrulaması Jack’te. Kullanıcının çalan müziğine dokunulmadı.
+- **Boş/yavaş kaynak:** Etiketi olan parça için sonuç yoksa panel hiç açılmaz, ikon devre dışı kalır. Kaynak arızası yalnız etkilenen bölümü gizler. Panelden önce ikonun yanında yükleme göstergesi görünür; böylece boş modal açılmaz. Başsız dolu fikstürde ilk gösterge **14,8 ms**, sonuçlar **452,1 ms**; aşama bütçeleri toplamı 7,75 s. Canlı ağ süresi ölçülmedi.
+- **Kapılar:** `WTG_QA_POINTER=1 WTG_QA_FAMILY=1 node qa/discovery-headless.mjs` → 4/4 senaryo (dolu, sonuçsuz, kısmi kaynak hatası, türsüz); 2.14.0 doğan kırmızı: ikon 0 ≠ 1. `node qa/track-family-mutants.mjs` → dört mutantın dördü beklenen nedenle kırmızı; kontrol derlemesi dist ile bayt-eş. `npm test` 233/233, tipografi T1–T6 ve standart panel state koşusu 4/4. Ek proxy’li panel state koşusunda ilk aday denemesinde B/C zaman aşımına uğradı; tekrar aday 4/4, 2.14 tabanı A1 zaman aşımıyla 3/4. Typecheck/lint/build-local çıkış 0; `generic-veri-tara` 47 dosyada 0. Derlemede mevcut Dart Sass API uyarısı var.
+- **Dist SHA-256:** `1ccc8ed99faaf6a3481fe55e3436c579971f0558282e3d3e4e7dfb8f0db6671a`. Kareler: `01-aile-ikonu`, `02-aile-paneli`, `02b-uc-bolum`, `03-aile-bos`. Kurulum, push ve merge yok.
+
+---
+
 # 2.13.0 — Tür başına tek panel kaydı
 
 **Yerel aday doğrulandı.** Aynı türe dönüldüğünde 30 dakika dolmamışsa son sanatçı, ← geçmişi ve kaydırma konumu geri gelir. Kaydı olmayan tür kapalı başlar. Kapatmak kaydı silmez. Popup yeniden çizimi çalmayı yeniden başlatmaz ve eski kart görünür kalmaz.
@@ -163,6 +414,209 @@ Taban commit `18e2d07d1299fc6d0cee7a7fdb572a1912d488a2`, dist SHA-256 `3ece67a99
 Yeniden koşu: `WTG_QA_PANEL_HISTORY=1 node qa/discovery-headless.mjs <çıktı-dizini>` (taban kırmızısı için `WTG_QA_DIST=<2.11.0 dist>` ekleyin).
 
 ---
+
+# 2.14.0 — Tür bilgisi kesintide kaybolmaz
+
+**Yerel aday:** 14/14 başsız kabul, 4/4 mutant beklenen davranışta kırmızı. Canlı Spotify, kurulum, push, merge ve dağıtım yapılmadı.
+
+| Durum | Kaynak | Kullanıcı ne görür |
+| --- | --- | --- |
+| A · Kayıt var, servisler yanıt vermiyor | `wtg:genre-cache:v1`, yoksa önceki pozitif önbellek | Tür anında görünür ve kalır; güncelleme etiketi veya hata yok. |
+| B · Kayıt yok, bağlantı yok, eşleme var | Oynatıcıdan gelen tür veya yerel parça eşlemesi + gömülü sözlük | Tür ve açıklama aynı satırda; örnek «Deeper Soul · Flamingo Pier» → Disco. |
+| C · Kayıt ve eşleme yok, ağ kapalı/sonuçsuz | Yerel kontrol ve varsa iki aşamalı arama | «Tür aranıyor…»; 8. saniyede «Tür bulunamadı · Tekrar dene», kırmızı çerçeve yok. |
+| D · Kullanıcı yeniden dener | Yeni iki aşamalı arama | İlk eşleşen tür gerçek kaynak rozetiyle görünür. |
+| E · Kayıt 31 günlük | Bayat kayıt → canlı eşleşme | İlk kare House, sessizce Downtempo olur ve yeni değer yazılır. |
+| Kart açıklaması, çevrimdışı/servis yok | Kayıt + 250/250 Türkçe tek satır | Açıklama hemen kalır; yoksa türün yerel kısa açıklaması. |
+| Spotify tür sayfası eşlemesi hata veriyor | Doğrulanmış map kaydı veya ağ | Eski doğrulanmış bağlantı kalır; hiç yoksa yalnız tür sayfası düğmesi yoktur, hata kutusu yok. |
+
+2.21.1 ile güncel parça sözleşmesi: hızlı arama ≤2,5 sn, arka plan merdiveni başlangıçtan ≤6 sn, kesin sonuç yoksa hata 8 sn sonra. O ana kadar «Tür aranıyor…» görünür. İlk isabet sonraki basamakları açmaz; mevcut kaynak hız sınırları korunur ve ilk iTunes denemesi başarısızsa bütçe içinde 800 ms arayla tekrar denenebilir. Kartta açıklama için toplam 5 sn ve kaynak denemesi başına 3 sn; kaynaklar açıklama, ilgili türler ve sanatçı gibi farklı alanları beslediğinden kısa zenginleştirme penceresinde birleştirilir. Spotify map'inde sıcak kayıtta yeniden istek atılmaz, süresi dolmuş pozitif kayıt sessizce doğrulanır. Çevrimiçi olunca açık kart ve çalan parça kendiliğinden kontrol edilir. Eski kayıt yaşı nedeniyle silinmez; parça kaydı 2.000 girişle sınırlıdır.
+
+Sözlük: depodaki `src/data/genres.json` temel alındı (ayrı `hapbilgi/oneliners.txt` bu klonda yok); 60 kaynak-etiketi gerçek açıklamayla değiştirildi. Bir tür sözlüğü, metadata veya güvenilir bir eşleme yokken bilinmeyen bir parçanın türünü tahmin etmez. Deeper Soul eşlemesi [Soundway'in kendi albüm kaydındaki](https://soundwayrecords.com/release/219892-flamingo-pier-flamingo-pier) disco sınıflandırmasını kullanır.
+
+## Sayaçlar
+
+`localStorage.setItem('wtg:diag', '1')` etkinleştirir; `JSON.parse(localStorage.getItem('wtg:diag:v1') ?? '{}')` okur. Birimler `{ok, fail, lastErr}`; geçerli ama eşleşmesiz yanıt `ok`, kazanan nedeniyle yapılan iptal sayaç dışı. `lastErr` son hata kodudur; sonraki başarı onu silmez. Parça adı, URL ve ham hata mesajı yazılmaz. Aşağıdakiler canlı kurulum verisi değil, başsız fikstür ölçümüdür.
+
+| Senaryo | Discogs | MusicBrainz | Apple Music | Kart / Spotify |
+| --- | --- | --- | --- | --- |
+| Çevrimdışı, sözlükte var/yok | — | — | — | —; parça çağrısı 0 |
+| Cache dolu, DNS hatası | 0/2/network | 0/2/network | 0/2/network | — |
+| Gerçek tıklama ile kurtarma | 0/1/network | 0/1/network | 1/0/— | — |
+| İlk başarılı kaynak, diğerleri asılı | iptal | iptal | 1/0/— | — |
+| Tüm kaynaklar asılı | 0/2/timeout | 0/2/timeout | 0/2/timeout | 6 iptal; sonrasında yeni parça isteği yok |
+| Kart kaynakları hata, Spotify 2. denemede başarılı | — | — | — | Wikipedia, Wikidata, Musicalyst ve MusicBrainz (card) her biri 0/2/network; Spotify 1/1/network |
+| Spotify iki denemede de hata | — | — | — | Spotify 0/2/network; kayıt yoksa düğme yok |
+
+## Tekrar üretim
+
+- `WTG_QA_RESILIENCE=1 node qa/discovery-headless.mjs <çıktı>` — 14/14 aday. Orijinal alt çubuk matrisi 2.13.0 dist'inde 9/9 kırmızı; kartın beş ek senaryosu kart değişikliğinden önce 5/5 kırmızı. `node qa/genre-resilience-mutants.mjs` — kontrol derlemesi dist ile birebir, dört mutant hedef testte kırmızı.
+- `npm test` **230/230** (atlanan 0); `npm run typecheck`, `npm run lint`, `npm run build-local`, `git diff --check` başarılı. Sass derleyicisinin mevcut legacy API uyarısı sürüyor. `python3 scripts/generic-veri-tara.py` **44 dosyada 0 eşleşme**. Pop rock artık açıklamalı pozitif örnek; sözlük dışı negatif kontrol korundu.
+- Başsız kart/panel: 26 fare/tekerlek eylemi; panel durumu ve kaydırma/TTL 4/4; yeniden çizim, seçim ve panelden yeniden deneme geçti. Spotify eşleme: 125 sentetik tür, 42 doğrulanmış rota, 125 soğuk → 0 sıcak istek.
+- `dist/whatsThatGenre-plus.js` — SHA-256 `43bb8b009aca53475154c5f597d7e90e6ee7b00e1ba828e6b6d734133b1bc9be`, 158.837 bayt.
+
+---
+
+# 2.16.1 — Parçanın ailesinde sanatçı başına en fazla bir parça
+
+**F1 düzeltildi.** Bu bölüm, 2.15.0 raporundaki «kaynak sanatçılar hariç» parça kuralının yerine geçer. Taban `7aa38af`.
+
+| Bölüm | Kural | Taban → aday kanıtı |
+| --- | --- | --- |
+| Benzer parçalar | Sanatçı kimliği başına en fazla bir uygun parça. En çok 8 satır; eksik satırlar tekrarla doldurulmaz. | **F1-a:** 2 sanatçı × 5 üst parça → **8 → 2 satır**, tekrar **6 → 0**. Aday: `Track 12.1`, `Track 13.1`. |
+| Benzer parçalar / kaynak sanatçı | Kaynak sanatçıya kota veya öncelik ayrılmaz; ortak skora göre yarışır. Çalan parça ve yinelenen parça URI’leri gösterilmez. | **F1-b:** arama sırası `12, 9, 13`; kaynak sanatçının uygun parçası **0 → 1**. Çalan `9.1` atlandı; panel sırası `12.1, 9.2, 13.1`. |
+| Benzer sanatçılar | Kaynak sanatçı kendisine benzer öneri sayılmaz. | **F1-c:** `Artist 9` **0 → 0**; `Artist 12`, `Artist 13` kalır. |
+| Albümler | Kaynak sanatçının kendi diskografisi önerilmez. | **F1-c:** `Album 9` **0 → 0**; `Album 12`, `Album 13` kalır. |
+| Benzer parçalar / geniş korpus | 8 uygun sanatçı bulunursa 8 farklı sanatçıdan 8 parça. | **F1-d:** **8 → 8 satır**, **8 → 8 farklı sanatçı**. |
+
+Tür eşleşmesi sayısı ve en iyi arama sırası skoru belirler; kaynak kimliği bu hesabı değiştirmez. Parça ve albüm adaylarının ilk sekizi ayrı alınır ve ortak sanatçı ayrıntıları bir kez istenir; kaynağın parça adaylığı albüm havuzunu daraltmaz.
+
+**Kanıt:** Başsız Chrome `--headless=new --mute-audio`, gerçek CDP fare tıklaması, sentetik Spotify köprüsü. [İki satırlık aile paneli](.scratch/family-2161/family/04-aile-dar-iki-parca.png). Taban logları `base-narrow.log` ve `base-seed.log`: iki hedef iddia da düzeltmeden önce beklenen nedenle kırmızı. Üç kaynak testi de taban kaynağıyla sınandı: F1-a ve F1-b kırmızı, F1-c yeşil; adayda 3/3 yeşil.
+
+**Mutantlar:** `node qa/track-family-mutants.mjs` — sayaçsız (8 satır), kaynak sanatçı yeniden dışlanmış (0 kaynak parçası), 8’e tekrar doldurma, sanatçı filtresi yok, albüm filtresi yok: **5/5 hedef iddiada kırmızı**. Önceki dört aile mutantı da kırmızı; dört kontrol yeşil ve kontrol derlemeleri aday dist ile bayt-eş.
+
+**Regresyon:** `npm test` **236/236**, 0 atlama; `npm run typecheck`, `npm run lint`, `npm run build-local`, `git diff --check` başarılı. `python3 scripts/generic-veri-tara.py`: **48 dosya / 0 eşleşme**. Aile QA **7/7**, dayanıklılık QA **14/14**, panel durumu **4/4**, tipografi ve churn yeşil. Önceki bağımsız düzenekle 2.14/2.15 **22/22**; radyo fikstüründe hizmetin döndürdüğü `spotify:radio:track:<id>` bağlamı aynen `playUri`’ye gitti.
+
+Yeniden üretim: `WTG_QA_POINTER=1 WTG_QA_FAMILY=1 node qa/discovery-headless.mjs .scratch/family-2161/family`. Tek senaryo için `WTG_FAMILY_CASE=narrow|seed|seedfilters|full` seçeneklerinden biri; taban için `WTG_QA_DIST=.scratch/family-2161/backup/whatsThatGenre-plus.js`. Ölçüm ve loglar `.scratch/family-2161/` altında.
+
+**Dist:** `dist/whatsThatGenre-plus.js` — 171.302 bayt; SHA-256 `079f207026277e25dd31dc66a5fa2a187b932b89db7c94940f29fd684f6a07a6`. Yerel teslim; kurulum, canlı Spotify testi, push ve merge yapılmadı.
+
+---
+
+# 2.20.0 — Deezer tür sağlayıcısı
+
+
+**Matador · ARY: «Tür bulunamadı» → Pop · Albüm · Deezer.** Taban: `dbb9823` (2.19.0).
+
+iTunes şarkı → Deezer şarkı/albüm → MusicBrainz → Discogs → albüm/sanatçı. Deezer, eşleşmede normalleştirilmiş başlık ve birinci sanatçıyı doğrular; albüm ve süre bilgisi varsa kayıt seçiminde kullanılır. Sanatçı son çare basamağı birinci sanatçının tekil profilindeki ilk üç albümden en fazla iki farklı tür alır. Bu tahmin önceden bulunan parça/albüm sonucunu ezmez.
+
+Deezer ağ çağrıları sabit API adreslerine Cosmos üzerinden gider; Cosmos yoksa fetch, ulaşım hatasında normal son-çare görünümü. [Spicetify belgesi](https://spicetify.app/docs/development/api-wrapper/methods/cosmos-async) harici adresler için risk uyarısı yapıyor; [güncel sarmalayıcı](https://raw.githubusercontent.com/spicetify/cli/main/src/jsHelper/spicetifyWrapper/platform.js) harici adresleri kendi CORS vekiline yönlendiriyor ve Spotify Authorization başlığını harici isteklerde eklemiyor. Yerel Spotify/Spicetify sürümünün canlı oturum yolu denenmedi.
+
+Canlı, kimliksiz HTTP kanıtı: [Deezer arama](https://api.deezer.com/search?q=Matador%20ARY) doğru ARY kaydını gösterdi; [971361821](https://api.deezer.com/album/971361821) `genres.data` içinde `132 / Pop` döndürdü. Doğrudan API yanıtında `Access-Control-Allow-Origin` yoktu. [Spicetify vekili](https://cors-proxy.spicetify.app/https://api.deezer.com/album/971361821) aynı türü `132 / Поп музика` olarak döndürdü, Spotify origin için OPTIONS `204` verdi. Bölgeye göre değişen bu tek etiket sabit Deezer tür kimliğiyle Pop olarak gösterilir.
+
+Ağsız başsız kanıt: [taban](qa/evidence-220/matador-baseline.png), [aday](qa/evidence-220/matador-candidate.png), [CORS](qa/evidence-220/matador-cors.png). Aynı aday testi tabanda Pop beklentisinde kırmızı; adayda iki Cosmos çağrısıyla geçer. Cosmos olmayan CORS durumunda hata kutusu ve yakalanmamış hata 0; «Tür bulunamadı · Tekrar dene» görünür. Bunlar gerçek Spotify oturumu değil, derlenmiş eklentinin başsız Chrome içinde ağsız testleridir.
+
+Kapılar: `npm test` **271/271**, atlanan 0; `typecheck`, `lint`, `build-local` ve `git diff --check` başarılı. `generic-veri-tara`: 54 dosyada 0 eşleşme. Başsız 2.14 dayanıklılık 14/14; 2.18 Thank You → Dance · iTunes; 2.19 Modjo/Thank You çekirdek senaryoları yeşil. `node qa/deezer-mutants.mjs` dört kabul mutantını, 2.14 ve 2.18 mutant düzenekleri dörder regresyon mutantını hedef iddiada kırmızıya çevirdi. Sass’ın mevcut legacy API derleme uyarısı sürüyor.
+
+Dist SHA-256: `915ccbb991bd620b15394b00459c3af570fdae289747a0a31e2293a9b130c86d`. Kurulum, uygulama yeniden başlatma, push/merge yok.
+
+## Canlı kapsam — önce / sonra
+
+
+Aynı 60 parça ve 20 zorluk örneği, önbelleksiz ve kimliksiz HTTPS GET ile gerçek merdivenden geçirildi. Yeni 20’nin ilk üçü karttaki örnekler, diğer 17’si bu çalışma için önceden seçilmiş benzer zorluk örnekleridir; bunların tamamının önceden kullanıcıda eksik olduğu iddia edilmez. Özellikle Thank You ve Modjo tabanda iTunes ile bulundu. Süre duvar saati, canlı Node HTTP üzerinden; Cosmos ve Spotify renderer gecikmesi dahil değil. Kapsam koşusu son Pop yerelleştirmesi değişikliğinden önce yüklendi; bu değişiklik arama ve eşleşmeyi değiştirmiyor, doğrudan Deezer çıktısındaki Pop etiketi zaten kanonik. Ayrı vekil kanıtı yukarıda.
+
+`ENGELLİ` karşılığı: tür dönmedi ve isteklerin birinde ağ/HTTP hatası, bekleme veya süre sınırı kaydı var; kesin katalog yokluğu değil. Bütün satırlarda gerçek çağrı ve süre var. Ham kayıtlar: [60](qa/evidence-220/coverage-60.jsonl), [20](qa/evidence-220/coverage-20.jsonl).
+
+### Eski 60
+
+| Ölçüt | Taban | Aday |
+| --- | ---: | ---: |
+| Bulunan | 58/60 (%96,7) | 59/60 (%98,3) |
+| Sağlayıcı engeli/zaman aşımıyla sonuçsuz | 2 | 1 |
+| Doğrulanmış sonuçsuz | 0 | 0 |
+| Albüm | 7 | 4 |
+| Albüm · Deezer | 0 | 9 |
+| Sanatçı | 9 | 4 |
+| iTunes | 42 | 42 |
+| Medyan süre (ms) | 70 | 52.5 |
+
+| # | Parça · sanatçı | Taban kaynak / sonuç | Taban ms | Aday kaynak / sonuç | Aday ms | Aday tür | 2.21.1 ms |
+| ---: | --- | --- | ---: | --- | ---: | --- | ---: |
+| 1 | Şımarık · Tarkan | iTunes | 176 | iTunes | 15 | Turkish Pop | 116 |
+| 2 | Kuzu Kuzu · Tarkan | iTunes | 12 | iTunes | 12 | Turkish Pop | 97 |
+| 3 | Gülümse · Sezen Aksu | iTunes | 48 | iTunes | 65 | Pop | 166 |
+| 4 | Hadi Bakalım · Sezen Aksu | Albüm | 1702 | Albüm · Deezer | 905 | Pop | 896 |
+| 5 | Yaparım Bilirsin · Kenan Doğulu | iTunes | 30 | iTunes | 136 | Pop | 34 |
+| 6 | Araba · Mustafa Sandal | iTunes | 170 | iTunes | 23 | Pop | 44 |
+| 7 | Aşkın Olayım · Simge | iTunes | 26 | iTunes | 24 | Pop | 72 |
+| 8 | Bir Sebebi Var · İzel | Albüm | 1950 | Albüm | 2602 | Pop | 2742 |
+| 9 | Yalnız Kuş · Yalın | Albüm | 1648 | Albüm | 2534 | Turkish Pop | 2285 |
+| 10 | Thank You (Not So Bad) · Dimitri Vegas & Like Mike, Tiësto, Dido, W&W | iTunes | 15 | iTunes | 24 | Dance | 16 |
+| 11 | Levels · Avicii | iTunes | 12 | iTunes | 17 | Dance | 13 |
+| 12 | One More Time · Daft Punk | iTunes | 50 | iTunes | 14 | Dance | 15 |
+| 13 | Strobe · deadmau5 | iTunes | 71 | iTunes | 168 | Electronic | 77 |
+| 14 | Animals · Martin Garrix | iTunes | 20 | iTunes | 27 | Dance | 46 |
+| 15 | Adagio for Strings · Tiësto | iTunes | 51 | iTunes | 46 | Dance | 86 |
+| 16 | Satisfaction · Benny Benassi | iTunes | 69 | iTunes | 48 | Dance | 29 |
+| 17 | Insomnia · Faithless | iTunes | 99 | iTunes | 16 | Dance | 91 |
+| 18 | A Moment Apart · ODESZA | iTunes | 51 | iTunes | 17 | Electronic | 11 |
+| 19 | Bohemian Rhapsody · Queen | iTunes | 172 | iTunes | 23 | Rock | 15 |
+| 20 | Creep · Radiohead | Sanatçı | 2108 | Albüm · Deezer | 889 | Alternatif | 1012 |
+| 21 | Smells Like Teen Spirit · Nirvana | iTunes | 42 | iTunes | 70 | Rock | 24 |
+| 22 | Black Dog · Led Zeppelin | iTunes | 13 | iTunes | 81 | Rock | 70 |
+| 23 | Dream On · Aerosmith | iTunes | 75 | iTunes | 12 | Hard Rock | 131 |
+| 24 | Paint It Black · The Rolling Stones | iTunes | 36 | iTunes | 21 | Rock | 30 |
+| 25 | Everlong · Foo Fighters | iTunes | 27 | iTunes | 12 | Rock | 205 |
+| 26 | Du Hast · Rammstein | iTunes | 111 | iTunes | 102 | Metal | 129 |
+| 27 | Clair de lune · Claude Debussy | Sanatçı | 2241 | Albüm · Deezer | 747 | Pop | 806 |
+| 28 | The Four Seasons: Spring · Antonio Vivaldi | Sanatçı | 1694 | Sanatçı | 2781 | Classical | 2285 |
+| 29 | The Blue Danube · Johann Strauss II | iTunes | 50 | iTunes | 16 | Classical | 107 |
+| 30 | Für Elise · Ludwig van Beethoven | iTunes | 57 | iTunes | 14 | Instrumental | 89 |
+| 31 | Gymnopédie No. 1 · Erik Satie | iTunes | 129 | iTunes | 23 | Alternative | 249 |
+| 32 | Pavane, Op. 50 · Gabriel Fauré | ENGELLİ | 2123 | ENGELLİ | 3368 | — | 3303 |
+| 33 | Boléro · Maurice Ravel | Sanatçı | 1607 | Albüm · Deezer | 871 | Klasik | 939 |
+| 34 | Spiegel im Spiegel · Arvo Pärt | ENGELLİ | 2125 | Albüm · Deezer | 633 | Klasik | 806 |
+| 35 | Lose Yourself · Eminem | iTunes | 31 | iTunes | 83 | Soundtrack | 45 |
+| 36 | Juicy · The Notorious B.I.G. | iTunes | 106 | iTunes | 16 | Hip-Hop/Rap | 16 |
+| 37 | N.Y. State of Mind · Nas | iTunes | 20 | iTunes | 32 | Hip-Hop/Rap | 14 |
+| 38 | HUMBLE. · Kendrick Lamar | iTunes | 53 | iTunes | 166 | Hip-Hop/Rap | 87 |
+| 39 | Ms. Jackson · Outkast | Albüm | 1664 | Albüm · Deezer | 756 | Rap/Hip Hop | 737 |
+| 40 | C.R.E.A.M. · Wu-Tang Clan | Albüm | 1712 | Albüm · Deezer | 748 | Rap/Hip Hop, Pop, East Coast | 986 |
+| 41 | Alright · Kendrick Lamar | iTunes | 15 | iTunes | 23 | Hip-Hop/Rap | 12 |
+| 42 | California Love · 2Pac, Dr. Dre, Roger Troutman | Sanatçı | 3219 | Albüm · Deezer | 710 | Rap/Hip Hop | 1265 |
+| 43 | Reptilia · The Strokes | iTunes | 139 | iTunes | 13 | Alternative | 101 |
+| 44 | Fluorescent Adolescent · Arctic Monkeys | iTunes | 13 | iTunes | 14 | Alternative | 99 |
+| 45 | 1901 · Phoenix | iTunes | 12 | iTunes | 37 | Pop | 16 |
+| 46 | Skinny Love · Bon Iver | iTunes | 11 | iTunes | 53 | Alternative | 89 |
+| 47 | Myth · Beach House | iTunes | 93 | iTunes | 118 | Alternative | 52 |
+| 48 | Heartbeats · The Knife | iTunes | 14 | iTunes | 12 | Electronic | 67 |
+| 49 | My Girls · Animal Collective | iTunes | 152 | iTunes | 22 | Alternative | 112 |
+| 50 | The Less I Know the Better · Tame Impala | Sanatçı | 1691 | Albüm · Deezer | 731 | Alternatif | 901 |
+| 51 | An Ending (Ascent) · Brian Eno | iTunes | 11 | iTunes | 52 | Ambient | 41 |
+| 52 | Rhubarb · Aphex Twin | Sanatçı | 1603 | Sanatçı | 2365 | Electronic | 2015 |
+| 53 | Dopesmoker · Sleep | iTunes | 37 | iTunes | 61 | Metal | 151 |
+| 54 | Storm · Godspeed You! Black Emperor | Sanatçı | 1684 | Sanatçı | 2191 | Alternative | 4478† |
+| 55 | Shut Up and Dance · DJ Rashad | Sanatçı | 1711 | Sanatçı | 2263 | Electronic | 2212 |
+| 56 | Xtal · Aphex Twin | iTunes | 13 | iTunes | 62 | Electronic | 109 |
+| 57 | Djed · Tortoise | iTunes | 11 | iTunes | 17 | Alternative | 16 |
+| 58 | The Great Silence · The Caretaker | Albüm | 1632 | Albüm | 2566 | Electronic | 2488 |
+| 59 | A I A : Alien Observer · Grouper | Albüm | 1650 | Albüm | 2413 | Alternative | 2172 |
+| 60 | Feral Love · Chelsea Wolfe | iTunes | 22 | iTunes | 12 | Alternative | 12 |
+
+### Yeni 20
+
+| Ölçüt | Taban | Aday |
+| --- | ---: | ---: |
+| Bulunan | 15/20 (%75,0) | 17/20 (%85,0) |
+| Sağlayıcı engeli/zaman aşımıyla sonuçsuz | 5 | 3 |
+| Doğrulanmış sonuçsuz | 0 | 0 |
+| Albüm | 2 | 2 |
+| Albüm · Deezer | 0 | 2 |
+| Sanatçı | 1 | 1 |
+| iTunes | 12 | 12 |
+| Medyan süre (ms) | 591 | 415 |
+
+| # | Parça · sanatçı | Taban kaynak / sonuç | Taban ms | Aday kaynak / sonuç | Aday ms | Aday tür | 2.21.1 ms |
+| ---: | --- | --- | ---: | --- | ---: | --- | ---: |
+| 1 | Matador · ARY | ENGELLİ | 4929 | Albüm · Deezer | 624 | Pop | 758 |
+| 2 | Thank You (Not So Bad) · Dimitri Vegas & Like Mike, Tiësto, Dido, W&W | iTunes | 67 | iTunes | 23 | Dance | 33 |
+| 3 | Music Takes You Back · Modjo | iTunes | 283 | iTunes | 84 | Pop | 28 |
+| 4 | I.Q. · ARY | ENGELLİ | 2596 | ENGELLİ | 5713 | — | 3533 |
+| 5 | Childhood Dreams · ARY | iTunes | 704 | iTunes | 13 | Pop | 37 |
+| 6 | Higher · ARY | ENGELLİ | 2042 | Albüm · Deezer | 1983 | Pop | 971 |
+| 7 | Hunger · ARY | ENGELLİ | 4362 | ENGELLİ | 3236 | — | 3015 |
+| 8 | As the Years Go By · ARY | ENGELLİ | 3036 | ENGELLİ | 5272 | — | 3014 |
+| 9 | My Awe Sustains · ARY | iTunes | 231 | iTunes | 31 | Pop | 63 |
+| 10 | Angel · ARY | Albüm | 1672 | Albüm | 5053 | Pop | 2612 |
+| 11 | On Vos · Delroy Edwards | Albüm | 3638 | Albüm | 2141 | Electronic | 2044 |
+| 12 | Love Cry · Four Tet | iTunes | 42 | iTunes | 404 | Electronic | 95 |
+| 13 | 9 Samurai · Kode9 & The Spaceape | iTunes | 651 | iTunes | 78 | Electronic | 97 |
+| 14 | Anti War Dub · Digital Mystikz | Sanatçı | 1631 | Sanatçı | 4379 | Electronic | 2342 |
+| 15 | Archangel · Burial | iTunes | 316 | iTunes | 16 | Electronic | 70 |
+| 16 | In the Morning · Junior Boys | iTunes | 14 | iTunes | 599 | Alternative | 92 |
+| 17 | Embody · SebastiAn | iTunes | 381 | iTunes | 45 | Electronic | 12 |
+| 18 | Aulos · Vladimir Cauchemar | iTunes | 13 | iTunes | 426 | Electronic | 168 |
+| 19 | Feeling For You · Cassius | iTunes | 531 | iTunes | 22 | Electronic | 24 |
+| 20 | Gym Tonic · Bob Sinclar | iTunes | 39 | iTunes | 401 | Dance | 166 |
 
 # 2.9.0 — Sanatçı yan paneli
 

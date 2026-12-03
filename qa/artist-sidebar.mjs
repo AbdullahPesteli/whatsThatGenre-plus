@@ -67,7 +67,7 @@ export async function testArtistSidebar({send, evaluate: ev, poll, load, tag, de
     const c = await box(card), p = await box(panel), l = await box(left);
     assert.ok(l && p && p.left >= l.right - .5 && Math.abs(p.top-l.top)<1,'Panel alt değil, sağ kolon');
     const style = (sel, prop) => ev(`getComputedStyle(document.querySelector(${q(sel)}))[${q(prop)}]`);
-    assert.equal(await style(left,'backgroundColor'),'rgb(24, 24, 24)','Sol yüzey');
+    assert.equal(await ev(`(() => {let e=document.querySelector(${q(left)});while(e){const bg=getComputedStyle(e).backgroundColor;if(bg !== 'rgba(0, 0, 0, 0)')return bg;e=e.parentElement;}})()`),'rgb(24, 24, 24)','Sol yüzeyin görünür zemini');
     assert.equal(await style(panel,'backgroundColor'),'rgb(32, 32, 32)','Sağ yüzey');
     assert.equal(p.left-l.right,12,'Gutter: DOM kenarları');
     near(p.width,340,'Sağ kolon'); near(l.width,420,'Sol kolon (900px viewport, doğal kart genişliği)');
@@ -117,9 +117,11 @@ export async function testArtistSidebar({send, evaluate: ev, poll, load, tag, de
     near((await box(shell)).top,after.top,'Kart konumu sabit');
     near((await box(body)).top,b.top,'Kaydırma alanı sabit');
     near((await box(head)).top,h.top,'Başlık sabit'); near((await box(foot)).top,f.top,'Eylemler sabit');
-    await poll(() => ev(`getComputedStyle(document.querySelector(${q(head)})).boxShadow === 'rgba(255, 255, 255, 0.1) 0px 1px 0px 0px'`));
+    await poll(() => ev(`getComputedStyle(document.querySelector(${q(head)})).borderBottomColor === 'rgba(255, 255, 255, 0.12)'`));
+    assert.equal(await style(head,'borderBottomWidth'),'1px');
+    assert.equal(await style(head,'boxShadow'),'none');
     await capture('03-kaydirilmis');
-    await writeFile(join(dest,'panel-measurements.json'),JSON.stringify({gutter:p.left-l.right,left:[Math.floor(l.left+3),Math.floor(l.top+3)],right:[Math.floor(p.right-3),Math.floor(p.top+3)],scroll:[beforeScroll,await scroll(body)],headerShadow:await style(head,'boxShadow')},null,2)+'\n');
+    await writeFile(join(dest,'panel-measurements.json'),JSON.stringify({gutter:p.left-l.right,left:[Math.floor(l.left+3),Math.floor(l.top+3)],right:[Math.floor(p.right-3),Math.floor(p.top+3)],scroll:[beforeScroll,await scroll(body)],headerHairline:await style(head,'borderBottomColor')},null,2)+'\n');
     await click(`${panel} .wtg-info-related-more`);
     assert.equal(await count(related),6);
     await ev(`window.sidebarBefore = document.querySelector(${q(panel)})`);

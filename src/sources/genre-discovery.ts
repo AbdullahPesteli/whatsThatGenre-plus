@@ -1,3 +1,12 @@
+import {
+  diagnose,
+  errorCode,
+  GENRE_TTL,
+  isOnline,
+  retryDelay,
+  sourceBudget,
+  withinGenreDeadline,
+} from "./resilience";
 import type { Lang } from "../settings/store";
 import { spotifyImage, type GenreInfo } from "./genre-info";
 
@@ -278,7 +287,7 @@ export function playlistRows(raw: unknown, ...genres: string[]): PlaylistRow[] {
 }
 const genreUriPattern = /^spotify:genre:([a-zA-Z0-9_-]+)$/;
 const genreMapKey = "wtg:genre-map:v1";
-const genreMapTtl = 30 * 86400_000;
+const genreMapTtl = GENRE_TTL;
 type GenreMap = Record<string, { ad: string; id: string | null; ts: number }>;
 
 export function pathForGenreUri(uri?: string | null) {
@@ -286,17 +295,17 @@ export function pathForGenreUri(uri?: string | null) {
   if (id) return `/genre/${id}`;
 }
 
-function firstGenreUri(raw: unknown, query: string) {
+export function mappedGenre(raw: unknown, query: string) {
   const term = normalize(query);
   const [first] = items(raw, "genres");
   if (term && first?.__typename === "Genre" && normalize(first.name) === term) {
     const uri = text(first.uri);
-    if (genreUriPattern.test(uri)) return uri;
+    if (genreUriPattern.test(uri)) return { uri, name: text(first.name) };
   }
 }
 
 export function genrePath(raw: unknown, query: string) {
-  return pathForGenreUri(firstGenreUri(raw, query));
+  return pathForGenreUri(mappedGenre(raw, query)?.uri);
 }
 
 function readGenreMap(storage?: Storage): GenreMap {
@@ -310,11 +319,31 @@ function readGenreMap(storage?: Storage): GenreMap {
   return Object.create(null);
 }
 
+export function staleGenreUri(
+  genre: string,
+  storage?: Storage,
+  now = Date.now(),
+) {
+  const key = normalize(genre);
+  const cached = readGenreMap(storage)[key];
+  if (
+    cached &&
+    normalize(cached.ad) === key &&
+    Number.isFinite(cached.ts) &&
+    now - cached.ts >= genreMapTtl &&
+    typeof cached.id === "string"
+  ) {
+    const uri = `spotify:genre:${cached.id}`;
+    if (genreUriPattern.test(uri)) return uri;
+  }
+}
+
 export async function resolveGenreUri(
   api: DiscoveryGraphQL | undefined,
   genre: string,
   storage?: Storage,
   now = Date.now(),
+  interactive?: AbortSignal,
 ) {
   const key = normalize(genre);
   if (!key) return;
@@ -331,7 +360,9 @@ export async function resolveGenreUri(
     if (cachedUri ? genreUriPattern.test(cachedUri) : cached.id === null)
       return cachedUri;
   }
-  return withinDiscoveryBudget(async (signal) => {
+  const stale = interactive ? staleGenreUri(genre, storage, now) : undefined;
+  if (interactive && !isOnline()) return stale;
+  const fetchMapping = async (signal: AbortSignal) => {
     const raw: any = await searchGenre(api, "genres", genre.trim(), signal);
     // Only a well-formed successful reply can establish a negative result.
     if (
@@ -340,7 +371,7 @@ export async function resolveGenreUri(
       !Array.isArray(raw?.data?.searchV2?.genres?.items)
     )
       return;
-    const uri = firstGenreUri(raw, genre) ?? null;
+    const uri = mappedGenre(raw, genre)?.uri ?? null;
     try {
       const map = readGenreMap(storage);
       map[key] = {
@@ -353,7 +384,30 @@ export async function resolveGenreUri(
       /* Still return the verified response if storage can't be written. */
     }
     return uri;
-  });
+  };
+  if (!interactive) return withinDiscoveryBudget(fetchMapping);
+  if (!api?.Request) return stale;
+  const result = await withinGenreDeadline(
+    async (signal) => {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const uri = await sourceBudget(signal, fetchMapping);
+          if (uri === undefined) diagnose(storage, "Spotify", "schema");
+          else {
+            diagnose(storage, "Spotify");
+            return uri;
+          }
+        } catch (error) {
+          if (interactive.aborted) return;
+          diagnose(storage, "Spotify", errorCode(error));
+        }
+        if (!attempt) await retryDelay(signal);
+      }
+    },
+    interactive,
+    5000,
+  );
+  return result === undefined ? stale : result;
 }
 export const encodeDiscoveryTerm = (term: string) =>
   encodeURIComponent(term.replace(/[\uD800-\uDFFF]/gu, "\uFFFD"));

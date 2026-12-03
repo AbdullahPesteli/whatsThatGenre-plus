@@ -1,3 +1,12 @@
+import {
+  abortable,
+  pause as sleep,
+  diagnose,
+  errorCode,
+  isOnline,
+  retryDelay,
+  sourceBudget,
+} from "./resilience";
 import { resolveLang } from "../settings/store";
 import { camelize } from "../utils";
 import { genreTrName } from "./genre-tr-names";
@@ -12,17 +21,14 @@ for (const row of genreSeed) {
 }
 
 const seedAliases = new Map([
+  ["house", "house music"],
   ["ambient", "ambient music"],
   ["progressive trance", "trance music"],
   ["acid", "acid house"],
 ]);
 
-// Dance-pop had only a source marker; Hardcore Hip-Hop had no seed entry.
+// Hardcore Hip-Hop is not in the canonical seed.
 const localNotes = new Map([
-  [
-    "dance-pop",
-    "Akılda kalıcı pop nakaratlarını kulübe uygun dans ritimleriyle birleştiren tür.",
-  ],
   [
     "hardcore hip-hop",
     "Agresif vokal, sert vuruşlar ve tavizsiz sözleri öne çıkaran hip hop tarzı.",
@@ -63,7 +69,12 @@ export type GenreInfo = {
     ms: number;
   }[];
 };
-type Options = { signal?: AbortSignal; now?: number; fetcher?: typeof fetch };
+type Options = {
+  signal?: AbortSignal;
+  now?: number;
+  fetcher?: typeof fetch;
+  interactive?: boolean;
+};
 const PREFIX = "wtg:genre:v1:";
 // TR entries store rendered chip names, so old TR entries need refreshing.
 const cacheRevision = (lang: Lang) => (lang === "tr" ? 4 : 3);
@@ -109,36 +120,14 @@ function empty(query: string, lang: Lang): GenreInfo {
     tried: [],
   };
 }
-function abortable<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const abort = () => reject(signal.reason);
-    if (signal.aborted) abort();
-    else signal.addEventListener("abort", abort, { once: true });
-    void work
-      .then(resolve, reject)
-      .finally(() => signal.removeEventListener("abort", abort));
-  });
-}
-function sleep(ms: number, signal: AbortSignal) {
-  return new Promise<void>((resolve, reject) => {
-    signal.throwIfAborted();
-    const abort = () => {
-      clearTimeout(timer);
-      reject(signal.reason);
-    };
-    const timer = setTimeout(() => {
-      signal.removeEventListener("abort", abort);
-      resolve();
-    }, ms);
-    signal.addEventListener("abort", abort, { once: true });
-  });
-}
+
 const lastStart = new Map<string, number>();
 class CircuitOpen extends Error {}
 async function getJson(
   url: string,
   signal: AbortSignal,
   fetcher: typeof fetch,
+  interactive = false,
 ): Promise<any> {
   const host = new URL(url).hostname.replace(
     /^(?:tr|en)\.wikipedia\.org$/,
@@ -181,11 +170,11 @@ async function getJson(
           errors.delete(host);
           return null;
         }
-        if (response.status !== 429 && response.status < 500) {
+        if (!interactive && response.status !== 429 && response.status < 500) {
           errors.delete(host);
           return undefined;
         }
-        if (attempt === (host === "www.wikidata.org" ? 1 : 2))
+        if (interactive || attempt === (host === "www.wikidata.org" ? 1 : 2))
           throw new Error(`HTTP ${response.status}`);
         const retry = response.headers?.get("Retry-After");
         const parsed = retry
@@ -204,7 +193,7 @@ async function getJson(
         await sleep(delay, signal);
       }
     } catch (error) {
-      if (!signal.aborted) {
+      if (!signal.aborted && !interactive) {
         const old = errors.get(host);
         const count = (old?.until ? 0 : (old?.count ?? 0)) + 1;
         errors.set(host, {
@@ -285,6 +274,29 @@ function storage(): Storage | undefined {
 function cacheKey(name: string, lang: Lang) {
   return `${PREFIX}${lang}:${name.normalize("NFKC").trim().toLowerCase()}`;
 }
+export function savedGenreInfo(name: string, lang: Lang, now = Date.now()) {
+  try {
+    const entry = JSON.parse(
+      storage()?.getItem(cacheKey(name, lang)) ?? "null",
+    );
+    const value = entry?.value;
+    if (
+      entry?.revision === cacheRevision(lang) &&
+      Number.isFinite(entry.until) &&
+      value?.lang === lang &&
+      Array.isArray(value.artists) &&
+      Array.isArray(value.related) &&
+      Array.isArray(value.attribution) &&
+      (entry.until > now ||
+        (typeof value.description === "string" && value.description.trim()))
+    )
+      return {
+        fresh: entry.until > now,
+        info: { ...value, query: name.trim(), cached: true } as GenreInfo,
+      };
+  } catch {}
+}
+
 export function resetGenreInfoStateForTests(): void {
   queues.clear();
   lastStart.clear();
@@ -304,8 +316,11 @@ export async function fetchGenreInfo(
   if (opts.signal?.aborted) throw new DOMException("Aborted", "AbortError");
   const store = storage(),
     key = cacheKey(query, lang);
+  const saved = opts.interactive ? savedGenreInfo(query, lang, now) : undefined;
+  if (opts.interactive && (saved?.fresh || !isOnline()))
+    return saved?.info ?? info;
   try {
-    const raw = store?.getItem(key);
+    const raw = opts.interactive ? undefined : store?.getItem(key);
     if (raw) {
       const entry = JSON.parse(raw);
       if (
@@ -321,10 +336,14 @@ export async function fetchGenreInfo(
     }
   } catch {}
   const deadline = AbortSignal.timeout(12000);
+  const interactiveDeadline = opts.interactive
+    ? AbortSignal.timeout(5000)
+    : undefined;
   const grace = new AbortController();
   const signal = AbortSignal.any([
     deadline,
     grace.signal,
+    ...(interactiveDeadline ? [interactiveDeadline] : []),
     ...(opts.signal ? [opts.signal] : []),
   ]);
   let graceTimer: ReturnType<typeof setTimeout> | undefined;
@@ -336,7 +355,46 @@ export async function fetchGenreInfo(
     if (sourceSignal.aborted) return undefined;
     const started = Date.now();
     try {
-      const data = await getJson(url, sourceSignal, fetcher);
+      const label = source.startsWith("wikidata")
+        ? "Wikidata"
+        : (
+            {
+              wikipedia: "Wikipedia",
+              musicalyst: "Musicalyst",
+              musicbrainz: "MusicBrainz (card)",
+            } as Record<string, string>
+          )[source];
+      const data = opts.interactive
+        ? await (async () => {
+            for (let attempt = 0; ; attempt++) {
+              try {
+                const result = await sourceBudget(sourceSignal, (budget) =>
+                  getJson(url, budget, fetcher, true),
+                );
+                diagnose(store, label);
+                return result;
+              } catch (error) {
+                if (grace.signal.aborted || opts.signal?.aborted) throw error;
+                const status = /^HTTP (\d+)$/.exec(
+                  (error as Error)?.message ?? "",
+                );
+                if (!(error instanceof CircuitOpen))
+                  diagnose(
+                    store,
+                    label,
+                    status ? `http${status[1]}` : errorCode(error),
+                  );
+                if (
+                  attempt ||
+                  sourceSignal.aborted ||
+                  error instanceof CircuitOpen
+                )
+                  throw error;
+                await retryDelay(sourceSignal);
+              }
+            }
+          })()
+        : await getJson(url, sourceSignal, fetcher);
       record(info, source, data == null ? "miss" : "hit", started);
       return data;
     } catch (error) {
@@ -556,11 +614,13 @@ export async function fetchGenreInfo(
   }
   if (opts.signal?.aborted) throw new DOMException("Aborted", "AbortError");
   if (info.wikidataId) info.attribution.push("Wikidata (CC0)");
+  if (saved?.info.description && !info.description) return saved.info;
   // A usable EN result may have been clipped by the optional enrichment window.
   // Do not cache such a TR result: the next lookup could obtain a better TR source.
   if (
     !blocked &&
     !deadline.aborted &&
+    !interactiveDeadline?.aborted &&
     (!grace.signal.aborted || (lang === "en" && info.description))
   ) {
     const lifetime =

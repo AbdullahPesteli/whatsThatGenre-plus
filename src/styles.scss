@@ -26,6 +26,12 @@
     &:hover > .genre-source-badge {
       transform: translateX(calc(-1 * var(--genres-scroll, 0px)));
     }
+    @media (prefers-reduced-motion: reduce) {
+      > .genre-tag,
+      > .genre-source-badge {
+        transition-duration: 0ms;
+      }
+    }
   }
 }
 
@@ -79,15 +85,15 @@
 
 .genre-more-chip {
   flex: 0 0 auto;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 999px;
-  padding: 0 5px;
+  padding: 0 4px;
   margin-right: 6px;
   color: var(--spice-text);
   background: var(--spice-highlight);
   font: inherit;
   font-size: 11px;
-  line-height: 16px;
+  line-height: 14px;
   cursor: pointer;
 }
 .genre-more-chip:focus-visible,
@@ -256,6 +262,25 @@
   font-size: 11px;
 }
 
+.genre-loading {
+  color: var(--text-subdued, #b3b3b3);
+  animation: wtg-genre-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes wtg-genre-pulse {
+  50% {
+    opacity: 0.75;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .genre-loading {
+    animation: none;
+  }
+}
+
+// Metin en az 10 px; 10–11 px metin en az 7:1 kontrast sağlar.
+// Dekoratif olmayan hiçbir metin 10 px altında olamaz.
 .genre-source-badge {
   align-self: center;
   flex: 0 0 auto; /* flex-shrink:0 - badge is never clipped */
@@ -264,22 +289,34 @@
   padding: 1px 4px;
   border: 1px solid var(--spice-button);
   border-radius: 4px;
-  color: var(--spice-button);
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  color: #1ed760;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   line-height: 1.2;
-  opacity: 0.8;
+  opacity: 1;
 }
 
-.genre-state-note {
-  margin-left: 8px;
+.genre-local-note {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-subdued);
   font-size: 11px;
-  opacity: 0.7;
+}
+
+.main-trackInfo-genres:has(.genre-local-note) > .genre-tag {
+  flex-shrink: 0;
 }
 
 .genre-retry {
-  margin-left: 8px;
+  background: none;
+  border: 0;
+  color: inherit;
+  font-family: inherit;
+  padding: 0 2px;
+  margin-left: 6px;
   font-size: 11px;
   cursor: pointer;
   text-decoration: underline;
@@ -335,7 +372,6 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
   overflow: hidden;
 
   .wtg-info-main {
-    background: #181818;
     min-width: 0;
     min-height: 0;
     padding: 0 12px 12px;
@@ -347,7 +383,7 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     overscroll-behavior: contain;
   }
   color: #fff;
-  background: #121212;
+  background: #181818;
   overflow-wrap: anywhere;
 
   header {
@@ -407,7 +443,7 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     letter-spacing: 0.08em;
   }
   :is(a, button, [tabindex]):focus-visible {
-    outline: 2px solid #1ed760;
+    outline: 2px solid;
     outline-offset: -2px;
   }
   .wtg-info-artists {
@@ -632,7 +668,6 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     .wtg-info-related-avatar {
       width: 20px;
       height: 20px;
-      font-size: 9px;
     }
   }
   .wtg-info-related-avatar {

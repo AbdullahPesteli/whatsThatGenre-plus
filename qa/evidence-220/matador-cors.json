@@ -1,0 +1,15 @@
+{
+  "genre": "",
+  "miss": "Tür bulunamadı",
+  "badge": "",
+  "retry": "Tekrar dene",
+  "alert": [],
+  "unexpectedText": "",
+  "errors": [],
+  "calls": [
+    "fetch:/search",
+    "fetch:/search",
+    "fetch:/search/artist"
+  ],
+  "ms": 2058
+}

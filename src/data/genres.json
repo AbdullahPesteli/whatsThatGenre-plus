@@ -1735,7 +1735,7 @@
     "country": "",
     "era": "1600",
     "genre": "Symphony",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Orkestranın farklı renklerini birkaç bölüm boyunca işleyen geniş ölçekli bestedir.",
     "parent": "composed musical work",
     "parentQid": "",
     "qid": "Q9734"
@@ -1744,7 +1744,7 @@
     "country": "Europe",
     "era": "1560",
     "genre": "Musical",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Şarkı ve dansın sahnedeki olay örgüsünü ilerlettiği müzikli tiyatro biçimidir.",
     "parent": "play",
     "parentQid": "",
     "qid": "Q2743"
@@ -1753,7 +1753,7 @@
     "country": "",
     "era": "",
     "genre": "Lullaby",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Çocuğu uykuya hazırlayan, tekrarlı ve sakin ezgili şarkıdır.",
     "parent": "nursery rhyme",
     "parentQid": "",
     "qid": "Q193605"
@@ -1762,7 +1762,7 @@
     "country": "",
     "era": "1850",
     "genre": "Operetta",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Konuşma, şarkı ve çoğu kez mizahı birleştiren hafif sahne eseridir.",
     "parent": "opéra comique",
     "parentQid": "",
     "qid": "Q170384"
@@ -1771,7 +1771,7 @@
     "country": "Europe",
     "era": "1600",
     "genre": "Sonata",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Genellikle tek çalgı ya da küçük bir ikili için yazılan çok bölümlü eserdir.",
     "parent": "classical music",
     "parentQid": "",
     "qid": "Q131269"
@@ -1780,7 +1780,7 @@
     "country": "",
     "era": "1600",
     "genre": "Cantata",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Solist veya koro için, çoğunlukla çalgı eşlikli ve bölümlere ayrılan vokal eserdir.",
     "parent": "classical music",
     "parentQid": "",
     "qid": "Q174873"
@@ -1789,7 +1789,7 @@
     "country": "Italy",
     "era": "1700",
     "genre": "Oratorio",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Koro, solistler ve orkestrayla anlatılan, genellikle kostümsüz icra edilen büyük ölçekli eserdir.",
     "parent": "composed musical work",
     "parentQid": "",
     "qid": "Q85477"
@@ -1798,7 +1798,7 @@
     "country": "",
     "era": "",
     "genre": "Sermon",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Müzikle birlikte ya da tek başına kayda alınmış dinsel hitabettir.",
     "parent": "discourse",
     "parentQid": "",
     "qid": "Q60797"
@@ -1807,7 +1807,7 @@
     "country": "United States",
     "era": "1965",
     "genre": "Pop rock",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Rock gitarlarını popun kısa, kolay hatırlanan şarkı yapısıyla birleştirir.",
     "parent": "rock music",
     "parentQid": "",
     "qid": "Q484641"
@@ -1816,7 +1816,7 @@
     "country": "Europe",
     "era": "900",
     "genre": "Gregorian chant",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Latin litürjisinde kullanılan, geleneksel olarak eşliksiz tek sesli ilahidir.",
     "parent": "monody",
     "parentQid": "",
     "qid": "Q26473"
@@ -1825,7 +1825,7 @@
     "country": "Indonesia",
     "era": "",
     "genre": "Gamelan",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Cava ve Bali geleneklerinde metalofonlar, gonglar ve davullarla kurulan topluluk müziğidir.",
     "parent": "Southeast Asian classical music",
     "parentQid": "",
     "qid": "Q194492"
@@ -1834,7 +1834,7 @@
     "country": "United States",
     "era": "1985",
     "genre": "Alternative metal",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Metal rifflerini alternatif rock ve deneysel şarkı yapılarıyla birleştirir.",
     "parent": "alternative music",
     "parentQid": "",
     "qid": "Q20378"
@@ -1843,7 +1843,7 @@
     "country": "United Kingdom",
     "era": "1990",
     "genre": "Gothic metal",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Ağır metal gitarlarına gotik rock atmosferi ve karanlık melodiler ekler.",
     "parent": "metal music",
     "parentQid": "",
     "qid": "Q178145"
@@ -1852,7 +1852,7 @@
     "country": "United States",
     "era": "1988",
     "genre": "Industrial metal",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Metal gitarlarını makineyi andıran ritimler, döngüler ve elektronik seslerle buluşturur.",
     "parent": "post-industrial music",
     "parentQid": "",
     "qid": "Q208494"
@@ -1861,7 +1861,7 @@
     "country": "",
     "era": "1400",
     "genre": "Renaissance",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Rönesans döneminin öne çıkan çok sesli vokal ve çalgı müziğidir.",
     "parent": "classical music",
     "parentQid": "",
     "qid": "Q201405"
@@ -1870,7 +1870,7 @@
     "country": "",
     "era": "",
     "genre": "Audio drama",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Diyalog, müzik ve ses efektleriyle yalnızca işiterek izlenen bir hikâye anlatır.",
     "parent": "drama",
     "parentQid": "",
     "qid": "Q2635894"
@@ -1879,7 +1879,7 @@
     "country": "",
     "era": "1977",
     "genre": "Edm",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Elektronik çalgı ve prodüksiyonla yapılan dans müziği türlerinin şemsiye adıdır.",
     "parent": "electronic music",
     "parentQid": "",
     "qid": "Q851213"
@@ -1888,7 +1888,7 @@
     "country": "Sweden",
     "era": "1990",
     "genre": "Melodic death metal",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Death metalin sert vokallerini armonili ve melodik gitar riffleriyle birleştirir.",
     "parent": "death metal",
     "parentQid": "",
     "qid": "Q253918"
@@ -1897,7 +1897,7 @@
     "country": "",
     "era": "500",
     "genre": "Medieval",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Orta Çağ Avrupa’sının kilise ilahilerinden gezgin ozan şarkılarına uzanan repertuvarıdır.",
     "parent": "early music",
     "parentQid": "",
     "qid": "Q163775"
@@ -1906,7 +1906,7 @@
     "country": "",
     "era": "",
     "genre": "Romantic classical",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Orkestral renk ve dramatik ifadeyi öne çıkaran Romantik dönem müziğidir.",
     "parent": "classical music",
     "parentQid": "",
     "qid": "Q207591"
@@ -1915,7 +1915,7 @@
     "country": "",
     "era": "1450",
     "genre": "Chanson française",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Fransızca şarkı sözlerini ve anlatıcılığı öne çıkaran şarkı geleneğidir.",
     "parent": "song",
     "parentQid": "",
     "qid": "Q1062400"
@@ -1924,7 +1924,7 @@
     "country": "United States",
     "era": "1985",
     "genre": "Grindcore",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Çok kısa, hızlı şarkılar ve patlayıcı davullarla hardcore punk ile ekstrem metali buluşturur.",
     "parent": "hardcore punk",
     "parentQid": "",
     "qid": "Q188534"
@@ -1933,7 +1933,7 @@
     "country": "",
     "era": "",
     "genre": "Concerto",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Bir veya birden çok solist ile orkestranın karşılıklı çaldığı bestedir.",
     "parent": "composed musical work",
     "parentQid": "",
     "qid": "Q9748"
@@ -1942,7 +1942,7 @@
     "country": "",
     "era": "1730",
     "genre": "Classical period",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "18. yüzyıl sonlarında denge ve açıklığı öne çıkaran, sonat ve senfoniyle anılan dönemdir.",
     "parent": "classical music",
     "parentQid": "",
     "qid": "Q17723"
@@ -1951,7 +1951,7 @@
     "country": "United Kingdom",
     "era": "1980",
     "genre": "Indie pop",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Bağımsız müzik sahnelerinden gelen, melodik pop şarkılarını öne çıkaran tarzdır.",
     "parent": "pop music",
     "parentQid": "",
     "qid": "Q842324"
@@ -1960,7 +1960,7 @@
     "country": "United States",
     "era": "1990",
     "genre": "Groove metal",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Hızdan çok ağır, senkoplu ve tekrar eden gitar rifflerine yaslanır.",
     "parent": "extreme metal",
     "parentQid": "",
     "qid": "Q241662"
@@ -1969,7 +1969,7 @@
     "country": "",
     "era": "",
     "genre": "Indian classical",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Hindustani ve Karnatik geleneklerinde raga ve tala üzerine kurulan müziktir.",
     "parent": "art music",
     "parentQid": "",
     "qid": "Q1323698"
@@ -1978,7 +1978,7 @@
     "country": "",
     "era": "",
     "genre": "Mass",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Katolik ayininin sabit metinleri için bestelenen vokal eserdir.",
     "parent": "choral music",
     "parentQid": "",
     "qid": "Q217295"
@@ -1987,7 +1987,7 @@
     "country": "United States",
     "era": "1790",
     "genre": "Spirituals",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Afrikalı Amerikalıların kölelik döneminde gelişen dinsel halk şarkılarıdır.",
     "parent": "African-American music",
     "parentQid": "",
     "qid": "Q212024"
@@ -1996,7 +1996,7 @@
     "country": "",
     "era": "",
     "genre": "Instrumental",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Şarkı sözü ya da söylenen vokal yerine çalgıların öne çıktığı müziktir.",
     "parent": "music",
     "parentQid": "",
     "qid": "Q639197"
@@ -2005,7 +2005,7 @@
     "country": "Mexico",
     "era": "1800",
     "genre": "Mariachi",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Meksika’ya özgü, yaylılar, trompet ve telli çalgılarla icra edilen müzik geleneğidir.",
     "parent": "regional Mexican",
     "parentQid": "",
     "qid": "Q464129"
@@ -2014,7 +2014,7 @@
     "country": "Europe",
     "era": "1874",
     "genre": "Schlager",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Almanca konuşulan ülkelerde yaygın, kolay söylenen nakaratlarıyla tanınan pop geleneğidir.",
     "parent": "pop music",
     "parentQid": "",
     "qid": "Q959583"
@@ -2023,7 +2023,7 @@
     "country": "United States",
     "era": "1980",
     "genre": "Dance-pop",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Akılda kalıcı pop nakaratlarını kulübe uygun dans ritimleriyle birleştirir.",
     "parent": "pop music",
     "parentQid": "",
     "qid": "Q211756"
@@ -2032,7 +2032,7 @@
     "country": "United Kingdom",
     "era": "1978",
     "genre": "Nwobhm",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "1970’lerin sonunda Britanya’da doğan, hızlı gitar riffleriyle öne çıkan heavy metal dalgasıdır.",
     "parent": "heavy metal music",
     "parentQid": "",
     "qid": "Q370515"
@@ -2041,7 +2041,7 @@
     "country": "United States",
     "era": "1964",
     "genre": "Minimalism",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Kısa müzikal motifleri tekrarlayıp küçük adımlarla dönüştüren besteleme yaklaşımıdır.",
     "parent": "minimal music",
     "parentQid": "",
     "qid": "Q572901"
@@ -2050,7 +2050,7 @@
     "country": "United States",
     "era": "1980",
     "genre": "Post-hardcore",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Hardcore punk enerjisini değişken ritimler ve deneysel yapılarla genişletir.",
     "parent": "punk music",
     "parentQid": "",
     "qid": "Q377910"
@@ -2059,7 +2059,7 @@
     "country": "Europe",
     "era": "1985",
     "genre": "Avant-garde metal",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Metal içinde alışılmadık armonileri, sesleri ve biçimleri araştırır.",
     "parent": "metal music",
     "parentQid": "",
     "qid": "Q641357"
@@ -2068,7 +2068,7 @@
     "country": "United States",
     "era": "1982",
     "genre": "Rap rock",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Rap vokallerini rock gitarları ve davullarıyla birleştirir.",
     "parent": "rapping",
     "parentQid": "",
     "qid": "Q877693"
@@ -2077,7 +2077,7 @@
     "country": "Greece",
     "era": "1850",
     "genre": "Rebetiko",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Yunan kent yaşamından doğan ve buzukiyle özdeşleşen şarkı geleneğidir.",
     "parent": "Greek folk music",
     "parentQid": "",
     "qid": "Q220528"
@@ -2086,7 +2086,7 @@
     "country": "United States",
     "era": "1985",
     "genre": "Funk metal",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Funk bası ve senkoplu ritimleri ağır metal gitarlarıyla birleştirir.",
     "parent": "alternative metal",
     "parentQid": "",
     "qid": "Q667659"
@@ -2095,7 +2095,7 @@
     "country": "Germany",
     "era": "1990",
     "genre": "Neue deutsche härte",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Almanca vokalleri metal gitar ve endüstriyel elektronik ritimlerle buluşturur.",
     "parent": "alternative metal",
     "parentQid": "",
     "qid": "Q213572"
@@ -2104,7 +2104,7 @@
     "country": "United Kingdom",
     "era": "1977",
     "genre": "Oi",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Birlikte söylenen nakaratlarıyla öne çıkan, Britanya kökenli sokak punk’ıdır.",
     "parent": "",
     "parentQid": "",
     "qid": "Q274401"
@@ -2113,7 +2113,7 @@
     "country": "United States",
     "era": "1994",
     "genre": "Post-grunge",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Grunge gitarlarını daha pürüzsüz prodüksiyon ve belirgin nakaratlarla birleştirir.",
     "parent": "alternative rock",
     "parentQid": "",
     "qid": "Q379671"
@@ -2122,7 +2122,7 @@
     "country": "Algeria",
     "era": "1920",
     "genre": "Raï",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Cezayir’in Oran çevresinde doğan, yerel şarkı geleneğiyle modern popu buluşturan müziktir.",
     "parent": "music of Algeria",
     "parentQid": "",
     "qid": "Q839029"
@@ -2131,7 +2131,7 @@
     "country": "United States",
     "era": "1900",
     "genre": "Boogie-woogie",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Piyanoda sol elin yürüyen bas figürlerine dayanan ritmik blues tarzıdır.",
     "parent": "blues",
     "parentQid": "",
     "qid": "Q212952"
@@ -2140,7 +2140,7 @@
     "country": "United States",
     "era": "1985",
     "genre": "Christian metal",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Metal müziği Hristiyan inancı temalı sözlerle birleştirir.",
     "parent": "heavy metal music",
     "parentQid": "",
     "qid": "Q822914"
@@ -2149,7 +2149,7 @@
     "country": "United Kingdom",
     "era": "1965",
     "genre": "Electronic rock",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Rock çalgılarına sentezleyici, elektronik ritim ve efektler ekler.",
     "parent": "electronic music",
     "parentQid": "",
     "qid": "Q325504"
@@ -2158,7 +2158,7 @@
     "country": "United States",
     "era": "1966",
     "genre": "Experimental rock",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Rock’ın alışıldık yapılarını farklı ölçüler, sesler ve kayıt yöntemleriyle zorlar.",
     "parent": "rock music",
     "parentQid": "",
     "qid": "Q1641839"
@@ -2167,7 +2167,7 @@
     "country": "United States",
     "era": "1990",
     "genre": "Riot grrrl",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "1990’larda feminist kendin-yap kültürü etrafında gelişen punk hareketidir.",
     "parent": "",
     "parentQid": "",
     "qid": "Q677542"
@@ -2176,7 +2176,7 @@
     "country": "United States",
     "era": "1967",
     "genre": "Rock opera",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Bir hikâyeyi birbirine bağlı rock şarkılarıyla anlatan sahne ya da albüm biçimidir.",
     "parent": "musical play",
     "parentQid": "",
     "qid": "Q253137"
@@ -2185,7 +2185,7 @@
     "country": "United States",
     "era": "1968",
     "genre": "Christian rock",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Rock şarkı biçimini Hristiyan inancını işleyen sözlerle birleştirir.",
     "parent": "rock music",
     "parentQid": "",
     "qid": "Q753520"
@@ -2194,7 +2194,7 @@
     "country": "",
     "era": "1991",
     "genre": "Electronica",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Dans pistine odaklanması gerekmeyen elektronik müzik tarzlarının şemsiye adıdır.",
     "parent": "electronic music",
     "parentQid": "",
     "qid": "Q817138"
@@ -2203,7 +2203,7 @@
     "country": "Canada",
     "era": "1960",
     "genre": "Experimental",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Yerleşik müzik kurallarını sıra dışı sesler, teknikler veya biçimlerle sınar.",
     "parent": "music",
     "parentQid": "",
     "qid": "Q1640319"
@@ -2212,7 +2212,7 @@
     "country": "Germany",
     "era": "1989",
     "genre": "Hardcore techno",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Çok hızlı tempo ve sert, çoğunlukla distorsiyonlu bas davuluyla öne çıkan elektronik dans müziğidir.",
     "parent": "electronic dance music",
     "parentQid": "",
     "qid": "Q388906"
@@ -2221,7 +2221,7 @@
     "country": "Spain",
     "era": "1970",
     "genre": "Latin pop",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Latin Amerika ve İber şarkı gelenekleriyle çağdaş popu buluşturur.",
     "parent": "pop music",
     "parentQid": "",
     "qid": "Q547137"
@@ -2230,7 +2230,7 @@
     "country": "United Kingdom",
     "era": "1963",
     "genre": "Beat music",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "1960’ların Britanya’sında rock and roll ve R&B etkileriyle gelişen gitar grubu müziğidir.",
     "parent": "pop rock",
     "parentQid": "",
     "qid": "Q546264"
@@ -2239,7 +2239,7 @@
     "country": "United States",
     "era": "1986",
     "genre": "Crust punk",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Anarko-punk’ı sert metal riffleri ve aşındırıcı, gürültülü prodüksiyonla birleştirir.",
     "parent": "hardcore punk",
     "parentQid": "",
     "qid": "Q825769"
@@ -2248,7 +2248,7 @@
     "country": "",
     "era": "1948",
     "genre": "Musique concrète",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Çevreden veya çalgılardan kaydedilmiş sesleri işleyerek beste malzemesine dönüştürür.",
     "parent": "electroacoustic music",
     "parentQid": "",
     "qid": "Q823560"
@@ -2257,7 +2257,7 @@
     "country": "Canada",
     "era": "1978",
     "genre": "Neoclassical metal",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Metal gitar tekniğini Barok ve Klasik dönem armonileri ve pasajlarıyla birleştirir.",
     "parent": "metal music",
     "parentQid": "",
     "qid": "Q725011"
@@ -2266,7 +2266,7 @@
     "country": "United States",
     "era": "1960",
     "genre": "Power pop",
-    "oneLiner": "Kaynak: MusicBrainz",
+    "oneLiner": "Parlak gitarları, vokal armonilerini ve güçlü pop nakaratlarını öne çıkarır.",
     "parent": "pop rock",
     "parentQid": "",
     "qid": "Q837837"
