@@ -5,12 +5,14 @@ import { id } from './discovery-fixture.mjs';
 
 export async function testPointerInventory({send,evaluate:ev,poll,load,tag,dest,opened,closeExternalTabs}) {
   const actions = [];
+  await send('Emulation.setDeviceMetricsOverride',{width:1000,height:900,deviceScaleFactor:1,mobile:false});
+  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   const q = JSON.stringify;
   const artist = '.wtg-info-artist';
   const panel = '.wtg-info-artist-panel';
   const cell = '.wtg-info-related-artist';
   const more = '.wtg-info-related-more';
-  const close = '.spicetify-popup-closeBtn';
+  const close = '.wtg-design-close, .spicetify-popup-closeBtn';
   const scroll = ':is(.wtg-info-main, .spicetify-popup-content:not(:has(.wtg-info-main)))';
   const panelScroll = ':is(.wtg-artist-scroll, .spicetify-popup-content:not(:has(.wtg-artist-scroll)))';
   const play = '.wtg-tasting-overlay-artist .wtg-tasting';
@@ -48,10 +50,11 @@ export async function testPointerInventory({send,evaluate:ev,poll,load,tag,dest,
     return `${name}.png`;
   };
   async function step(test,sel,target,verify,{wheel=false,center=true}={}) {
-    const pointData=await point(sel,center);
+    await point(sel,center); // Put the target in view before the evidence frame.
+    const before=await snapshot(`${test}-once`);
+    const pointData=await point(sel,false); // Reacquire after browser painting/redraw.
     const offset=await ev('[pointerTrace.length, qa.routes.length, (qa.playback??[]).length]');
     const openedAt=opened.length;
-    const before=await snapshot(`${test}-once`);
     await dispatch(pointData,wheel);
     const result=await verify(pointData);
     const trace=await ev(`pointerTrace.slice(${offset[0]})`);
@@ -142,9 +145,17 @@ export async function testPointerInventory({send,evaluate:ev,poll,load,tag,dest,
   await send('Emulation.setDeviceMetricsOverride',{width:1000,height:900,deviceScaleFactor:1,mobile:false});
   await open();
   await step('10-ilgili-tur','.wtg-info-related button','kart:Deep House',dialog('Deep House'));
+  const openExplore = async () => {
+    const summary = '.wtg-design-footer details > summary';
+    if (!await count(summary)) return; // Older base builds expose links directly.
+    await dispatch(await point(summary));
+    assert.equal(await count('.wtg-design-footer details[open]'),1);
+  };
   await open();
+  await openExplore();
   await step('11-resmi-liste',href(`https://open.spotify.com/playlist/${id(301)}`),uri('playlist',301),go(`/playlist/${id(301)}`));
   await open();
+  await openExplore();
   for (const [test,url,sel] of [
     ['12-vikipedi','https://tr.wikipedia.org/wiki/Special:Search?search=House'],
     ['13-discogs','https://www.discogs.com/search/?q=House&type=all'],
@@ -165,7 +176,7 @@ export async function testPointerInventory({send,evaluate:ev,poll,load,tag,dest,
   await open();
   await step('17-kurator','.wtg-info-playlist[aria-label="The Sound of House"]',uri('playlist',302),go(`/playlist/${id(302)}`));
   await open();
-  await step('18-kapat',close,'kart:close',async()=>{
+  await step('18-kapat',await count('.wtg-design-close') ? '.wtg-design-close' : close,'kart:close',async()=>{
     assert.equal(await count('.wtg-info-card'),0);
     assert.equal(await ev('qa.hides'),1);
     return {closed:true};
@@ -185,8 +196,10 @@ export async function testPointerInventory({send,evaluate:ev,poll,load,tag,dest,
     return {panelFocus:true};
   });
   await open();
+  await openExplore();
   await step('21-tur-sayfasi',href('https://open.spotify.com/genre/house-fixture'),'/genre/house-fixture',go('/genre/house-fixture'));
   await open('pointer-missing');
+  await openExplore();
   await step('22-liste-arama',href('https://open.spotify.com/search/House/playlists'),'/search/House/playlists',go('/search/House/playlists'));
   await open();
   await step('24-avatar-paneli',artist+' .wtg-info-avatar',`panel:${uri('artist',101)}`,related);

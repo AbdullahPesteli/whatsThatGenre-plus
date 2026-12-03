@@ -1,0 +1,392 @@
+[
+  {
+    "name": "cip-satiri",
+    "viewport": [
+      1000,
+      900
+    ],
+    "details": [
+      {
+        "selector": ".main-trackInfo-genres .genre-tag",
+        "text": "House",
+        "fontVariantNumeric": "normal",
+        "visible": true,
+        "overflow": false
+      },
+      {
+        "selector": ".genre-source-badge",
+        "text": "MANUAL",
+        "fontVariantNumeric": "normal",
+        "visible": true,
+        "overflow": false
+      }
+    ],
+    "scrollers": [
+      {
+        "name": "scene",
+        "client": 1000,
+        "scroll": 1000
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 80,
+      "width": 460,
+      "height": 79,
+      "scale": 1
+    },
+    "errors": []
+  },
+  {
+    "name": "tur-karti",
+    "viewport": [
+      1000,
+      900
+    ],
+    "details": [
+      {
+        "selector": ".spicetify-popup-title",
+        "text": "House",
+        "fontVariantNumeric": "normal",
+        "visible": true,
+        "overflow": false
+      },
+      {
+        "selector": ".wtg-info-playlist-meta",
+        "text": "Spotify küratörü",
+        "fontVariantNumeric": "tabular-nums",
+        "visible": true,
+        "overflow": false
+      }
+    ],
+    "scrollers": [
+      {
+        "name": "spicetify-popup-container",
+        "client": 420,
+        "scroll": 420
+      },
+      {
+        "name": "wtg-info-main",
+        "client": 405,
+        "scroll": 405
+      }
+    ],
+    "bounds": {
+      "x": 290,
+      "y": 70,
+      "width": 420,
+      "height": 760,
+      "scale": 1
+    },
+    "errors": []
+  },
+  {
+    "name": "sanatci-paneli",
+    "viewport": [
+      1000,
+      900
+    ],
+    "details": [
+      {
+        "selector": ".wtg-artist-name",
+        "text": "Midnight Circuit",
+        "fontVariantNumeric": "normal",
+        "visible": true,
+        "overflow": false
+      },
+      {
+        "selector": ".wtg-artist-listeners",
+        "numeric": true,
+        "text": "123.456 aylık dinleyici",
+        "fontVariantNumeric": "tabular-nums",
+        "visible": true,
+        "overflow": false
+      },
+      {
+        "selector": ".wtg-artist-tracks h5",
+        "numeric": false,
+        "count": 5,
+        "text": "En iyi parçalar",
+        "fontVariantNumeric": "normal",
+        "visible": true,
+        "overflow": false
+      },
+      {
+        "selector": ".wtg-artist-track .wtg-artist-duration",
+        "numeric": true,
+        "text": "3:05",
+        "fontVariantNumeric": "tabular-nums",
+        "visible": true,
+        "overflow": false
+      }
+    ],
+    "scrollers": [
+      {
+        "name": "wtg-info-artist-panel",
+        "client": 339,
+        "scroll": 339
+      },
+      {
+        "name": "wtg-artist-scroll",
+        "client": 339,
+        "scroll": 339
+      }
+    ],
+    "bounds": {
+      "x": 546,
+      "y": 124,
+      "width": 340,
+      "height": 706,
+      "scale": 1
+    },
+    "errors": []
+  },
+  {
+    "name": "komsular",
+    "viewport": [
+      1000,
+      900
+    ],
+    "details": [
+      {
+        "selector": ".wtg-family-title",
+        "text": "After Hours",
+        "fontVariantNumeric": "normal",
+        "visible": true,
+        "overflow": false
+      },
+      {
+        "selector": ".wtg-family-body > section:first-of-type > h3",
+        "numeric": false,
+        "count": 8,
+        "text": "Benzer parçalar",
+        "fontVariantNumeric": "normal",
+        "visible": true,
+        "overflow": false
+      },
+      {
+        "selector": ".wtg-family-track .wtg-artist-duration",
+        "numeric": true,
+        "text": "3:05",
+        "fontVariantNumeric": "tabular-nums",
+        "visible": true,
+        "overflow": false
+      }
+    ],
+    "scrollers": [
+      {
+        "name": "spicetify-popup-container",
+        "client": 460,
+        "scroll": 460
+      },
+      {
+        "name": "wtg-artist-scroll",
+        "client": 445,
+        "scroll": 445
+      }
+    ],
+    "bounds": {
+      "x": 270,
+      "y": 70,
+      "width": 460,
+      "height": 760,
+      "scale": 1
+    },
+    "errors": []
+  },
+  {
+    "name": "cip-satiri",
+    "viewport": [
+      320,
+      720
+    ],
+    "details": [
+      {
+        "selector": ".main-trackInfo-genres .genre-tag",
+        "text": "House",
+        "fontVariantNumeric": "normal",
+        "visible": true,
+        "overflow": false
+      },
+      {
+        "selector": ".genre-source-badge",
+        "text": "MANUAL",
+        "fontVariantNumeric": "normal",
+        "visible": true,
+        "overflow": false
+      }
+    ],
+    "scrollers": [
+      {
+        "name": "scene",
+        "client": 320,
+        "scroll": 320
+      }
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 80,
+      "width": 320,
+      "height": 79,
+      "scale": 1
+    },
+    "errors": []
+  },
+  {
+    "name": "tur-karti",
+    "viewport": [
+      320,
+      720
+    ],
+    "details": [
+      {
+        "selector": ".spicetify-popup-title",
+        "text": "House",
+        "fontVariantNumeric": "normal",
+        "visible": true,
+        "overflow": false
+      },
+      {
+        "selector": ".wtg-info-playlist-meta",
+        "text": "Spotify küratörü",
+        "fontVariantNumeric": "tabular-nums",
+        "visible": true,
+        "overflow": false
+      }
+    ],
+    "scrollers": [
+      {
+        "name": "spicetify-popup-container",
+        "client": 296,
+        "scroll": 296
+      },
+      {
+        "name": "wtg-info-main",
+        "client": 281,
+        "scroll": 281
+      }
+    ],
+    "bounds": {
+      "x": 12,
+      "y": 24,
+      "width": 296,
+      "height": 672,
+      "scale": 1
+    },
+    "errors": []
+  },
+  {
+    "name": "sanatci-paneli",
+    "viewport": [
+      320,
+      720
+    ],
+    "details": [
+      {
+        "selector": ".wtg-artist-name",
+        "text": "Midnight Circuit",
+        "fontVariantNumeric": "normal",
+        "visible": false,
+        "overflow": true
+      },
+      {
+        "selector": ".wtg-artist-listeners",
+        "numeric": true,
+        "text": "123.456 aylık dinleyici",
+        "fontVariantNumeric": "tabular-nums",
+        "visible": true,
+        "overflow": false
+      },
+      {
+        "selector": ".wtg-artist-tracks h5",
+        "numeric": false,
+        "count": 5,
+        "text": "En iyi parçalar",
+        "fontVariantNumeric": "normal",
+        "visible": true,
+        "overflow": false
+      },
+      {
+        "selector": ".wtg-artist-track .wtg-artist-duration",
+        "numeric": true,
+        "text": "3:05",
+        "fontVariantNumeric": "tabular-nums",
+        "visible": true,
+        "overflow": false
+      }
+    ],
+    "scrollers": [
+      {
+        "name": "wtg-info-artist-panel",
+        "client": 271,
+        "scroll": 271
+      },
+      {
+        "name": "wtg-artist-scroll",
+        "client": 256,
+        "scroll": 256
+      }
+    ],
+    "bounds": {
+      "x": 35,
+      "y": 78,
+      "width": 273,
+      "height": 618,
+      "scale": 1
+    },
+    "errors": []
+  },
+  {
+    "name": "komsular",
+    "viewport": [
+      320,
+      720
+    ],
+    "details": [
+      {
+        "selector": ".wtg-family-title",
+        "text": "After Hours",
+        "fontVariantNumeric": "normal",
+        "visible": true,
+        "overflow": false
+      },
+      {
+        "selector": ".wtg-family-body > section:first-of-type > h3",
+        "numeric": false,
+        "count": 8,
+        "text": "Benzer parçalar",
+        "fontVariantNumeric": "normal",
+        "visible": true,
+        "overflow": false
+      },
+      {
+        "selector": ".wtg-family-track .wtg-artist-duration",
+        "numeric": true,
+        "text": "3:05",
+        "fontVariantNumeric": "tabular-nums",
+        "visible": true,
+        "overflow": false
+      }
+    ],
+    "scrollers": [
+      {
+        "name": "spicetify-popup-container",
+        "client": 296,
+        "scroll": 296
+      },
+      {
+        "name": "wtg-artist-scroll",
+        "client": 281,
+        "scroll": 281
+      }
+    ],
+    "bounds": {
+      "x": 12,
+      "y": 24,
+      "width": 296,
+      "height": 672,
+      "scale": 1
+    },
+    "errors": []
+  }
+]

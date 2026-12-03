@@ -1,5 +1,6 @@
 import {
   artistChips,
+  artistGenreObservations,
   isChipRendition,
   lookupChipGenre,
   type ChipEvidence,
@@ -20,6 +21,7 @@ import "./tasting.scss";
 import "./artist-panel.scss";
 import "./track-family.scss";
 import "./micro-character.scss";
+import "./claude-surfaces.scss";
 import {
   readTrackFamily,
   type FamilySeed,
@@ -30,7 +32,12 @@ import type {
   GenreEvidence,
 } from "./sources/family-evidence";
 import { readArtistPanel, type PanelArtist } from "./sources/artist-panel";
-import { artistTastingUri, createTasting, mountTastingButton } from "./tasting";
+import {
+  artistTastingUri,
+  createTasting,
+  genreTastingTracks,
+  mountTastingButton,
+} from "./tasting";
 import {
   attachSettingsGestures,
   registerSettingsButton,
@@ -1183,7 +1190,7 @@ async function renderGenres(
     genreTag.setAttribute("genre", genre);
     const note = seedNoteFor(lang, genre);
     genreTag.title = note ? `${note}\n${chipBadge.title}` : chipBadge.title;
-    genreTag.addEventListener("click", () => clickGenreTag(genre));
+    genreTag.addEventListener("click", () => clickGenreTag(genre, chipBadge));
     genreContainer.appendChild(genreTag);
   }
 
@@ -1433,6 +1440,13 @@ function mountGrain(surface: HTMLElement) {
   surface.append(grain);
 }
 
+function designSource(text: string) {
+  const source = document.createElement("span");
+  source.className = "wtg-design-source";
+  source.textContent = text;
+  return source;
+}
+
 function familySource(text: string, prefix = "") {
   const badge = document.createElement("span");
   badge.className = "wtg-family-source";
@@ -1474,7 +1488,10 @@ function openTrackPanel(
     },
   );
   sidebar.panel.classList.add("wtg-track-panel");
-  if (family) sidebar.panel.classList.add("wtg-family-panel");
+  if (family) {
+    card.classList.add("wtg-design-neighbors");
+    sidebar.panel.classList.add("wtg-family-panel");
+  }
   let missing = 0;
   let timer: ReturnType<typeof setInterval> | undefined;
   const replace = () => retire("replaced");
@@ -1596,7 +1613,18 @@ function showFamily(
     "wtg-family-more-genres",
     `+${family.genres.length - 4}`,
   );
-  body.append(chips);
+  if (family.genres.length) {
+    const primary = family.genres[0];
+    const context = document.createElement("div");
+    context.className = "wtg-design-context";
+    const source = sourceLabel(primary.source, lang);
+    const why = document.createElement("p");
+    const scope = tr(primary.broad ? "Broad genre" : "Fine genre", lang);
+    const count = new Intl.NumberFormat(lang).format(family.tracks.length);
+    why.textContent = `${camelize(primary.name)} · ${scope} · ${source} · ${count} ${tr("neighbors", lang)}`;
+    context.append(chips, designSource(source), why);
+    body.append(context);
+  }
   const status = document.createElement("span");
   status.setAttribute("role", "status");
   const trackRows = new Map<string, HTMLButtonElement>();
@@ -1642,7 +1670,16 @@ function showFamily(
     );
   };
   if (family.tracks.length) {
-    const { group } = discoverySection(tr("Similar tracks", lang));
+    const count = new Intl.NumberFormat(lang).format(family.tracks.length);
+    const { group, heading } = discoverySection(tr("Nearest tracks", lang));
+    group.classList.add("wtg-design-neighbor-tracks");
+    const pagination = document.createElement("div");
+    pagination.className = "wtg-design-pagination";
+    const counter = document.createElement("span");
+    const limit = 6;
+    const rows: HTMLButtonElement[] = [];
+    heading.classList.add("wtg-track-count");
+
     family.tracks.forEach((track, index) => {
       const row = buttonFor(
         "",
@@ -1676,8 +1713,28 @@ function showFamily(
         detail,
         duration,
       );
+      rows.push(row);
       group.append(row);
     });
+    const more = buttonFor("", "wtg-design-more", () =>
+      paint(more.getAttribute("aria-expanded") !== "true"),
+    );
+    const paint = (expanded: boolean) => {
+      const visible = expanded ? rows.length : Math.min(limit, rows.length);
+      rows.forEach((row, i) => {
+        row.hidden = i >= visible;
+      });
+      heading.textContent = `${tr("Nearest tracks", lang)} · ${new Intl.NumberFormat(lang).format(visible)}`;
+      counter.textContent = `${visible} / ${count} ${tr("neighbors", lang)}`;
+      more.setAttribute("aria-expanded", String(expanded));
+      more.textContent = expanded
+        ? tr("Show less", lang)
+        : tr("Show more", lang);
+    };
+    pagination.append(counter);
+    if (rows.length > limit) pagination.append(more);
+    paint(false);
+    group.append(pagination);
     body.append(group);
   }
   if (family.artists.length) {
@@ -1731,10 +1788,10 @@ function showFamily(
     "";
   const byline = document.createElement("span");
   byline.className = "wtg-family-byline";
-  byline.textContent = artist;
   const trackTitle = document.createElement("span");
   trackTitle.className = "wtg-artist-name wtg-family-title";
-  trackTitle.textContent = trackTitle.title = title;
+  trackTitle.textContent = trackTitle.title = tr("Neighbors", lang);
+  byline.textContent = [title, artist].filter(Boolean).join(" · ");
   const cover = imageFor(
     spotifyImage(item.metadata?.image_url) ??
       spotifyImage(item.metadata?.image_xlarge_url),
@@ -1779,7 +1836,10 @@ const genreTranslations = {
 const spotifyId = (id: unknown): id is string =>
   typeof id === "string" && /^[a-zA-Z0-9]{22}$/.test(id);
 
-export async function clickGenreTag(genre: string) {
+export async function clickGenreTag(
+  genre: string,
+  badge?: ReturnType<typeof sourceBadge>,
+) {
   retireGenreCard?.();
   disposeGenreTasting?.();
   const requestId = ++genreRequestId;
@@ -1800,18 +1860,50 @@ export async function clickGenreTag(genre: string) {
     attribution: [],
   };
   const card = document.createElement("div");
-  card.className = "wtg-info-card";
+  card.className = "wtg-info-card wtg-design-genre";
   card.dataset.wtgPopup = String(requestId);
   const main = document.createElement("div");
   main.className = "wtg-info-main";
   const header = document.createElement("header");
+  const head = document.createElement("div");
+  head.className = "wtg-design-head";
+  const eyebrow = document.createElement("span");
+  eyebrow.className = "wtg-design-label";
+  eyebrow.textContent = tr("Genre", lang);
+  const name = document.createElement("h2");
+  name.textContent = title;
+  const summary = document.createElement("div");
+  summary.className = "wtg-design-summary";
+  head.append(eyebrow, name, summary);
+  if (badge?.text) {
+    const source = designSource(badge.text);
+    source.title = badge.title;
+    head.append(source);
+  }
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "wtg-design-close";
+  close.textContent = "×";
+  close.setAttribute("aria-label", tr("Close", lang));
+  close.addEventListener("click", () => {
+    if (!current()) return;
+    retire("popup-detached");
+    Spicetify.PopupModal.hide();
+  });
+  head.append(close);
   const intro = document.createElement("div");
   const cachedInfo = savedGenreInfo(genre, lang)?.info;
   if (oneLiner || cachedInfo)
     renderIntro(intro, cachedInfo ?? fallback, oneLiner);
-  header.appendChild(intro);
+  header.append(head, intro);
   const artists = discoverySection(tr(genreTranslations.topArtists, lang));
+  const artistHead = document.createElement("div");
+  artistHead.className = "wtg-design-section-head";
+  artistHead.append(artists.heading);
+  artists.group.prepend(artistHead);
   const playlists = discoverySection(tr("Community playlists", lang));
+  artists.group.className += " wtg-design-artists";
+  playlists.group.className += " wtg-design-playlists";
   const artistBody = document.createElement("div");
   artists.group.appendChild(artistBody);
   const showArtistLoading = () => {
@@ -1825,11 +1917,19 @@ export async function clickGenreTag(genre: string) {
   links.className = "wtg-info-links";
   const targets = discoveryTargets(genre, lang);
   targets.forEach((target) => links.appendChild(discoveryLink(target, lang)));
-  discovery.group.appendChild(links);
-  const curator = document.createElement("div");
-  main.append(header, artists.group, curator, playlists.group);
-  if (targets.length) main.appendChild(discovery.group);
-  card.append(main);
+  const footer = discovery.group;
+  footer.className += " wtg-design-footer";
+  const explore = document.createElement("details");
+  const trigger = document.createElement("summary");
+  trigger.textContent = `${tr("Explore", lang)} →`;
+  explore.append(trigger, links);
+  footer.replaceChildren(explore);
+  const column = document.createElement("div");
+  column.className = "wtg-design-column";
+  main.append(header, artists.group, playlists.group);
+  column.append(main);
+  if (targets.length) column.append(footer);
+  card.append(column);
   mountGrain(card);
   // The host interpolates the title into HTML and an attribute.
   Spicetify.PopupModal.display({
@@ -1910,8 +2010,8 @@ export async function clickGenreTag(genre: string) {
         popup = card.closest(".spicetify-popup-content");
         sidebar.reanchor();
       }
-    } else if (main.parentElement !== card || sidebar.needsAnchor()) {
-      card.replaceChildren(main, sidebar.backdrop, sidebar.panel);
+    } else if (column.parentElement !== card || sidebar.needsAnchor()) {
+      card.replaceChildren(column, sidebar.backdrop, sidebar.panel);
       sidebar.reanchor();
     }
     for (const node of candidates) if (node !== card) removeGenreCard(node);
@@ -1982,15 +2082,20 @@ export async function clickGenreTag(genre: string) {
     if (found?.related.length && targets.length) {
       const related = document.createElement("div");
       related.className = "wtg-info-related";
-      related.setAttribute("aria-label", tr(genreTranslations.related, lang));
+      const label = document.createElement("span");
+      label.className = "wtg-design-label";
+      label.textContent = tr(genreTranslations.related, lang);
+      const strip = document.createElement("div");
+      strip.className = "wtg-design-related-strip";
+      related.append(label, strip);
       for (const item of found.related) {
         const chip = document.createElement("button");
         chip.type = "button";
         chip.textContent = item.name;
         chip.addEventListener("click", () => void clickGenreTag(item.name));
-        related.appendChild(chip);
+        strip.append(chip);
       }
-      discovery.group.appendChild(related);
+      footer.prepend(related);
     }
   };
   const updateIntro = description.then((found) => {
@@ -2011,6 +2116,34 @@ export async function clickGenreTag(genre: string) {
     if (!current()) return;
     artists.group.removeAttribute("aria-busy");
     if (rows?.length) {
+      artistCount = rows.length;
+      updateSummary();
+      artists.heading.textContent = `${tr(genreTranslations.topArtists, lang)} ${rows.length}`;
+      const radio = artistRadio(rows[0], lang, current, "wtg-info-radio");
+      if (radio) {
+        const icon = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          "svg",
+        );
+        icon.setAttribute("viewBox", "0 0 16 16");
+        icon.setAttribute("width", "14");
+        icon.setAttribute("height", "14");
+        icon.setAttribute("aria-hidden", "true");
+        const waves = document.createElementNS(icon.namespaceURI, "path");
+        waves.setAttribute(
+          "d",
+          "M5.2 10.8a4 4 0 0 1 0-5.6m5.6 0a4 4 0 0 1 0 5.6M3.1 12.9a7 7 0 0 1 0-9.8m9.8 0a7 7 0 0 1 0 9.8M8 8h.01",
+        );
+        waves.setAttribute("fill", "none");
+        waves.setAttribute("stroke", "currentColor");
+        waves.setAttribute("stroke-width", "1.5");
+        waves.setAttribute("stroke-linecap", "round");
+        icon.append(waves);
+        radio[0].prepend(icon);
+        radio[0].title = radio[0].ariaLabel ?? "";
+        artistHead.append(radio[0]);
+        artists.group.append(radio[1]);
+      }
       artistBody.replaceChildren(
         renderArtists(rows, lang, current, sidebar, tasting),
       );
@@ -2041,15 +2174,83 @@ export async function clickGenreTag(genre: string) {
       lang,
     );
   };
+  let artistCount: number | undefined;
+  let trackCount: number | undefined;
+  const updateSummary = () => {
+    const format = new Intl.NumberFormat(lang);
+    summary.textContent = [
+      trackCount === undefined
+        ? ""
+        : `${format.format(trackCount)} ${tr("tracks", lang)}`,
+      artistCount === undefined
+        ? ""
+        : `${format.format(artistCount)} ${tr("artists", lang)}`,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  };
   const updateArtists = loadArtists();
+  if (tasting)
+    void genreTastingTracks(api, genre).then((result) => {
+      if (!current() || !result?.tracks.length) return;
+      trackCount = result.total;
+      updateSummary();
+      const { group } = discoverySection(tr("Top tracks · 30 sec taste", lang));
+      group.className += " wtg-design-tastes";
+      result.tracks.forEach((track, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "wtg-artist-track";
+        button.setAttribute("aria-pressed", "false");
+        const rank = document.createElement("span");
+        rank.className = "wtg-artist-rank";
+        rank.textContent = String(index + 1);
+        rank.setAttribute("aria-hidden", "true");
+        const identity = document.createElement("span");
+        identity.className = "wtg-design-identity";
+        identity.append(relatedName(track.name));
+        if (track.album) {
+          const album = document.createElement("small");
+          album.className = "wtg-design-meta";
+          album.textContent = track.album;
+          identity.append(album);
+        }
+        const time = document.createElement("span");
+        time.className = "wtg-artist-duration";
+        time.textContent = "0:30";
+        button.append(
+          rank,
+          rowImage(track.image, "♫", "wtg-info-cover"),
+          identity,
+          time,
+        );
+        let ticker: ReturnType<typeof setInterval> | undefined;
+        const paint = (state: "idle" | "playing") => {
+          clearInterval(ticker);
+          button.setAttribute("aria-pressed", String(state === "playing"));
+          time.textContent = state === "playing" ? "0:00 / 0:30" : "0:30";
+          if (state === "playing") {
+            const start = performance.now();
+            ticker = setInterval(() => {
+              const seconds = Math.min(
+                30,
+                Math.floor((performance.now() - start) / 1000),
+              );
+              time.textContent = `0:${String(seconds).padStart(2, "0")} / 0:30`;
+            }, 250);
+          }
+        };
+        button.addEventListener(
+          "click",
+          () => void tasting.toggle(track.uri, paint),
+        );
+        group.append(button);
+      });
+      artists.group.after(group);
+    });
   const curated = targets.length
     ? curatorPlaylist(api, genre)
     : Promise.resolve(undefined);
-  const updateCurator = curated.then((row) => {
-    if (row && current())
-      curator.appendChild(renderPlaylists([row], lang, current, true));
-    else curator.remove();
-  });
   const updateOfficial = (
     targets.length
       ? officialPlaylist(genre, safeStorage())
@@ -2080,7 +2281,7 @@ export async function clickGenreTag(genre: string) {
     if (!current()) return;
     playlists.group.removeAttribute("aria-busy");
     const rows = result?.rows.filter((row) => row.id !== curatedRow?.id) ?? [];
-    if (!rows.length) return playlists.group.remove();
+    if (!rows.length && !curatedRow) return playlists.group.remove();
     if (result?.near)
       playlists.heading.textContent = tr(
         "No results for {genre} — {near} playlists",
@@ -2088,9 +2289,12 @@ export async function clickGenreTag(genre: string) {
       )
         .replace("{genre}", () => title)
         .replace("{near}", () => result.near!);
-    playlists.group.appendChild(
-      renderPlaylists(rows, lang, current, false, tasting),
-    );
+    const grid = renderPlaylists(rows, lang, current, false, tasting);
+    if (curatedRow) {
+      const featured = renderPlaylists([curatedRow], lang, current, true);
+      grid.prepend(...Array.from(featured.children));
+    }
+    playlists.group.append(grid);
   });
   let genreLink: HTMLElement | undefined;
   let genreLinkPath: string | undefined;
@@ -2141,7 +2345,6 @@ export async function clickGenreTag(genre: string) {
     updatePlaylists,
     updateGenre,
     updateOfficial,
-    updateCurator,
   ]);
 }
 
@@ -2938,7 +3141,9 @@ function attachArtistPanel(
         const tracks = document.createElement("div");
         tracks.className = "wtg-artist-tracks";
         const title = document.createElement("h5");
-        title.textContent = tr("Top tracks", lang);
+        title.className = "wtg-track-count";
+        const count = new Intl.NumberFormat(lang).format(result.tracks.length);
+        title.textContent = `${tr("Top tracks", lang)} · ${count}`;
         const status = document.createElement("p");
         status.setAttribute("role", "status");
         tracks.append(title);
@@ -2959,7 +3164,15 @@ function attachArtistPanel(
           rank.className = "wtg-artist-rank";
           rank.textContent = String(index + 1);
           rank.setAttribute("aria-hidden", "true");
-          const label = relatedName(track.name);
+          const label = document.createElement("span");
+          label.className = "wtg-design-identity";
+          label.append(relatedName(track.name));
+          if (track.albumName) {
+            const album = document.createElement("small");
+            album.className = "wtg-design-meta";
+            album.textContent = track.albumName;
+            label.append(album);
+          }
           const duration = document.createElement("span");
           duration.className = "wtg-artist-duration";
           if (track.duration !== undefined) {
@@ -3046,6 +3259,25 @@ function attachArtistPanel(
         };
         tracks.append(status);
         content.append(tracks);
+      }
+      const genres = artistGenreObservations(artist.spotifyId, {
+        storage: safeStorage(),
+      });
+      if (genres.length) {
+        const block = document.createElement("aside");
+        block.className = "wtg-design-artist-genres";
+        const label = document.createElement("h5");
+        label.textContent = tr("Genres", lang);
+        block.append(label);
+        for (const [name, count] of genres) {
+          const row = document.createElement("div");
+          const total = document.createElement("span");
+          total.textContent = `${new Intl.NumberFormat(lang).format(count)} ${tr(count === 1 ? "track" : "tracks", lang)}`;
+          total.title = tr("Observed tracks in memory", lang);
+          row.append(camelize(name), total);
+          block.append(row);
+        }
+        content.append(block);
       }
       if (result.related.length) {
         for (const row of result.related)
@@ -3174,7 +3406,6 @@ function renderArtists(
 ) {
   const row = document.createElement("div");
   row.className = "wtg-info-artists";
-  const radioStatuses: HTMLElement[] = [];
   for (const artist of artists.slice(0, 8)) {
     const a = document.createElement("button");
     a.type = "button";
@@ -3195,7 +3426,21 @@ function renderArtists(
     photo.append(circle);
     const name = document.createElement("span");
     name.textContent = artist.name;
-    a.append(photo, name);
+    name.className = "wtg-design-name";
+    const identity = document.createElement("span");
+    identity.className = "wtg-design-identity";
+    identity.append(name);
+    if (artist.monthlyListeners !== undefined) {
+      const listeners = document.createElement("small");
+      listeners.className = "wtg-design-meta";
+      listeners.textContent = `${new Intl.NumberFormat(lang, { notation: "compact", maximumFractionDigits: 1 }).format(artist.monthlyListeners)} ${tr("monthly listeners", lang)}`;
+      listeners.title = listeners.textContent;
+      identity.append(listeners);
+    }
+    circle.dataset.tint = String(
+      (artist.name.toLocaleUpperCase(lang).codePointAt(0) ?? 0) % 6,
+    );
+    a.append(photo, identity);
     a.addEventListener("click", () => {
       if (current()) return openFromGrid(artist, a);
     });
@@ -3215,14 +3460,8 @@ function renderArtists(
         tile,
       );
     }
-    const radio = artistRadio(artist, lang, current, "wtg-info-radio");
-    if (radio) {
-      tile.append(radio[0]);
-      radioStatuses.push(radio[1]);
-    }
     row.appendChild(tile);
   }
-  row.append(...radioStatuses);
   return row;
 }
 
@@ -3262,7 +3501,10 @@ function renderPlaylists(
         body.appendChild(meta);
       }
     };
-    if (curated) {
+    if (row.trackCount !== undefined && !curated) {
+      meta.textContent = `Spotify · ${new Intl.NumberFormat(lang).format(row.trackCount)} ${tr("tracks", lang)}`;
+      body.append(meta);
+    } else if (curated) {
       meta.textContent = tr("Spotify curator", lang);
       body.appendChild(meta);
     } else {

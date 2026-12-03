@@ -91,7 +91,7 @@ export async function testTypography({send, evaluate: ev, poll, load, tag, dest,
   }
   const chosen = await ev(`(() => {
     const t=${one(tile)}, a=${one(artist)}, s=getComputedStyle(t), mark=getComputedStyle(t,'::after');
-    return {current:a.getAttribute('aria-current'), frame:s.boxShadow, fill:s.backgroundColor,
+    return {current:a.getAttribute('aria-current'), frame:[s.outlineWidth,s.outlineStyle,s.outlineColor,s.outlineOffset], shadow:s.boxShadow, fill:s.backgroundColor,
       mark:mark.content, markWidth:mark.width, markHeight:mark.height,
       visible:mark.display !== 'none' && mark.visibility === 'visible' && Number(mark.opacity) > 0};
   })()`);
@@ -128,7 +128,8 @@ export async function testTypography({send, evaluate: ev, poll, load, tag, dest,
   check('Biyografi etiketin üst kademesinde (en az 2 px)', () => assert.ok(first('Biyografi').size - first('Panel bölüm etiketleri').size >= 2 && first('Biyografi').weight !== first('Panel bölüm etiketleri').weight, JSON.stringify([first('Biyografi'),first('Panel bölüm etiketleri')])));
   check('Seçili hücre: aria-current, çerçeve ve ✓', () => {
     assert.equal(chosen.current,'true');
-    assert.match(chosen.frame,/rgba\(255, 255, 255, 0\.55\).*0px 0px 0px 1px inset/);
+    assert.deepEqual(chosen.frame,["1px","solid","rgba(255, 255, 255, 0.55)","-1px"]);
+    assert.equal(chosen.shadow,"none");
     assert.equal(chosen.fill,'rgb(40, 40, 40)');
     assert.ok(chosen.visible && chosen.mark === '"✓"' && parseFloat(chosen.markWidth)>0);
   });
@@ -149,10 +150,10 @@ export async function testTypography({send, evaluate: ev, poll, load, tag, dest,
       assert.equal(w.total,w.card);
     }
   });
-  for (const [name, expected] of Object.entries({track:36,related:36,playlist:52,tile:92,avatar:48,photo:40,pill:24}))
+  for (const [name, expected] of Object.entries({track:36,related:36,playlist:56,tile:92,avatar:48,photo:40,pill:24}))
     check(`Satır/öğe yüksekliği: ${name}`, () => assert.ok(Math.abs(measured.rows[name][1]-expected)<=1, `${measured.rows[name][1]} ≠ ${expected}`));
   check('Izgara 88 px', () => assert.equal(measured.rows.tile[0],88));
-  check('Dikey ritim', () => assert.deepEqual(measured.gaps,{title:6,source:4,artistSection:8,hero:12,bio:16,trackSection:8,relatedSection:8,panelSections:20}));
+  check('Dikey ritim', () => assert.deepEqual(measured.gaps,{title:8,source:4,artistSection:8,hero:12,bio:16,trackSection:8,relatedSection:8,panelSections:20}));
   if (scenario !== 'mutant') {
     await capture('01-genis',shell);
     await capture('02-secili',tile,true);

@@ -1,0 +1,423 @@
+{
+  "results": [
+    {
+      "width": 900,
+      "sparse": 450,
+      "full": 750,
+      "overflow": {
+        "height": 752,
+        "delta": 12,
+        "scrollTop": 12,
+        "footerBefore": 775,
+        "footerAfter": 775
+      },
+      "cells": [
+        {
+          "name": "Fixture ensemble with an exceptionally long collaborating artist name",
+          "nameWidth": 174,
+          "nameScroll": 467,
+          "nowrap": "nowrap",
+          "ellipsis": "ellipsis",
+          "height": 48,
+          "listener": "1,2 Mn aylık dinleyici",
+          "visible": true,
+          "fits": true
+        },
+        {
+          "name": "Écho du Club",
+          "nameWidth": 174,
+          "nameScroll": 174,
+          "nowrap": "nowrap",
+          "ellipsis": "ellipsis",
+          "height": 48,
+          "listener": "548 B aylık dinleyici",
+          "visible": true,
+          "fits": true
+        },
+        {
+          "name": "Signal Room",
+          "nameWidth": 174,
+          "nameScroll": 174,
+          "nowrap": "nowrap",
+          "ellipsis": "ellipsis",
+          "height": 48,
+          "listener": "312 B aylık dinleyici",
+          "visible": true,
+          "fits": true
+        },
+        {
+          "name": "Narrow Groove",
+          "nameWidth": 174,
+          "nameScroll": 174,
+          "nowrap": "nowrap",
+          "ellipsis": "ellipsis",
+          "height": 48,
+          "listener": "124 B aylık dinleyici",
+          "visible": true,
+          "fits": true
+        },
+        {
+          "name": "Southbound",
+          "nameWidth": 174,
+          "nameScroll": 174,
+          "nowrap": "nowrap",
+          "ellipsis": "ellipsis",
+          "height": 48,
+          "listener": "96 B aylık dinleyici",
+          "visible": true,
+          "fits": true
+        },
+        {
+          "name": "Parallel Press",
+          "nameWidth": 174,
+          "nameScroll": 174,
+          "nowrap": "nowrap",
+          "ellipsis": "ellipsis",
+          "height": 48,
+          "listener": "45 B aylık dinleyici",
+          "visible": true,
+          "fits": true
+        }
+      ],
+      "units": [
+        "2 parça",
+        "1 parça"
+      ],
+      "layout": {
+        "columns": 2,
+        "gap": "20px",
+        "actualGap": 20,
+        "lists": [
+          [
+            "The Sound of House",
+            "Spotify küratörü"
+          ],
+          [
+            "House After Dark",
+            "Spotify · 64 parça"
+          ],
+          [
+            "Warehouse Cuts",
+            "Spotify · 65 parça"
+          ],
+          [
+            "Warm Floors",
+            "Spotify · 66 parça"
+          ],
+          [
+            "Groove Exchange",
+            "Spotify · 67 parça"
+          ],
+          [
+            "Late Night Selections",
+            "Spotify · 68 parça"
+          ]
+        ]
+      },
+      "neighborColumns": 3,
+      "measured": [
+        {
+          "html": ".gcard",
+          "property": "maxHeight",
+          "product": ".spicetify-popup-container",
+          "expected": 752,
+          "actual": 752
+        },
+        {
+          "html": ".acell",
+          "property": "height",
+          "product": ".wtg-info-artist",
+          "expected": 48,
+          "actual": 48
+        },
+        {
+          "html": ".acell .av",
+          "property": "width",
+          "product": ".wtg-info-artist .wtg-info-avatar",
+          "expected": 32,
+          "actual": 32
+        },
+        {
+          "html": ".acell .meta",
+          "property": "fontSize",
+          "product": ".wtg-info-artist .wtg-design-meta",
+          "expected": 12,
+          "actual": 12
+        },
+        {
+          "html": ".acell .meta",
+          "property": "lineHeight",
+          "product": ".wtg-info-artist .wtg-design-meta",
+          "expected": 16,
+          "actual": 16
+        },
+        {
+          "html": ".trow",
+          "property": "height",
+          "product": ".wtg-design-tastes .wtg-artist-track",
+          "expected": 40,
+          "actual": 40
+        },
+        {
+          "html": ".pcell",
+          "property": "height",
+          "product": ".wtg-design-playlists .wtg-info-playlist",
+          "expected": 40,
+          "actual": 40
+        },
+        {
+          "html": ".sec-head",
+          "property": "marginBottom",
+          "product": ".wtg-design-section-head",
+          "expected": 8,
+          "actual": 8
+        },
+        {
+          "html": ".panel .sec .trow",
+          "property": "height",
+          "product": ".wtg-artist-tracks .wtg-artist-track",
+          "expected": 40,
+          "actual": 40
+        },
+        {
+          "html": ".trow.nbr",
+          "property": "height",
+          "product": ".wtg-family-track",
+          "expected": 48,
+          "actual": 48
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "sparse": 450,
+      "full": 710,
+      "overflow": {
+        "height": 752,
+        "delta": 12,
+        "scrollTop": 12,
+        "footerBefore": 775,
+        "footerAfter": 775
+      },
+      "cells": [
+        {
+          "name": "Fixture ensemble with an exceptionally long collaborating artist name",
+          "nameWidth": 232,
+          "nameScroll": 467,
+          "nowrap": "nowrap",
+          "ellipsis": "ellipsis",
+          "height": 48,
+          "listener": "1,2 Mn aylık dinleyici",
+          "visible": true,
+          "fits": true
+        },
+        {
+          "name": "Écho du Club",
+          "nameWidth": 232,
+          "nameScroll": 232,
+          "nowrap": "nowrap",
+          "ellipsis": "ellipsis",
+          "height": 48,
+          "listener": "548 B aylık dinleyici",
+          "visible": true,
+          "fits": true
+        },
+        {
+          "name": "Signal Room",
+          "nameWidth": 232,
+          "nameScroll": 232,
+          "nowrap": "nowrap",
+          "ellipsis": "ellipsis",
+          "height": 48,
+          "listener": "312 B aylık dinleyici",
+          "visible": true,
+          "fits": true
+        },
+        {
+          "name": "Narrow Groove",
+          "nameWidth": 232,
+          "nameScroll": 232,
+          "nowrap": "nowrap",
+          "ellipsis": "ellipsis",
+          "height": 48,
+          "listener": "124 B aylık dinleyici",
+          "visible": true,
+          "fits": true
+        },
+        {
+          "name": "Southbound",
+          "nameWidth": 232,
+          "nameScroll": 232,
+          "nowrap": "nowrap",
+          "ellipsis": "ellipsis",
+          "height": 48,
+          "listener": "96 B aylık dinleyici",
+          "visible": true,
+          "fits": true
+        },
+        {
+          "name": "Parallel Press",
+          "nameWidth": 232,
+          "nameScroll": 232,
+          "nowrap": "nowrap",
+          "ellipsis": "ellipsis",
+          "height": 48,
+          "listener": "45 B aylık dinleyici",
+          "visible": true,
+          "fits": true
+        }
+      ],
+      "units": [
+        "2 parça",
+        "1 parça"
+      ],
+      "layout": {
+        "columns": 3,
+        "gap": "20px",
+        "actualGap": 20,
+        "lists": [
+          [
+            "The Sound of House",
+            "Spotify küratörü"
+          ],
+          [
+            "House After Dark",
+            "Spotify · 64 parça"
+          ],
+          [
+            "Warehouse Cuts",
+            "Spotify · 65 parça"
+          ],
+          [
+            "Warm Floors",
+            "Spotify · 66 parça"
+          ],
+          [
+            "Groove Exchange",
+            "Spotify · 67 parça"
+          ],
+          [
+            "Late Night Selections",
+            "Spotify · 68 parça"
+          ]
+        ]
+      },
+      "neighborColumns": 4,
+      "measured": [
+        {
+          "html": ".gcard",
+          "property": "maxHeight",
+          "product": ".spicetify-popup-container",
+          "expected": 752,
+          "actual": 752
+        },
+        {
+          "html": ".acell",
+          "property": "height",
+          "product": ".wtg-info-artist",
+          "expected": 48,
+          "actual": 48
+        },
+        {
+          "html": ".acell .av",
+          "property": "width",
+          "product": ".wtg-info-artist .wtg-info-avatar",
+          "expected": 32,
+          "actual": 32
+        },
+        {
+          "html": ".acell .meta",
+          "property": "fontSize",
+          "product": ".wtg-info-artist .wtg-design-meta",
+          "expected": 12,
+          "actual": 12
+        },
+        {
+          "html": ".acell .meta",
+          "property": "lineHeight",
+          "product": ".wtg-info-artist .wtg-design-meta",
+          "expected": 16,
+          "actual": 16
+        },
+        {
+          "html": ".trow",
+          "property": "height",
+          "product": ".wtg-design-tastes .wtg-artist-track",
+          "expected": 40,
+          "actual": 40
+        },
+        {
+          "html": ".pcell",
+          "property": "height",
+          "product": ".wtg-design-playlists .wtg-info-playlist",
+          "expected": 40,
+          "actual": 40
+        },
+        {
+          "html": ".sec-head",
+          "property": "marginBottom",
+          "product": ".wtg-design-section-head",
+          "expected": 8,
+          "actual": 8
+        },
+        {
+          "html": ".panel .sec .trow",
+          "property": "height",
+          "product": ".wtg-artist-tracks .wtg-artist-track",
+          "expected": 40,
+          "actual": 40
+        },
+        {
+          "html": ".trow.nbr",
+          "property": "height",
+          "product": ".wtg-family-track",
+          "expected": 48,
+          "actual": 48
+        }
+      ]
+    }
+  ],
+  "bands": [
+    {
+      "width": 900,
+      "height": 55,
+      "padding": "12px 16px",
+      "scrollable": false,
+      "scrolled": false,
+      "tops": [
+        733,
+        733,
+        733
+      ],
+      "chips": 2,
+      "stress": {
+        "height": 55,
+        "scrollLeft": 349,
+        "lastTop": 733
+      }
+    },
+    {
+      "width": 760,
+      "height": 55,
+      "padding": "12px 16px",
+      "scrollable": false,
+      "scrolled": false,
+      "tops": [
+        733,
+        733,
+        733
+      ],
+      "chips": 2,
+      "stress": {
+        "height": 55,
+        "scrollLeft": 397,
+        "lastTop": 733
+      }
+    }
+  ],
+  "absent": {
+    "listeners": 0,
+    "height": 48,
+    "visible": 5
+  }
+}

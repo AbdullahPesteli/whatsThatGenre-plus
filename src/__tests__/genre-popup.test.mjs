@@ -168,6 +168,13 @@ class Node {
   dataset = {};
   className = "";
   raw = "";
+  classList = {
+    add: (...tokens) => {
+      this.className = [
+        ...new Set([...this.className.split(/\s+/).filter(Boolean), ...tokens]),
+      ].join(" ");
+    },
+  };
   constructor(tag) {
     this.tag = tag;
   }
@@ -293,7 +300,11 @@ function setup({
       removeItem: (key) => store.delete(key),
     },
   });
-  globalThis.document = { createElement: (tag) => new Node(tag) };
+  globalThis.document = {
+    createElement: (tag) => new Node(tag),
+    createElementNS: (namespaceURI, tag) =>
+      Object.assign(new Node(tag), { namespaceURI }),
+  };
   globalThis.window = { localStorage: globalThis.localStorage };
   globalThis.Spicetify = {
     Locale: { getLocale: () => lang },
@@ -670,9 +681,14 @@ test("curator uses name plus Spotify ownership and precedes community; duplicate
     ["The Sound of House", "House at night"],
   );
   assert.match(rows[0].textContent, /Spotify curator/);
+  const grid = h.nodes().find((n) => n.className === "wtg-info-playlists");
+  assert.deepEqual(
+    grid.children.map((tile) => tile.children[0]),
+    rows,
+  );
   assert.ok(
-    h.latest().textContent.indexOf("Spotify curator") <
-      h.latest().textContent.indexOf("Community playlists"),
+    h.latest().textContent.indexOf("Community playlists") <
+      h.latest().textContent.indexOf("Spotify curator"),
   );
   rows[0].events.click();
   assert.deepEqual(routes, [`/playlist/${pid(402)}`]);

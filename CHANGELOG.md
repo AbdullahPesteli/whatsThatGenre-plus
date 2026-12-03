@@ -5,6 +5,24 @@ All notable changes to **What's That Genre? Plus** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.36.0] - 2026-12-04
+
+- Claude Design yoğunluk turu: bölüm etiketleri (11 px uppercase + sayaç), sanatçı hücresi 48 px (ad + aylık dinleyici, `Radyo` bölüm başlığına taşındı), parça/liste satırı 40 px, komşu 48 px, bölüm arası 20 px; kart tavanı 752 px ve alt bant tek satır.
+- 8 px ritim sapması 25/87 → 0/84, `design-lint` 0 ihlal.
+- `TÜRLERİ` sayaçları birimli, pointer envanteri SEED+POINTER birlikte koşuyor.
+
+## [2.34.0] - 2026-12-04
+
+- Tür kartı, sanatçı paneli ve Komşular görünümü Claude Design yönüne taşındı.
+- Tür kartı kaynak ve sayaçları veri varsa gösteriyor; tadım satırları ortak oynatma denetimini kullanıyor.
+- Komşular ilk altı parçayı gösteriyor; kalanlar aynı panelden açılabiliyor.
+
+## [2.33.0] - 2026-12-04
+
+- Kart, panel ve çiplerde 4 px yarım ızgara boşlukları; gölge ve gradyan yerine düz yüzeyler.
+- Dinleyici sayıları, görünen parça sayıları ve süreler eş genişlikli rakamlarla gösteriliyor.
+- Yeni `npm run design-lint` kapısı CI’da boşluk, yazı boyutu ve vurgu kurallarını denetliyor.
+
 ## [2.32.0] - 2026-12-03
 
 - Komşular ilk tıklamada 5/5: panelin MusicBrainz kuyruğu alt çubuktan ayrıldı (2/5 → 5/5). Sanatçı kimlikli çip hafızası `wtg:artist-genres` (7 gün TTL): aynı sanatçının parçalarında çip farkı %37 → %0, kaba tür farkı 0/27, ortak albüm 0/7; remix/canlı istisnası korunuyor.

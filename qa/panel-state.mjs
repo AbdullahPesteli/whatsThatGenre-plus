@@ -60,7 +60,7 @@ export async function testPanelState({send,evaluate: ev,poll,load,tag,dest,key})
     await poll(() => ev(`!!${one(track)}`));
     assert.equal(await title(),B);
   }
-  async function closeCard() { await click('.spicetify-popup-closeBtn'); }
+  async function closeCard() { await click('.wtg-design-close'); }
   async function reopen() { await click(tag); await ready(); }
   async function scrollDown() {
     // Ensure the wheel has real overflow even with a short artist profile.

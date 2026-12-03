@@ -1,3 +1,4 @@
+import { spotifyImage } from "./sources/genre-info";
 import type { Lang } from "./settings/store";
 import {
   artistOverview,
@@ -19,6 +20,62 @@ const validTrack = (track: any): track is { uri: string } =>
   track.playability?.playable !== false;
 const normalized = (name: unknown) =>
   typeof name === "string" ? name.trim().normalize("NFC").toLowerCase() : "";
+
+export function genreTastingTracks(
+  api: DiscoveryGraphQL | undefined,
+  genre: string,
+) {
+  return withinDiscoveryBudget(async (signal) => {
+    const response: any = await api?.Request?.(
+      api.Definitions?.searchTracks ?? search,
+      {
+        searchTerm: `genre:${genre.replace(/["\\]/g, " ").trim()}`,
+        offset: 0,
+        limit: 6,
+        includeAudiobooks: false,
+        includePreReleases: false,
+        includeAuthors: false,
+        numberOfTopResults: 6,
+      },
+      undefined,
+      undefined,
+      signal,
+    );
+    if (response?.errors?.length) return;
+    const result = response?.data?.searchV2?.tracksV2;
+    const seen = new Set<string>();
+    const tracks = rows(result?.items)
+      .flatMap((row) => {
+        const item = row?.item?.data ?? row?.data;
+        if (!validTrack(item) || seen.has(item.uri)) return [];
+        const track: any = item;
+        if (typeof track.name !== "string" || !track.name.trim()) return [];
+        seen.add(track.uri);
+        return [
+          {
+            uri: track.uri,
+            name: track.name.trim() as string,
+            album:
+              typeof track.albumOfTrack?.name === "string"
+                ? (track.albumOfTrack.name as string)
+                : undefined,
+            image: spotifyImage(
+              track.albumOfTrack?.coverArt?.sources?.[0]?.url,
+            ),
+          },
+        ];
+      })
+      .slice(0, 6);
+    const total = result?.totalCount;
+    return {
+      tracks,
+      total:
+        Number.isSafeInteger(total) && total >= tracks.length
+          ? (total as number)
+          : undefined,
+    };
+  });
+}
 
 export async function artistTastingUri(
   api: DiscoveryGraphQL | undefined,

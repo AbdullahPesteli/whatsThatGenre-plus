@@ -9,14 +9,6 @@
   gap: 0;
 
   &.genres-overflow {
-    -webkit-mask-image: linear-gradient(
-      90deg,
-      #000 0,
-      #000 86%,
-      transparent 100%
-    );
-    mask-image: linear-gradient(90deg, #000 0, #000 86%, transparent 100%);
-
     > .genre-tag,
     > .genre-source-badge {
       transition: transform 6s linear;
@@ -38,13 +30,6 @@
 .marquee {
   display: block;
   position: relative;
-  mask-image: linear-gradient(
-    90deg,
-    rgba(0, 0, 0, 0) 0%,
-    rgba(0, 0, 0, 1) 8%,
-    rgba(0, 0, 0, 1) 92%,
-    rgba(0, 0, 0, 0) 100%
-  );
 
   .js-marquee {
     display: inline-flex;
@@ -90,11 +75,12 @@
 }
 
 .genre-more-chip {
+  font-variant-numeric: tabular-nums;
   flex: 0 0 auto;
   border: 1px solid transparent;
   border-radius: 999px;
   padding: 0 4px;
-  margin-right: 6px;
+  margin-right: 8px;
   color: var(--spice-text);
   background: var(--spice-highlight);
   font: inherit;
@@ -117,11 +103,11 @@
   padding: 4px;
   border-radius: 8px;
   background: var(--spice-main);
-  box-shadow: 0 4px 18px #0008;
+  outline: 1px solid #ffffff26;
 }
 .genre-more-popover button {
   border: 0;
-  padding: 6px 10px;
+  padding: 8px 12px;
   color: var(--spice-text);
   background: transparent;
   text-align: left;
@@ -176,7 +162,7 @@
       overflow: hidden;
 
       .playlist-title {
-        font-size: 1.5em;
+        font-size: 24px;
         font-weight: 900;
         line-height: 1.2em;
         text-overflow: ellipsis;
@@ -185,7 +171,8 @@
       }
 
       .playlist-stats {
-        font-size: 0.875rem;
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
         color: rgba(var(--spice-rgb-selected-row), 0.7);
       }
     }
@@ -230,38 +217,6 @@
   }
 }
 
-.skeleton {
-  position: relative;
-  overflow: hidden;
-  width: 100%;
-  border-radius: 6px;
-  background-color: rgba(var(--spice-rgb-main-secondary), 0.5);
-
-  &::after {
-    content: "";
-    position: absolute;
-    display: block;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(
-      to right,
-      transparent,
-      rgba(255, 255, 255, 0.1),
-      transparent
-    );
-    animation: loading 2.5s infinite;
-  }
-}
-
-@keyframes loading {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(100%);
-  }
-}
-
 .genre-loading,
 .genre-unavailable {
   color: var(--text-subdued);
@@ -291,9 +246,9 @@
   align-self: center;
   flex: 0 0 auto; /* flex-shrink:0 - badge is never clipped */
   white-space: nowrap;
-  margin-left: 2px;
+  margin-left: 4px;
   position: relative;
-  padding: 1px 4px 1px 11px;
+  padding: 1px 4px 1px 12px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 4px;
   color: #fff;
@@ -331,8 +286,8 @@
   border: 0;
   color: inherit;
   font-family: inherit;
-  padding: 0 2px;
-  margin-left: 6px;
+  padding: 0 4px;
+  margin-left: 8px;
   font-size: 11px;
   cursor: pointer;
   text-decoration: underline;
@@ -344,7 +299,7 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
   color: #fff;
 
   .spicetify-popup-header {
-    padding: 16px 16px 6px;
+    padding: 16px 16px 8px;
     align-items: end;
   }
   .spicetify-popup-title {
@@ -449,6 +404,9 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     border-radius: 8px;
     background: #1e1e1e;
   }
+  .wtg-track-count {
+    font-variant-numeric: tabular-nums;
+  }
   :is(h3, h5) {
     margin: 0 0 8px;
     font-size: 11px;
@@ -471,7 +429,7 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     display: grid;
     justify-items: center;
     align-content: start;
-    gap: 5px;
+    gap: 4px;
     height: 92px;
     animation: wtg-artist-pulse 1.6s ease-in-out infinite alternate;
     .wtg-info-avatar,
@@ -568,8 +526,8 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     grid-template-columns: 48px minmax(0, 1fr);
     align-items: center;
     gap: 8px;
-    height: 52px;
-    padding: 2px 4px;
+    height: 56px;
+    padding: 4px;
     border-radius: 6px;
   }
   .wtg-info-playlist-name,
@@ -584,13 +542,13 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
   .wtg-info-related {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: 4px;
   }
   .wtg-info-links a,
   button {
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 999px;
-    padding: 0 9px;
+    padding: 0 8px;
     background: transparent;
     font: inherit;
     cursor: pointer;
@@ -599,7 +557,7 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
   .wtg-info-links a {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     height: 32px;
     span {
       color: #b3b3b3;
@@ -615,7 +573,8 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     border-radius: 8px;
     &:has(> [aria-current="true"]) {
       background: #282828;
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+      outline: 1px solid rgba(255, 255, 255, 0.55);
+      outline-offset: -1px;
       &::after {
         content: "✓";
         position: absolute;
@@ -632,7 +591,7 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
   }
   button.wtg-info-artist {
     width: 100%;
-    padding: 2px 4px;
+    padding: 4px;
     border: 0;
     border-radius: 6px;
     color: #fff;
@@ -652,7 +611,7 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
   }
   .wtg-info-radio-status,
   .wtg-info-artist-panel [role="status"] {
-    color: #e4caa0;
+    color: var(--wtg-info-meta);
     font-size: 11px;
   }
   .wtg-info-related-header,
@@ -678,7 +637,7 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
   }
   .wtg-info-related-seed {
     min-width: 0;
-    padding: 2px 8px 2px 2px;
+    padding: 4px 8px 4px 4px;
     border-radius: 999px;
     background: #262626;
     font-size: 12px;
@@ -699,7 +658,7 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     color: #fff;
     font-size: 11px;
     font-weight: 700;
-    $colors: #4b4173, #713e50, #294d68, #2b5345, #68492e, #4e5059;
+    $colors: #424242, #383838, #404040, #464646, #3a3a3a, #505050;
     @for $index from 1 through list.length($colors) {
       &[data-color="#{$index - 1}"] {
         background: list.nth($colors, $index);
@@ -753,7 +712,7 @@ generic-modal .spicetify-popup-container:has(.wtg-info-card) {
     grid-column: 2;
     justify-self: end;
     height: 32px;
-    padding: 0 10px;
+    padding: 0 12px;
     border: 1px solid #ffffff26;
     border-radius: 999px;
   }
