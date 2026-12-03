@@ -1,7 +1,7 @@
 [
   {
     "name": "What's That Genre? Plus",
-    "version": "2.31.0",
+    "version": "2.33.0",
     "description": "Shows the currently playing track's genres and sub-styles from the Discogs catalog, with an Apple Music fallback. Works even for niche tracks — because Spotify removed genres from its client.",
     "preview": "preview.gif",
     "main": "dist/whatsThatGenre-plus.js",

@@ -110,7 +110,10 @@ try {
   async function ready(mode) {
     await poll(() => evaluate(`document.querySelector('.wtg-info-attribution') && !document.querySelector('.wtg-info-card [aria-busy]') && (location.search.includes('empty') || location.search.includes('slow') || location.search.includes('error') || !!document.querySelector('.wtg-info-playlist-meta')) ? true : false`),mode==='slow'?9800:5500);
   }
-  if (process.env.WTG_QA_AUDIT_VISUAL) {
+  if (process.env.WTG_QA_CILA) {
+    const { testCila } = await import('./cila-headless.mjs');
+    await testCila({send,evaluate,poll,load,mouse,tag,dest});
+  } else if (process.env.WTG_QA_AUDIT_VISUAL) {
     const { testAuditVisual } = await import('./audit-visual.mjs');
     await testAuditVisual({send,evaluate,poll,load,mouse,tag,dest});
   } else if (process.env.WTG_QA_CHIP_KEYBOARD) {

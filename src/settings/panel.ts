@@ -70,7 +70,7 @@ export function buildPanel(hooks: PanelHooks): unknown {
       background: "var(--spice-main)",
       border: "1px solid var(--spice-button-disabled)",
       borderRadius: 4,
-      padding: "6px 10px",
+      padding: "8px 12px",
       font: "inherit",
     };
     const btn = (label: string, onClick: () => void, extra = {}) =>
@@ -199,7 +199,7 @@ export function buildPanel(hooks: PanelHooks): unknown {
         "div",
         {
           "data-wtg-tip": "1",
-          style: { opacity: 0.45, fontSize: 11, marginTop: 6 },
+          style: { opacity: 0.45, fontSize: 11, marginTop: 8 },
         },
         t("tipRightClick"),
       ),

@@ -27,6 +27,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Design lint
+        run: npm run design-lint
+
   dist-sync:
     name: dist/ in sync with source
     runs-on: ubuntu-latest

@@ -11,8 +11,9 @@ const css = 'src/styles.scss';
 const cases = [
   ['control'],
   ['bio-11', 'src/artist-panel.scss', '.wtg-artist-bio {', '.wtg-artist-bio { font-size: 11px;', ['Biyografi etiketin üst kademesinde (en az 2 px)', 'Biyografi']],
+  ['no-outline', css, 'outline: 1px solid rgba(255, 255, 255, 0.55);', 'outline: none;', ['Seçili hücre: aria-current, çerçeve ve ✓']],
   ['no-check', css, 'content: "✓";', 'content: none;', ['Seçili hücre: aria-current, çerçeve ve ✓']],
-  ['track-28', 'src/artist-panel.scss', 'height: 36px;\n    padding: 3px 6px;', 'height: 28px;\n    padding: 0 6px;', ['Satır/öğe yüksekliği: track']],
+  ['track-28', 'src/artist-panel.scss', 'height: 36px;\n    padding: 4px 8px;', 'height: 28px;\n    padding: 0 8px;', ['Satır/öğe yüksekliği: track']],
   ['label-50', css, '--wtg-info-label: rgb(255 255 255 / 65%);', '--wtg-info-label: rgb(255 255 255 / 50%);', ['Sol bölüm etiketleri', 'Panel bölüm etiketleri', 'Kaynak']],
 ];
 for (const [name, file, before, after, expected] of cases) {

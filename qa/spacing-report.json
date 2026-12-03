@@ -1,0 +1,2096 @@
+{
+  "baseline": "3ef3ae8",
+  "historicalA1": {
+    "declarations": 220,
+    "deviations": 64,
+    "reproduced": false,
+    "note": "Karttaki A1 özeti; özgün envanter ve ölçüm yöntemi taban ağacında yok. Kaynak ölçümü ile birleştirilmedi."
+  },
+  "scope": "src CSS/SCSS ve statik React/DOM inline stilleri (testler hariç). Shorthand bir bildirim; 4px yarım ızgara; boyut ve konum özellikleri boşluk değil.",
+  "spacingExceptions": [
+    {
+      "file": "src/styles.scss",
+      "selector": ".genre-source-badge",
+      "property": "padding",
+      "value": "1px 4px 1px 12px",
+      "reason": "Çip satırındaki kaynak rozetinin yüksekliğini sabit tutar; nokta ile yazı arasındaki boşluk yatay ızgaraya oturur."
+    }
+  ],
+  "before": {
+    "declarations": 87,
+    "deviations": 25,
+    "allowed": 0,
+    "surfaces": {
+      "Çip satırı": {
+        "declarations": 12,
+        "deviations": 6,
+        "allowed": 0
+      },
+      "Sanatçı paneli ve benzerler": {
+        "declarations": 25,
+        "deviations": 5,
+        "allowed": 0
+      },
+      "Ayarlar": {
+        "declarations": 9,
+        "deviations": 2,
+        "allowed": 0
+      },
+      "Tür kartı": {
+        "declarations": 33,
+        "deviations": 8,
+        "allowed": 0
+      },
+      "Komşular": {
+        "declarations": 8,
+        "deviations": 4,
+        "allowed": 0
+      }
+    },
+    "violations": [
+      {
+        "file": "src/artist-panel.scss",
+        "line": 111,
+        "selector": ".wtg-info-card > button.wtg-artist-track",
+        "property": "padding",
+        "value": "3px 6px",
+        "rule": "spacing",
+        "reason": "outside 4px half-grid: 3px, 6px"
+      },
+      {
+        "file": "src/artist-panel.scss",
+        "line": 132,
+        "selector": ".wtg-info-card > button.wtg-artist-track > &[aria-pressed=\"true\"] > .wtg-artist-rank",
+        "property": "font-size",
+        "value": "0",
+        "rule": "font-size",
+        "reason": "minimum is 10px"
+      },
+      {
+        "file": "src/artist-panel.scss",
+        "line": 144,
+        "selector": ".wtg-info-card > .wtg-artist-actions",
+        "property": "gap",
+        "value": "6px",
+        "rule": "spacing",
+        "reason": "outside 4px half-grid: 6px"
+      },
+      {
+        "file": "src/artist-panel.scss",
+        "line": 197,
+        "selector": "@media (width < 760px) > .wtg-info-card > .wtg-info-artist-panel:not([hidden])",
+        "property": "box-shadow",
+        "value": "-8px 0 20px rgba(0, 0, 0, 0.35)",
+        "rule": "shadow",
+        "reason": "box-shadow must be none"
+      },
+      {
+        "file": "src/settings/panel.ts",
+        "line": 73,
+        "selector": "React style",
+        "property": "padding",
+        "value": "6px 10px",
+        "rule": "spacing",
+        "reason": "outside 4px half-grid: 6px, 10px"
+      },
+      {
+        "file": "src/settings/panel.ts",
+        "line": 202,
+        "selector": "React style",
+        "property": "margin-top",
+        "value": "6px",
+        "rule": "spacing",
+        "reason": "outside 4px half-grid: 6px"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 12,
+        "selector": ".main-trackInfo-genres > &.genres-overflow",
+        "property": "-webkit-mask-image",
+        "value": "linear-gradient(\n      90deg,\n      #000 0,\n      #000 86%,\n      transparent 100%\n    )",
+        "rule": "gradient",
+        "reason": "linear-gradient is prohibited"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 18,
+        "selector": ".main-trackInfo-genres > &.genres-overflow",
+        "property": "mask-image",
+        "value": "linear-gradient(90deg, #000 0, #000 86%, transparent 100%)",
+        "rule": "gradient",
+        "reason": "linear-gradient is prohibited"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 41,
+        "selector": ".marquee",
+        "property": "mask-image",
+        "value": "linear-gradient(\n    90deg,\n    rgba(0, 0, 0, 0) 0%,\n    rgba(0, 0, 0, 1) 8%,\n    rgba(0, 0, 0, 1) 92%,\n    rgba(0, 0, 0, 0) 100%\n  )",
+        "rule": "gradient",
+        "reason": "linear-gradient is prohibited"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 97,
+        "selector": ".genre-more-chip",
+        "property": "margin-right",
+        "value": "6px",
+        "rule": "spacing",
+        "reason": "outside 4px half-grid: 6px"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 120,
+        "selector": ".genre-more-popover",
+        "property": "box-shadow",
+        "value": "0 4px 18px #0008",
+        "rule": "shadow",
+        "reason": "box-shadow must be none"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 124,
+        "selector": ".genre-more-popover button",
+        "property": "padding",
+        "value": "6px 10px",
+        "rule": "spacing",
+        "reason": "outside 4px half-grid: 6px, 10px"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 246,
+        "selector": ".skeleton > &::after",
+        "property": "background",
+        "value": "linear-gradient(\n      to right,\n      transparent,\n      rgba(255, 255, 255, 0.1),\n      transparent\n    )",
+        "rule": "gradient",
+        "reason": "linear-gradient is prohibited"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 294,
+        "selector": ".genre-source-badge",
+        "property": "margin-left",
+        "value": "2px",
+        "rule": "spacing",
+        "reason": "outside 4px half-grid: 2px"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 296,
+        "selector": ".genre-source-badge",
+        "property": "padding",
+        "value": "1px 4px 1px 11px",
+        "rule": "spacing",
+        "reason": "outside 4px half-grid: 1px, 1px, 11px"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 334,
+        "selector": ".genre-retry",
+        "property": "padding",
+        "value": "0 2px",
+        "rule": "spacing",
+        "reason": "outside 4px half-grid: 2px"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 335,
+        "selector": ".genre-retry",
+        "property": "margin-left",
+        "value": "6px",
+        "rule": "spacing",
+        "reason": "outside 4px half-grid: 6px"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 347,
+        "selector": "generic-modal .spicetify-popup-container:has(.wtg-info-card) > .spicetify-popup-header",
+        "property": "padding",
+        "value": "16px 16px 6px",
+        "rule": "spacing",
+        "reason": "outside 4px half-grid: 6px"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 474,
+        "selector": ".wtg-info-card > .wtg-info-artist-skeleton",
+        "property": "gap",
+        "value": "5px",
+        "rule": "spacing",
+        "reason": "outside 4px half-grid: 5px"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 572,
+        "selector": ".wtg-info-card > .wtg-info-playlist",
+        "property": "padding",
+        "value": "2px 4px",
+        "rule": "spacing",
+        "reason": "outside 4px half-grid: 2px"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 587,
+        "selector": ".wtg-info-card > .wtg-info-links, .wtg-info-related",
+        "property": "gap",
+        "value": "5px",
+        "rule": "spacing",
+        "reason": "outside 4px half-grid: 5px"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 593,
+        "selector": ".wtg-info-card > .wtg-info-links a, button",
+        "property": "padding",
+        "value": "0 9px",
+        "rule": "spacing",
+        "reason": "outside 4px half-grid: 9px"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 602,
+        "selector": ".wtg-info-card > .wtg-info-links a",
+        "property": "gap",
+        "value": "5px",
+        "rule": "spacing",
+        "reason": "outside 4px half-grid: 5px"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 618,
+        "selector": ".wtg-info-card > .wtg-info-artist-tile > &:has(> [aria-current=\"true\"])",
+        "property": "box-shadow",
+        "value": "inset 0 0 0 1px rgba(255, 255, 255, 0.55)",
+        "rule": "shadow",
+        "reason": "box-shadow must be none"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 635,
+        "selector": ".wtg-info-card > button.wtg-info-artist",
+        "property": "padding",
+        "value": "2px 4px",
+        "rule": "spacing",
+        "reason": "outside 4px half-grid: 2px"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 655,
+        "selector": ".wtg-info-card > .wtg-info-radio-status, .wtg-info-artist-panel [role=\"status\"]",
+        "property": "color",
+        "value": "#e4caa0",
+        "rule": "accent",
+        "reason": "third accent or green outside the source badge: #e4caa0"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 681,
+        "selector": ".wtg-info-card > .wtg-info-related-seed",
+        "property": "padding",
+        "value": "2px 8px 2px 2px",
+        "rule": "spacing",
+        "reason": "outside 4px half-grid: 2px, 2px, 2px"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 702,
+        "selector": ".wtg-info-card > .wtg-info-related-avatar",
+        "property": "$colors",
+        "value": "#4b4173, #713e50, #294d68, #2b5345, #68492e, #4e5059",
+        "rule": "accent",
+        "reason": "third accent or green outside the source badge: #4b4173"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 702,
+        "selector": ".wtg-info-card > .wtg-info-related-avatar",
+        "property": "$colors",
+        "value": "#4b4173, #713e50, #294d68, #2b5345, #68492e, #4e5059",
+        "rule": "accent",
+        "reason": "third accent or green outside the source badge: #713e50"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 702,
+        "selector": ".wtg-info-card > .wtg-info-related-avatar",
+        "property": "$colors",
+        "value": "#4b4173, #713e50, #294d68, #2b5345, #68492e, #4e5059",
+        "rule": "accent",
+        "reason": "third accent or green outside the source badge: #294d68"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 702,
+        "selector": ".wtg-info-card > .wtg-info-related-avatar",
+        "property": "$colors",
+        "value": "#4b4173, #713e50, #294d68, #2b5345, #68492e, #4e5059",
+        "rule": "accent",
+        "reason": "third accent or green outside the source badge: #2b5345"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 702,
+        "selector": ".wtg-info-card > .wtg-info-related-avatar",
+        "property": "$colors",
+        "value": "#4b4173, #713e50, #294d68, #2b5345, #68492e, #4e5059",
+        "rule": "accent",
+        "reason": "third accent or green outside the source badge: #68492e"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 702,
+        "selector": ".wtg-info-card > .wtg-info-related-avatar",
+        "property": "$colors",
+        "value": "#4b4173, #713e50, #294d68, #2b5345, #68492e, #4e5059",
+        "rule": "accent",
+        "reason": "third accent or green outside the source badge: #4e5059"
+      },
+      {
+        "file": "src/styles.scss",
+        "line": 756,
+        "selector": ".wtg-info-card > .wtg-info-related-profile",
+        "property": "padding",
+        "value": "0 10px",
+        "rule": "spacing",
+        "reason": "outside 4px half-grid: 10px"
+      },
+      {
+        "file": "src/tasting.scss",
+        "line": 51,
+        "selector": ".wtg-info-card > .wtg-tasting-overlay[data-tasting=\"playing\"]::before",
+        "property": "padding",
+        "value": "2px",
+        "rule": "spacing",
+        "reason": "outside 4px half-grid: 2px"
+      },
+      {
+        "file": "src/tasting.scss",
+        "line": 52,
+        "selector": ".wtg-info-card > .wtg-tasting-overlay[data-tasting=\"playing\"]::before",
+        "property": "background",
+        "value": "conic-gradient(#1ed760 var(--wtg-tasting-progress), #0005 0)",
+        "rule": "gradient",
+        "reason": "conic-gradient is prohibited"
+      },
+      {
+        "file": "src/tasting.scss",
+        "line": 52,
+        "selector": ".wtg-info-card > .wtg-tasting-overlay[data-tasting=\"playing\"]::before",
+        "property": "background",
+        "value": "conic-gradient(#1ed760 var(--wtg-tasting-progress), #0005 0)",
+        "rule": "accent",
+        "reason": "third accent or green outside the source badge: #1ed760"
+      },
+      {
+        "file": "src/tasting.scss",
+        "line": 53,
+        "selector": ".wtg-info-card > .wtg-tasting-overlay[data-tasting=\"playing\"]::before",
+        "property": "mask",
+        "value": "linear-gradient(#000 0 0) content-box,\n      linear-gradient(#000 0 0)",
+        "rule": "gradient",
+        "reason": "linear-gradient is prohibited"
+      },
+      {
+        "file": "src/tasting.scss",
+        "line": 53,
+        "selector": ".wtg-info-card > .wtg-tasting-overlay[data-tasting=\"playing\"]::before",
+        "property": "mask",
+        "value": "linear-gradient(#000 0 0) content-box,\n      linear-gradient(#000 0 0)",
+        "rule": "gradient",
+        "reason": "linear-gradient is prohibited"
+      },
+      {
+        "file": "src/tasting.scss",
+        "line": 82,
+        "selector": ".wtg-info-card > button.wtg-tasting > &::after",
+        "property": "margin-left",
+        "value": "2px",
+        "rule": "spacing",
+        "reason": "outside 4px half-grid: 2px"
+      },
+      {
+        "file": "src/track-family.scss",
+        "line": 4,
+        "selector": ".wtg-family-all",
+        "property": "margin-inline-end",
+        "value": "6px",
+        "rule": "spacing",
+        "reason": "outside 4px half-grid: 6px"
+      },
+      {
+        "file": "src/track-family.scss",
+        "line": 36,
+        "selector": ".wtg-cover-menu",
+        "property": "box-shadow",
+        "value": "0 4px 16px #0006",
+        "rule": "shadow",
+        "reason": "box-shadow must be none"
+      },
+      {
+        "file": "src/track-family.scss",
+        "line": 41,
+        "selector": ".wtg-cover-menu > > button",
+        "property": "padding",
+        "value": "7px 10px",
+        "rule": "spacing",
+        "reason": "outside 4px half-grid: 7px, 10px"
+      },
+      {
+        "file": "src/track-family.scss",
+        "line": 85,
+        "selector": ".wtg-family-card.wtg-info-card:has(> .wtg-track-panel) > .wtg-family-chips",
+        "property": "gap",
+        "value": "6px",
+        "rule": "spacing",
+        "reason": "outside 4px half-grid: 6px"
+      },
+      {
+        "file": "src/track-family.scss",
+        "line": 93,
+        "selector": ".wtg-family-card.wtg-info-card:has(> .wtg-track-panel) > .wtg-family-chip, .wtg-family-more-genres, .wtg-family-more-artists",
+        "property": "padding",
+        "value": "3px 8px",
+        "rule": "spacing",
+        "reason": "outside 4px half-grid: 3px"
+      }
+    ],
+    "inventory": [
+      {
+        "surface": "Çip satırı",
+        "file": "src/app.tsx",
+        "line": 527,
+        "selector": "genreContainer.style",
+        "property": "margin",
+        "value": "0",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 18,
+        "selector": ".wtg-info-card > .wtg-artist-scroll",
+        "property": "padding",
+        "value": "12px 16px 16px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 31,
+        "selector": ".wtg-info-card > .wtg-artist-header",
+        "property": "gap",
+        "value": "12px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 32,
+        "selector": ".wtg-info-card > .wtg-artist-header",
+        "property": "padding",
+        "value": "12px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 33,
+        "selector": ".wtg-info-card > .wtg-artist-header",
+        "property": "padding-inline-end",
+        "value": "52px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 51,
+        "selector": ".wtg-info-card > button.wtg-artist-back",
+        "property": "padding",
+        "value": "0",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 60,
+        "selector": ".wtg-info-card > .wtg-artist-heading",
+        "property": "margin",
+        "value": "0",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 76,
+        "selector": ".wtg-info-card > .wtg-artist-listeners",
+        "property": "margin-top",
+        "value": "4px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 80,
+        "selector": ".wtg-info-card > .wtg-artist-content",
+        "property": "gap",
+        "value": "20px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 85,
+        "selector": ".wtg-info-card > .wtg-artist-content > &:has(> .wtg-artist-bio + *)",
+        "property": "row-gap",
+        "value": "16px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 87,
+        "selector": ".wtg-info-card > .wtg-artist-content > &:has(> .wtg-artist-bio + *) > > .wtg-artist-tracks + .wtg-info-related-body",
+        "property": "margin-top",
+        "value": "4px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 95,
+        "selector": ".wtg-info-card > .wtg-artist-failure",
+        "property": "gap",
+        "value": "4px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 108,
+        "selector": ".wtg-info-card > button.wtg-artist-track",
+        "property": "gap",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 111,
+        "selector": ".wtg-info-card > button.wtg-artist-track",
+        "property": "padding",
+        "value": "3px 6px",
+        "invalid": [
+          "3px",
+          "6px"
+        ]
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 144,
+        "selector": ".wtg-info-card > .wtg-artist-actions",
+        "property": "gap",
+        "value": "6px",
+        "invalid": [
+          "6px"
+        ]
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 145,
+        "selector": ".wtg-info-card > .wtg-artist-actions",
+        "property": "padding",
+        "value": "8px 16px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 163,
+        "selector": ".wtg-info-card > button.wtg-artist-close",
+        "property": "padding",
+        "value": "0",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 179,
+        "selector": "@media (min-width: 760px) > .wtg-info-card:has(> .wtg-info-artist-panel:not([hidden]))",
+        "property": "column-gap",
+        "value": "12px",
+        "invalid": []
+      },
+      {
+        "surface": "Ayarlar",
+        "file": "src/settings/panel.ts",
+        "line": 73,
+        "selector": "React style",
+        "property": "padding",
+        "value": "6px 10px",
+        "invalid": [
+          "6px",
+          "10px"
+        ]
+      },
+      {
+        "surface": "Ayarlar",
+        "file": "src/settings/panel.ts",
+        "line": 93,
+        "selector": "React style",
+        "property": "margin-top",
+        "value": "4px",
+        "invalid": []
+      },
+      {
+        "surface": "Ayarlar",
+        "file": "src/settings/panel.ts",
+        "line": 97,
+        "selector": "React style",
+        "property": "margin",
+        "value": "0 0 20px",
+        "invalid": []
+      },
+      {
+        "surface": "Ayarlar",
+        "file": "src/settings/panel.ts",
+        "line": 100,
+        "selector": "React style",
+        "property": "margin",
+        "value": "0 0 8px",
+        "invalid": []
+      },
+      {
+        "surface": "Ayarlar",
+        "file": "src/settings/panel.ts",
+        "line": 161,
+        "selector": "React style",
+        "property": "gap",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Ayarlar",
+        "file": "src/settings/panel.ts",
+        "line": 168,
+        "selector": "React style",
+        "property": "margin-top",
+        "value": "12px",
+        "invalid": []
+      },
+      {
+        "surface": "Ayarlar",
+        "file": "src/settings/panel.ts",
+        "line": 178,
+        "selector": "React style",
+        "property": "padding-top",
+        "value": "16px",
+        "invalid": []
+      },
+      {
+        "surface": "Ayarlar",
+        "file": "src/settings/panel.ts",
+        "line": 195,
+        "selector": "React style",
+        "property": "margin-top",
+        "value": "20px",
+        "invalid": []
+      },
+      {
+        "surface": "Ayarlar",
+        "file": "src/settings/panel.ts",
+        "line": 202,
+        "selector": "React style",
+        "property": "margin-top",
+        "value": "6px",
+        "invalid": [
+          "6px"
+        ]
+      },
+      {
+        "surface": "Çip satırı",
+        "file": "src/styles.scss",
+        "line": 9,
+        "selector": ".main-trackInfo-genres",
+        "property": "gap",
+        "value": "0",
+        "invalid": []
+      },
+      {
+        "surface": "Çip satırı",
+        "file": "src/styles.scss",
+        "line": 57,
+        "selector": ".genre-tag",
+        "property": "padding",
+        "value": "0",
+        "invalid": []
+      },
+      {
+        "surface": "Çip satırı",
+        "file": "src/styles.scss",
+        "line": 62,
+        "selector": ".genre-tag",
+        "property": "margin-right",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Çip satırı",
+        "file": "src/styles.scss",
+        "line": 96,
+        "selector": ".genre-more-chip",
+        "property": "padding",
+        "value": "0 4px",
+        "invalid": []
+      },
+      {
+        "surface": "Çip satırı",
+        "file": "src/styles.scss",
+        "line": 97,
+        "selector": ".genre-more-chip",
+        "property": "margin-right",
+        "value": "6px",
+        "invalid": [
+          "6px"
+        ]
+      },
+      {
+        "surface": "Çip satırı",
+        "file": "src/styles.scss",
+        "line": 117,
+        "selector": ".genre-more-popover",
+        "property": "padding",
+        "value": "4px",
+        "invalid": []
+      },
+      {
+        "surface": "Çip satırı",
+        "file": "src/styles.scss",
+        "line": 124,
+        "selector": ".genre-more-popover button",
+        "property": "padding",
+        "value": "6px 10px",
+        "invalid": [
+          "6px",
+          "10px"
+        ]
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 137,
+        "selector": ".genre-description-container",
+        "property": "gap",
+        "value": "12px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 148,
+        "selector": ".genre-description-container > .related-genres-container",
+        "property": "gap",
+        "value": "0px 12px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 157,
+        "selector": ".genre-description-container > .playlist-container",
+        "property": "gap",
+        "value": "12px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 159,
+        "selector": ".genre-description-container > .playlist-container",
+        "property": "padding",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 197,
+        "selector": ".genre-description-container > .description-container > .main-type-alto",
+        "property": "margin-bottom",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 203,
+        "selector": ".genre-description-container > .description-container > .main-gridContainer-gridContainer",
+        "property": "gap",
+        "value": "16px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 206,
+        "selector": ".genre-description-container > .description-container > .main-gridContainer-gridContainer > .main-card-card",
+        "property": "padding",
+        "value": "12px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 209,
+        "selector": ".genre-description-container > .description-container > .main-gridContainer-gridContainer > .main-card-card > .main-cardImage-imageWrapper",
+        "property": "margin-bottom",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 224,
+        "selector": ".genre-description-container > .description-container > .main-gridContainer-gridContainer > .main-card-card > .main-cardHeader-text",
+        "property": "padding-block-end",
+        "value": "0px",
+        "invalid": []
+      },
+      {
+        "surface": "Çip satırı",
+        "file": "src/styles.scss",
+        "line": 294,
+        "selector": ".genre-source-badge",
+        "property": "margin-left",
+        "value": "2px",
+        "invalid": [
+          "2px"
+        ]
+      },
+      {
+        "surface": "Çip satırı",
+        "file": "src/styles.scss",
+        "line": 296,
+        "selector": ".genre-source-badge",
+        "property": "padding",
+        "value": "1px 4px 1px 11px",
+        "invalid": [
+          "1px",
+          "1px",
+          "11px"
+        ]
+      },
+      {
+        "surface": "Çip satırı",
+        "file": "src/styles.scss",
+        "line": 334,
+        "selector": ".genre-retry",
+        "property": "padding",
+        "value": "0 2px",
+        "invalid": [
+          "2px"
+        ]
+      },
+      {
+        "surface": "Çip satırı",
+        "file": "src/styles.scss",
+        "line": 335,
+        "selector": ".genre-retry",
+        "property": "margin-left",
+        "value": "6px",
+        "invalid": [
+          "6px"
+        ]
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 347,
+        "selector": "generic-modal .spicetify-popup-container:has(.wtg-info-card) > .spicetify-popup-header",
+        "property": "padding",
+        "value": "16px 16px 6px",
+        "invalid": [
+          "6px"
+        ]
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 374,
+        "selector": "generic-modal .spicetify-popup-container:has(.wtg-info-card) > .spicetify-popup-content",
+        "property": "padding",
+        "value": "0",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 393,
+        "selector": ".wtg-info-card > .wtg-info-main",
+        "property": "padding",
+        "value": "0 12px 12px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 397,
+        "selector": ".wtg-info-card > .wtg-info-main",
+        "property": "gap",
+        "value": "20px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 406,
+        "selector": ".wtg-info-card > header",
+        "property": "padding",
+        "value": "0 4px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 417,
+        "selector": ".wtg-info-card > p, h3",
+        "property": "margin",
+        "value": "0",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 439,
+        "selector": ".wtg-info-card > .wtg-info-attribution",
+        "property": "margin-top",
+        "value": "4px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 447,
+        "selector": ".wtg-info-card > section",
+        "property": "padding",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 453,
+        "selector": ".wtg-info-card > :is(h3, h5)",
+        "property": "margin",
+        "value": "0 0 8px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 468,
+        "selector": ".wtg-info-card > .wtg-info-artists",
+        "property": "gap",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 474,
+        "selector": ".wtg-info-card > .wtg-info-artist-skeleton",
+        "property": "gap",
+        "value": "5px",
+        "invalid": [
+          "5px"
+        ]
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 502,
+        "selector": ".wtg-info-card > .wtg-info-artists-state",
+        "property": "gap",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 525,
+        "selector": ".wtg-info-card > .wtg-info-artist",
+        "property": "gap",
+        "value": "4px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 570,
+        "selector": ".wtg-info-card > .wtg-info-playlist",
+        "property": "gap",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 572,
+        "selector": ".wtg-info-card > .wtg-info-playlist",
+        "property": "padding",
+        "value": "2px 4px",
+        "invalid": [
+          "2px"
+        ]
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/styles.scss",
+        "line": 587,
+        "selector": ".wtg-info-card > .wtg-info-links, .wtg-info-related",
+        "property": "gap",
+        "value": "5px",
+        "invalid": [
+          "5px"
+        ]
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 593,
+        "selector": ".wtg-info-card > .wtg-info-links a, button",
+        "property": "padding",
+        "value": "0 9px",
+        "invalid": [
+          "9px"
+        ]
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 602,
+        "selector": ".wtg-info-card > .wtg-info-links a",
+        "property": "gap",
+        "value": "5px",
+        "invalid": [
+          "5px"
+        ]
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 635,
+        "selector": ".wtg-info-card > button.wtg-info-artist",
+        "property": "padding",
+        "value": "2px 4px",
+        "invalid": [
+          "2px"
+        ]
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/styles.scss",
+        "line": 651,
+        "selector": ".wtg-info-card > .wtg-info-related",
+        "property": "margin-top",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/styles.scss",
+        "line": 667,
+        "selector": ".wtg-info-card > .wtg-info-related-header, .wtg-info-related-seed, .wtg-info-related-profile",
+        "property": "gap",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/styles.scss",
+        "line": 672,
+        "selector": ".wtg-info-card > .wtg-info-related-header > h4",
+        "property": "margin",
+        "value": "0",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/styles.scss",
+        "line": 681,
+        "selector": ".wtg-info-card > .wtg-info-related-seed",
+        "property": "padding",
+        "value": "2px 8px 2px 2px",
+        "invalid": [
+          "2px",
+          "2px",
+          "2px"
+        ]
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 722,
+        "selector": ".wtg-info-card > .wtg-info-artist-related-list",
+        "property": "gap",
+        "value": "4px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/styles.scss",
+        "line": 737,
+        "selector": ".wtg-info-card > .wtg-info-related-artist",
+        "property": "gap",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/styles.scss",
+        "line": 739,
+        "selector": ".wtg-info-card > .wtg-info-related-artist",
+        "property": "padding",
+        "value": "4px 8px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/styles.scss",
+        "line": 756,
+        "selector": ".wtg-info-card > .wtg-info-related-profile",
+        "property": "padding",
+        "value": "0 10px",
+        "invalid": [
+          "10px"
+        ]
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/tasting.scss",
+        "line": 16,
+        "selector": ".wtg-info-card > .wtg-tasting-avatar-link",
+        "property": "margin",
+        "value": "4px auto 0",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/tasting.scss",
+        "line": 51,
+        "selector": ".wtg-info-card > .wtg-tasting-overlay[data-tasting=\"playing\"]::before",
+        "property": "padding",
+        "value": "2px",
+        "invalid": [
+          "2px"
+        ]
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/tasting.scss",
+        "line": 68,
+        "selector": ".wtg-info-card > button.wtg-tasting",
+        "property": "padding",
+        "value": "0",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/tasting.scss",
+        "line": 82,
+        "selector": ".wtg-info-card > button.wtg-tasting > &::after",
+        "property": "margin-left",
+        "value": "2px",
+        "invalid": [
+          "2px"
+        ]
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/tasting.scss",
+        "line": 91,
+        "selector": ".wtg-info-card > button.wtg-tasting > &[aria-pressed=\"true\"]::after",
+        "property": "margin-left",
+        "value": "0",
+        "invalid": []
+      },
+      {
+        "surface": "Komşular",
+        "file": "src/track-family.scss",
+        "line": 4,
+        "selector": ".wtg-family-all",
+        "property": "margin-inline-end",
+        "value": "6px",
+        "invalid": [
+          "6px"
+        ]
+      },
+      {
+        "surface": "Komşular",
+        "file": "src/track-family.scss",
+        "line": 5,
+        "selector": ".wtg-family-all",
+        "property": "padding",
+        "value": "0 8px",
+        "invalid": []
+      },
+      {
+        "surface": "Komşular",
+        "file": "src/track-family.scss",
+        "line": 31,
+        "selector": ".wtg-cover-menu",
+        "property": "padding",
+        "value": "4px",
+        "invalid": []
+      },
+      {
+        "surface": "Komşular",
+        "file": "src/track-family.scss",
+        "line": 41,
+        "selector": ".wtg-cover-menu > > button",
+        "property": "padding",
+        "value": "7px 10px",
+        "invalid": [
+          "7px",
+          "10px"
+        ]
+      },
+      {
+        "surface": "Komşular",
+        "file": "src/track-family.scss",
+        "line": 85,
+        "selector": ".wtg-family-card.wtg-info-card:has(> .wtg-track-panel) > .wtg-family-chips",
+        "property": "gap",
+        "value": "6px",
+        "invalid": [
+          "6px"
+        ]
+      },
+      {
+        "surface": "Komşular",
+        "file": "src/track-family.scss",
+        "line": 93,
+        "selector": ".wtg-family-card.wtg-info-card:has(> .wtg-track-panel) > .wtg-family-chip, .wtg-family-more-genres, .wtg-family-more-artists",
+        "property": "padding",
+        "value": "3px 8px",
+        "invalid": [
+          "3px"
+        ]
+      },
+      {
+        "surface": "Komşular",
+        "file": "src/track-family.scss",
+        "line": 130,
+        "selector": ".wtg-family-card.wtg-info-card:has(> .wtg-track-panel) > .wtg-family-body",
+        "property": "gap",
+        "value": "12px",
+        "invalid": []
+      },
+      {
+        "surface": "Komşular",
+        "file": "src/track-family.scss",
+        "line": 146,
+        "selector": ".wtg-family-card.wtg-info-card:has(> .wtg-track-panel) > .wtg-family-body > section:has(.wtg-family-artist), .wtg-family-body > section:has(.wtg-family-album)",
+        "property": "column-gap",
+        "value": "8px",
+        "invalid": []
+      }
+    ]
+  },
+  "after": {
+    "declarations": 84,
+    "deviations": 0,
+    "allowed": 1,
+    "surfaces": {
+      "Çip satırı": {
+        "declarations": 12,
+        "deviations": 0,
+        "allowed": 1
+      },
+      "Sanatçı paneli ve benzerler": {
+        "declarations": 25,
+        "deviations": 0,
+        "allowed": 0
+      },
+      "Ayarlar": {
+        "declarations": 9,
+        "deviations": 0,
+        "allowed": 0
+      },
+      "Tür kartı": {
+        "declarations": 30,
+        "deviations": 0,
+        "allowed": 0
+      },
+      "Komşular": {
+        "declarations": 8,
+        "deviations": 0,
+        "allowed": 0
+      }
+    },
+    "violations": [],
+    "inventory": [
+      {
+        "surface": "Çip satırı",
+        "file": "src/app.tsx",
+        "line": 527,
+        "selector": "genreContainer.style",
+        "property": "margin",
+        "value": "0",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 18,
+        "selector": ".wtg-info-card > .wtg-artist-scroll",
+        "property": "padding",
+        "value": "12px 16px 16px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 31,
+        "selector": ".wtg-info-card > .wtg-artist-header",
+        "property": "gap",
+        "value": "12px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 32,
+        "selector": ".wtg-info-card > .wtg-artist-header",
+        "property": "padding",
+        "value": "12px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 33,
+        "selector": ".wtg-info-card > .wtg-artist-header",
+        "property": "padding-inline-end",
+        "value": "52px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 51,
+        "selector": ".wtg-info-card > button.wtg-artist-back",
+        "property": "padding",
+        "value": "0",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 60,
+        "selector": ".wtg-info-card > .wtg-artist-heading",
+        "property": "margin",
+        "value": "0",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 80,
+        "selector": ".wtg-info-card > .wtg-artist-listeners",
+        "property": "margin-top",
+        "value": "4px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 84,
+        "selector": ".wtg-info-card > .wtg-artist-content",
+        "property": "gap",
+        "value": "20px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 89,
+        "selector": ".wtg-info-card > .wtg-artist-content > &:has(> .wtg-artist-bio + *)",
+        "property": "row-gap",
+        "value": "16px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 91,
+        "selector": ".wtg-info-card > .wtg-artist-content > &:has(> .wtg-artist-bio + *) > > .wtg-artist-tracks + .wtg-info-related-body",
+        "property": "margin-top",
+        "value": "4px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 99,
+        "selector": ".wtg-info-card > .wtg-artist-failure",
+        "property": "gap",
+        "value": "4px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 112,
+        "selector": ".wtg-info-card > button.wtg-artist-track",
+        "property": "gap",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 115,
+        "selector": ".wtg-info-card > button.wtg-artist-track",
+        "property": "padding",
+        "value": "4px 8px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 148,
+        "selector": ".wtg-info-card > .wtg-artist-actions",
+        "property": "gap",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 149,
+        "selector": ".wtg-info-card > .wtg-artist-actions",
+        "property": "padding",
+        "value": "8px 16px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 167,
+        "selector": ".wtg-info-card > button.wtg-artist-close",
+        "property": "padding",
+        "value": "0",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/artist-panel.scss",
+        "line": 183,
+        "selector": "@media (min-width: 760px) > .wtg-info-card:has(> .wtg-info-artist-panel:not([hidden]))",
+        "property": "column-gap",
+        "value": "12px",
+        "invalid": []
+      },
+      {
+        "surface": "Ayarlar",
+        "file": "src/settings/panel.ts",
+        "line": 73,
+        "selector": "React style",
+        "property": "padding",
+        "value": "8px 12px",
+        "invalid": []
+      },
+      {
+        "surface": "Ayarlar",
+        "file": "src/settings/panel.ts",
+        "line": 93,
+        "selector": "React style",
+        "property": "margin-top",
+        "value": "4px",
+        "invalid": []
+      },
+      {
+        "surface": "Ayarlar",
+        "file": "src/settings/panel.ts",
+        "line": 97,
+        "selector": "React style",
+        "property": "margin",
+        "value": "0 0 20px",
+        "invalid": []
+      },
+      {
+        "surface": "Ayarlar",
+        "file": "src/settings/panel.ts",
+        "line": 100,
+        "selector": "React style",
+        "property": "margin",
+        "value": "0 0 8px",
+        "invalid": []
+      },
+      {
+        "surface": "Ayarlar",
+        "file": "src/settings/panel.ts",
+        "line": 161,
+        "selector": "React style",
+        "property": "gap",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Ayarlar",
+        "file": "src/settings/panel.ts",
+        "line": 168,
+        "selector": "React style",
+        "property": "margin-top",
+        "value": "12px",
+        "invalid": []
+      },
+      {
+        "surface": "Ayarlar",
+        "file": "src/settings/panel.ts",
+        "line": 178,
+        "selector": "React style",
+        "property": "padding-top",
+        "value": "16px",
+        "invalid": []
+      },
+      {
+        "surface": "Ayarlar",
+        "file": "src/settings/panel.ts",
+        "line": 195,
+        "selector": "React style",
+        "property": "margin-top",
+        "value": "20px",
+        "invalid": []
+      },
+      {
+        "surface": "Ayarlar",
+        "file": "src/settings/panel.ts",
+        "line": 202,
+        "selector": "React style",
+        "property": "margin-top",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Çip satırı",
+        "file": "src/styles.scss",
+        "line": 9,
+        "selector": ".main-trackInfo-genres",
+        "property": "gap",
+        "value": "0",
+        "invalid": []
+      },
+      {
+        "surface": "Çip satırı",
+        "file": "src/styles.scss",
+        "line": 42,
+        "selector": ".genre-tag",
+        "property": "padding",
+        "value": "0",
+        "invalid": []
+      },
+      {
+        "surface": "Çip satırı",
+        "file": "src/styles.scss",
+        "line": 47,
+        "selector": ".genre-tag",
+        "property": "margin-right",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Çip satırı",
+        "file": "src/styles.scss",
+        "line": 82,
+        "selector": ".genre-more-chip",
+        "property": "padding",
+        "value": "0 4px",
+        "invalid": []
+      },
+      {
+        "surface": "Çip satırı",
+        "file": "src/styles.scss",
+        "line": 83,
+        "selector": ".genre-more-chip",
+        "property": "margin-right",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Çip satırı",
+        "file": "src/styles.scss",
+        "line": 103,
+        "selector": ".genre-more-popover",
+        "property": "padding",
+        "value": "4px",
+        "invalid": []
+      },
+      {
+        "surface": "Çip satırı",
+        "file": "src/styles.scss",
+        "line": 110,
+        "selector": ".genre-more-popover button",
+        "property": "padding",
+        "value": "8px 12px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 123,
+        "selector": ".genre-description-container",
+        "property": "gap",
+        "value": "12px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 134,
+        "selector": ".genre-description-container > .related-genres-container",
+        "property": "gap",
+        "value": "0px 12px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 143,
+        "selector": ".genre-description-container > .playlist-container",
+        "property": "gap",
+        "value": "12px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 145,
+        "selector": ".genre-description-container > .playlist-container",
+        "property": "padding",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 184,
+        "selector": ".genre-description-container > .description-container > .main-type-alto",
+        "property": "margin-bottom",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 190,
+        "selector": ".genre-description-container > .description-container > .main-gridContainer-gridContainer",
+        "property": "gap",
+        "value": "16px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 193,
+        "selector": ".genre-description-container > .description-container > .main-gridContainer-gridContainer > .main-card-card",
+        "property": "padding",
+        "value": "12px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 196,
+        "selector": ".genre-description-container > .description-container > .main-gridContainer-gridContainer > .main-card-card > .main-cardImage-imageWrapper",
+        "property": "margin-bottom",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 211,
+        "selector": ".genre-description-container > .description-container > .main-gridContainer-gridContainer > .main-card-card > .main-cardHeader-text",
+        "property": "padding-block-end",
+        "value": "0px",
+        "invalid": []
+      },
+      {
+        "surface": "Çip satırı",
+        "file": "src/styles.scss",
+        "line": 249,
+        "selector": ".genre-source-badge",
+        "property": "margin-left",
+        "value": "4px",
+        "invalid": []
+      },
+      {
+        "surface": "Çip satırı",
+        "file": "src/styles.scss",
+        "line": 251,
+        "selector": ".genre-source-badge",
+        "property": "padding",
+        "value": "1px 4px 1px 12px",
+        "invalid": [
+          "1px",
+          "1px"
+        ],
+        "allowed": "Çip satırındaki kaynak rozetinin yüksekliğini sabit tutar; nokta ile yazı arasındaki boşluk yatay ızgaraya oturur."
+      },
+      {
+        "surface": "Çip satırı",
+        "file": "src/styles.scss",
+        "line": 289,
+        "selector": ".genre-retry",
+        "property": "padding",
+        "value": "0 4px",
+        "invalid": []
+      },
+      {
+        "surface": "Çip satırı",
+        "file": "src/styles.scss",
+        "line": 290,
+        "selector": ".genre-retry",
+        "property": "margin-left",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 302,
+        "selector": "generic-modal .spicetify-popup-container:has(.wtg-info-card) > .spicetify-popup-header",
+        "property": "padding",
+        "value": "16px 16px 8px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 329,
+        "selector": "generic-modal .spicetify-popup-container:has(.wtg-info-card) > .spicetify-popup-content",
+        "property": "padding",
+        "value": "0",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 348,
+        "selector": ".wtg-info-card > .wtg-info-main",
+        "property": "padding",
+        "value": "0 12px 12px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 352,
+        "selector": ".wtg-info-card > .wtg-info-main",
+        "property": "gap",
+        "value": "20px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 361,
+        "selector": ".wtg-info-card > header",
+        "property": "padding",
+        "value": "0 4px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 372,
+        "selector": ".wtg-info-card > p, h3",
+        "property": "margin",
+        "value": "0",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 394,
+        "selector": ".wtg-info-card > .wtg-info-attribution",
+        "property": "margin-top",
+        "value": "4px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 402,
+        "selector": ".wtg-info-card > section",
+        "property": "padding",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 411,
+        "selector": ".wtg-info-card > :is(h3, h5)",
+        "property": "margin",
+        "value": "0 0 8px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 426,
+        "selector": ".wtg-info-card > .wtg-info-artists",
+        "property": "gap",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 432,
+        "selector": ".wtg-info-card > .wtg-info-artist-skeleton",
+        "property": "gap",
+        "value": "4px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 460,
+        "selector": ".wtg-info-card > .wtg-info-artists-state",
+        "property": "gap",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 483,
+        "selector": ".wtg-info-card > .wtg-info-artist",
+        "property": "gap",
+        "value": "4px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 528,
+        "selector": ".wtg-info-card > .wtg-info-playlist",
+        "property": "gap",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 530,
+        "selector": ".wtg-info-card > .wtg-info-playlist",
+        "property": "padding",
+        "value": "4px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/styles.scss",
+        "line": 545,
+        "selector": ".wtg-info-card > .wtg-info-links, .wtg-info-related",
+        "property": "gap",
+        "value": "4px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 551,
+        "selector": ".wtg-info-card > .wtg-info-links a, button",
+        "property": "padding",
+        "value": "0 8px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 560,
+        "selector": ".wtg-info-card > .wtg-info-links a",
+        "property": "gap",
+        "value": "4px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 594,
+        "selector": ".wtg-info-card > button.wtg-info-artist",
+        "property": "padding",
+        "value": "4px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/styles.scss",
+        "line": 610,
+        "selector": ".wtg-info-card > .wtg-info-related",
+        "property": "margin-top",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/styles.scss",
+        "line": 626,
+        "selector": ".wtg-info-card > .wtg-info-related-header, .wtg-info-related-seed, .wtg-info-related-profile",
+        "property": "gap",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/styles.scss",
+        "line": 631,
+        "selector": ".wtg-info-card > .wtg-info-related-header > h4",
+        "property": "margin",
+        "value": "0",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/styles.scss",
+        "line": 640,
+        "selector": ".wtg-info-card > .wtg-info-related-seed",
+        "property": "padding",
+        "value": "4px 8px 4px 4px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/styles.scss",
+        "line": 681,
+        "selector": ".wtg-info-card > .wtg-info-artist-related-list",
+        "property": "gap",
+        "value": "4px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/styles.scss",
+        "line": 696,
+        "selector": ".wtg-info-card > .wtg-info-related-artist",
+        "property": "gap",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/styles.scss",
+        "line": 698,
+        "selector": ".wtg-info-card > .wtg-info-related-artist",
+        "property": "padding",
+        "value": "4px 8px",
+        "invalid": []
+      },
+      {
+        "surface": "Sanatçı paneli ve benzerler",
+        "file": "src/styles.scss",
+        "line": 715,
+        "selector": ".wtg-info-card > .wtg-info-related-profile",
+        "property": "padding",
+        "value": "0 12px",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/tasting.scss",
+        "line": 10,
+        "selector": ".wtg-info-card > .wtg-tasting-avatar-link",
+        "property": "margin",
+        "value": "4px auto 0",
+        "invalid": []
+      },
+      {
+        "surface": "Tür kartı",
+        "file": "src/tasting.scss",
+        "line": 60,
+        "selector": ".wtg-info-card > button.wtg-tasting",
+        "property": "padding",
+        "value": "0",
+        "invalid": []
+      },
+      {
+        "surface": "Komşular",
+        "file": "src/track-family.scss",
+        "line": 4,
+        "selector": ".wtg-family-all",
+        "property": "margin-inline-end",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Komşular",
+        "file": "src/track-family.scss",
+        "line": 5,
+        "selector": ".wtg-family-all",
+        "property": "padding",
+        "value": "0 8px",
+        "invalid": []
+      },
+      {
+        "surface": "Komşular",
+        "file": "src/track-family.scss",
+        "line": 31,
+        "selector": ".wtg-cover-menu",
+        "property": "padding",
+        "value": "4px",
+        "invalid": []
+      },
+      {
+        "surface": "Komşular",
+        "file": "src/track-family.scss",
+        "line": 40,
+        "selector": ".wtg-cover-menu > > button",
+        "property": "padding",
+        "value": "8px 12px",
+        "invalid": []
+      },
+      {
+        "surface": "Komşular",
+        "file": "src/track-family.scss",
+        "line": 84,
+        "selector": ".wtg-family-card.wtg-info-card:has(> .wtg-track-panel) > .wtg-family-chips",
+        "property": "gap",
+        "value": "8px",
+        "invalid": []
+      },
+      {
+        "surface": "Komşular",
+        "file": "src/track-family.scss",
+        "line": 93,
+        "selector": ".wtg-family-card.wtg-info-card:has(> .wtg-track-panel) > .wtg-family-chip, .wtg-family-more-genres, .wtg-family-more-artists",
+        "property": "padding",
+        "value": "4px 8px",
+        "invalid": []
+      },
+      {
+        "surface": "Komşular",
+        "file": "src/track-family.scss",
+        "line": 130,
+        "selector": ".wtg-family-card.wtg-info-card:has(> .wtg-track-panel) > .wtg-family-body",
+        "property": "gap",
+        "value": "12px",
+        "invalid": []
+      },
+      {
+        "surface": "Komşular",
+        "file": "src/track-family.scss",
+        "line": 146,
+        "selector": ".wtg-family-card.wtg-info-card:has(> .wtg-track-panel) > .wtg-family-body > section:has(.wtg-family-artist), .wtg-family-body > section:has(.wtg-family-album)",
+        "property": "column-gap",
+        "value": "8px",
+        "invalid": []
+      }
+    ]
+  }
+}

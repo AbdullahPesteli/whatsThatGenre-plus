@@ -1,3 +1,34 @@
+# 2.33.0 — Ölçülebilir cila (yerel aday)
+
+**Adayda izin dışı boşluk: 0. A1’in tarihsel 220/64 sayımı doğrulanamadı.** Kartta bildirilen A1 özetinin özgün bildirimi, seçici kapsamı veya ölçüm komutu çalışma ağacında bulunamadı. Aşağıdaki sayılar tahmini değil: `3ef3ae8` ve aday **aynı kaynak tarayıcısı** ile ölçüldü. `qa/spacing-report.json` her iki envanteri ve A1 özetini ayrı tutar. Shorthand bir bildirim, birden fazla yanlış değer içeriyorsa bir sapma olarak sayılır. Kapsam `src` altındaki stil dosyaları ve statik React/DOM stilleridir; QA/önizleme ve Spotify host CSS’i ölçüme dahil değildir. Boyut/konum (`height`, `inset` vb.) boşluk olarak sayılmaz.
+
+| Yüzey | Sapma önce | Sonra | İzinli (aday) |
+| --- | ---: | ---: | --- |
+| Tür kartı | 8 | 0 | — |
+| Sanatçı paneli ve benzerler | 5 | 0 | — |
+| Komşular | 4 | 0 | — |
+| Çip satırı | 6 | 0 | `.genre-source-badge` `padding: 1px 4px 1px 12px` — yatay boşluk ızgarada, dikey 1 px sabit çip satırında rozeti kompakt tutar. |
+| Ayarlar | 2 | 0 | — |
+| **Toplam** | **25 / 87 bildirim** | **0 / 84 bildirim** | **1** |
+
+Üç bildirim kaldırıldı: tadımlık gradyan halkası yerine kırmızı 30 sn ilerleme çizgisi; oynatma simgesinin optik hizası boşluk yerine dönüşümle. Kırmızı vurgu ve rozet sözleşmesi korundu; yeşil yalnız kaynak rozetine izinli. Host temasından alınan CSS değişkenleri host’a aittir. Dinleyici sayısı, parça süresi ve iki liste başlığındaki **görünen parça sayısı** eş genişlikli rakam kullanıyor; sayılar katalog toplamı değil, o listede çizilen parça sayısıdır.
+
+- `npm run design-lint -- --baseline 3ef3ae8`: **1**, 45 ihlal (25 boşluk, 8 aksan, 7 gradyan, 4 gölge, 1 yazı boyutu). `npm run design-lint`: **0**, 0 ihlal; CI tanımına da eklendi, uzak CI tetiklenmedi.
+- `node qa/design-lint-mutant.mjs`: ayrı kaynak kopyasındaki `padding: 7px 12px` tek `[spacing]` bulgusuyla **1** döndürdü; aday 0.
+- `npm test`: **307/307**, 0 atlanan. `npm run typecheck`, `npm run lint`, `npm run build-local`, `python3 scripts/generic-veri-tara.py`: **0**; 62 dosyada 0 eşleşme.
+- `qa/cila/`: dört yüzey için önce/sonra **8 PNG**; 1000×900 ve 320×720’de aday **8/8** geometri kontrolü. Ölçülen etiketler kesilmiyor, yatay taşma yok. Tabanın 320 px sanatçı adı kısalırken adayda iki satıra sığıyor. Kart özetlerindeki mevcut tasarımsal üç nokta ve listelerin dikey kaydırması sürüyor. Kareler ağsız, sessiz, başsız tarayıcıda derlenmiş dist ile alındı; canlı Spotify değil. Kaynak rozeti, görsel denetim ve Komşular tam senaryosu da geçti. Tipografi kapısı yeni ölçüleri (8 px başlık aralığı, 56 px çalma listesi satırı) ve gölgesiz 1 px seçili çerçeveyi doğruladı; temiz kontrol yeşil ve 5/5 tipografi mutantı kırmızı.
+- Dist: `dist/whatsThatGenre-plus.js` (203.344 bayt), SHA-256 `f8957d24065a10df6e4747961b70a3ed1fdbf2d49f3680cf9f2c151705140ee5`. İki yerel derleme bayt eşit. Kurulum, push ve merge yok.
+
+Tekrar ölçmek için:
+
+```sh
+npm run design-lint -- --baseline 3ef3ae8 --report qa/spacing-report.json
+mkdir -p .scratch
+git show 3ef3ae8:dist/whatsThatGenre-plus.js > .scratch/cila-baseline.js
+WTG_QA_CILA=once WTG_QA_DIST=.scratch/cila-baseline.js node qa/discovery-headless.mjs qa/cila
+WTG_QA_CILA=sonra node qa/discovery-headless.mjs qa/cila
+```
+
 # 2.31.0 — Sanatçı çip hafızası, yerel teslim
 
 **HÜKÜM: GEÇER. `once: %37 → sonra: %0`** — aynı 27 sanatçı / 60 parça fikstürünün ikinci geçişi. İncelenmiş `20d406a` kaynak farkı yeniden yazılmadan doğrudan `62c6304` üzerine taşındı. 2.30’un MusicBrainz kuyruk ayrımı, testleri ve Komşular fikstürü korundu; aday dist ile ilk tıklama regresyonu 5/5 geçti (başsız, sahte sağlayıcılar).

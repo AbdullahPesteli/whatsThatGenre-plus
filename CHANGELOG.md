@@ -5,6 +5,12 @@ All notable changes to **What's That Genre? Plus** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.33.0] - 2026-12-04
+
+- Kart, panel ve çiplerde 4 px yarım ızgara boşlukları; gölge ve gradyan yerine düz yüzeyler.
+- Dinleyici sayıları, görünen parça sayıları ve süreler eş genişlikli rakamlarla gösteriliyor.
+- Yeni `npm run design-lint` kapısı CI’da boşluk, yazı boyutu ve vurgu kurallarını denetliyor.
+
 ## [2.31.0] - 2026-12-03
 
 - Alt çubuk, aynı sanatçının parçalarında doğrulanan tür çiplerini yedi gün boyunca birleştirir. Canlı ve remix sürümleri kendi kayıtlarına özgü türleri korur.

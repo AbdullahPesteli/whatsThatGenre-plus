@@ -1642,7 +1642,10 @@ function showFamily(
     );
   };
   if (family.tracks.length) {
-    const { group } = discoverySection(tr("Similar tracks", lang));
+    const count = new Intl.NumberFormat(lang).format(family.tracks.length);
+    const { group, heading } = discoverySection(tr("Similar tracks", lang));
+    heading.classList.add("wtg-track-count");
+    heading.append(` · ${count}`);
     family.tracks.forEach((track, index) => {
       const row = buttonFor(
         "",
@@ -2938,7 +2941,9 @@ function attachArtistPanel(
         const tracks = document.createElement("div");
         tracks.className = "wtg-artist-tracks";
         const title = document.createElement("h5");
-        title.textContent = tr("Top tracks", lang);
+        title.className = "wtg-track-count";
+        const count = new Intl.NumberFormat(lang).format(result.tracks.length);
+        title.textContent = `${tr("Top tracks", lang)} · ${count}`;
         const status = document.createElement("p");
         status.setAttribute("role", "status");
         tracks.append(title);
