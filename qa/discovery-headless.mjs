@@ -27,6 +27,11 @@ const dist = await readFile(process.env.WTG_QA_DIST ?? 'dist/whatsThatGenre-plus
 const cover = (index) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="${['#945136','#355a71','#55487c','#637443','#35594b'][index%5]}"/><circle cx="${17+index%4*10}" cy="32" r="24" fill="#eecbc0" opacity=".32"/><path d="M0 54L64 10V30L8 64H0Z" fill="#121212" opacity=".52"/><circle cx="32" cy="32" r="6" fill="#ededed" opacity=".6"/></svg>`;
 const site = createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
+  const board = url.pathname.match(/^\/artboard\/([123])$/)?.[1];
+  if (board && process.env.WTG_QA_CLAUDE) {
+    const name = ['1-tur-karti', '2-sanatci-paneli', '3-komsular'][Number(board)-1];
+    return readFile(join('qa/tasarim-262', `${name}.html`)).then(html => res.writeHead(200, {'Content-Type':'text/html; charset=utf-8'}).end(html), () => res.writeHead(404).end());
+  }
   if (url.pathname === '/dist.js') return res.writeHead(200, {'Content-Type':'text/javascript'}).end(dist);
   const mode = url.searchParams.get('mode');
   const genre = url.searchParams.get('genre') ?? relevanceGenres[mode] ?? 'House';
@@ -110,7 +115,10 @@ try {
   async function ready(mode) {
     await poll(() => evaluate(`document.querySelector('.wtg-info-attribution') && !document.querySelector('.wtg-info-card [aria-busy]') && (location.search.includes('empty') || location.search.includes('slow') || location.search.includes('error') || !!document.querySelector('.wtg-info-playlist-meta')) ? true : false`),mode==='slow'?9800:5500);
   }
-  if (process.env.WTG_QA_CILA) {
+  if (process.env.WTG_QA_CLAUDE) {
+    const { testClaude } = await import('./claude-headless.mjs');
+    await testClaude({send,evaluate,poll,load,mouse,tag,dest,key,base});
+  } else if (process.env.WTG_QA_CILA) {
     const { testCila } = await import('./cila-headless.mjs');
     await testCila({send,evaluate,poll,load,mouse,tag,dest});
   } else if (process.env.WTG_QA_AUDIT_VISUAL) {

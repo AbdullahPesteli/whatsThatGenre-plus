@@ -1,3 +1,52 @@
+# 2.34.0 — Claude Design sadakat raporu
+
+Yerel aday; taban `bfee65d`. 900×800 ve 1280×800’de, sessiz başsız Chrome ve yalıtılmış Spotify fikstürü. Kurulum, push, merge ve canlı Spotify etkileşimi yok. Fikstür adları/sayıları yalnız QA girdileridir.
+
+| Öğe | Tasarımda | Üründe | TAM/SADELEŞTİ |
+| --- | --- | --- | --- |
+| Pencere kompozisyonu | Tür kartı 696 px; açık sanatçı ve komşu çizimleri tek başına 760 px | 696 px tür; 760 px birleşik tür + sanatçı ve 760 px Komşular; görünür tek başlık katmanı | SADELEŞTİ: sanatçı, tür kartının kullanılabilir kalması ve mevcut gezinme/state için sağ panel; Komşular ek albüm/sanatçı bölümlerini korur. |
+| Bölüm etiketi | 11/16 px, uppercase, 700, .08em; HTML #b0b0b0 | 11/16 px, uppercase, 700, .08em; karttaki %55 beyaz; sayaçlar DOM verisinden | TAM geometri; SADELEŞTİ: HTML ve kartın renk tanımı farklı, karttaki açık değer uygulandı. |
+| Tür başlığı | Tür → 24/28 ad → sayaçlar; HTML kaynak özet satırında | 24/28, 13/18 sayaçlar, gerçek çip kaynağı + × üstte | SADELEŞTİ: kaynağın konumu kart metnine göre; kaynak ve toplam bilinmiyorsa gösterilmez; açıklama ve atıf korunur. |
+| Sanatçı hücresi | 3 sütun; HTML 40 px avatar, 14/20 ad | 3 sütun; karttaki 32 px avatar, 13/18; salt tek satır; varsa 12/16 dinleyici | SADELEŞTİ: açık istek 32 px; gerçek fotoğraf, radyo ve tadım korunur; fotoğrafsız harf tonu renk kapısı için nötr; panel açıkken tür tarafı 2 sütun. |
+| Tadım parçaları | Çalan şerit, ekolayzer, kapak, parça/ albüm, süre | 2 px şerit, dört çubuk, 32 px kapak, 13/18 ve 12/16, tabular geçen süre / 0:30 | TAM kart tarifi; SADELEŞTİ: HTML 40 px kapak/üç çubuk; sonuç yoksa bölüm yok. |
+| Topluluk | Üç sütun ve kısa meta, 52 px satır | Üç sütun, 52 px satır, 13/18 ve 12/16 | SADELEŞTİ: mevcut kapak/tadım korunur; gerçek parça sayısı yoksa eski sahip/takipçi bilgisi. |
+| Alt eylem | Çizgi, ilgili çipler, beyaz Keşfet | Çizgi, %18 kenar, 999 px, 12/16; beyaz Keşfet düğmesi mevcut hedefleri açar | TAM görsel öncelik; SADELEŞTİ: birden fazla gerçek Keşfet hedefi açılır listede. |
+| Sanatçı paneli | 40 px avatar, HTML 20 px ad/12 px meta; beş parça, iki sütun benzerler, sağda türler, altta tümü | 40 px, karttaki 15/11 px, beş parça, iki sütun; gözlem varsa sağda türler, gerçek kalan sayı | SADELEŞTİ: albüm yoksa alt satır gizli; sabit +12 ve Tümünü gör 20 yok, profili aç/radyo mevcut hedefleri korur; sayı katalog toplamı değildir. |
+| Komşular | Tür çipi, açıklama, kaynak, 52 px satırlar, 6 / 24 | Birincil tür + diğer kanıt çipleri, gerçek alanlarla açıklama, 52 px tabular satırlar, fikstür 6 / 8, aç/kapat | SADELEŞTİ: örnek açıklama ve 24 yok; 8 mevcut sonuç sınırı, yeniden sorgu yapılmaz. |
+| Ritim | HTML bölüm 24, tür iç kenar 24 (başlık 32); kart metni iç kenar 20 | Bölüm 24, içte 8/12, kenar 20 | SADELEŞTİ: karttaki 20 px; mevcut 4 px yarım ızgara kapısında yeni muafiyet yok. |
+
+**Veri kaynağı**
+- kaynak: sanatçı türleri `wtg:artist-genres:v1` (doğrulanmış ve süresi dolmamış `artistId → trackUri → result.genres`); her farklı kayıt/tür bir kez sayılır. Boşsa blok yok.
+- kaynak: Komşular `family.genres[0].name`, `.broad`, `.source`, `family.tracks.length`; örnek ses/tempo açıklaması kullanılmaz. Süre parça alanından, toplam dizi uzunluğundan.
+- kaynak: Tür rozetinde tıklanan çipin kanıtı; sanatçı sayısı gelen liste; parça sayısı Spotify `tracksV2.totalCount`; tadım `tracksV2.items` ve oynatma oturumunun 30 sn sözleşmesi; albüm ve kapak `albumOfTrack`; dinleyici `monthlyListeners`; topluluk sayısı `content.totalCount`. Bu yeni sağlayıcı alanları fikstürle sınandı; canlı Spotify'da teyit edilmedi.
+
+## Hesaplanan stil (px)
+
+Her iki genişlik aynı sonucu verdi. HTML ile kart tarifi çeliştiği yerde fark saklanmadı: HTML’ye göre **9/10** ölçü ±1 px, açık ürün hedeflerine göre **10/10** ±1 px. Kaynak renk ve panel başlığındaki diğer farklar sadakat tablosunda.
+
+| Ölçü | HTML | Ürün 900 | Ürün 1280 | HTML farkı |
+| --- | ---: | ---: | ---: | ---: |
+| Tür kartı genişliği | 696 | 696 | 696 | 0 |
+| Bölüm etiketi fontu | 11 | 11 | 11 | 0 |
+| Başlık satır yüksekliği | 28 | 28 | 28 | 0 |
+| Sanatçı sütun arası | 16 | 16 | 16 | 0 |
+| Tür kartı avatarı | 40 | 32 | 32 | −8 (kartta 32) |
+| Sanatçı adı fontu | 14 | 13 | 13 | −1 |
+| Topluluk satır yüksekliği | 52 | 52 | 52 | 0 |
+| Panel avatarı | 40 | 40 | 40 | 0 |
+| Benzer sanatçı sütun arası | 8 | 8 | 8 | 0 |
+| Komşu satır yüksekliği | 52 | 52 | 52 | 0 |
+
+## Kanıt
+
+- `WTG_QA_CLAUDE=1 node qa/discovery-headless.mjs qa/cila-234`: 8/8 ana kare, 2 topluluk detay karesi ve `olcum.json`. Pencere ve scroller sınırlarında yatay taşma yok; uzun ad kasıtlı tek satır ellipsis, uzun içerik dikey kaydırılır. Aktif tadım, gerçek hafıza alanından türeyen 2/1 tür gözlemi, 6→8 ve Esc sınandı.
+- `npm test`: 307/307. `npm run typecheck`, `npm run lint`, `npm run build-local`: geçti. `python3 scripts/generic-veri-tara.py`: 0 eşleşme.
+- `npm run design-lint`: 0 ihlal, 0/132 sapma, eski 1 izinli `.genre-source-badge` dikey 1 px boşluğu (sabit çip yüksekliği). `node qa/claude-label-mutant.mjs`: 13 px mutantı doğru nedenle exit 1, temiz aday yeşil.
+- Beklemesiz Komşular ilk tıklama 5/5 (`WTG_QA_POINTER=1 WTG_QA_SEED=1`). `node qa/replay-artist-chips.mjs <çıktı>` 27 sanatçı/60 parça: ikinci geçiş farkı 0/27, ortak albüm 0/7.
+- `WTG_QA_PANEL_STATE=1` 4/4: aynı ve farklı tür, yeniden çizim ve oynatma, 29:59.999 / 30:00 sınırı. `WTG_QA_PANEL_HISTORY=1`: 900 ve 320 px, 11 ileri / 10 geri ve Esc/odak.
+
+---
+
 # 2.33.0 — Ölçülebilir cila (yerel aday)
 
 **Adayda izin dışı boşluk: 0. A1’in tarihsel 220/64 sayımı doğrulanamadı.** Kartta bildirilen A1 özetinin özgün bildirimi, seçici kapsamı veya ölçüm komutu çalışma ağacında bulunamadı. Aşağıdaki sayılar tahmini değil: `3ef3ae8` ve aday **aynı kaynak tarayıcısı** ile ölçüldü. `qa/spacing-report.json` her iki envanteri ve A1 özetini ayrı tutar. Shorthand bir bildirim, birden fazla yanlış değer içeriyorsa bir sapma olarak sayılır. Kapsam `src` altındaki stil dosyaları ve statik React/DOM stilleridir; QA/önizleme ve Spotify host CSS’i ölçüme dahil değildir. Boyut/konum (`height`, `inset` vb.) boşluk olarak sayılmaz.

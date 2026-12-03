@@ -5,6 +5,12 @@ All notable changes to **What's That Genre? Plus** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.34.0] - 2026-12-04
+
+- Tür kartı, sanatçı paneli ve Komşular görünümü Claude Design yönüne taşındı.
+- Tür kartı kaynak ve sayaçları veri varsa gösteriyor; tadım satırları ortak oynatma denetimini kullanıyor.
+- Komşular ilk altı parçayı gösteriyor; kalanlar aynı panelden açılabiliyor.
+
 ## [2.33.0] - 2026-12-04
 
 - Kart, panel ve çiplerde 4 px yarım ızgara boşlukları; gölge ve gradyan yerine düz yüzeyler.

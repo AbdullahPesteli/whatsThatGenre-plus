@@ -156,6 +156,19 @@ function readArtistStore(
   return artists;
 }
 
+/** Counts observed recordings, not the artist’s entire catalog. */
+export function artistGenreObservations(id: string, deps: ArtistDeps) {
+  const tracks = readArtistStore(deps.storage, (deps.now ?? Date.now)()).get(
+    id,
+  );
+  const counts = new Map<string, number>();
+  for (const { result } of tracks?.values() ?? []) {
+    for (const name of new Set(canonicalGenreNames(result.genres)))
+      counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  return [...counts].sort((a, b) => b[1] - a[1]);
+}
+
 /** The fast lookup path only applies when a different recording supplied evidence. */
 export function hasArtistSiblingEvidence(track: TrackQuery, deps: ArtistDeps) {
   const key = artistKey(track);

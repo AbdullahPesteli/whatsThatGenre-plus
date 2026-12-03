@@ -263,7 +263,8 @@ function colorCheck(entry, fail) {
     if (rgb.join() === "229,72,77") return;
     if (
       rgb.join() === "30,215,96" &&
-      /(?:^| > )\.genre-source-badge(?:::before)?$/.test(selector)
+      (/(?:^| > )\.genre-source-badge(?:::before)?$/.test(selector) ||
+        (entry.file === "src/claude-surfaces.scss" && selector.endsWith(" > .wtg-design-source > &::before")))
     )
       return;
     fail("accent", `third accent or green outside the source badge: ${label}`);
@@ -368,6 +369,8 @@ function audit(root, rev) {
       if (invalid.length && !permit)
         fail("spacing", `outside 4px half-grid: ${invalid.join(", ")}`);
     }
+    if (file === "src/claude-surfaces.scss" && selector.endsWith(" > :is(.wtg-design-label, h3, h5)") && property === "font-size" && value !== "11px")
+      fail("section-label", "Claude Design section label must be 11px");
     if (property === "font-size" || property === "font") {
       const size =
         property === "font"

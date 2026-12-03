@@ -251,6 +251,7 @@ export interface PlaylistRow {
   id: string;
   name: string;
   owner: string;
+  trackCount?: number;
   image?: string;
 }
 export function playlistRows(raw: unknown, ...genres: string[]): PlaylistRow[] {
@@ -269,10 +270,12 @@ export function playlistRows(raw: unknown, ...genres: string[]): PlaylistRow[] {
         return [];
       seen.add(`playlist:${id}`);
       const owner = item.ownerV2?.data;
+      const trackCount = listenerCount(item.content?.totalCount);
       return [
         {
           id,
           name,
+          ...(trackCount === undefined ? {} : { trackCount }),
           owner:
             owner?.__typename === "User"
               ? text(owner.name) || text(owner.username)

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=760">
+<title>Komşular — whatsThatGenre+</title>
+<style>/* whatsThatGenre+ · cila turu — ortak token + bileşenler
+   Kontrast (WCAG): --t2 #dcdcdc 13.0:1 · --t3 #c4c4c4 10.4:1 · --t4 #b0b0b0 7.8:1 (en kötü zemin #1e1e1e üzerinde) */
+:root{
+  --page:#121212; --card:#181818; --raised:#1e1e1e; --side:#1c1c1c;
+  --line:rgba(255,255,255,.12);
+  --accent:#E5484D; --src:#1ed760;
+  --t1:#ffffff; --t2:#dcdcdc; --t3:#c4c4c4; --t4:#b0b0b0;
+  --font:"SpotifyMixUI","CircularSp","CircularSp-Arab",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --ease:cubic-bezier(.2,0,0,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--page)}
+body{color:var(--t1);font-family:var(--font);-webkit-font-smoothing:antialiased;font-size:14px;line-height:20px}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{display:block;flex:none}
+.artboard{position:relative;isolation:isolate}
+/* %2.5 grain — yalnız doku, etkileşimi kesmez */
+.artboard::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.025;z-index:10;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+
+/* ---------- tipografi ---------- */
+.t1{font-size:24px;line-height:28px;font-weight:700;letter-spacing:-.015em}
+.t2{font-size:20px;line-height:24px;font-weight:700;letter-spacing:-.01em}
+.eyebrow{font-size:11px;line-height:16px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--t4)}
+.row-title{font-size:14px;line-height:20px;font-weight:500;color:var(--t1)}
+.meta{font-size:12px;line-height:16px;font-weight:400;color:var(--t3)}
+.meta b{font-weight:600;color:var(--t2)}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.ellip{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot-sep::before{content:"·";margin:0 6px;color:var(--t4)}
+
+/* ---------- yüzey + çizgi ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.rule{height:1px;background:var(--line);flex:none}
+
+/* ---------- bölüm ritmi: bölüm arası 24, başlık→içerik 8 ---------- */
+.sec{padding:24px 24px 0}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:8px;padding:0 8px}
+.sec-head .eyebrow .cnt{font-weight:500;letter-spacing:.04em;margin-left:6px}
+
+/* ---------- etkileşim ---------- */
+.hit{transition:transform .16s var(--ease),background-color .16s var(--ease),border-color .16s var(--ease)}
+.hit:hover{transform:translateY(-1px)}
+.hit:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.hit,.hit:hover{transition:none;transform:none}}
+
+/* ---------- çip (bölünmüş: ad | sayı) ---------- */
+.chip{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;background:var(--raised);
+  border:1px solid var(--line);font-size:13px;line-height:18px;font-weight:500;color:var(--t2);white-space:nowrap}
+.chip:hover{border-color:var(--accent)}
+.chip .cnt{margin-left:8px;padding-left:8px;border-left:1px solid var(--line);color:var(--t3);font-weight:500;align-self:stretch;display:flex;align-items:center}
+.chip.lg{height:36px;padding:0 16px;font-size:14px;color:var(--t1);font-weight:600}
+
+/* ---------- kaynak rozeti (tek yeşil istisna: nokta) ---------- */
+.src{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:16px;font-weight:500;color:var(--t3);white-space:nowrap}
+.src i{width:6px;height:6px;border-radius:50%;background:var(--src)}
+
+/* ---------- liste satırı 52 ---------- */
+.trow{position:relative;display:grid;grid-template-columns:24px 40px minmax(0,1fr) auto;align-items:center;column-gap:16px;
+  height:52px;padding:0 8px;border-radius:6px}
+.trow:hover{background:var(--raised)}
+.trow .idx{font-size:13px;color:var(--t3);text-align:center}
+.trow .txt{min-width:0;display:flex;flex-direction:column}
+.trow .end{font-size:12px;line-height:16px;color:var(--t3);text-align:right;min-width:40px}
+.trow.is-playing::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:2px;border-radius:2px;background:var(--accent)}
+.trow.is-playing .idx{color:var(--t1)}
+.trow.is-playing .end{color:var(--t2)}
+
+/* ---------- görseller (yer tutucu; içerik görseli, UI rengi değil) ---------- */
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;flex:none}
+.cv{width:40px;height:40px;border-radius:4px;display:grid;place-items:center;flex:none;overflow:hidden}
+
+/* ---------- düğmeler (satır 36) ---------- */
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap}
+.btn.primary{background:#fff;color:#121212}
+.btn.ghost{border:1px solid var(--line);color:var(--t1)}
+.btn.ghost:hover{border-color:rgba(255,255,255,.32)}
+.btn.text{padding:0 8px;height:32px;color:var(--t2);font-weight:600;font-size:13px}
+.btn.text:hover{color:var(--t1)}
+.icon-btn{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--t3)}
+.icon-btn:hover{background:var(--raised);color:var(--t1)}
+
+body{width:760px;height:720px}
+.artboard{width:760px;height:720px}
+
+.npanel{background:var(--side);border-left:1px solid var(--line);display:flex;flex-direction:column}
+.nhead{display:flex;align-items:center;gap:16px;height:80px;padding:0 16px 0 24px;flex:none}
+.nid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.why{margin:24px 24px 0;padding:16px;background:var(--raised);border:1px solid var(--line);border-radius:8px}
+.why-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.why-text{margin-top:12px;font-size:13px;line-height:20px;color:var(--t2);max-width:62ch}
+.nfoot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;padding:12px 24px 12px 32px;border-top:1px solid var(--line)}
+</style></head>
+<body><div class="artboard npanel" aria-label="Komşular paneli">
+ <header class="nhead">
+  <div class="nid">
+   <h1 class="t2">Komşular</h1>
+   <span class="meta ellip">Şu an çalan parçaya göre: <b>Kerala</b> · Bonobo</span>
+  </div>
+  <button class="icon-btn hit" aria-label="Paneli kapat"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+ </header>
+ <div class="rule"></div>
+ <section class="why">
+  <div class="why-top">
+   <a class="chip lg hit" href="#">Downtempo Ambient House<span class="cnt num">42</span></a>
+   <span class="src"><i></i>Albüm · Deezer</span>
+  </div>
+  <p class="why-text">Albümün tamamı Deezer'da bu türle etiketli; yavaş tempo ve uzun pad katmanları parçayı downtempo ile ambient house'un kesiştiği yere koyuyor.</p>
+ </section>
+ <section class="sec">
+  <div class="sec-head"><h2 class="eyebrow">En yakın parçalar<span class="cnt num">6</span></h2><span class="meta">Süre</span></div>
+  <div class="trow hit" tabindex="0">
+    <span class="idx num">1</span><div class="cv" style="background:#36463f" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 40 40"><rect x="11" y="11" width="18" height="18" rx="2" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1.5"/></svg></div>
+    <span class="txt"><span class="row-title ellip">Sunday Morning</span><span class="meta ellip">Kiasmos<span class="dot-sep"></span>ortak: <b>downtempo</b>, ambient</span></span>
+    <span class="end num">5:12</span></div><div class="trow hit is-playing" tabindex="0">
+    <span class="idx num"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-label="çalıyor"><rect x="1" y="5" width="2.4" height="8" rx="1"/><rect x="5.8" y="1" width="2.4" height="12" rx="1"/><rect x="10.6" y="7" width="2.4" height="6" rx="1"/></svg></span><div class="cv" style="background:#45394a" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M6 24c6-8 10 8 16 0s10 8 12 0" fill="none" stroke="rgba(255,255,255,.32)" stroke-width="1.5"/></svg></div>
+    <span class="txt"><span class="row-title ellip">Bloom</span><span class="meta ellip">Thievery Corporation feat. LouLou Ghelichkhani<span class="dot-sep"></span>ortak: <b>downtempo</b>, trip hop</span></span>
+    <span class="end num">4:47</span></div><div class="trow hit" tabindex="0">
+    <span class="idx num">3</span><div class="cv" style="background:#3b4048" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="14" cy="16" r="5" fill="rgba(255,255,255,.2)"/><circle cx="26" cy="24" r="5" fill="rgba(255,255,255,.14)"/></svg></div>
+    <span class="txt"><span class="row-title ellip">Dayvan Cowboy</span><span class="meta ellip">Boards of Canada<span class="dot-sep"></span>ortak: <b>ambient</b>, electronica</span></span>
+    <span class="end num">5:00</span></div><div class="trow hit" tabindex="0">
+    <span class="idx num">4</span><div class="cv" style="background:#4a4536" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M10 10h20M10 16h20M10 22h14M10 28h8" stroke="rgba(255,255,255,.26)" stroke-width="1.5"/></svg></div>
+    <span class="txt"><span class="row-title ellip">Pacific Coast</span><span class="meta ellip">Emancipator<span class="dot-sep"></span>ortak: <b>ambient house</b></span></span>
+    <span class="end num">4:21</span></div><div class="trow hit" tabindex="0">
+    <span class="idx num">5</span><div class="cv" style="background:#384552" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="9" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/></svg></div>
+    <span class="txt"><span class="row-title ellip">Ocean Drive</span><span class="meta ellip">Nightmares on Wax<span class="dot-sep"></span>ortak: <b>downtempo</b></span></span>
+    <span class="end num">3:58</span></div><div class="trow hit" tabindex="0">
+    <span class="idx num">6</span><div class="cv" style="background:#47383c" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M8 28L20 12l12 16z" fill="rgba(255,255,255,.22)"/></svg></div>
+    <span class="txt"><span class="row-title ellip">Cirrus</span><span class="meta ellip">Bonobo<span class="dot-sep"></span>ortak: <b>downtempo</b>, organic house</span></span>
+    <span class="end num">5:47</span></div>
+ </section>
+ <footer class="nfoot">
+  <span class="meta num">6 / 24 komşu</span>
+  <a class="btn text hit" href="#">Daha fazla göster</a>
+ </footer>
+</div></body></html>

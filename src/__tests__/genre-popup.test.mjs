@@ -168,6 +168,13 @@ class Node {
   dataset = {};
   className = "";
   raw = "";
+  classList = {
+    add: (...tokens) => {
+      this.className = [
+        ...new Set([...this.className.split(/\s+/).filter(Boolean), ...tokens]),
+      ].join(" ");
+    },
+  };
   constructor(tag) {
     this.tag = tag;
   }

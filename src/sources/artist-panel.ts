@@ -67,6 +67,9 @@ export function readArtistPanel(
           {
             uri,
             name,
+            ...(text(track.albumOfTrack?.name)
+              ? { albumName: text(track.albumOfTrack.name) }
+              : {}),
             image: image(track.albumOfTrack?.coverArt?.sources),
             duration: number(track.duration?.totalMilliseconds),
           },

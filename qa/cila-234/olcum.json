@@ -1,0 +1,434 @@
+[
+  {
+    "width": 900,
+    "height": 800,
+    "name": "cip-satiri",
+    "geometry": {
+      "bounds": {
+        "x": 0,
+        "y": 80,
+        "width": 900,
+        "height": 70,
+        "top": 80,
+        "right": 900,
+        "bottom": 150,
+        "left": 0
+      },
+      "boundsOK": true,
+      "scroll": [
+        {
+          "name": "scene",
+          "client": 900,
+          "scroll": 900
+        }
+      ],
+      "errors": []
+    },
+    "measured": []
+  },
+  {
+    "width": 900,
+    "height": 800,
+    "name": "tur-karti",
+    "geometry": {
+      "bounds": {
+        "x": 102,
+        "y": 24,
+        "width": 696,
+        "height": 752,
+        "top": 24,
+        "right": 798,
+        "bottom": 776,
+        "left": 102
+      },
+      "boundsOK": true,
+      "scroll": [
+        {
+          "name": "spicetify-popup-container",
+          "client": 694,
+          "scroll": 694
+        },
+        {
+          "name": "wtg-info-main",
+          "client": 679,
+          "scroll": 679
+        }
+      ],
+      "errors": []
+    },
+    "measured": [
+      {
+        "selector": ".gcard",
+        "property": "width",
+        "design": 696,
+        "product": ".spicetify-popup-container",
+        "actual": 696,
+        "specified": 696
+      },
+      {
+        "selector": ".sec h2",
+        "property": "fontSize",
+        "design": 11,
+        "product": ".wtg-design-artists h3",
+        "actual": 11,
+        "specified": 11
+      },
+      {
+        "selector": ".ghead h1",
+        "property": "lineHeight",
+        "design": 28,
+        "product": ".wtg-design-head h2",
+        "actual": 28,
+        "specified": 28
+      },
+      {
+        "selector": ".agrid",
+        "property": "columnGap",
+        "design": 16,
+        "product": ".wtg-info-artists",
+        "actual": 16,
+        "specified": 16
+      },
+      {
+        "selector": ".acell .av",
+        "property": "width",
+        "design": 40,
+        "product": ".wtg-info-artist .wtg-info-avatar",
+        "actual": 32,
+        "specified": 32
+      },
+      {
+        "selector": ".acell .row-title",
+        "property": "fontSize",
+        "design": 14,
+        "product": ".wtg-info-artist .wtg-design-name",
+        "actual": 13,
+        "specified": 13
+      },
+      {
+        "selector": ".lcell",
+        "property": "height",
+        "design": 52,
+        "product": ".wtg-design-playlists .wtg-info-playlist",
+        "actual": 52,
+        "specified": 52
+      }
+    ]
+  },
+  {
+    "width": 900,
+    "height": 800,
+    "name": "sanatci-paneli",
+    "geometry": {
+      "bounds": {
+        "x": 70,
+        "y": 24,
+        "width": 760,
+        "height": 752,
+        "top": 24,
+        "right": 830,
+        "bottom": 776,
+        "left": 70
+      },
+      "boundsOK": true,
+      "scroll": [
+        {
+          "name": "spicetify-popup-container",
+          "client": 758,
+          "scroll": 758
+        },
+        {
+          "name": "wtg-info-main",
+          "client": 363,
+          "scroll": 363
+        },
+        {
+          "name": "wtg-artist-scroll",
+          "client": 364,
+          "scroll": 364
+        }
+      ],
+      "errors": []
+    },
+    "measured": [
+      {
+        "selector": ".phead .av",
+        "property": "width",
+        "design": 40,
+        "product": ".wtg-artist-header > .wtg-info-related-avatar",
+        "actual": 40,
+        "specified": 40
+      },
+      {
+        "selector": ".sgrid",
+        "property": "columnGap",
+        "design": 8,
+        "product": ".wtg-info-artist-related-list",
+        "actual": 8,
+        "specified": 8
+      }
+    ]
+  },
+  {
+    "width": 900,
+    "height": 800,
+    "name": "komsular",
+    "geometry": {
+      "bounds": {
+        "x": 70,
+        "y": 24,
+        "width": 760,
+        "height": 752,
+        "top": 24,
+        "right": 830,
+        "bottom": 776,
+        "left": 70
+      },
+      "boundsOK": true,
+      "scroll": [
+        {
+          "name": "spicetify-popup-container",
+          "client": 758,
+          "scroll": 758
+        },
+        {
+          "name": "wtg-artist-scroll",
+          "client": 743,
+          "scroll": 743
+        },
+        {
+          "name": "wtg-family-body",
+          "client": 703,
+          "scroll": 703
+        }
+      ],
+      "errors": []
+    },
+    "measured": [
+      {
+        "selector": ".trow",
+        "property": "height",
+        "design": 52,
+        "product": ".wtg-family-track",
+        "actual": 52,
+        "specified": 52
+      }
+    ]
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "name": "cip-satiri",
+    "geometry": {
+      "bounds": {
+        "x": 0,
+        "y": 80,
+        "width": 1280,
+        "height": 70,
+        "top": 80,
+        "right": 1280,
+        "bottom": 150,
+        "left": 0
+      },
+      "boundsOK": true,
+      "scroll": [
+        {
+          "name": "scene",
+          "client": 1280,
+          "scroll": 1280
+        }
+      ],
+      "errors": []
+    },
+    "measured": []
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "name": "tur-karti",
+    "geometry": {
+      "bounds": {
+        "x": 292,
+        "y": 24,
+        "width": 696,
+        "height": 752,
+        "top": 24,
+        "right": 988,
+        "bottom": 776,
+        "left": 292
+      },
+      "boundsOK": true,
+      "scroll": [
+        {
+          "name": "spicetify-popup-container",
+          "client": 694,
+          "scroll": 694
+        },
+        {
+          "name": "wtg-info-main",
+          "client": 679,
+          "scroll": 679
+        }
+      ],
+      "errors": []
+    },
+    "measured": [
+      {
+        "selector": ".gcard",
+        "property": "width",
+        "design": 696,
+        "product": ".spicetify-popup-container",
+        "actual": 696,
+        "specified": 696
+      },
+      {
+        "selector": ".sec h2",
+        "property": "fontSize",
+        "design": 11,
+        "product": ".wtg-design-artists h3",
+        "actual": 11,
+        "specified": 11
+      },
+      {
+        "selector": ".ghead h1",
+        "property": "lineHeight",
+        "design": 28,
+        "product": ".wtg-design-head h2",
+        "actual": 28,
+        "specified": 28
+      },
+      {
+        "selector": ".agrid",
+        "property": "columnGap",
+        "design": 16,
+        "product": ".wtg-info-artists",
+        "actual": 16,
+        "specified": 16
+      },
+      {
+        "selector": ".acell .av",
+        "property": "width",
+        "design": 40,
+        "product": ".wtg-info-artist .wtg-info-avatar",
+        "actual": 32,
+        "specified": 32
+      },
+      {
+        "selector": ".acell .row-title",
+        "property": "fontSize",
+        "design": 14,
+        "product": ".wtg-info-artist .wtg-design-name",
+        "actual": 13,
+        "specified": 13
+      },
+      {
+        "selector": ".lcell",
+        "property": "height",
+        "design": 52,
+        "product": ".wtg-design-playlists .wtg-info-playlist",
+        "actual": 52,
+        "specified": 52
+      }
+    ]
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "name": "sanatci-paneli",
+    "geometry": {
+      "bounds": {
+        "x": 260,
+        "y": 24,
+        "width": 760,
+        "height": 752,
+        "top": 24,
+        "right": 1020,
+        "bottom": 776,
+        "left": 260
+      },
+      "boundsOK": true,
+      "scroll": [
+        {
+          "name": "spicetify-popup-container",
+          "client": 758,
+          "scroll": 758
+        },
+        {
+          "name": "wtg-info-main",
+          "client": 363,
+          "scroll": 363
+        },
+        {
+          "name": "wtg-artist-scroll",
+          "client": 364,
+          "scroll": 364
+        }
+      ],
+      "errors": []
+    },
+    "measured": [
+      {
+        "selector": ".phead .av",
+        "property": "width",
+        "design": 40,
+        "product": ".wtg-artist-header > .wtg-info-related-avatar",
+        "actual": 40,
+        "specified": 40
+      },
+      {
+        "selector": ".sgrid",
+        "property": "columnGap",
+        "design": 8,
+        "product": ".wtg-info-artist-related-list",
+        "actual": 8,
+        "specified": 8
+      }
+    ]
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "name": "komsular",
+    "geometry": {
+      "bounds": {
+        "x": 260,
+        "y": 24,
+        "width": 760,
+        "height": 752,
+        "top": 24,
+        "right": 1020,
+        "bottom": 776,
+        "left": 260
+      },
+      "boundsOK": true,
+      "scroll": [
+        {
+          "name": "spicetify-popup-container",
+          "client": 758,
+          "scroll": 758
+        },
+        {
+          "name": "wtg-artist-scroll",
+          "client": 743,
+          "scroll": 743
+        },
+        {
+          "name": "wtg-family-body",
+          "client": 703,
+          "scroll": 703
+        }
+      ],
+      "errors": []
+    },
+    "measured": [
+      {
+        "selector": ".trow",
+        "property": "height",
+        "design": 52,
+        "product": ".wtg-family-track",
+        "actual": 52,
+        "specified": 52
+      }
+    ]
+  }
+]
