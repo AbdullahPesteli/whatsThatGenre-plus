@@ -26,7 +26,7 @@ import {
   GENRE_TTL,
 } from "./sources/resilience";
 import { takeSlot, resetBudgets } from "./sources/budget";
-import { deezerGenreNames } from "./sources/deezer-genre-names";
+import { canonicalGenreNames } from "./sources/deezer-genre-names";
 import { rankFamilyGenres } from "./sources/family-evidence";
 import {
   recordHealth,
@@ -1432,8 +1432,10 @@ export function savedTrackGenre(
     typeof cached.source === "string" &&
     Number.isFinite(cached.confidence) &&
     Number.isFinite(cached.cachedAt)
-  )
-    return cached;
+  ) {
+    const genres = canonicalGenreNames(cached.genres);
+    if (genres.length) return { ...cached, genres };
+  }
   const previous = readRecord(
     deps.storage,
     key,
@@ -1445,8 +1447,10 @@ export function savedTrackGenre(
     !previous.genres.every((g) => typeof g === "string" && g.trim())
   )
     return;
+  const genres = canonicalGenreNames(previous.genres);
+  if (!genres.length) return;
   return {
-    genres: previous.genres,
+    genres,
     source: previous.source as GenreResult["source"],
     confidence: previous.confidence,
     cachedAt: previous.cachedAt,
@@ -1856,17 +1860,12 @@ export async function deezerRelatedNames(artist: string, deps: LookupDeps) {
 function deezerGenres(value: any): string[] {
   const rows = Array.isArray(value) ? value : value?.data;
   if (!Array.isArray(rows)) return [];
-  const names = new Map<string, string>();
-  for (const row of rows) {
-    if (typeof row?.name !== "string") continue;
-    // Deezer localizes genre names at the proxy's exit region. Its Pop ID is stable.
-    const raw = row.name.trim();
-    const name =
-      row.id === 132 ? "Pop" : (deezerGenreNames.get(raw.toLowerCase()) ?? raw);
-    const key = normalizeText(name);
-    if (key && !names.has(key)) names.set(key, name);
-  }
-  return [...names.values()];
+  // Deezer localizes names at the proxy exit region. The Pop ID is stable.
+  return canonicalGenreNames(
+    rows.flatMap((row: any) =>
+      typeof row?.name === "string" ? [row.id === 132 ? "Pop" : row.name] : [],
+    ),
+  );
 }
 
 async function deezerAlbumGenres(id: number, deps: LookupDeps, probe: Probe) {
@@ -2010,6 +2009,10 @@ export async function refreshTrackGenre(track: TrackQuery, deps: LookupDeps) {
               schema: 0,
             };
             value = await lookup({ ...deps, signal }, probe);
+            if (value) {
+              const genres = canonicalGenreNames(value.genres);
+              value = genres.length ? { ...value, genres } : undefined;
+            }
             if (deadline.aborted) break;
             const error =
               probe.lastErr ?? (signal.aborted ? "timeout" : undefined);

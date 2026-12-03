@@ -278,3 +278,22 @@ test("a verified Deezer album arriving at 900 ms retains its genre", async () =>
   assert.equal(result?.source, "deezer-album");
   assert.deepEqual(result?.genres, ["Pop"]);
 });
+test("saved automatic chips use the same vocabulary as new provider chips", () => {
+  const storage = {
+    getItem: (key) =>
+      key === "wtg:genre-cache:v1"
+        ? JSON.stringify({
+            "hermesGenre:ary|matador": {
+              genres: ["Dans", "Dance", "turkish", "House"],
+              source: "Apple Music",
+              confidence: 1,
+              cachedAt: 1,
+            },
+          })
+        : null,
+  };
+  assert.deepEqual(api.savedTrackGenre(fixture.input, { storage }).genres, [
+    "Dance",
+    "House",
+  ]);
+});
