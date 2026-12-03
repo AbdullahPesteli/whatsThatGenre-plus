@@ -53,7 +53,15 @@ function fixture(candidates, names = {}, related = []) {
               relatedArtists: { items: n === 9 ? related.map(entry) : [] },
             },
             discography: {
-              topTracks: { items },
+              topTracks: {
+                items:
+                  n === 9 &&
+                  !candidates.includes(9) &&
+                  candidates.length === 2 &&
+                  candidates[0] === 12
+                    ? []
+                    : items,
+              },
               albums: { items: [{ releases: { items: [album] } }] },
             },
           },
@@ -87,7 +95,7 @@ function family(candidates, { names, related, evidence } = {}) {
 }
 
 test("five tracks each from two artists still produce only two recommendations", async () => {
-  const { tracks } = await family([12, 13]);
+  const { tracks } = await family([12, 13], { related: [12, 13] });
   assert.deepEqual(
     tracks.map(({ uri }) => uri),
     [uri("track", 121), uri("track", 131)],
@@ -95,7 +103,7 @@ test("five tracks each from two artists still produce only two recommendations",
 });
 
 test("the source artist can contribute an eligible track in the first rung, excluding the current track", async () => {
-  const { tracks } = await family([12, 9, 13]);
+  const { tracks } = await family([12, 9, 13], { related: [12, 13] });
   assert.deepEqual(
     tracks.map(({ uri }) => uri),
     [uri("track", 92), uri("track", 121), uri("track", 131)],
@@ -103,7 +111,7 @@ test("the source artist can contribute an eligible track in the first rung, excl
 });
 
 test("the source artist and their albums do not appear in discovery sections", async () => {
-  const { artists, albums } = await family([12, 9, 13]);
+  const { artists, albums } = await family([12, 9, 13], { related: [12, 13] });
   assert.deepEqual(
     artists.map(({ spotifyId }) => spotifyId),
     [id(12), id(13)],
@@ -115,6 +123,7 @@ test("the source artist and their albums do not appear in discovery sections", a
 });
 test("a genre-named artist is not evidence of genre membership", async () => {
   const result = await family([12, 13, 14], {
+    related: [13, 14],
     names: { 12: "Alternative & Rock", 14: "Alternative Roots" },
     evidence: [{ name: "Alternative Rock", source: "MusicBrainz" }],
   });
@@ -124,7 +133,7 @@ test("a genre-named artist is not evidence of genre membership", async () => {
   );
   assert.deepEqual(
     result.tracks.map((row) => row.artistId),
-    [id(13), id(14)],
+    [id(9), id(13), id(14)],
   );
 });
 test("a seed track cannot suppress genuine related artists for a broad genre", async () => {
@@ -139,5 +148,100 @@ test("a seed track cannot suppress genuine related artists for a broad genre", a
   assert.deepEqual(
     result.tracks.map((row) => row.artistId),
     [id(9), id(13)],
+  );
+});
+test("Spotify related precedes Deezer and never searches for a genre as an artist", async () => {
+  const terms = [];
+  const api = fixture([12], {}, [13]);
+  const request = api.Request;
+  api.Request = (def, args) => {
+    if (def.name === "searchArtists") terms.push(args.searchTerm);
+    return request(def, args);
+  };
+  const hosts = [];
+  const result = await readTrackFamily(
+    api,
+    [{ name: "Electro House", source: "MusicBrainz" }],
+    {
+      track: {
+        uri: uri("track", 1),
+        title: "Seed",
+        artist: "Artist 9",
+        album: "Album 9",
+        durationMs: 0,
+      },
+      artist: { spotifyId: id(9), name: "Artist 9" },
+      artistIds: new Set([id(9)]),
+    },
+    "tr",
+    new AbortController().signal,
+    {
+      fetch: async (address) => {
+        hosts.push(new URL(address).hostname);
+        return Response.json({});
+      },
+    },
+  );
+  assert.deepEqual(
+    result.artists.map(({ spotifyId, source }) => [spotifyId, source]),
+    [[id(13), "Spotify"]],
+  );
+  assert.deepEqual(terms, []);
+  assert.deepEqual(hosts, []);
+});
+
+test("Deezer related uses an exact seed ID and bridges only unambiguous Spotify names", async () => {
+  const terms = [];
+  const api = fixture([12, 14, 15], {
+    12: "Verified Act",
+    14: "Namesake",
+    15: "Namesake",
+  });
+  const request = api.Request;
+  api.Request = (def, args) => {
+    if (def.name === "searchArtists") terms.push(args.searchTerm);
+    return request(def, args);
+  };
+  const paths = [];
+  const result = await readTrackFamily(
+    api,
+    [{ name: "Electro House", source: "MusicBrainz" }],
+    {
+      track: {
+        uri: uri("track", 1),
+        title: "Seed",
+        artist: "Artist 9",
+        album: "Album 9",
+        durationMs: 0,
+      },
+      artist: { spotifyId: id(9), name: "Artist 9" },
+      artistIds: new Set([id(9)]),
+    },
+    "tr",
+    new AbortController().signal,
+    {
+      fetch: async (address) => {
+        const { pathname } = new URL(address);
+        paths.push(pathname);
+        return Response.json({
+          data:
+            pathname === "/search/artist"
+              ? [
+                  { id: 42, name: "Artist 9" },
+                  { id: 43, name: "Artist 9 Tribute" },
+                ]
+              : [
+                  { id: 100, name: "Verified Act" },
+                  { id: 101, name: "Namesake" },
+                ],
+        });
+      },
+    },
+  );
+  assert.deepEqual(paths, ["/search/artist", "/artist/42/related"]);
+  assert.deepEqual(terms, ["Verified Act", "Namesake"]);
+  assert.deepEqual(
+    result.artists.map(({ spotifyId, source }) => [spotifyId, source]),
+    [[id(12), "Deezer"]],
   );
 });

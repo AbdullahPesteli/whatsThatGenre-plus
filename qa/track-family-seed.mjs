@@ -31,7 +31,7 @@ export function installSeed(mode, modjo, thankYou) {
     qa.seedSearches.push([name,searchTerm ?? uri]);
     if (name==='searchGenres') return search('genres',[]);
     if (name==='searchArtists') {
-      const ns=searchTerm.toLowerCase()==='french house' ? [2,3,4,5] : searchTerm==='Pop' ? [6] : [];
+      const ns=names.flatMap((name,index)=>name===searchTerm ? [index+1] : []);
       return search('artists',ns.map(n=>({data:artist(n)})));
     }
     if (name==='searchTracks') return search('tracksV2', [1,2,3,4,5].filter(n=>searchTerm.includes(titles[n-1])).map(n=>({item:{data:track(n)}})));
@@ -49,9 +49,14 @@ export function installSeed(mode, modjo, thankYou) {
     const params=parsed.searchParams;
     if (hostname==='itunes.apple.com' && params.get('entity')==='song') return Response.json(thank ? (params.get('term')===thankYou.lookupTerm ? thankYou.songResponse : {results:[]}) : {results:[{trackName:input.title,artistName:input.artist,collectionName:input.album,trackTimeMillis:input.durationMs,primaryGenreName:modjo.itunes}]});
     if (hostname==='api.discogs.com' && !thank && !mbOnly && !broad && params.get('release_title')===input.album) return Response.json(modjo.discogs);
+    if (hostname==='musicbrainz.org' && path==='/ws/2/artist' && params.get('query')?.startsWith('tag:')) {
+      const tag=params.get('query').slice(5,-1);
+      const ids=tag.toLowerCase()==='french house' ? [2,3,4,5] : tag.toLowerCase()==='pop' ? [6] : [];
+      return Response.json({artists:ids.map(n=>({name:names[n-1],tags:[{name:tag,count:3}]}))});
+    }
     if (hostname==='musicbrainz.org' && path==='/ws/2/recording') return Response.json({recordings:[{id:mbid(1),title:input.title,score:100,length:input.durationMs,'artist-credit':credit(1),releases:[{id:mbid(2),title:input.album,status:'Official'}]}]});
     if (hostname==='musicbrainz.org' && path===`/ws/2/recording/${mbid(1)}`) return Response.json({title:input.title,genres:thank||broad?[]:[{name:'house',id:mbid(11),count:3},{name:'french house',id:mbid(10),count:1}]});
-    if (hostname==='musicbrainz.org' && path===`/ws/2/release/${mbid(2)}`) return Response.json({title:input.album,'label-info':thank?[{label}]:[],media:[{tracks:[{title:input.title,recording:{id:mbid(1),title:input.title,'artist-credit':credit(1)}},...(!thank&&!broad?[{title:titles[0],recording:{id:mbid(3),title:titles[0],'artist-credit':credit(1)}}]:[])]}]});
+    if (hostname==='musicbrainz.org' && path===`/ws/2/release/${mbid(2)}`) return Response.json({title:input.album,'label-info':thank?[{label}]:[],media:[{tracks:[{title:input.title,recording:{id:mbid(1),title:input.title,'artist-credit':credit(1)}},...(!thank&&!broad?[{title:titles[albumOnly?1:0],recording:{id:mbid(3),title:titles[albumOnly?1:0],'artist-credit':credit(albumOnly?2:1)}}]:[])]}]});
     if (hostname==='musicbrainz.org' && path==='/ws/2/release') return Response.json({releases:[{id:mbid(4),title:'Label Example',status:'Official','label-info':[{label}],media:[{tracks:[{title:titles[4],recording:{id:mbid(5),title:titles[4],'artist-credit':credit(5)}}]}]}]});
     if (hostname==='musicbrainz.org' && path===`/ws/2/release/${mbid(4)}`) return Response.json({id:mbid(4),title:'Label Example','label-info':[{label}],media:[{tracks:[{title:titles[4],recording:{id:mbid(5),title:titles[4],'artist-credit':credit(5)}}]}]});
     return Response.json({results:[],recordings:[],genres:[]});
@@ -106,9 +111,9 @@ export async function testFamilySeed({send,evaluate:ev,poll,mouse,base,dest}) {
       }
       if (mode==='broad') {
         assert.deepEqual(result.chips,[{text:'Pop · iTunes',muted:true}]);
-        assert.deepEqual(result.rows,[{title:'Shake It Off',source:'Geniş · iTunes'}]);
+        assert.deepEqual(result.rows,[{title:'Shake It Off',source:'Geniş · MusicBrainz'}]);
       } else if (mode==='album') {
-        assert.deepEqual(result.rows[0],{title:modjo.tracks[0],source:'Albüm · MusicBrainz'});
+        assert.deepEqual(result.rows[0],{title:modjo.tracks[1],source:'Albüm · MusicBrainz'});
       } else if (mode==='thank') {
         assert.match(bar,/Dance.*ITUNES/);
         assert.equal(result.chips[0]?.text,'Dance · iTunes');

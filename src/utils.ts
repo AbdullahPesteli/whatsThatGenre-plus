@@ -1813,6 +1813,45 @@ async function deezerJson(path: string, deps: LookupDeps, probe: Probe) {
 const deezerId = (value: unknown): value is number =>
   typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 
+export async function deezerRelatedNames(artist: string, deps: LookupDeps) {
+  if (!artist || !sourceAllowed(deps.storage, "Deezer", nowOf(deps))) return [];
+  const probe: Probe = { answered: 0, failed: 0, typeErrors: 0, schema: 0 };
+  const search = await deezerJson(
+    `/search/artist?${new URLSearchParams({ q: artist })}`,
+    deps,
+    probe,
+  );
+  const key = normalizeText(artist);
+  const ids = new Set<number>();
+  if (Array.isArray(search?.data))
+    for (const row of search.data) {
+      if (
+        deezerId(row?.id) &&
+        typeof row.name === "string" &&
+        normalizeText(row.name) === key
+      )
+        ids.add(row.id);
+    }
+  if (ids.size !== 1 || deps.signal?.aborted) return [];
+  const [id] = ids;
+  const related = await deezerJson(
+    `/artist/${id}/related?limit=8`,
+    deps,
+    probe,
+  );
+  if (!Array.isArray(related?.data)) return [];
+  return related.data
+    .slice(0, 8)
+    .flatMap((row: any) =>
+      deezerId(row?.id) &&
+      row.id !== id &&
+      typeof row.name === "string" &&
+      row.name.trim()
+        ? [row.name.trim()]
+        : [],
+    ) as string[];
+}
+
 function deezerGenres(value: any): string[] {
   const rows = Array.isArray(value) ? value : value?.data;
   if (!Array.isArray(rows)) return [];
