@@ -14,7 +14,6 @@ export function installFamily(mode) {
   if (scenario === 'invalid') item.uri = 'spotify:episode:invalid';
   if (scenario === 'entry') localStorage.removeItem('wtg:family-label');
   if (scenario === 'english') document.documentElement.lang = 'en';
-  if (scenario === 'narrow') delete item.artists[0].uri;
   player.data.item = item;
   localStorage.removeItem('whatsthatgenre:manual');
   localStorage.removeItem('wtg:genre-cache:v1');
@@ -83,15 +82,15 @@ export function installFamily(mode) {
       return result('artists', candidates.map(artist));
     }
     if (def.name === 'queryArtistOverview') {
-      if (scenario === 'partial' || scenario === 'empty') throw Error('fixture overview outage');
-      await new Promise(resolve=>setTimeout(resolve,240));
       const n = Number(vars.uri.split(':').at(-1));
+      if (scenario === 'empty' || (scenario === 'partial' && n !== 9)) throw Error('fixture overview outage');
+      await new Promise(resolve=>setTimeout(resolve,240));
       const album = {uri:`spotify:album:${id(n)}`,name:`Album ${n}`,coverArt:{sources:[cover(n)]}};
       const positions = scenario === 'narrow' || scenario === 'seed' ? [1,2,3,4,5] : [1,2];
       const items = positions.map(i=>({track:{uri:n === 9 && i === 1 ? uri : `spotify:track:${id(n*10+i)}`, name:`Track ${n}.${i}`, playability:{playable:true}, duration:{totalMilliseconds:185000}, albumOfTrack:album}}));
       const details = artist(n);
       if (n === 9) details.profile.name = item.artists[0].name;
-      return {data:{artistUnion:{...details,discography:{topTracks:{items},albums:{items:[{releases:{items:[album]}}]}},relatedContent:{relatedArtists:{items:[artist(21)]}}}}};
+      return {data:{artistUnion:{...details,discography:{topTracks:{items:n === 9 && ['narrow','partial'].includes(scenario) ? [] : items},albums:{items:[{releases:{items:[album]}}]}},relatedContent:{relatedArtists:{items:n === 9 ? (scenario === 'narrow' || scenario === 'seed' || scenario === 'partial' ? [12,13] : [12,11,13,14,15,16,19]).map(artist) : [artist(21)]}}}}};
     }
     return previous(def,vars,...rest);
   };
@@ -159,7 +158,7 @@ export async function testFamily({send,evaluate:ev,poll,mouse,base,dest}) {
     await hit('.wtg-family-more-genres');
     assert.deepEqual(await dom(chip,'nodes.map(x=>x.textContent.toLowerCase())'),['house · discogs','leftfield · discogs','future bass · discogs','garage rock · spotify','synth-pop · spotify']);
     await hit('.wtg-family-more-genres');
-    assert.deepEqual(await ev(`qa.familyCalls.filter(([name])=>name==='searchArtists').map(([,term])=>term).sort()`),['House']);
+    assert.deepEqual(await ev(`qa.familyCalls.filter(([name])=>name==='searchArtists').map(([,term])=>term).sort()`),[],'Related artists require no genre-as-artist search');
     const wideRows = await tracks();
     assert.equal(wideRows.length,8);
     assert.equal(new Set(wideRows.map(row=>row?.split('.')[0])).size,8,'F1-d: eight different track artists in the wide fixture');

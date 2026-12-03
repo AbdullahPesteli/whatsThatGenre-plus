@@ -74,6 +74,7 @@ import {
   debounce,
   savedTrackGenre,
   refreshTrackGenre,
+  refineTrackGenre,
   isArtistGenre,
   trackGenreIsStale,
   runCanary,
@@ -339,6 +340,7 @@ async function injectGenres(
       result.source,
       result.confidence,
       family.mount,
+      result.corroboratedBy,
     );
   };
   const loading = () => {
@@ -380,6 +382,19 @@ async function injectGenres(
       visible = found;
       if (found.confidence >= 0.85) genreContainer.dataset.genreCache = "fresh";
       if (changed) await paint(found);
+      const baseline = found;
+      void refineTrackGenre(track, baseline, {
+        ...deps,
+        signal: controller.signal,
+      })
+        .then(async (refined) => {
+          if (!refined || !current() || visible !== baseline) return;
+          // Do not steal focus or rebuild the row while its controls are in use.
+          if (genreContainer.contains(document.activeElement)) return;
+          visible = refined;
+          await paint(refined);
+        })
+        .catch(() => undefined);
     } else if (!visible) {
       const message = document.createElement("span");
       message.className = "genre-unavailable";
@@ -1103,14 +1118,16 @@ async function renderGenres(
   source: GenreResult["source"],
   confidence = 1,
   mountFamily?: () => void,
+  corroboratedBy?: string[],
 ) {
   genreContainer.className = "main-trackInfo-genres";
   genreContainer.innerHTML = "";
 
   const lang = currentLang(safeStorage());
-  const sb = sourceBadge({ source, confidence }, lang);
+  const sb = sourceBadge({ source, confidence, corroboratedBy }, lang);
   for (const genre of genres) {
-    const genreTag = document.createElement("a");
+    const genreTag = document.createElement("button");
+    genreTag.type = "button";
     genreTag.className =
       "TextElement-marginal-textSubdued-text encore-text-marginal genre-tag";
     genreTag.textContent = camelize(genre);
@@ -1568,6 +1585,7 @@ function showFamily(
       album: "Album",
       label: "Record label",
       fine: "Style",
+      related: "Similar artists",
       broad: "Broad",
     } as const;
     return familySource(

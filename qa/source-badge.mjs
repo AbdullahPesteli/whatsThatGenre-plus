@@ -55,7 +55,8 @@ export async function testSourceBadge({send, evaluate, load, dest}) {
   await writeFile(join(dest, 'source-badge.json'), JSON.stringify({samples, violations}, null, 2) + '\n');
   assert.deepEqual(violations, [], 'Alt çubuk metinleri: en az 10 px ve 7:1');
   assert.deepEqual([badge.size, badge.color, badge.opacity, badge.weight, badge.spacing],
-    [10, 'rgb(30, 215, 96)', 1, 600, 0.2], 'Kaynak rozetinin 10 px / #1ed760 / tam opak / 600 / .02em sözleşmesi');
+    [10, 'rgb(255, 255, 255)', 1, 600, 0.2], 'Kaynak rozetinin 10 px / beyaz / tam opak / 600 / .02em sözleşmesi');
+  assert.equal(await evaluate(`getComputedStyle(document.querySelector('.genre-source-badge'),'::before').backgroundColor`), 'rgb(229, 72, 77)', 'Kaynak rozetinde kırmızı aksan noktası');
   const clip = await evaluate(`(() => {
     const el = document.querySelector('.genre-source-badge');
     const r = el.getBoundingClientRect(), row = el.parentElement.getBoundingClientRect();

@@ -5,6 +5,11 @@ All notable changes to **What's That Genre? Plus** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.26.0] - 2026-12-03
+
+- Komşu motoru yeniden: tür adıyla sanatçı araması kaldırıldı; Spotify related → Deezer related → albüm/label → oylu ince stil → oylu geniş tür. Panel doluluğu %47→%99 (120 parçalık fikstürde 56/120 → 119/120).
+- İnce tür yükseltmesi (MusicBrainz), sağlayıcı çeşitliliği, yazım normalizasyonu, iTunes 403 ve MusicBrainz 503 dayanıklılığı, görsel ritim/yüzey/rozet düzeltmeleri.
+
 ## [2.25.0] - 2026-12-03
 
 - **Komşular:** Alt çubuktaki çip veya kapak menüsü parçanın çevresini açar. İlişkili parçaları, sanatçıları ve albümleri keşfedebilir, kapak menüsünden Spotify parça radyosunu başlatabilirsin.

@@ -110,7 +110,24 @@ try {
   async function ready(mode) {
     await poll(() => evaluate(`document.querySelector('.wtg-info-attribution') && !document.querySelector('.wtg-info-card [aria-busy]') && (location.search.includes('empty') || location.search.includes('slow') || location.search.includes('error') || !!document.querySelector('.wtg-info-playlist-meta')) ? true : false`),mode==='slow'?9800:5500);
   }
-  if (process.env.WTG_QA_MATADOR) {
+  if (process.env.WTG_QA_AUDIT_VISUAL) {
+    const { testAuditVisual } = await import('./audit-visual.mjs');
+    await testAuditVisual({send,evaluate,poll,load,mouse,tag,dest});
+  } else if (process.env.WTG_QA_CHIP_KEYBOARD) {
+    for (const [value, code, num, text] of [['Enter', 'Enter', 13, '\r'], [' ', 'Space', 32, ' ']]) {
+      await load('normal');
+      await evaluate('document.activeElement.blur()');
+      let focused = false;
+      for (let i = 0; i < 12 && !focused; i++) {
+        await key('Tab', 'Tab', 9);
+        focused = await evaluate(`document.activeElement === document.querySelector(${JSON.stringify(tag)})`);
+      }
+      assert.ok(focused, `${code}: Tab must reach the genre chip`);
+      await key(value, code, num, text);
+      await poll(() => evaluate(`document.querySelector('.spicetify-popup-title')?.textContent === 'House'`));
+    }
+    console.log('Genre chip: Tab → Enter and Tab → Space both open House');
+  } else if (process.env.WTG_QA_MATADOR) {
     await testMatador({send,evaluate,poll,base,dest},process.env.WTG_QA_MATADOR);
   } else if (process.env.WTG_QA_SEED) {
     await testFamilySeed({send,evaluate,poll,mouse,base,dest});

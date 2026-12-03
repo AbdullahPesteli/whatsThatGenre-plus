@@ -11,8 +11,8 @@ const candidate = readFileSync(distFile);
 const cases = [
   ['control'],
   ['8px', 'font-size: 10px;', 'font-size: 8px;', /^MANUAL: 8px < 10px$/],
-  ['opacity', 'opacity: 1;', 'opacity: 0.8;', /^MANUAL: [\d.]+:1 < 7:1$/],
-  ['green', 'color: #1ed760;', 'color: #1db954;', /^MANUAL: [\d.]+:1 < 7:1$/],
+  ['opacity', 'opacity: 1;', 'opacity: 0.5;', /^MANUAL: [\d.]+:1 < 7:1$/],
+  ['green', 'color: #fff;', 'color: #1db954;', /^MANUAL: [\d.]+:1 < 7:1$/],
 ];
 for (const [name, before, after, expected] of cases) {
   const cwd = join(work, name);
@@ -22,7 +22,7 @@ for (const [name, before, after, expected] of cases) {
   if (before) {
     const path = join(cwd, 'src/styles.scss');
     const source = readFileSync(path, 'utf8');
-    const rule = /(?<=^\.genre-source-badge \{\n)[^}]+/m;
+    const rule = /(?<=^\.genre-source-badge \{\n)[\s\S]+?(?=^\})/m;
     const badge = source.match(rule)?.[0];
     assert.equal(badge?.split(before).length, 2, `Rozet içinde tek mutasyon hedefi: ${before}`);
     cpSync(path, join(cwd, 'styles.orig.scss'));

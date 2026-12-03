@@ -244,3 +244,184 @@ test("track change aborts in-flight I/O and starts no later rungs", async () => 
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(calls, ["itunes.apple.com"]);
 });
+test("an iTunes 403 sends the track to Deezer without retrying refused song requests", async () => {
+  api.resetLookupState();
+  const calls = [];
+  const result = await api.refreshTrackGenre(track, {
+    fetch: async (address) => {
+      const url = new URL(address);
+      calls.push(url.hostname);
+      if (url.hostname === "itunes.apple.com")
+        return new Response(null, { status: 403 });
+      return Response.json({
+        data: [
+          {
+            title: track.title,
+            artist: { name: "Lead" },
+            genres: [{ name: "Jazz" }],
+          },
+        ],
+      });
+    },
+  });
+  assert.equal(result?.source, "Deezer");
+  assert.deepEqual(calls, ["itunes.apple.com", "api.deezer.com"]);
+});
+test("a verified recording with voted genres supplies a chip even without releases", async () => {
+  api.resetLookupState();
+  const result = await api.refreshTrackGenre(track, {
+    fetch: async (address) => {
+      const url = new URL(address);
+      if (!url.pathname.endsWith("/recording")) return empty();
+      return Response.json({
+        recordings: [
+          {
+            id: "r",
+            title: track.title,
+            score: 100,
+            length: track.durationMs,
+            "artist-credit": [{ name: "Lead" }],
+            genres: [
+              { name: "Modal Jazz", count: 3 },
+              { name: "Noise", count: 1 },
+            ],
+          },
+        ],
+      });
+    },
+  });
+  assert.equal(result?.source, "MusicBrainz");
+  assert.deepEqual(result.genres, ["Modal Jazz"]);
+});
+test("a confirmed narrow recording upgrades an already displayed broad Deezer result", async () => {
+  api.resetLookupState();
+  const broad = { genres: ["Jazz"], source: "deezer-album", confidence: 0.95 };
+  const refined = await api.refineTrackGenre(track, broad, {
+    fetch: async (address) => {
+      const url = new URL(address);
+      assert.equal(url.hostname, "musicbrainz.org");
+      return Response.json({
+        recordings: [
+          {
+            id: "r",
+            title: track.title,
+            score: 100,
+            length: track.durationMs,
+            "artist-credit": [{ name: "Lead" }],
+            genres: [{ name: "Modal Jazz", count: 3 }],
+          },
+        ],
+      });
+    },
+  });
+  assert.deepEqual(refined, {
+    genres: ["Modal Jazz"],
+    source: "MusicBrainz",
+    confidence: 0.95,
+  });
+});
+test("independent providers corroborate the same chip without inventing agreement", async () => {
+  api.resetLookupState();
+  const broad = { genres: ["Jazz"], source: "deezer-album", confidence: 0.95 };
+  const deps = {
+    fetch: async () =>
+      Response.json({
+        recordings: [
+          {
+            id: "r",
+            title: track.title,
+            score: 100,
+            length: track.durationMs,
+            "artist-credit": [{ name: "Lead" }],
+            genres: [{ name: "Jazz", count: 3 }],
+          },
+        ],
+      }),
+  };
+  const result = await api.refineTrackGenre(track, broad, deps);
+  assert.deepEqual(result?.genres, ["Jazz"]);
+  assert.deepEqual(result?.corroboratedBy, ["MusicBrainz"]);
+  assert.match(api.sourceBadge(result).title, /MusicBrainz/);
+});
+
+test("MusicBrainz recording retries one 503 with a short Retry-After", async () => {
+  api.resetLookupState();
+  const attempts = [];
+  const result = await api.refreshTrackGenre(track, {
+    fetch: async (address) => {
+      const url = new URL(address);
+      if (!url.pathname.endsWith("/recording")) return empty();
+      attempts.push(address);
+      if (attempts.length === 1)
+        return new Response(null, {
+          status: 503,
+          headers: { "Retry-After": "1" },
+        });
+      return Response.json({
+        recordings: [
+          {
+            id: "r",
+            title: track.title,
+            score: 100,
+            length: track.durationMs,
+            "artist-credit": [{ name: "Lead" }],
+            genres: [{ name: "Modal Jazz", count: 3 }],
+          },
+        ],
+      });
+    },
+  });
+  assert.deepEqual(attempts, [attempts[0], attempts[0]]);
+  assert.deepEqual(result?.genres, ["Modal Jazz"]);
+});
+
+test("MusicBrainz does not retry a recording before a long Retry-After", async () => {
+  api.resetLookupState();
+  let attempts = 0;
+  await api.refreshTrackGenre(track, {
+    fetch: async (address) => {
+      const url = new URL(address);
+      if (!url.pathname.endsWith("/recording")) return empty();
+      attempts++;
+      return new Response(null, {
+        status: 503,
+        headers: { "Retry-After": "60" },
+      });
+    },
+  });
+  assert.equal(attempts, 1);
+});
+
+test("slow verified MusicBrainz recordings survive beyond the old stage deadline", async () => {
+  api.resetLookupState();
+  const result = await api.refreshTrackGenre(track, {
+    fetch: async (address, { signal }) => {
+      const url = new URL(address);
+      if (!url.pathname.endsWith("/recording")) return empty();
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(resolve, 1650);
+        signal.addEventListener(
+          "abort",
+          () => {
+            clearTimeout(timer);
+            reject(signal.reason);
+          },
+          { once: true },
+        );
+      });
+      return Response.json({
+        recordings: [
+          {
+            id: "r",
+            title: track.title,
+            score: 100,
+            length: track.durationMs,
+            "artist-credit": [{ name: "Lead" }],
+            genres: [{ name: "Modal Jazz", count: 3 }],
+          },
+        ],
+      });
+    },
+  });
+  assert.equal(result?.source, "MusicBrainz");
+});

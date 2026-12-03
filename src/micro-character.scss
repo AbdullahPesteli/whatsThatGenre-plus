@@ -1,5 +1,10 @@
 // Only extension-owned surfaces and controls receive the accent and texture.
-:is(.wtg-info-card, .main-trackInfo-genres) {
+:is(
+  .wtg-info-card,
+  .main-trackInfo-genres,
+  .wtg-cover-menu,
+  .genre-more-popover
+) {
   --wtg-accent: #e5484d;
 }
 

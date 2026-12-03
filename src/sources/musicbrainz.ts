@@ -22,6 +22,7 @@ export type MbRecording = {
   score: number;
   length?: number;
   artists: string[];
+  genres: string[];
   releases: { id: string; status?: string; title?: string }[];
 };
 
@@ -41,6 +42,7 @@ export function parseMbSearch(json: any): MbRecording[] | null {
             .map((a: any) => a?.name ?? a?.artist?.name)
             .filter((n: unknown): n is string => typeof n === "string")
         : [],
+      genres: parseMbGenres(r) ?? [],
       releases: Array.isArray(r.releases)
         ? r.releases
             .filter((x: any) => x && typeof x.id === "string")

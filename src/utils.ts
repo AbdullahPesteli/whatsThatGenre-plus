@@ -26,6 +26,8 @@ import {
   GENRE_TTL,
 } from "./sources/resilience";
 import { takeSlot, resetBudgets } from "./sources/budget";
+import { canonicalGenreNames } from "./sources/deezer-genre-names";
+import { rankFamilyGenres } from "./sources/family-evidence";
 import {
   recordHealth,
   sourceAllowed,
@@ -160,6 +162,8 @@ export type GenreResult = {
     | "artist"
     | "manual"
     | "local";
+  /** Additional independent evidence for labels shared by both providers. */
+  corroboratedBy?: string[];
   /** 0..1; low-confidence results are shown but never cached. */
   confidence: number;
 };
@@ -221,7 +225,7 @@ export const MSG_SERVICE_ERROR = "Couldn't get the genre right now";
 export const MSG_UPDATE_FAILED = "Update failed";
 export const MSG_RETRY = "Try again";
 export const MSG_SEARCH_AGAIN = "Search again";
-export const EXTENSION_VERSION = "2.20.0";
+export const EXTENSION_VERSION = "2.26.0";
 
 export const isArtistGenre = (source: string) =>
   source === "artist" || source === "deezer-artist";
@@ -231,7 +235,7 @@ export const sourceLabel = trackSourceLabel;
 
 /** Badge text + tooltip; low confidence gets a leading `~`. */
 export function sourceBadge(
-  result: { source: string; confidence: number },
+  result: { source: string; confidence: number; corroboratedBy?: string[] },
   lang?: Lang,
 ): {
   text: string;
@@ -241,7 +245,7 @@ export function sourceBadge(
   const low = result.confidence < CACHE_MIN_CONFIDENCE;
   return {
     text: (low ? "~" : "") + label,
-    title: `Source: ${label}${low ? " (low confidence)" : ""}`,
+    title: `Source: ${label}${low ? " (low confidence)" : ""}${result.corroboratedBy?.length ? `; also matched by ${result.corroboratedBy.join(", ")}` : ""}`,
   };
 }
 
@@ -450,7 +454,7 @@ export type LookupDeps = {
 
 export type FetchOutcome =
   | { kind: "ok"; json: any }
-  | { kind: "http"; status: number }
+  | { kind: "http"; status: number; stopVariants?: boolean }
   | { kind: "network"; error: unknown };
 
 export function parseRetryAfter(
@@ -470,15 +474,33 @@ export async function fetchJson(
   deps: LookupDeps,
   headers?: Record<string, string>,
   source?: string,
+  retryRecording = false,
 ): Promise<FetchOutcome> {
   if (deps.signal) {
     const signal = deps.signal;
     try {
-      if (source)
-        await takeSlot(source, deps.now ?? Date.now, (ms) => pause(ms, signal));
-      signal.throwIfAborted();
-      const res = await abortable(deps.fetch(url, { headers, signal }), signal);
-      if (!res.ok) return { kind: "http", status: res.status };
+      const request = async () => {
+        if (source)
+          await takeSlot(source, deps.now ?? Date.now, (ms) =>
+            pause(ms, signal),
+          );
+        signal.throwIfAborted();
+        return abortable(deps.fetch(url, { headers, signal }), signal);
+      };
+      let res = await request();
+      const temporary = (status: number) => status === 429 || status === 503;
+      if (retryRecording && temporary(res.status)) {
+        const delay = parseRetryAfter(res.headers?.get("Retry-After"));
+        // Never retry early when the provider requests a longer cooldown.
+        if (delay <= 1000) {
+          if (delay) await pause(delay, signal);
+          res = await request();
+        }
+      }
+      if (!res.ok)
+        return retryRecording && temporary(res.status)
+          ? { kind: "http", status: res.status, stopVariants: true }
+          : { kind: "http", status: res.status };
       return { kind: "ok", json: await abortable(res.json(), signal) };
     } catch (error) {
       return { kind: "network", error };
@@ -518,6 +540,7 @@ type Probe = {
   /** HTTP 200 but the expected fields were missing (kept apart from not_found). */
   schema: number;
   lastErr?: string;
+  stopVariants?: boolean;
 };
 
 const nowOf = (deps: LookupDeps) => (deps.now ?? Date.now)();
@@ -706,8 +729,10 @@ async function lookupMusicBrainz(
     deps,
     headers,
     "MusicBrainz",
+    true,
   );
   note(probe, search, deps, "MusicBrainz");
+  if (search.kind === "http" && search.stopVariants) probe.stopVariants = true;
   if (search.kind !== "ok") return;
   const recs = parseMbSearch(search.json);
   if (!recs) {
@@ -744,6 +769,16 @@ async function lookupMusicBrainz(
     noteParsed(probe, deps, "MusicBrainz", "notfound");
     return;
   }
+  // Do not borrow recording votes from an ambiguous search result.
+  if (
+    new Set(matching.map(({ id }) => id)).size === 1 &&
+    matching[0].genres.length
+  )
+    return {
+      genres: matching[0].genres,
+      source: "MusicBrainz",
+      confidence: 0.95,
+    };
   // album-title matches first, then Official before the rest
   const qAlbum = normalizeText(track.album);
   const ranked = matching
@@ -1420,8 +1455,10 @@ export function savedTrackGenre(
     typeof cached.source === "string" &&
     Number.isFinite(cached.confidence) &&
     Number.isFinite(cached.cachedAt)
-  )
-    return cached;
+  ) {
+    const genres = canonicalGenreNames(cached.genres);
+    if (genres.length) return { ...cached, genres };
+  }
   const previous = readRecord(
     deps.storage,
     key,
@@ -1433,8 +1470,10 @@ export function savedTrackGenre(
     !previous.genres.every((g) => typeof g === "string" && g.trim())
   )
     return;
+  const genres = canonicalGenreNames(previous.genres);
+  if (!genres.length) return;
   return {
-    genres: previous.genres,
+    genres,
     source: previous.source as GenreResult["source"],
     confidence: previous.confidence,
     cachedAt: previous.cachedAt,
@@ -1802,18 +1841,87 @@ async function deezerJson(path: string, deps: LookupDeps, probe: Probe) {
 const deezerId = (value: unknown): value is number =>
   typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 
+export async function deezerRelatedNames(
+  artist: string,
+  deps: LookupDeps,
+  seed?: TrackQuery,
+) {
+  if (!artist || !sourceAllowed(deps.storage, "Deezer", nowOf(deps))) return [];
+  const probe: Probe = { answered: 0, failed: 0, typeErrors: 0, schema: 0 };
+  const search = await deezerJson(
+    `/search/artist?${new URLSearchParams({ q: artist })}`,
+    deps,
+    probe,
+  );
+  const key = normalizeText(artist);
+  const ids = new Set<number>();
+  if (Array.isArray(search?.data))
+    for (const row of search.data) {
+      if (
+        deezerId(row?.id) &&
+        typeof row.name === "string" &&
+        normalizeText(row.name) === key
+      )
+        ids.add(row.id);
+    }
+  if (ids.size !== 1 && seed?.title && seed.album && seed.durationMs > 0) {
+    // Resolve namesakes only with recording, release and duration evidence.
+    const tracks = await deezerJson(
+      `/search?${new URLSearchParams({ q: `${seed.title} ${artist}` })}`,
+      deps,
+      probe,
+    );
+    const title = identityTitle(seed.title);
+    const album = identityTitle(seed.album);
+    const verified = new Set<number>();
+    if (title && album && Array.isArray(tracks?.data))
+      for (const row of tracks.data) {
+        if (
+          deezerId(row?.artist?.id) &&
+          typeof row.artist.name === "string" &&
+          normalizeText(row.artist.name) === key &&
+          typeof row.title === "string" &&
+          identityTitle(row.title) === title &&
+          !isDerivativeName(row.title, seed.title) &&
+          typeof row.album?.title === "string" &&
+          identityTitle(row.album.title) === album &&
+          typeof row.duration === "number" &&
+          Math.abs(row.duration * 1000 - seed.durationMs) <= 6000
+        )
+          verified.add(row.artist.id);
+      }
+    ids.clear();
+    for (const id of verified) ids.add(id);
+  }
+  if (ids.size !== 1 || deps.signal?.aborted) return [];
+  const [id] = ids;
+  const related = await deezerJson(
+    `/artist/${id}/related?limit=8`,
+    deps,
+    probe,
+  );
+  if (!Array.isArray(related?.data)) return [];
+  return related.data
+    .slice(0, 8)
+    .flatMap((row: any) =>
+      deezerId(row?.id) &&
+      row.id !== id &&
+      typeof row.name === "string" &&
+      row.name.trim()
+        ? [row.name.trim()]
+        : [],
+    ) as string[];
+}
+
 function deezerGenres(value: any): string[] {
   const rows = Array.isArray(value) ? value : value?.data;
   if (!Array.isArray(rows)) return [];
-  const names = new Map<string, string>();
-  for (const row of rows) {
-    if (typeof row?.name !== "string") continue;
-    // Deezer localizes genre names at the proxy's exit region. Its Pop ID is stable.
-    const name = row.id === 132 ? "Pop" : row.name.trim();
-    const key = normalizeText(name);
-    if (key && !names.has(key)) names.set(key, name);
-  }
-  return [...names.values()];
+  // Deezer localizes names at the proxy exit region. The Pop ID is stable.
+  return canonicalGenreNames(
+    rows.flatMap((row: any) =>
+      typeof row?.name === "string" ? [row.id === 132 ? "Pop" : row.name] : [],
+    ),
+  );
 }
 
 async function deezerAlbumGenres(id: number, deps: LookupDeps, probe: Probe) {
@@ -1912,7 +2020,7 @@ async function lookupDeezerArtist(
 
 const trackLookupStages = {
   itunes: ["Apple Music", lookupApple, 1800],
-  musicbrainz: ["MusicBrainz", lookupMusicBrainz, 1500],
+  musicbrainz: ["MusicBrainz", lookupMusicBrainz, 2200],
   discogs: ["Discogs", lookupDiscogs, 500],
 } as const;
 
@@ -1927,6 +2035,8 @@ export async function refreshTrackGenre(track: TrackQuery, deps: LookupDeps) {
         track.title,
         track.artistNames?.join(", ") || track.artist,
       );
+      let appleSongRefused = false;
+      let musicBrainzBusy = false;
       const run = async (
         stage: AbortSignal,
         source: string,
@@ -1942,7 +2052,7 @@ export async function refreshTrackGenre(track: TrackQuery, deps: LookupDeps) {
         const timer = setTimeout(
           () =>
             clock.abort(new DOMException("Variant timed out", "TimeoutError")),
-          1500,
+          source === "MusicBrainz" ? 2200 : 1500,
         );
         const signal = AbortSignal.any([stage, clock.signal]);
         let value: GenreResult | undefined;
@@ -1956,10 +2066,23 @@ export async function refreshTrackGenre(track: TrackQuery, deps: LookupDeps) {
               schema: 0,
             };
             value = await lookup({ ...deps, signal }, probe);
+            if (value) {
+              const genres = canonicalGenreNames(value.genres);
+              value = genres.length ? { ...value, genres } : undefined;
+            }
             if (deadline.aborted) break;
             const error =
               probe.lastErr ?? (signal.aborted ? "timeout" : undefined);
             diagnose(deps.storage, source, error);
+            if (source === "MusicBrainz" && probe.stopVariants)
+              musicBrainzBusy = true;
+            if (
+              source === "Apple Music" &&
+              (error === "http401" || error === "http403")
+            ) {
+              appleSongRefused = true;
+              break;
+            }
             if (value || !error || signal.aborted || !retry || attempt === 1)
               break;
             await retryDelay(signal);
@@ -2013,6 +2136,8 @@ export async function refreshTrackGenre(track: TrackQuery, deps: LookupDeps) {
         for (const variant of variants) {
           if (
             signal.aborted ||
+            (source === "Apple Music" && appleSongRefused) ||
+            (source === "MusicBrainz" && musicBrainzBusy) ||
             !sourceAllowed(deps.storage, source, nowOf(deps))
           )
             break;
@@ -2046,7 +2171,7 @@ export async function refreshTrackGenre(track: TrackQuery, deps: LookupDeps) {
         albumIds.size &&
         sourceAllowed(deps.storage, "Deezer", nowOf(deps))
       ) {
-        result = await stage(850, async (signal) => {
+        result = await stage(1000, async (signal) => {
           for (const id of albumIds) {
             if (signal.aborted) break;
             const hit = await run(
@@ -2112,6 +2237,55 @@ export async function refreshTrackGenre(track: TrackQuery, deps: LookupDeps) {
     },
     deps.signal,
     LADDER_MS,
+  );
+}
+
+/** Upgrade automatic broad results without delaying their first paint. */
+export async function refineTrackGenre(
+  track: TrackQuery,
+  current: GenreResult,
+  deps: LookupDeps,
+): Promise<GenreResult | undefined> {
+  if (
+    current.source === "manual" ||
+    current.source === "local" ||
+    !(deps.isOnline ?? isOnline)()
+  )
+    return;
+  if (
+    rankFamilyGenres(
+      current.genres.map((name) => ({ name, source: current.source })),
+    ).some(({ broad }) => !broad)
+  )
+    return;
+  return withinGenreDeadline(
+    async (signal) => {
+      const probe: Probe = { answered: 0, failed: 0, typeErrors: 0, schema: 0 };
+      const found = await lookupMusicBrainz(track, { ...deps, signal }, probe, {
+        title: track.title,
+        artist: track.artist,
+      });
+      if (!found || signal.aborted) return;
+      const genres = rankFamilyGenres(
+        found.genres.map((name) => ({ name, source: found.source })),
+      )
+        .filter(({ broad }) => !broad)
+        .map(({ name }) => name);
+      if (genres.length) return { ...found, genres };
+      if (current.source === found.source) return;
+      // Only credit a second provider for labels it independently returned;
+      // unrelated labels must never inherit the corroboration.
+      const confirmed = new Set(
+        canonicalGenreNames(found.genres).map(normalizeText),
+      );
+      const shared = current.genres.filter((name) =>
+        confirmed.has(normalizeText(name)),
+      );
+      if (shared.length)
+        return { ...current, genres: shared, corroboratedBy: [found.source] };
+    },
+    deps.signal,
+    2200,
   );
 }
 

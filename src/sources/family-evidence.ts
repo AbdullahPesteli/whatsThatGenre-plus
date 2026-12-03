@@ -88,6 +88,7 @@ export const familyReasons = [
   "album",
   "label",
   "fine",
+  "related",
   "broad",
 ] as const;
 export type FamilyReason = (typeof familyReasons)[number];
