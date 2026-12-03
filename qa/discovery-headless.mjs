@@ -137,6 +137,9 @@ try {
   } else if (process.env.WTG_QA_PANEL_STATE) {
     const { testPanelState } = await import('./panel-state.mjs');
     await testPanelState({send,evaluate,poll,load,tag,dest,key});
+  } else if (process.env.WTG_QA_PANEL_CLICK) {
+    const { testPanelClick } = await import('./panel-click.mjs');
+    await testPanelClick({send,evaluate,poll,load,tag,dest});
   } else if (process.env.WTG_QA_PANEL_CHURN) {
     const { testArtistChurn } = await import('./artist-churn.mjs');
     await testArtistChurn({send,evaluate,poll,load,tag,dest,key});

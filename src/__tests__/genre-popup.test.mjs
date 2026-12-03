@@ -223,6 +223,9 @@ class Node {
   contains(node) {
     return [...this.walk()].includes(node);
   }
+  matches(selector) {
+    return this.closest(selector) === this;
+  }
   closest(selector) {
     if (selector !== "button.wtg-info-related-artist[data-artist-id]") return;
     for (let node = this; node; node = node.parentNode) {
@@ -237,7 +240,17 @@ class Node {
   async click(target = this) {
     const path = [];
     for (let node = this; node; node = node.parentNode) path.push(node);
-    for (const node of path) await node.events.click?.({ target });
+    let stopped = false;
+    const event = {
+      target,
+      composedPath: () => path.slice(),
+      preventDefault() {},
+      stopPropagation: () => (stopped = true),
+    };
+    for (const node of path) {
+      await node.events.click?.(event);
+      if (stopped) break;
+    }
   }
   focus() {
     document.activeElement = this;

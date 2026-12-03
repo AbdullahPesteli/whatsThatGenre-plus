@@ -1,3 +1,41 @@
+# 2.24.2 — Benzer sanatçı tıklaması ve Komşular tanısı
+
+**Yerel aday hazır.** Kurulu 2.22.0 dist’inde kapanma başsız Chrome’da gerçek pointer ile yeniden üretildi; adayda aynı panel açık kalıyor, başlık seçilen sanatçıya dönüyor ve veri beklerken üç iskelet satırı çıkıyor. Veri hatasında aynı panelde «Sanatçı bilgisi yüklenemedi · Yeniden dene» görünür. Yeniden deneme başarılı yanıtı aynı panele çizer.
+
+### Kök neden
+
+Taban `89d3d0d` dist’i; SHA-256 `5e1ddf9264264aed729dac5d413e3bc26ef3d731f2909177a53753a7178d17f1`. 1000×900 Chrome, sağ kolon, `isTrusted=true`. İlk fikstür yalnız popup’ın × dinleyicisini içerdiği için hata görünmedi. Yeni koşu [Spicetify v2.46.7 overlay dinleyicisinin](https://github.com/spicetify/cli/blob/v2.46.7/src/jsHelper/spicetifyWrapper/popup.js) `contains(event.target)` kararını aynı DOM sınırında çalıştırır; canlı Spotify oturumu değildir.
+
+| Çağrı | Ölçüm | Sonuç |
+| --- | --- | --- |
+| Satır → `select()` → iskelet | Sabit ve klonlanan kartta `click=1`, `select=1`, hedef sanatçı isteği başladı | Olağan kapanmada erken çıkış yok; senkron çizim tıklanan satırı DOM’dan çıkardı. |
+| Tık → host overlay | İki koşuda da overlay’e ulaştı, `inside=false`, `hide=1` | **Kapanmayı başlatan olay kabarması.** Host artık bağlı olmayan eski hedefi dış tık saydı. |
+| 500 ms bağlılık kontrolü → `dismiss(popup-detached)` | Taban `1`, aday satır tıklamalarında `0`. Ayrı sökme testinde ilk ölçüm açık, iki kalıcı kopuk ölçümde `1`. | Sayaç kabuğun kapanmasını sonradan kaydediyor; timer ilk sebep değil. |
+| Tık sırasında geçici kabuk kopması → `select()` | Taban `click=1`, `select=0`, `hide=0`; eski başlık kaldı. Aday `click=1`, `select=1`, `dismiss=0`, yeni başlık. | Erken çıkış ayrı bir **tepkisizlik** yolu, normal kapanmanın nedeni değil. |
+
+Satır tıklaması özgün olay yolu üzerinden tanınır; `preventDefault` ve `stopPropagation`, iskelet çiziminden önce çalışır. Tık sırasında geçici DOM kopması seçimi engellemez. Kullanıcı kapatmaları (×/Esc/backdrop) ve gerçek kabuk kopması ayrıdır; başka bir kart açıldığında eski kart emekliye ayrılır.
+
+### İki girişin ölçümü
+
+| Tıklama | handler_çağrıldı | panel_açıldı |
+| --- | --- | --- |
+| Benzer sanatçı, taban; churn’süz ve klonlu | 1 / 1 | Hayır; var olan panel kapandı. |
+| Benzer sanatçı, aday; churn’süz ve klonlu | 1 / 1 | Evet; aynı panel açık, yeni başlık, `dismiss=0`. |
+| Komşular, başsız normal katalog; taban → aday | Taban: 9 GraphQL çağrısıyla doğrulandı → aday: `calls=1`, `opened` | Evet → evet. |
+| Komşular, aday; veri boş / popup API kullanılamıyor / host kabuğu bağlamıyor | Her biri `calls=1`; sırasıyla `empty`, `disabled`, `error` | Hayır; gerekçe sayaçta, bildirim görünür. |
+| Komşular, operatörün canlı ölçümü (kurulu taban) | Ölçülmedi; canlı sayaç yok | Hayır, 0/3. |
+
+`localStorage.setItem('wtg:debug','1')` ile tanı açılır; çip kurulduğunda `window.__wtgPanelDebug.family` `calls=0`, `last=idle` ile başlar. Tıklama işleyiciye ulaşırsa sayaç artar; akış `loading`, `opened`, `empty`, `disabled`, `busy`, `stale` veya `error` ile ayırt edilir. Canlı Komşular vakasının hangi dala düştüğü doğrulanmadı; başsız verili başarı canlı doğrulama yerine geçmez. Veri yokken önceki sözleşme korunur: boş sonuç paneli açılmaz ve kullanıcıya bildirim gösterilir.
+
+### Kabul ve teslim
+
+- `WTG_QA_PANEL_CLICK=1 node qa/discovery-headless.mjs <çıktı>`: kurulu taban **kırmızı**, aday **9/9 yeşil**. [Önce](qa/evidence-2242/01-once.png) → [sonra](qa/evidence-2242/02-sonra.png) → [hata/yeniden dene](qa/evidence-2242/03-hata.png). [Taban ölçümü](qa/evidence-2242/baseline.json), [aday ölçümü](qa/evidence-2242/panel-click.json).
+- `node qa/panel-click-mutants.mjs`: kabarma engeli kaldırıldı, erken çıkış geri geldi ve tek ölçümle kapatma mutantları **3/3 kırmızı**. Eski churn kapısı **4/4 mutant kırmızı**; kontrol derlemeleri adayla bayt-eş.
+- `npm test` **271/271**, atlanan 0; `typecheck`, `lint`, `build-local`, `git diff --check` başarılı; `generic-veri-tara` **56 dosyada 0 eşleşme**. Başsız panel, klonlama, geçmiş, durum, sidebar, tipografi, aile ve aile girişi kapıları geçti.
+- `dist/whatsThatGenre-plus.js`: **197.280 bayt**, SHA-256 `db8d703867d239667f76c91064e45c7404fb8f2c9458b83c3a0e05254474d692` (paket damgası 2.22.0 olarak bırakıldı). Kurulum, canlı GUI etkileşimi, push ve merge yok.
+
+---
+
 # 2.24.1 — Kaynak rozeti ve metin alt sınırı
 
 **Yerel aday hazır.** Kaynak rozeti artık **10 px**, tam opak, `#1ed760`, `font-weight: 600` ve `letter-spacing: .02em`. Kod ve README, dekoratif olmayan metin için 10 px alt sınırını ve 10–11 px için en az 7:1 kontrastı kaydediyor. Kaynak taramasında 8 px metin kalmadı; 9 px avatar baş harfi stili de kaldırılarak ortak 11 px stiline dönüldü. Oynatma simgeleri ve boşluk ölçüleri değişmedi.

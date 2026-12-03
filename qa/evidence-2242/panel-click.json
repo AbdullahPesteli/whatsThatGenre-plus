@@ -1,0 +1,122 @@
+{
+  "steady": {
+    "title": "The Mothers Of Invention",
+    "open": true,
+    "retry": null,
+    "overlay": [],
+    "hides": 0,
+    "requests": [
+      "101",
+      "801"
+    ],
+    "errors": [],
+    "click": 1,
+    "select": 1,
+    "dismiss": {}
+  },
+  "clone": {
+    "title": "The Mothers Of Invention",
+    "open": true,
+    "retry": null,
+    "overlay": [],
+    "hides": 0,
+    "requests": [
+      "101",
+      "801"
+    ],
+    "errors": [],
+    "click": 1,
+    "select": 1,
+    "dismiss": {}
+  },
+  "click-detach": {
+    "title": "The Mothers Of Invention",
+    "open": true,
+    "retry": null,
+    "overlay": [],
+    "hides": 0,
+    "requests": [
+      "101"
+    ],
+    "errors": [],
+    "click": 1,
+    "select": 1,
+    "dismiss": {}
+  },
+  "failure": {
+    "title": "The Mothers Of Invention",
+    "open": true,
+    "retry": "Yeniden dene",
+    "overlay": [],
+    "hides": 0,
+    "requests": [
+      "101",
+      "801"
+    ],
+    "errors": [],
+    "click": 1,
+    "select": 1,
+    "dismiss": {},
+    "refetch": 1
+  },
+  "sample": {
+    "oneSample": false,
+    "afterTwo": {
+      "popup-detached": 1
+    }
+  },
+  "family": {
+    "trusted": true,
+    "panel": true,
+    "graphqlCalls": 9,
+    "notices": [],
+    "entry": {
+      "calls": 1,
+      "last": "opened"
+    },
+    "routes": [],
+    "errors": []
+  },
+  "family-empty": {
+    "trusted": true,
+    "panel": false,
+    "graphqlCalls": 2,
+    "notices": [
+      "Bu parça için tür birleşimi yok"
+    ],
+    "entry": {
+      "calls": 1,
+      "last": "empty"
+    },
+    "routes": [],
+    "errors": []
+  },
+  "family-disabled": {
+    "trusted": true,
+    "panel": false,
+    "graphqlCalls": 0,
+    "notices": [
+      "Parçanın ailesi bulunamadı"
+    ],
+    "entry": {
+      "calls": 1,
+      "last": "disabled"
+    },
+    "routes": [],
+    "errors": []
+  },
+  "family-display-failed": {
+    "trusted": true,
+    "panel": false,
+    "graphqlCalls": 9,
+    "notices": [
+      "Parçanın ailesi bulunamadı"
+    ],
+    "entry": {
+      "calls": 1,
+      "last": "error"
+    },
+    "routes": [],
+    "errors": []
+  }
+}
