@@ -1,3 +1,60 @@
+# 2.31.0 — Sanatçı çip hafızası, yerel teslim
+
+**HÜKÜM: GEÇER. `once: %37 → sonra: %0`** — aynı 27 sanatçı / 60 parça fikstürünün ikinci geçişi. İncelenmiş `20d406a` kaynak farkı yeniden yazılmadan doğrudan `62c6304` üzerine taşındı. 2.30’un MusicBrainz kuyruk ayrımı, testleri ve Komşular fikstürü korundu; aday dist ile ilk tıklama regresyonu 5/5 geçti (başsız, sahte sağlayıcılar).
+
+| Aynı ölçüm, ikinci geçiş | 2.30 tabanı | 2.31 adayı |
+|---|---:|---:|
+| Çip kümesi farklı sanatçı | 10/27 (%37,0) | 0/27 (%0,0) |
+| Çip kümesi farklı parça çifti | 15/39 | 0/39 |
+| Kaba tür kümesi farklı sanatçı | 10/27 | 0/27 |
+| Ortak albümde farklı çift | 0/7 | 0/7 |
+| İlk soğuk geçişte farklı sanatçı (bilgi) | 11/27 | 8/27 |
+
+`wtg:artist-genres:v1` otomatik tür kanıtını Spotify sanatçı kimliğiyle ve gözlem başına 7 gün saklar. Başka albümde de çip birleşimi görünür; kardeş parçanın kanıtı parça önbelleğine yazılmaz. Remix/canlı sürüm kendi ince çipini korur; manuel ve yerel etiketler paylaşılmaz. Probda ilk parça **5** istek; aynı sanatçının sonraki parçası **1** kayıt isteği (tabanda **5**); 8 gün sonra **5**. Birim testi tam 7 gün sınırında eski kanıtın çıkarıldığını doğruladı. Bunlar kayıtlı fikstür ve kontrollü ağ problarıdır; canlı Spotify/sağlayıcı sonucu değildir.
+
+```text
+$ grep -rn "wtg:artist-genres" src dist | head
+src/__tests__/228-artist-chips.test.mjs:81:  assert.ok(storage.getItem("wtg:artist-genres:v1"));
+src/__tests__/228-artist-chips.test.mjs:85:    "wtg:artist-genres:v1",
+src/__tests__/228-artist-chips.test.mjs:86:    storage.getItem("wtg:artist-genres:v1"),
+src/__tests__/wtg-now-playing-dom.test.mjs:442:    "wtg:artist-genres:v1",
+src/sources/chip-union.ts:63:export const ARTIST_GENRES_KEY = "wtg:artist-genres:v1";
+dist/whatsThatGenre-plus.js:1: …wtg:artist-genres:v1…
+$ grep -c "artist-genres" dist/whatsThatGenre-plus.js
+1
+$ npm test
+ℹ tests 304
+ℹ pass 304
+ℹ fail 0
+ℹ skipped 0
+$ npm run typecheck
+> tsc --noEmit
+$ npm run lint
+All matched files use Prettier code style!
+$ npm run build-local
+Build succeeded.
+$ python3 scripts/generic-veri-tara.py
+src + dist: 61 dosya, 0 eşleşme
+$ node qa/artist-chip-mutants.mjs
+no-memory: kontrol 0, mutant 1
+never-expire: kontrol 0, mutant 1
+swallowed-rendition: kontrol 0, mutant 1
+```
+
+Minify edilmiş `grep` satırı yukarıda anahtar etrafından kısaltıldı. Her mutant 1 davranış testiyle `AssertionError` verdi: hafıza yokken ortak albüm çifti farkı **2/7** (beklenen 0/7), sonsuz sürede 7. günde `Jazz/Modal Jazz` kaldı, istisna kaldırılınca remixe `Jazz` sızdı. Mutant çalıştırıcısı normal kaynağı aynı baytlarla geri yükledi. Kapıların ve `git diff --check` komutunun çıkışı 0; mevcut Sass legacy API uyarısı derlemeyi engellemedi.
+
+```text
+$ shasum -a 256 dist/whatsThatGenre-plus.js "$HOME/.config/spicetify/Extensions/whatsThatGenre-plus.js"
+a21c30394ca7d82559f269ae593705740e518332ff0fd4b6503ce688203180dc  dist/whatsThatGenre-plus.js
+34d8afcd8e0e6dcc62ad90fcd24e26ca61367a2b1b929121f107669405a229e1  /Users/pestly/.config/spicetify/Extensions/whatsThatGenre-plus.js
+```
+
+Yeni dist **204.038 bayt**, sürüm damgası **2.31.0**. İzlenen ağaç temizken commit’ten `npm run build-local` yeniden çalıştırıldı; `git show HEAD:dist/whatsThatGenre-plus.js | cmp - dist/whatsThatGenre-plus.js` çıkış 0, paket bayt bayt aynı. Eski `aebe05e4…` yalnız 2.28 adayına aittir; bu dist 2.30 kuyruk ayrımını da içerir. Kurulu dosya başlangıç ve teslim kontrolünde 2.30 tabanıyla aynı kaldı; eski incelemedeki `562b7dbf…` artık kurulu dosyanın SHA’sı değil. Kurulum, push, merge ve deploy yapılmadı.
+
+**Tekrar üretim:** `node .scratch/t_c6766d9c/analyse.mjs src .scratch/t_e04e77fc/analysis-after.json` ve `node .scratch/t_c6766d9c/probe.mjs src .scratch/t_e04e77fc/probe-after.json`; `*-before.json` dosyaları aynı komutların taşıma öncesi `62c6304` tabanındaki çıktıları. Depoya alınan ölçüm: `node qa/replay-artist-chips.mjs .scratch/t_e04e77fc/corpus-after.json`. Komşular: `WTG_QA_POINTER=1 WTG_QA_SEED=1 node qa/discovery-headless.mjs .scratch/t_e04e77fc/panel`. Yerel ham kanıtlar `.scratch/t_e04e77fc/` altında. Başlangıçta zaten izlenmeyen eski inceleme, görsel ve QA dosyalarına dokunulmadı; izlenen çalışma ağacı temiz.
+
+---
+
 # 2.30.0 — Komşular ilk tıklama, yerel aday
 
 **Aynı beş fikstür ilk tıklamada 5/5.** `993a38c` tabanında ilk tıklama **2/5 geçti, 3/5 başarısız**; 3,5 sn beklemeli kontrol **5/5**. Kartta 3/5 dolu denmişti; bağımsız incelemenin F1 bölümü ve bu koşunun üç hatası, 3/5’in başarısız vaka sayısı olduğunu gösteriyor. Adaya veya normal test akışına bekleme eklenmedi.

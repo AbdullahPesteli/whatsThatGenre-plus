@@ -225,7 +225,7 @@ export const MSG_SERVICE_ERROR = "Couldn't get the genre right now";
 export const MSG_UPDATE_FAILED = "Update failed";
 export const MSG_RETRY = "Try again";
 export const MSG_SEARCH_AGAIN = "Search again";
-export const EXTENSION_VERSION = "2.20.0";
+export const EXTENSION_VERSION = "2.31.0";
 
 export const isArtistGenre = (source: string) =>
   source === "artist" || source === "deezer-artist";
@@ -724,6 +724,7 @@ async function lookupMusicBrainz(
   deps: LookupDeps,
   probe: Probe,
   variant?: { title: string; artist: string },
+  recordingOnly = false,
 ): Promise<GenreResult | undefined> {
   if (!track.title || !track.artist) return;
   if (!sourceAllowed(deps.storage, "MusicBrainz", nowOf(deps))) return;
@@ -783,6 +784,7 @@ async function lookupMusicBrainz(
       source: "MusicBrainz",
       confidence: 0.95,
     };
+  if (recordingOnly) return;
   // album-title matches first, then Official before the rest
   const qAlbum = normalizeText(track.album);
   const ranked = matching
@@ -2211,16 +2213,18 @@ export async function refreshTrackGenre(track: TrackQuery, deps: LookupDeps) {
 /** Upgrade automatic broad results without delaying their first paint. */
 export async function refineTrackGenre(
   track: TrackQuery,
-  current: GenreResult,
+  current: GenreResult | undefined,
   deps: LookupDeps,
+  recordingOnly = false,
 ): Promise<GenreResult | undefined> {
   if (
-    current.source === "manual" ||
-    current.source === "local" ||
+    current?.source === "manual" ||
+    current?.source === "local" ||
     !(deps.isOnline ?? isOnline)()
   )
     return;
   if (
+    current &&
     rankFamilyGenres(
       current.genres.map((name) => ({ name, source: current.source })),
     ).some(({ broad }) => !broad)
@@ -2229,18 +2233,27 @@ export async function refineTrackGenre(
   return withinGenreDeadline(
     async (signal) => {
       const probe: Probe = { answered: 0, failed: 0, typeErrors: 0, schema: 0 };
-      const found = await lookupMusicBrainz(track, { ...deps, signal }, probe, {
-        title: track.title,
-        artist: track.artist,
-      });
+      const found = await lookupMusicBrainz(
+        track,
+        { ...deps, signal },
+        probe,
+        {
+          title: track.title,
+          artist: track.artist,
+        },
+        recordingOnly,
+      );
       if (!found || signal.aborted) return;
       const genres = rankFamilyGenres(
-        found.genres.map((name) => ({ name, source: found.source })),
+        canonicalGenreNames(found.genres).map((name) => ({
+          name,
+          source: found.source,
+        })),
       )
         .filter(({ broad }) => !broad)
         .map(({ name }) => name);
       if (genres.length) return { ...found, genres };
-      if (current.source === found.source) return;
+      if (!current || current.source === found.source) return;
       // Only credit a second provider for labels it independently returned;
       // unrelated labels must never inherit the corroboration.
       const confirmed = new Set(

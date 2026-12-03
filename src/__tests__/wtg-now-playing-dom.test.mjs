@@ -15,7 +15,8 @@ const { outputFiles } = await build({
         builder.onLoad({ filter: /\/src\/app\.tsx$/ }, async ({ path }) => ({
           loader: "tsx",
           contents:
-            (await readFile(path, "utf8")) + "\nexport { renderGenres };",
+            (await readFile(path, "utf8")) +
+            "\nexport { renderGenres, injectGenres };",
         }));
       },
     },
@@ -26,7 +27,7 @@ const { outputFiles } = await build({
   write: false,
   loader: { ".scss": "text" },
 });
-const { renderGenres } = await import(
+const { renderGenres, injectGenres } = await import(
   "data:text/javascript;base64," +
     Buffer.from(outputFiles[0].text).toString("base64")
 );
@@ -427,3 +428,69 @@ for (const [genre, expected] of [
     assert.equal(tag.title, `${line.textContent}\nSource: Discogs`);
   });
 }
+
+test("now-playing shows persisted sibling chips on recording miss without a full ladder", async (t) => {
+  const { row, queries } = await setup({ genres: [], width: 400 });
+  const id = "A".repeat(22);
+  const uri = (n) => `spotify:track:${String(n).padStart(22, "0")}`;
+  const sibling = {
+    genres: ["Jazz", "Modal Jazz"],
+    source: "MusicBrainz",
+    confidence: 0.95,
+  };
+  window.localStorage.setItem(
+    "wtg:artist-genres:v1",
+    JSON.stringify({
+      [id]: { [uri(1)]: { at: Date.now(), result: sibling } },
+    }),
+  );
+  Spicetify.Player = {
+    data: {
+      item: {
+        name: "Second recording",
+        uri: uri(2),
+        album: { name: "Second album" },
+        artists: [{ name: "Lead", uri: `spotify:artist:${id}` }],
+      },
+    },
+  };
+  // Suppress the unrelated daily canary in this case, not the recording probe.
+  window.localStorage.setItem(
+    "wtg:health:v1",
+    JSON.stringify({ v: 1, s: {}, canaryAt: Date.now() }),
+  );
+  const previous = globalThis.fetch;
+  t.after(() => {
+    globalThis.fetch = previous;
+  });
+  let resolveRecording;
+  let captureStart;
+  const started = new Promise((resolve) => {
+    captureStart = resolve;
+  });
+  globalThis.fetch = (address) => {
+    const url = new URL(address);
+    queries.push(url.hostname + url.pathname);
+    if (!url.searchParams.get("query")?.includes("Second recording"))
+      return Promise.resolve(new Response(null, { status: 404 }));
+    return new Promise((resolve) => {
+      resolveRecording = resolve;
+      captureStart();
+    });
+  };
+  const painting = injectGenres(row);
+  await Promise.race([started, painting]);
+  assert.deepEqual(
+    tags(row).map((chip) => chip.getAttribute("genre")),
+    ["Jazz", "Modal Jazz"],
+  );
+  assert.equal(typeof resolveRecording, "function");
+  resolveRecording(Response.json({ recordings: [] }));
+  await painting;
+  assert.deepEqual(
+    tags(row).map((chip) => chip.getAttribute("genre")),
+    ["Jazz", "Modal Jazz"],
+  );
+  assert.deepEqual(queries, ["musicbrainz.org/ws/2/recording"]);
+  assert.equal(window.localStorage.getItem("wtg:genre-cache:v1"), null);
+});

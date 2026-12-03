@@ -1,4 +1,9 @@
-import { createChipUnion, type ChipEvidence } from "./sources/chip-union";
+import {
+  artistChips,
+  isChipRendition,
+  lookupChipGenre,
+  type ChipEvidence,
+} from "./sources/chip-union";
 import { findTrackInfoHost } from "./host";
 import { bindCoverMenu, type CoverAction } from "./cover-menu";
 import {
@@ -74,7 +79,6 @@ import {
   flushCacheIndex,
   debounce,
   savedTrackGenre,
-  refreshTrackGenre,
   refineTrackGenre,
   isArtistGenre,
   trackGenreIsStale,
@@ -240,8 +244,6 @@ export default async function main() {
   await refresh();
 }
 
-const mergeAlbumChips = createChipUnion();
-
 async function injectGenres(
   genreContainer: HTMLDivElement,
   connectionChanged = false,
@@ -339,22 +341,36 @@ async function injectGenres(
     familySeed,
     deps,
   );
-  const paint = (result: GenreResult) => {
+  let painted: string | undefined;
+  const paint = (result?: GenreResult, observedAt?: number) => {
     family.setGenres(
-      result.genres.map((name) => ({ name, source: result.source })),
+      result?.genres.map((name) => ({ name, source: result.source })) ?? [],
     );
-    const chips = mergeAlbumChips(track, result);
+    const chips = artistChips(track, result, deps, observedAt);
+    const primary = chips[0]?.result;
+    if (!primary) return;
+    const signature = JSON.stringify(
+      chips.map(({ name, result }) => [
+        name,
+        result.source,
+        result.confidence,
+        result.corroboratedBy,
+      ]),
+    );
+    if (signature === painted) return;
+    painted = signature;
     return renderGenres(
       genreContainer,
       chips.map(({ name }) => name),
-      result.source,
-      result.confidence,
+      primary.source,
+      primary.confidence,
       family.mount,
-      result.corroboratedBy,
+      primary.corroboratedBy,
       chips,
     );
   };
   const loading = () => {
+    painted = undefined;
     const span = document.createElement("span");
     span.className = "genre-loading";
     span.textContent = T(MSG_LOOKING);
@@ -363,18 +379,24 @@ async function injectGenres(
     family.mount();
     layoutGenreContainer(genreContainer);
   };
-  const run = async () => {
+  const run = async (force = false) => {
     if (!current() || running || manual) return;
     running = true;
     const started = performance.now();
-    if (!visible && !genreContainer.querySelector(".genre-loading")) loading();
+    if (
+      !visible &&
+      !genreContainer.querySelector(".genre-tag") &&
+      !genreContainer.querySelector(".genre-loading")
+    )
+      loading();
     let found: GenreResult | undefined;
     try {
-      found = await refreshTrackGenre(track, {
+      found = await lookupChipGenre(track, {
         ...deps,
         signal: controller.signal,
+        force,
       });
-      if (!found && !visible)
+      if (!found && !visible && !artistChips(track, undefined, deps).length)
         await waitForGenreMiss(started, controller.signal);
     } finally {
       running = false;
@@ -386,27 +408,39 @@ async function injectGenres(
         !isArtistGenre(found.source) ||
         isArtistGenre(visible.source))
     ) {
-      const changed =
-        visible?.source !== found.source ||
-        visible?.confidence !== found.confidence ||
-        JSON.stringify(visible.genres) !== JSON.stringify(found.genres);
       visible = found;
       if (found.confidence >= 0.85) genreContainer.dataset.genreCache = "fresh";
-      if (changed) await paint(found);
+      await paint(
+        found,
+        "cachedAt" in found && typeof found.cachedAt === "number"
+          ? found.cachedAt
+          : Date.now(),
+      );
+      if (!current()) return;
       const baseline = found;
-      void refineTrackGenre(track, baseline, {
-        ...deps,
-        signal: controller.signal,
-      })
+      void refineTrackGenre(
+        track,
+        baseline,
+        {
+          ...deps,
+          signal: controller.signal,
+        },
+        isChipRendition(track),
+      )
         .then(async (refined) => {
           if (!refined || !current() || visible !== baseline) return;
           // Do not steal focus or rebuild the row while its controls are in use.
           if (genreContainer.contains(document.activeElement)) return;
           visible = refined;
-          await paint(refined);
+          await paint(refined, Date.now());
         })
         .catch(() => undefined);
     } else if (!visible) {
+      if (artistChips(track, undefined, deps).length) {
+        await paint();
+        return;
+      }
+      painted = undefined;
       const message = document.createElement("span");
       message.className = "genre-unavailable";
       message.textContent = T(MSG_NOT_FOUND);
@@ -415,14 +449,15 @@ async function injectGenres(
       button.type = "button";
       button.className = "genre-retry";
       button.textContent = T(MSG_RETRY);
-      button.addEventListener("click", () => void run());
+      button.addEventListener("click", () => void run(true));
       genreContainer.replaceChildren(message, button);
       family.mount();
       layoutGenreContainer(genreContainer);
     }
   };
-  forceRefreshHook = () => void run();
-  if (visible) await paint(visible);
+  forceRefreshHook = () => void run(true);
+  if (visible || artistChips(track, undefined, deps).length)
+    await paint(visible, saved?.cachedAt);
   else {
     loading();
     // Do not spend the network budget waiting for the host to attach.

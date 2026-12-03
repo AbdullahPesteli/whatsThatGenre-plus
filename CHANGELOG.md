@@ -5,6 +5,11 @@ All notable changes to **What's That Genre? Plus** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.31.0] - 2026-12-03
+
+- Alt çubuk, aynı sanatçının parçalarında doğrulanan tür çiplerini yedi gün boyunca birleştirir. Canlı ve remix sürümleri kendi kayıtlarına özgü türleri korur.
+- Komşular panelinin MusicBrainz kuyruğu alt çubuktan ayrı kalır.
+
 ## [2.22.0] - 2026-12-03
 
 - Alt çubuktaki **Komşular** çipi (İngilizce: **Neighbours**) parçanın çevresini açar; panel başlığında parçanın adı yer alır.
