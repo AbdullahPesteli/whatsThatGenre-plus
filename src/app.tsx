@@ -552,7 +552,7 @@ async function mountGenreContainer(genreContainer: HTMLDivElement) {
   }
   if (disposed) return;
 
-  if (genreContainer.parentElement !== host) {
+  if (genreContainer.parentElement !== host && !host.contains(genreContainer)) {
     // Undo a previous host's forced positioning before moving on.
     if (hostRestore && hostRestore.host !== host) {
       hostRestore.host.style.position = hostRestore.position;
@@ -968,43 +968,31 @@ function clearDockMeta() {
   dockMeta.clear();
 }
 
-/** Only restyle a dedicated metadata column, never the entire native widget. */
-function prepareDockMeta(host: HTMLElement, bar: HTMLElement, height: number) {
-  const title = bar.querySelector<HTMLElement>('a[href*="/track/"]');
-  const artists = Array.from(
-    bar.querySelectorAll<HTMLElement>('a[href*="/artist/"]'),
-  );
+/** Append inside the native byline without moving any Spotify-owned nodes. */
+function prepareDockMeta(host: HTMLElement, row: HTMLDivElement) {
+  const title = host.querySelector('a[href*="/track/"]');
+  const artist = host.querySelector('a[href*="/artist/"]');
+  const branch = (el: Element | null) => {
+    while (el?.parentElement && el.parentElement !== host)
+      el = el.parentElement;
+    return el instanceof HTMLElement && el.parentElement === host ? el : null;
+  };
+  const titleLine = branch(title);
+  const line = branch(artist);
   const next = new Map<HTMLElement, string>();
-  if (title && host.contains(title)) {
-    const branch = (el: HTMLElement) => {
-      while (el.parentElement && el.parentElement !== host)
-        el = el.parentElement;
-      return el;
-    };
-    const titleLine = branch(title);
-    const artistLines = new Set(
-      artists.filter((el) => host.contains(el)).map(branch),
-    );
-    const lines = new Set([titleLine, ...artistLines]);
-    if (
-      !artistLines.has(titleLine) &&
-      Array.from(host.children).every(
-        (el) =>
-          lines.has(el as HTMLElement) ||
-          el.matches(".main-trackInfo-genres") ||
-          ["absolute", "fixed"].includes(getComputedStyle(el).position),
-      ) &&
-      [...lines].every(
-        (el) =>
-          !el.matches("button") &&
-          !el.querySelector("button, input, [role=button]"),
-      )
-    ) {
-      next.set(host, "column");
-      next.set(titleLine, "title");
-      for (const el of artistLines)
-        next.set(el, height < 72 ? "hidden-artist" : "artist");
-    }
+  if (
+    titleLine &&
+    line &&
+    line !== titleLine &&
+    line !== artist &&
+    !Array.from(line.querySelectorAll('button, input, [role="button"]')).some(
+      (el) => !row.contains(el),
+    )
+  ) {
+    next.set(host, "column");
+    next.set(titleLine, "title");
+    next.set(line, "line");
+    if (row.parentElement !== line) line.appendChild(row);
   }
   for (const el of dockMeta.keys()) {
     if (!next.has(el)) el.removeAttribute("data-wtg-dock-meta");
@@ -1014,10 +1002,13 @@ function prepareDockMeta(host: HTMLElement, bar: HTMLElement, height: number) {
     if (el.dataset.wtgDockMeta !== value) el.dataset.wtgDockMeta = value;
     dockMeta.set(el, value);
   }
+  return next.size ? line : null;
 }
 
 function layoutGenreContainer(genreContainer: HTMLDivElement) {
-  const host = genreContainer.parentElement as HTMLElement | null;
+  const parent = genreContainer.parentElement;
+  const host =
+    parent?.dataset.wtgDockMeta === "line" ? parent.parentElement : parent;
   if (!host) return;
 
   const playbackBar = genreContainer.dataset.style
@@ -1025,22 +1016,32 @@ function layoutGenreContainer(genreContainer: HTMLDivElement) {
     : null;
   const safe = playbackBar?.getBoundingClientRect();
   if (playbackBar && safe) {
-    prepareDockMeta(host, playbackBar, safe.height);
-    genreContainer.dataset.dock = safe.height <= 72 ? "compact" : "normal";
-  } else {
-    clearDockMeta();
-    delete genreContainer.dataset.dock;
+    const line = prepareDockMeta(host, genreContainer);
+    genreContainer.style.position = "static";
+    genreContainer.style.left = "";
+    genreContainer.style.top = "";
+    genreContainer.style.visibility = line ? "" : "hidden";
+    genreContainer.hidden = !line;
+    if (!line) return;
+    genreContainer.dataset.dock = "inline";
+    genreContainer.style.width = "";
+    genreContainer.style.maxWidth = "";
+    genreContainer.removeAttribute("data-wtg-hidden");
+    coverBindings.get(genreContainer)?.(host);
+    watchAnchor(genreContainer, [host, playbackBar], localTextScope(host));
+    updateOverflow(genreContainer);
+    return;
   }
+  clearDockMeta();
+  delete genreContainer.dataset.dock;
+  genreContainer.hidden = false;
+  genreContainer.style.position = "absolute";
   coverBindings.get(genreContainer)?.(host);
   const { box, watch } = resolveContentAnchor(host);
   // Re-measure on byline/host reflow (title/artist re-wrap) without a
   // window.resize; the watcher dedupes targets and never observes the row.
   const scope = localTextScope(host);
-  watchAnchor(
-    genreContainer,
-    playbackBar ? [...watch, playbackBar] : watch,
-    scope,
-  );
+  watchAnchor(genreContainer, watch, scope);
   const widget = host.closest(
     '[data-testid="now-playing-widget"], [data-testid="now-playing-bar"]',
   );
@@ -1057,15 +1058,8 @@ function layoutGenreContainer(genreContainer: HTMLDivElement) {
       ? ceiling
       : Math.max(box.right - box.left, limitRight - box.left),
   );
-  const left = safe ? Math.max(box.left, safe.left + 8) : box.left;
-  const width = Math.max(
-    0,
-    Math.min(
-      MAX_GENRE_WIDTH,
-      available - (left - box.left),
-      safe ? safe.right - 8 - left : Infinity,
-    ),
-  );
+  const left = box.left;
+  const width = Math.max(0, Math.min(MAX_GENRE_WIDTH, available));
   genreContainer.style.width = `${width}px`;
   genreContainer.style.maxWidth = `${width}px`;
   const anchorParent =
@@ -1105,47 +1099,11 @@ function layoutGenreContainer(genreContainer: HTMLDivElement) {
     rowHeight,
     clipBottom,
   });
-  const dockLimit = safe
-    ? Math.min(
-        clipBottom,
-        safe.bottom - 6,
-        barRect && left < barRect.right && left + width > barRect.left
-          ? barRect.top
-          : safe.bottom,
-      ) - rowHeight
-    : geo.top;
-  let dockFloor = obstacleBox.bottom;
-  if (safe && dockFloor + 2 > dockLimit) {
-    // Prefer the chips to bylines, but never hide an ancestor of the title or
-    // a shared wrapper that might own native controls.
-    const artists = host.querySelectorAll<HTMLElement>('a[href*="/artist/"]');
-    const title = host.querySelector<HTMLElement>('a[href*="/track/"]');
-    for (const artist of Array.from(artists)) {
-      const line =
-        [...dockMeta.keys()].find(
-          (el) => dockMeta.get(el) === "artist" && el.contains(artist),
-        ) ?? artist;
-      if (title && !line.contains(title)) {
-        line.dataset.wtgDockMeta = "hidden-artist";
-        dockMeta.set(line, "hidden-artist");
-      }
-    }
-    const measured = resolveContentAnchor(host).box;
-    dockFloor = avoidLocalText(
-      scope,
-      genreContainer,
-      { ...rowBox, bottom: measured.bottom },
-      rowHeight,
-    ).bottom;
-  }
-  const dockTop = safe
-    ? Math.max(safe.top + 4, Math.min(dockLimit, dockFloor + 2))
-    : geo.top;
   const placed = {
     left: left - parentLeft,
-    top: dockTop - parentTop,
-    hidden: !safe && geo.hidden,
-    action: safe ? "keep" : geo.action,
+    top: geo.top - parentTop,
+    hidden: geo.hidden,
+    action: geo.action,
     overlaps: geo.overlaps,
   };
   console.info("[WTG] layout", {
@@ -1189,19 +1147,33 @@ function updateOverflow(genreContainer: HTMLDivElement) {
   const family = genreContainer.querySelector<HTMLElement>(".wtg-family-all");
   const controls =
     genreContainer.querySelector<HTMLElement>(".wtg-row-controls");
-  const capsule = genreContainer.dataset.style === "capsule" && controls;
+  const inline = genreContainer.dataset.dock === "inline";
+  const capsule =
+    !inline && genreContainer.dataset.style === "capsule" && controls;
   if (family && controls) family.hidden = false;
   let compactSourceWidth = 0;
   if (badge?.dataset.label)
     paintSourceMark(
       badge,
-      Boolean(capsule && matchMedia("(width < 900px)").matches),
+      Boolean((capsule || inline) && matchMedia("(width < 900px)").matches),
     );
   // Measure the controls without the source (including its gap) in the way.
   if (badge) badge.hidden = true;
+  const artist = inline
+    ? genreContainer.parentElement?.firstElementChild
+    : null;
+  const rowGap = parseFloat(getComputedStyle(genreContainer).columnGap);
   const width = genreContainer.clientWidth;
+  const protectedArtist = artist ? Math.min(artist.scrollWidth, 48) : 0;
+  const dockBudget = inline
+    ? (genreContainer.parentElement?.clientWidth ?? 0) - 9
+    : 0;
+  let dockUsed = 0;
   existing?.remove();
-  if (width > 0 && (tags.length > 1 || (capsule && tags.length))) {
+  if (
+    (width > 0 || dockBudget > 0) &&
+    (tags.length > 1 || ((capsule || inline) && tags.length))
+  ) {
     const widths = tags.map((tag) =>
       Math.ceil(Math.max(tag.scrollWidth, tag.getBoundingClientRect().width)),
     );
@@ -1212,7 +1184,27 @@ function updateOverflow(genreContainer: HTMLDivElement) {
       ? Number.parseFloat(getComputedStyle(controls).columnGap)
       : undefined;
     let fit;
-    if (capsule && controls) {
+    if (inline && controls) {
+      const spacing = gap ?? 4;
+      const room = dockBudget - familyWidth - (family ? spacing : 0);
+      fit = fitCapsuleTags(
+        Math.max(CHIP_WIDTH, room - protectedArtist),
+        widths,
+        spacing,
+      );
+      dockUsed =
+        familyWidth +
+        fit.show.reduce((sum, i) => sum + widths[i], 0) +
+        (fit.hidden ? CHIP_WIDTH : 0) +
+        Math.max(
+          0,
+          fit.show.length +
+            Number(Boolean(fit.hidden)) +
+            Number(Boolean(family)) -
+            1,
+        ) *
+          spacing;
+    } else if (capsule && controls) {
       const css = getComputedStyle(controls);
       const rowGap = parseFloat(getComputedStyle(genreContainer).columnGap);
       const gap = parseFloat(css.columnGap);
@@ -1284,6 +1276,16 @@ function updateOverflow(genreContainer: HTMLDivElement) {
   if (badge) {
     // The badge may only claim space that is unused by the controls.
     const remaining = width - (controls?.scrollWidth ?? 0) - (controls ? 2 : 0);
+    if (inline) {
+      badge.hidden = badge.dataset.noMark === "true";
+      if (
+        !badge.hidden &&
+        dockUsed + rowGap + Math.ceil(badge.getBoundingClientRect().width) >
+          dockBudget - protectedArtist
+      )
+        badge.hidden = true;
+      return;
+    }
     badge.hidden =
       badge.dataset.noMark === "true" || remaining < (compactSourceWidth || 20);
   }

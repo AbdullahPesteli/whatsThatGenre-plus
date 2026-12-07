@@ -21,8 +21,8 @@ export function installFamily(mode) {
   if (mode.startsWith('pointer-family-chips-')) {
     item.name = 'All I Need (feat. Beth Hirsch)';
     item.artists[0].name = 'Air';
-    const source = {none:'',album:'deezer-album',track:'Deezer',artist:'deezer-artist',six:'deezer-album',long:'deezer-album',mixed:'deezer-album',itunes:'Apple Music',brainz:'MusicBrainz',spotify:'album',list:'spotify-playlist'}[scenario];
-    const genres = scenario === 'six'
+    const source = {none:'',album:'deezer-album',track:'Deezer',artist:'deezer-artist',six:'deezer-album',alternative:'deezer-album',long:'deezer-album',mixed:'deezer-album',itunes:'Apple Music',brainz:'MusicBrainz',spotify:'album',list:'spotify-playlist'}[scenario];
+    const genres = scenario === 'alternative' ? ['Alternative'] : scenario === 'six'
       ? ['Reggae','Dub','Roots Reggae','Dancehall','Ska','Lovers Rock']
       : scenario === 'long'
         ? ['Progressive Psychedelic Trance','Contemporary Instrumental Post-Rock','Experimental Electronic Ambient','Melodic Progressive House','Symphonic Progressive Metal','Atmospheric Drum and Bass']

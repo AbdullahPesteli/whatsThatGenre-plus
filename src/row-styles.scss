@@ -7,7 +7,10 @@
   margin-block-start: 4px;
 }
 
-:is([data-wtg-dock-meta="title"], [data-wtg-dock-meta="artist"]) {
+:is(
+  [data-wtg-dock-meta="title"],
+  [data-wtg-dock-meta="line"] > :not(.main-trackInfo-genres)
+) {
   min-width: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -26,15 +29,25 @@
   height: 18px;
 }
 
-[data-wtg-dock-meta="artist"] {
+[data-wtg-dock-meta="line"] {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: 20px;
+  flex: none;
   margin-block-start: 2px;
   font-size: 12px;
   line-height: 16px;
-  height: 16px;
-}
+  color: rgba(255, 255, 255, 0.7);
 
-[data-wtg-dock-meta="hidden-artist"] {
-  display: none !important;
+  > :not(.main-trackInfo-genres) {
+    max-width: 38%;
+    a {
+      display: inline;
+      color: inherit;
+    }
+  }
 }
 
 // One geometry for every style. Variants paint the same controls in place.
@@ -79,7 +92,67 @@
     }
   }
 
-  &[data-dock] {
+  &[data-dock="inline"] {
+    position: static;
+    flex: none;
+    container-type: normal;
+    column-gap: 4px;
+    height: 20px;
+    min-height: 20px;
+    padding-block: 0;
+    pointer-events: none;
+    --wtg-row-ink: rgba(255, 255, 255, 0.92);
+
+    .wtg-row-controls {
+      height: 20px;
+      flex: none;
+      border: 0;
+      max-width: none;
+    }
+
+    .wtg-row-controls::after,
+    .wtg-row-controls::before {
+      display: none;
+    }
+    &::before {
+      content: "";
+      flex: none;
+      width: 1px;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    :is(.genre-tag, .wtg-family-all, .genre-more-chip, .genre-retry) {
+      height: 20px;
+      flex: none;
+      border-radius: 0;
+      font-size: 12px;
+      line-height: 16px;
+    }
+    &[data-style] .wtg-family-all {
+      padding: 0;
+      font-weight: 500;
+      letter-spacing: normal;
+      text-transform: none;
+      border-color: rgba(255, 255, 255, 0.18);
+      &::before,
+      &::after {
+        content: none;
+      }
+    }
+    .genre-source-badge {
+      flex: none;
+      font-size: 10px;
+      line-height: 16px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.5);
+    }
+    :is(button, a, .genre-source-badge) {
+      pointer-events: auto;
+    }
+  }
+
+  &[data-dock]:not([data-dock="inline"]) {
     padding-block: 0;
     pointer-events: none;
     --wtg-chip-height: 24px;
