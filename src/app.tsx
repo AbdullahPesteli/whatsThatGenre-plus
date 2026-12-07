@@ -1026,7 +1026,7 @@ function layoutGenreContainer(genreContainer: HTMLDivElement) {
   const safe = playbackBar?.getBoundingClientRect();
   if (playbackBar && safe) {
     prepareDockMeta(host, playbackBar, safe.height);
-    genreContainer.dataset.dock = safe.height < 54 ? "compact" : "normal";
+    genreContainer.dataset.dock = safe.height <= 72 ? "compact" : "normal";
   } else {
     clearDockMeta();
     delete genreContainer.dataset.dock;

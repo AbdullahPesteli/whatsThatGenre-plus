@@ -78,7 +78,7 @@ export async function testHitbox({send,evaluate,load,dest}) {
   const shot = async (name,bar) => writeFile(join(dest,`${name}.png`),Buffer.from((await send('Page.captureScreenshot',{format:'png',clip:{x:bar.x,y:bar.y,width:bar.width,height:bar.height,scale:1}})).data,'base64'));
   for (const style of ['editorial','instrument','capsule']) {
     const {identifier} = await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('wtg:row-style',${JSON.stringify(style)}); if (${JSON.stringify(process.env.WTG_QA_LANG ?? '')}) localStorage.setItem('whatsthatgenre:settings', JSON.stringify({lang:${JSON.stringify(process.env.WTG_QA_LANG ?? '')}}));`});
-    for (const [width,height] of (process.env.WTG_QA_MUTANT ? [[670,96],[670,52]] : [[670,96],[760,96],[900,96],[1280,96],[670,56],[670,52]])) {
+    for (const [width,height] of (process.env.WTG_QA_MUTANT ? [[670,96],[670,52]] : [[670,72],[760,72],[900,72],[1280,72],[670,64],[760,64],[900,64],[1280,64],[670,96],[760,96],[900,96],[1280,96],[670,56],[670,52]])) {
       await send('Emulation.setDeviceMetricsOverride',{width,height:800,deviceScaleFactor:1,mobile:false});
       await load('pointer-family-chips-six','Reggae');
       await evaluate(`document.querySelector('[data-testid="now-playing-bar"]').style.cssText='height:${height}px;--bar-height:${height}px'`);
@@ -112,6 +112,11 @@ export async function testHitbox({send,evaluate,load,dest}) {
       const id = `${style}-${width}-${height}`;
       hitmaps.push({id,inventory,matrix,overlaps,gaps}); probes.push({id,...probe});
       if (!m.visibility.visible) violations.push(`${id}: row not visible: ${JSON.stringify(m.visibility)}`);
+      if (!process.env.WTG_QA_COMPARE && [64,72].includes(height)) {
+        const artistVisible = m.meta.artist.height > 0;
+        const gap = m.row.top - m.meta.artist.bottom;
+        if (!m.meta.title.height || artistVisible !== (height === 72) || (artistVisible && gap < 2) || m.row.bottom > m.bar.bottom - 6) violations.push(`${id}: short-bar bands: artist=${artistVisible}, row-to-artist gap=${gap}, bottom=${m.bar.bottom - m.row.bottom}`);
+      }
       if (replay) {
         if (!process.env.WTG_QA_COMPARE && (overlaps.length || probe.deviations || m.textCollisions.length || !m.chips.length || m.chips.some(c=>!Object.values(c.pass).every(Boolean)))) violations.push(`${id}: visibility replay geometry failed`);
         await shot(`${style}-${width}-${height}`,m.bar);
@@ -120,7 +125,7 @@ export async function testHitbox({send,evaluate,load,dest}) {
       }
       if (!m.chips.some(c=>c.interactive) || (style==='capsule' && !m.chips.some(c=>/^\+\d+$/.test(c.text)))) violations.push(`${id}: missing controls`);
       if (overlaps.length || gaps.some(c=>c.gap<4) || probe.deviations || m.textCollisions.length) violations.push(`${id}: overlaps=${overlaps.length}, gaps=${gaps.filter(c=>c.gap<4).length}, probe=${probe.deviations}, text=${m.textCollisions.length}`);
-      if (Boolean(m.meta.artist.height)!==(height===96) || m.chips.some(c=>c.interactive && c.rect.height!==(height===52?22:24))) violations.push(`${id}: unexpected metadata/chip size`);
+      if (Boolean(m.meta.artist.height)!==(height>=72) || m.chips.some(c=>c.interactive && c.rect.height!==(height<=72?22:24))) violations.push(`${id}: unexpected metadata/chip size`);
       for(const c of m.chips) if(!Object.values(c.pass).every(Boolean) || !c.centerHit || c.expanded) violations.push(`${style}/${width}: ${c.text} ${JSON.stringify(c.pass)}`);
       await shot(`${style}-${width}-${height}`,m.bar);
       if(!mutant && style==='capsule' && width===670 && height===96){
