@@ -7,23 +7,15 @@ import {
 } from "./sources/chip-union";
 import { findTrackInfoHost } from "./host";
 import { bindCoverMenu, type CoverAction } from "./cover-menu";
-import {
-  anchorTop,
-  rowCeiling,
-  placeRowGeo,
-  fitTags,
-  fitCapsuleTags,
-  CHIP_WIDTH,
-  popoverPosition,
-  type Box,
-} from "./layout";
+import { popoverPosition } from "./layout";
+import { watchStrip } from "./strip";
 import "./styles.scss";
 import "./tasting.scss";
 import "./artist-panel.scss";
 import "./track-family.scss";
 import "./micro-character.scss";
 import "./claude-surfaces.scss";
-import "./row-styles.scss";
+import "./strip.scss";
 import { paintSourceMark, sourceMark } from "./source-mark";
 import {
   readTrackFamily,
@@ -74,8 +66,6 @@ import {
 } from "./sources/discovery-extras";
 import {
   currentLang,
-  currentRowStyle,
-  ROW_STYLE_KEY,
   familyChipLabel,
   getManualGenre,
   tr,
@@ -84,12 +74,8 @@ import {
 import { isOnline, waitForGenreMiss } from "./sources/resilience";
 import {
   cacheKeyFor,
-  MSG_NOT_FOUND,
-  MSG_LOOKING,
-  MSG_RETRY,
   camelize,
   flushCacheIndex,
-  debounce,
   savedTrackGenre,
   refineTrackGenre,
   isArtistGenre,
@@ -98,7 +84,6 @@ import {
   sourceBadge,
   sourceLabel,
   replaceAll,
-  waitForElement,
   type GenreResult,
   type LookupDeps,
 } from "./utils";
@@ -114,21 +99,11 @@ const localTracks = new Map([
 let trackLookup: AbortController | undefined;
 const coverBindings = new WeakMap<HTMLElement, (host: HTMLElement) => void>();
 
-/** Upper bound for the genre row, in px. The real width is measured from the host (see layoutGenreContainer). */
-const MAX_GENRE_WIDTH = 640;
-
-let hasWarnedAboutMissingHost = false;
-
-/** Tears down the previous main() so a second call never leaves duplicate listeners/timers. */
 let teardownPrevious: (() => void) | undefined;
-
-/** Inline `position` the host had before we forced it to "relative" (restored on cleanup). */
-let hostRestore: { host: HTMLElement; position: string } | undefined;
 let disposed = false;
 let settingsButtonRegistered = false;
 /** Set by injectGenres: re-search the current track, ignoring the cache. */
 let forceRefreshHook: (() => void) | undefined;
-const T = (text: string) => tr(text, currentLang(safeStorage()));
 let retryTimer: ReturnType<typeof setTimeout> | undefined;
 let genreRequestId = 0;
 let disposeGenreTasting: (() => void) | undefined;
@@ -181,34 +156,19 @@ export default async function main() {
   if (disposed) return;
 
   const genreContainer = document.createElement("div");
-  genreContainer.className = "main-trackInfo-genres";
-
-  const paintRowStyle = () => {
-    const style = currentRowStyle(safeStorage());
-    if (genreContainer.dataset.style === style) return;
-    genreContainer.dataset.style = style;
-    if (genreContainer.isConnected) updateOverflow(genreContainer);
-  };
-  const onRowStyleStorage = (event: StorageEvent) => {
-    if (
-      event.storageArea === safeStorage() &&
-      (event.key === ROW_STYLE_KEY || event.key === null)
-    )
-      paintRowStyle();
-  };
-  const paintPlayback = () => {
-    const data = Spicetify.Player.data;
-    genreContainer.toggleAttribute(
-      "data-playing",
-      Boolean(data?.item && data.isPaused === false),
-    );
-  };
-  paintRowStyle();
-  paintPlayback();
+  genreContainer.className = "wtg-strip main-trackInfo-genres";
+  const stopStrip = watchStrip(
+    genreContainer,
+    () => {
+      const host = findTrackInfoHost();
+      if (host instanceof HTMLElement)
+        coverBindings.get(genreContainer)?.(host);
+    },
+    () => layoutGenreContainer(genreContainer),
+  );
 
   const panelHooks = {
     storage: safeStorage,
-    rowStyleChanged: paintRowStyle,
     refreshNow: () => forceRefreshHook?.(),
     changed: () => void refresh(),
   };
@@ -218,8 +178,6 @@ export default async function main() {
 
   const refresh = async (event?: Event) => {
     if (disposed) return;
-    paintRowStyle();
-    paintPlayback();
     try {
       await injectGenres(
         genreContainer,
@@ -230,15 +188,7 @@ export default async function main() {
     }
   };
 
-  const onResize = debounce(() => {
-    if (!disposed && genreContainer.parentElement)
-      layoutGenreContainer(genreContainer);
-  });
-
   Spicetify.Player.addEventListener("songchange", refresh);
-  Spicetify.Player.addEventListener("onplaypause", paintPlayback);
-  window.addEventListener("storage", onRowStyleStorage);
-  window.addEventListener("resize", onResize);
   // Back online: re-validate the current track (offline/stale records).
   window.addEventListener("online", refresh);
   window.addEventListener("offline", refresh);
@@ -261,12 +211,6 @@ export default async function main() {
         removeEventListener(t: string, f: () => void): void;
       }
     ).removeEventListener("songchange", refresh);
-    Spicetify.Player.removeEventListener?.("onplaypause", paintPlayback);
-    window.removeEventListener("storage", onRowStyleStorage);
-    window.removeEventListener("resize", onResize);
-    onResize.cancel();
-    disposeGenreLayoutWatch();
-    clearDockMeta();
     clearTimeout(restoreTimer);
     window.removeEventListener("online", refresh);
     window.removeEventListener("offline", refresh);
@@ -277,10 +221,7 @@ export default async function main() {
     if (retryTimer) clearTimeout(retryTimer);
     retryTimer = undefined;
     genreContainer.remove();
-    if (hostRestore) {
-      hostRestore.host.style.position = hostRestore.position;
-      hostRestore = undefined;
-    }
+    stopStrip();
   };
 
   await refresh();
@@ -296,6 +237,8 @@ async function injectGenres(
   const data = Spicetify.Player.data;
   const item = data?.item;
   if (!item) {
+    genreContainer.replaceChildren();
+    layoutGenreContainer(genreContainer);
     trackLookup?.abort();
     forceRefreshHook = undefined;
     if (!disposed)
@@ -413,12 +356,7 @@ async function injectGenres(
   };
   const loading = () => {
     painted = undefined;
-    const span = document.createElement("span");
-    span.className = "genre-loading";
-    span.textContent = T(MSG_LOOKING);
-    span.setAttribute("role", "status");
-    genreContainer.replaceChildren(span);
-    family.mount();
+    genreContainer.replaceChildren();
     layoutGenreContainer(genreContainer);
   };
   const run = async (force = false) => {
@@ -428,7 +366,7 @@ async function injectGenres(
     if (
       !visible &&
       !genreContainer.querySelector(".genre-tag") &&
-      !genreContainer.querySelector(".genre-loading")
+      genreContainer.childElementCount > 0
     )
       loading();
     let found: GenreResult | undefined;
@@ -483,17 +421,7 @@ async function injectGenres(
         return;
       }
       painted = undefined;
-      const message = document.createElement("span");
-      message.className = "genre-unavailable";
-      message.textContent = T(MSG_NOT_FOUND);
-      message.setAttribute("role", "status");
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "genre-retry";
-      button.textContent = T(MSG_RETRY);
-      button.addEventListener("click", () => void run(true));
-      genreContainer.replaceChildren(message, button);
-      family.mount();
+      genreContainer.replaceChildren();
       layoutGenreContainer(genreContainer);
     }
   };
@@ -502,8 +430,6 @@ async function injectGenres(
     await paint(visible, saved?.cachedAt);
   else {
     loading();
-    // Do not spend the network budget waiting for the host to attach.
-    void mountGenreContainer(genreContainer);
   }
   if (!current()) return;
   // A fresh value is also revalidated on track entry. The TTL distinguishes
@@ -528,767 +454,72 @@ function safeStorage() {
   }
 }
 
-/**
- * The byline column is a grid, so a child added to it would trigger implicit
- * placement into a new column and squeeze the title and artist to one character
- * each. The row is therefore taken out of flow (absolute) and positioned from
- * measurements, see layoutGenreContainer.
- */
-async function mountGenreContainer(genreContainer: HTMLDivElement) {
-  const host = (await waitForElement(
-    findTrackInfoHost,
-    5000,
-  )) as HTMLElement | null;
-  if (!host) {
-    if (!hasWarnedAboutMissingHost) {
-      hasWarnedAboutMissingHost = true;
-      console.warn("[WTG] host: none of the selectors matched");
-      Spicetify.showNotification(
-        "What's That Genre? Plus: could not find the now-playing track info.",
-        true,
-      );
-    }
-    return;
-  }
-  if (disposed) return;
-
-  if (genreContainer.parentElement !== host && !host.contains(genreContainer)) {
-    // Undo a previous host's forced positioning before moving on.
-    if (hostRestore && hostRestore.host !== host) {
-      hostRestore.host.style.position = hostRestore.position;
-      hostRestore = undefined;
-    }
-    if (getComputedStyle(host).position === "static") {
-      if (!hostRestore) hostRestore = { host, position: host.style.position };
-      host.style.position = "relative";
-    }
-    genreContainer.style.position = "absolute";
-    genreContainer.style.left = "0";
-    genreContainer.style.flex = "";
-    genreContainer.style.order = "";
-    genreContainer.style.margin = "0";
-    host.appendChild(genreContainer);
-  }
-  layoutGenreContainer(genreContainer);
-}
-
-/** Gap kept between the cover's right edge and the row's left start, px. */
-const COVER_GAP = 8;
-
-/** Content boundary the row anchors to, in viewport coordinates. */
-interface ContentAnchor {
-  /** Vertical gap under `.bottom`; lift floor at `.top`. `.left` is the row's left start. */
-  box: Box;
-  /** Elements whose resize must re-trigger the layout (host + byline). */
-  watch: Element[];
-}
-
-/**
- * The row must not collide with the cover or the full title+artist byline:
- *  - host contains title+artist and is not widget/bar-wide (legacy trackInfo,
- *    byline wrapper) -> the host box itself is the boundary (unchanged legacy
- *    placement);
- *  - host is as wide as the widget/bar scope (cover included) -> the real
- *    track/byline rect is the boundary, and when the cover rect is included
- *    the row's left start never stays left of cover.right + COVER_GAP.
- */
-function resolveContentAnchor(host: HTMLElement): ContentAnchor {
-  const scope =
-    host.closest<HTMLElement>(
-      '[data-testid="now-playing-widget"], [data-testid="now-playing-bar"]',
-    ) ?? host;
-  const pick = (sel: string): HTMLElement | null => {
-    const local = host.matches(sel)
-      ? host
-      : host.querySelector<HTMLElement>(sel);
-    if (local) return local;
-    return scope === host ? null : scope.querySelector<HTMLElement>(sel);
-  };
-  const title = pick('a[href*="/track/"]');
-  let artist = pick('a[href*="/artist/"]');
-  const cover = pick('[data-testid^="CoverSlot"]');
-  if (!artist && title) {
-    // A non-link byline can be a sibling of the title or of its wrapper.
-    // Only accept a unique text leaf below the title in that content branch;
-    // controls elsewhere in the widget and our own row are not boundaries.
-    const titleBox = title.getBoundingClientRect();
-    for (let branch: Element = title; branch.parentElement;) {
-      const parent = branch.parentElement;
-      const candidates: HTMLElement[] = [];
-      for (const sibling of Array.from(parent.children)) {
-        if (
-          sibling === branch ||
-          (cover && sibling.contains(cover)) ||
-          sibling.closest(".main-trackInfo-genres")
-        )
-          continue;
-        const leaves = [
-          ...(sibling.matches("span, button") ? [sibling] : []),
-          ...Array.from(sibling.querySelectorAll("span, button")),
-        ];
-        for (const leaf of leaves) {
-          if (
-            leaf.children.length ||
-            !leaf.textContent?.trim() ||
-            leaf.closest(".main-trackInfo-genres")
-          )
-            continue;
-          const rect = leaf.getBoundingClientRect();
-          if (
-            rect.width > 0 &&
-            rect.height > 0 &&
-            rect.top >= titleBox.bottom - 1 &&
-            rect.left < titleBox.right &&
-            rect.right > titleBox.left
-          )
-            candidates.push(leaf as HTMLElement);
-        }
-      }
-      if (candidates.length) {
-        if (candidates.length === 1) artist = candidates[0];
-        break; // Ambiguous text must retain the existing fallback.
-      }
-      if (parent === scope) break;
-      branch = parent;
-    }
-  }
-
-  const hostRect = host.getBoundingClientRect();
-  const wide =
-    scope === host || hostRect.width >= scope.getBoundingClientRect().width - 1;
-  const bylineInHost =
-    !!title && !!artist && host.contains(title) && host.contains(artist);
-
-  let box: Box;
-  const watch: Element[] = [host];
-  if (bylineInHost && !wide) {
-    box = hostRect;
-  } else if (title || artist) {
-    for (const el of [title, artist]) if (el) watch.push(el);
-    const parent = title && artist ? title.parentElement : null;
-    if (parent && parent !== host && artist && parent.contains(artist)) {
-      box = parent.getBoundingClientRect();
-      watch.push(parent);
-    } else {
-      const rects = [title, artist]
-        .filter((el): el is HTMLElement => !!el)
-        .map((el) => el.getBoundingClientRect());
-      box = {
-        left: Math.min(...rects.map((r) => r.left)),
-        right: Math.max(...rects.map((r) => r.right)),
-        top: Math.min(...rects.map((r) => r.top)),
-        bottom: Math.max(...rects.map((r) => r.bottom)),
-      };
-    }
-  } else {
-    box = hostRect;
-  }
-
-  if (cover && host.contains(cover)) {
-    // Cover rect included in the host: keep the row's left start clear of it.
-    box = {
-      ...box,
-      left: Math.max(box.left, cover.getBoundingClientRect().right + COVER_GAP),
-    };
-  }
-  return { box, watch };
-}
-
-/** Debounced relayout watcher for byline re-flows without a window.resize. */
-interface AnchorWatch {
-  observer: ResizeObserver;
-  mutations?: MutationObserver;
-  relayout: { (): void; cancel(): void };
-  targets: Set<Element>;
-  dead: boolean;
-}
-let anchorWatch: AnchorWatch | undefined;
-
-function localTextScope(host: HTMLElement): HTMLElement {
-  const widget = host.closest<HTMLElement>(
-    '[data-testid="now-playing-widget"]',
-  );
-  const bar = host.closest<HTMLElement>('[data-testid="now-playing-bar"]');
-  if (bar) return bar;
-  const shell = widget?.parentElement;
-  // Older clients can attach the widget and progress bar to an unnamed shell.
-  // Never fall back to a document-wide scan or observer.
-  if (
-    shell &&
-    shell !== document.body &&
-    shell !== document.documentElement &&
-    shell.querySelector(':scope > [data-testid="playback-progressbar"]')
-  )
-    return shell;
-  return widget ?? host;
-}
-
-function watchAnchor(
-  genreContainer: HTMLDivElement,
-  els: Element[],
-  scope: HTMLElement,
-): void {
-  if (typeof ResizeObserver === "undefined") return;
-  if (!anchorWatch) {
-    const watch: AnchorWatch = {
-      observer: undefined as unknown as ResizeObserver,
-      relayout: debounce(() => {
-        if (!disposed && genreContainer.parentElement)
-          layoutGenreContainer(genreContainer);
-      }),
-      targets: new Set<Element>(),
-      dead: false,
-    };
-    watch.observer = new ResizeObserver(() => {
-      // The row itself is never observed, so this cannot feed back into it.
-      if (!watch.dead) watch.relayout();
-    });
-    if (typeof MutationObserver !== "undefined") {
-      watch.mutations = new MutationObserver((records) => {
-        if (watch.dead) return;
-        // Ignore all our own row DOM writes to avoid feedback.
-        if (
-          records.some((record) => {
-            if (genreContainer.contains(record.target)) return false;
-            if (record.type !== "childList") return true;
-            return [
-              ...Array.from(record.addedNodes),
-              ...Array.from(record.removedNodes),
-            ].some(
-              (node) =>
-                node !== genreContainer && !genreContainer.contains(node),
-            );
-          })
-        )
-          watch.relayout();
-      });
-      watch.mutations.observe(scope, {
-        childList: true,
-        subtree: true,
-        characterData: true,
-        attributes: true,
-        attributeFilter: ["class", "style", "hidden", "aria-hidden"],
-      });
-    }
-    anchorWatch = watch;
-  }
-  const watch = anchorWatch;
-  for (const el of els) {
-    if (el && !watch.targets.has(el)) {
-      watch.targets.add(el);
-      watch.observer.observe(el);
-    }
-  }
-}
-
-/** Tears down the reflow watcher (disconnect + pending debounce cancel). */
-function disposeGenreLayoutWatch(): void {
-  const watch = anchorWatch;
-  anchorWatch = undefined;
-  if (!watch) return;
-  watch.dead = true;
-  watch.observer.disconnect();
-  watch.mutations?.disconnect();
-  watch.relayout.cancel();
-}
-
-/**
- * Size and place the row from live measurements:
- *  - width: the space between the row's left start (content boundary, clear of
- *    the cover) and the now-playing widget's right edge, clamped to
- *    MAX_GENRE_WIDTH;
- *  - top: directly under the content boundary (host bottom, or the byline's
- *    real rect for a widget/bar-wide host), but only if the row fits above the
- *    seek bar. If it would overlap the progress bar (or be clipped by an
- *    overflow:hidden ancestor) it is hidden and the genres go to the host's
- *    tooltip instead.
- */
-/** Reserve rendered local text, including Spotify's optional quality line.
- * No client-specific quality class or translated label is required. Only text
- * intersecting the proposed row matters; unrelated controls stay out of scope.
- */
-function hasEmptyTextClip(element: HTMLElement, style: CSSStyleDeclaration) {
-  // Range and element rects still have area when an inset clips all paint.
-  // Handle simple insets (including zero) and legacy rects; do not guess at
-  // arbitrary clip shapes, calc(), or non-default reference boxes.
-  const inset = /^inset\(([^()]*)\)$/.exec(style.clipPath);
-  if (inset) {
-    const sides = inset[1].split(" round ")[0].trim().split(/\s+/);
-    if (
-      sides.length <= 4 &&
-      sides.every((side) => /^-?(?:\d*\.)?\d+(?:px|%)?$/.test(side))
-    ) {
-      const [top, right = top, bottom = top, left = right] = sides;
-      const rect = element.getBoundingClientRect();
-      const px = (side: string, size: number) =>
-        parseFloat(side) * (side.endsWith("%") ? size / 100 : 1);
-      // CSS normalizes over-constrained inset pairs down to zero extent.
-      return (
-        (rect.height > 0 &&
-          px(top, rect.height) + px(bottom, rect.height) >= rect.height) ||
-        (rect.width > 0 &&
-          px(left, rect.width) + px(right, rect.width) >= rect.width)
-      );
-    }
-  }
-  const legacy = /^rect\(([^()]*)\)$/.exec(style.clip);
-  if (legacy && (style.position === "absolute" || style.position === "fixed")) {
-    const [top, right, bottom, left] = legacy[1].split(/,\s*/);
-    return (
-      parseFloat(right) <= parseFloat(left) ||
-      parseFloat(bottom) <= parseFloat(top)
-    );
-  }
-  return false;
-}
-
-function avoidLocalText(
-  scope: HTMLElement,
-  row: HTMLElement,
-  box: Box,
-  height: number,
-): Box {
-  const obstacles: DOMRect[] = [];
-  for (const parent of Array.from(scope.querySelectorAll<HTMLElement>("*"))) {
-    if (
-      parent.children.length ||
-      row.contains(parent) ||
-      !parent.textContent?.trim()
-    )
-      continue;
-    if (parent.closest("script, style")) continue;
-    const style = getComputedStyle(parent);
-    if (style.visibility === "hidden" || style.visibility === "collapse")
-      continue;
-    const rect = parent.getBoundingClientRect();
-    // Ignore clock controls, not translated quality labels. All other visible
-    // local text uses horizontal intersection, not an x-start tolerance.
-    if (/^\d{1,2}:\d{2}$/.test(parent.textContent.trim())) continue;
-    if (
-      rect.width < 4 ||
-      rect.height < 4 ||
-      rect.height > Math.max(height * 2, box.bottom - box.top) ||
-      rect.right <= box.left ||
-      rect.left >= box.right
-    )
-      continue;
-    // Accessibility and pointer targeting do not determine whether text paints.
-    let unpainted = false;
-    for (let el: HTMLElement | null = parent; el; el = el.parentElement) {
-      const css = el === parent ? style : getComputedStyle(el);
-      if (
-        css.display === "none" ||
-        Number(css.opacity) === 0 ||
-        hasEmptyTextClip(el, css)
-      ) {
-        unpainted = true;
-        break;
-      }
-    }
-    // Reserve the complete rendered label line, not just its glyph bounds.
-    if (!unpainted) obstacles.push(rect);
-  }
-  let bottom = box.bottom;
-  for (let pass = 0; pass <= obstacles.length; pass++) {
-    const top = anchorTop({ ...box, bottom }, 0);
-    const hits = obstacles.filter(
-      (r) =>
-        r.width > 0 &&
-        r.height > 0 &&
-        r.left < box.right &&
-        r.right > box.left &&
-        r.top < top + height &&
-        r.bottom > top,
-    );
-    const next = Math.max(bottom, ...hits.map((r) => r.bottom));
-    if (next === bottom) break;
-    bottom = next;
-  }
-  return bottom === box.bottom ? box : { ...box, top: bottom, bottom };
-}
-
-/** Clock labels inside the now-playing bar ("0:00", "-3:36"); the row must not cover them. */
-function clockLabels(host: HTMLElement): DOMRect[] {
-  const scope =
-    host.closest<HTMLElement>('[data-testid="now-playing-bar"]') ??
-    document.body;
-  const out: DOMRect[] = [];
-  for (const el of Array.from(scope.querySelectorAll("span, div"))) {
-    if (el.children.length) continue;
-    const text = (el.textContent ?? "").trim();
-    if (!/^-?\d{1,2}:\d{2}$/.test(text)) continue;
-    if (el.closest(".main-trackInfo-genres") !== null) continue;
-    const rect = el.getBoundingClientRect();
-    if (rect.width > 0 && rect.height > 0) out.push(rect);
-    if (out.length >= 4) break;
-  }
-  return out;
-}
-
-const clockTimers = new WeakMap<HTMLDivElement, number>();
-
-/**
- * The elapsed-time label widens as playback advances ("0:02" -> "12:59"), so a
- * row that fit at zero can start covering the clock minutes later. Re-measure
- * the ceiling once a second and re-lay out only when it really moved.
- */
-function scheduleClockRefit(genreContainer: HTMLDivElement, host: HTMLElement) {
-  if (typeof window === "undefined" || typeof window.setInterval !== "function")
-    return;
-  if (clockTimers.has(genreContainer)) return;
-  const id = window.setInterval(() => {
-    if (!genreContainer.isConnected) {
-      window.clearInterval(id);
-      clockTimers.delete(genreContainer);
-      return;
-    }
-    const { box } = resolveContentAnchor(host);
-    const barEl = document.querySelector(
-      '[data-testid="playback-progressbar"]',
-    );
-    const barRect = barEl ? barEl.getBoundingClientRect() : null;
-    const positionEl = document.querySelector(
-      '[data-testid="playback-position"]',
-    );
-    const positionRect = positionEl ? positionEl.getBoundingClientRect() : null;
-    const ceiling = rowCeiling(box, positionRect, barRect, clockLabels(host));
-    if (ceiling === null) return;
-    const current = Number.parseFloat(genreContainer.style.width || "0");
-    if (Math.abs(Math.floor(ceiling) - current) > 2) {
-      layoutGenreContainer(genreContainer);
-    }
-  }, 1000);
-  clockTimers.set(genreContainer, id);
-}
-
-const dockMeta = new Map<HTMLElement, string>();
-
-function clearDockMeta() {
-  for (const el of dockMeta.keys()) el.removeAttribute("data-wtg-dock-meta");
-  dockMeta.clear();
-}
-
-/** Append inside the native byline without moving any Spotify-owned nodes. */
-function prepareDockMeta(host: HTMLElement, row: HTMLDivElement) {
-  const title = host.querySelector('a[href*="/track/"]');
-  const artist = host.querySelector('a[href*="/artist/"]');
-  const branch = (el: Element | null) => {
-    while (el?.parentElement && el.parentElement !== host)
-      el = el.parentElement;
-    return el instanceof HTMLElement && el.parentElement === host ? el : null;
-  };
-  const titleLine = branch(title);
-  const line = branch(artist);
-  const next = new Map<HTMLElement, string>();
-  if (
-    titleLine &&
-    line &&
-    line !== titleLine &&
-    line !== artist &&
-    !Array.from(line.querySelectorAll('button, input, [role="button"]')).some(
-      (el) => !row.contains(el),
-    )
-  ) {
-    next.set(host, "column");
-    next.set(titleLine, "title");
-    next.set(line, "line");
-    if (row.parentElement !== line) line.appendChild(row);
-  }
-  for (const el of dockMeta.keys()) {
-    if (!next.has(el)) el.removeAttribute("data-wtg-dock-meta");
-  }
-  dockMeta.clear();
-  for (const [el, value] of next) {
-    if (el.dataset.wtgDockMeta !== value) el.dataset.wtgDockMeta = value;
-    dockMeta.set(el, value);
-  }
-  return next.size ? line : null;
-}
-
-function layoutGenreContainer(genreContainer: HTMLDivElement) {
-  const parent = genreContainer.parentElement;
-  const host =
-    parent?.dataset.wtgDockMeta === "line" ? parent.parentElement : parent;
-  if (!host) return;
-
-  const playbackBar = genreContainer.dataset.style
-    ? host.closest<HTMLElement>('[data-testid="now-playing-bar"]')
-    : null;
-  const safe = playbackBar?.getBoundingClientRect();
-  if (playbackBar && safe) {
-    const line = prepareDockMeta(host, genreContainer);
-    genreContainer.style.position = "static";
-    genreContainer.style.left = "";
-    genreContainer.style.top = "";
-    genreContainer.style.visibility = line ? "" : "hidden";
-    genreContainer.hidden = !line;
-    if (!line) return;
-    genreContainer.dataset.dock = "inline";
-    genreContainer.style.width = "";
-    genreContainer.style.maxWidth = "";
-    genreContainer.removeAttribute("data-wtg-hidden");
-    coverBindings.get(genreContainer)?.(host);
-    watchAnchor(genreContainer, [host, playbackBar], localTextScope(host));
-    updateOverflow(genreContainer);
-    return;
-  }
-  clearDockMeta();
-  delete genreContainer.dataset.dock;
-  genreContainer.hidden = false;
-  genreContainer.style.position = "absolute";
-  coverBindings.get(genreContainer)?.(host);
-  const { box, watch } = resolveContentAnchor(host);
-  // Re-measure on byline/host reflow (title/artist re-wrap) without a
-  // window.resize; the watcher dedupes targets and never observes the row.
-  const scope = localTextScope(host);
-  watchAnchor(genreContainer, watch, scope);
-  const widget = host.closest(
-    '[data-testid="now-playing-widget"], [data-testid="now-playing-bar"]',
-  );
-  const limitRight = widget ? widget.getBoundingClientRect().right : box.right;
-  const barEl = document.querySelector('[data-testid="playback-progressbar"]');
-  const barRect = barEl ? barEl.getBoundingClientRect() : null;
-  const positionEl = document.querySelector(
-    '[data-testid="playback-position"]',
-  );
-  const positionRect = positionEl ? positionEl.getBoundingClientRect() : null;
-  const ceiling = rowCeiling(box, positionRect, barRect, clockLabels(host));
-  const available = Math.floor(
-    ceiling !== null
-      ? ceiling
-      : Math.max(box.right - box.left, limitRight - box.left),
-  );
-  const left = box.left;
-  const width = Math.max(0, Math.min(MAX_GENRE_WIDTH, available));
-  genreContainer.style.width = `${width}px`;
-  genreContainer.style.maxWidth = `${width}px`;
-  const anchorParent =
-    (genreContainer.offsetParent as HTMLElement | null) || host;
-  const parentRect = anchorParent.getBoundingClientRect();
-  const parentTop = parentRect.top + (anchorParent.clientTop || 0);
-  const parentLeft = parentRect.left + (anchorParent.clientLeft || 0);
-  const defaultTop = anchorTop(box, parentTop);
-  genreContainer.style.top = `${defaultTop}px`;
-
-  const rowHeight = genreContainer.offsetHeight;
-  const barTop = barRect ? barRect.top : Number.POSITIVE_INFINITY;
-  let clipBottom = Number.POSITIVE_INFINITY;
-  for (
-    let el = host.parentElement;
-    el && el !== document.body;
-    el = el.parentElement
-  ) {
-    if (getComputedStyle(el).overflow !== "visible") {
-      clipBottom = el.getBoundingClientRect().bottom;
-      break;
-    }
-  }
-  // placeRowGeo anchors below `bottom`, lifts no higher than `top`, and runs
-  // the progress-bar x-test against the box given here: hand it the row's REAL
-  // x-range so a full-width host never fakes a bar collision.
-  const rowBox: Box = {
-    top: box.top,
-    bottom: box.bottom,
-    left,
-    right: left + width,
-  };
-  const obstacleBox = avoidLocalText(scope, genreContainer, rowBox, rowHeight);
-  const geo = placeRowGeo({
-    host: obstacleBox,
-    bar: barRect,
-    rowHeight,
-    clipBottom,
-  });
-  const placed = {
-    left: left - parentLeft,
-    top: geo.top - parentTop,
-    hidden: geo.hidden,
-    action: geo.action,
-    overlaps: geo.overlaps,
-  };
-  console.info("[WTG] layout", {
-    height: rowHeight,
-    left: placed.left,
-    top: placed.top,
-    barTop,
-    overlaps: placed.overlaps,
-    action: placed.action,
-  });
-  genreContainer.style.left = `${placed.left}px`;
-  genreContainer.style.top = `${placed.top}px`;
-  if (placed.hidden) {
-    // LAST RESORT: row cannot fit even after shifting up; fall back to tooltip.
-    genreContainer.style.visibility = "hidden";
-    genreContainer.setAttribute("data-wtg-hidden", "1");
-    host.title = genreContainer.textContent || "";
-  } else {
-    genreContainer.style.visibility = "";
-    genreContainer.removeAttribute("data-wtg-hidden");
-    if (host.title && host.title === (genreContainer.textContent || "")) {
-      host.removeAttribute("title");
-    }
-  }
-  updateOverflow(genreContainer);
-  scheduleClockRefit(genreContainer, host);
-}
-
-/** Fit interactive labels first; the badge only uses spare space. */
-function updateOverflow(genreContainer: HTMLDivElement) {
-  const existing = genreContainer.querySelector(".genre-more-chip");
+function layoutGenreContainer(strip: HTMLDivElement) {
   const tags = Array.from(
-    genreContainer.querySelectorAll<HTMLElement>(".genre-tag"),
+    strip.querySelectorAll<HTMLButtonElement>(".genre-tag"),
   );
-  tags.forEach((tag) => {
-    tag.style.display = "";
-  });
-  const badge = genreContainer.querySelector<HTMLElement>(
-    ".genre-source-badge",
-  );
-  const family = genreContainer.querySelector<HTMLElement>(".wtg-family-all");
-  const controls =
-    genreContainer.querySelector<HTMLElement>(".wtg-row-controls");
-  const inline = genreContainer.dataset.dock === "inline";
-  const capsule =
-    !inline && genreContainer.dataset.style === "capsule" && controls;
-  if (family && controls) family.hidden = false;
-  let compactSourceWidth = 0;
-  if (badge?.dataset.label)
-    paintSourceMark(
-      badge,
-      Boolean((capsule || inline) && matchMedia("(width < 900px)").matches),
-    );
-  // Measure the controls without the source (including its gap) in the way.
-  if (badge) badge.hidden = true;
-  const artist = inline
-    ? genreContainer.parentElement?.firstElementChild
-    : null;
-  const rowGap = parseFloat(getComputedStyle(genreContainer).columnGap);
-  const width = genreContainer.clientWidth;
-  const protectedArtist = artist ? Math.min(artist.scrollWidth, 48) : 0;
-  const dockBudget = inline
-    ? (genreContainer.parentElement?.clientWidth ?? 0) - 9
-    : 0;
-  let dockUsed = 0;
-  existing?.remove();
-  if (
-    (width > 0 || dockBudget > 0) &&
-    (tags.length > 1 || ((capsule || inline) && tags.length))
-  ) {
-    const widths = tags.map((tag) =>
-      Math.ceil(Math.max(tag.scrollWidth, tag.getBoundingClientRect().width)),
-    );
-    const familyWidth = family
-      ? Math.ceil(family.getBoundingClientRect().width)
-      : 0;
-    const gap = controls
-      ? Number.parseFloat(getComputedStyle(controls).columnGap)
-      : undefined;
-    let fit;
-    if (inline && controls) {
-      const spacing = gap ?? 4;
-      const room = dockBudget - familyWidth - (family ? spacing : 0);
-      fit = fitCapsuleTags(
-        Math.max(CHIP_WIDTH, room - protectedArtist),
-        widths,
-        spacing,
-      );
-      dockUsed =
-        familyWidth +
-        fit.show.reduce((sum, i) => sum + widths[i], 0) +
-        (fit.hidden ? CHIP_WIDTH : 0) +
-        Math.max(
-          0,
-          fit.show.length +
-            Number(Boolean(fit.hidden)) +
-            Number(Boolean(family)) -
-            1,
-        ) *
-          spacing;
-    } else if (capsule && controls) {
-      const css = getComputedStyle(controls);
-      const rowGap = parseFloat(getComputedStyle(genreContainer).columnGap);
-      const gap = parseFloat(css.columnGap);
-      const border =
-        parseFloat(css.borderLeftWidth) + parseFloat(css.borderRightWidth);
-      const note = genreContainer.querySelector(".genre-local-note");
-      const available = width - (note ? rowGap : 0) - border;
-      let room = Math.min(parseFloat(css.maxWidth) - border, available);
-      if (badge && badge.dataset.noMark !== "true") {
-        badge.hidden = false;
-        const sourceWidth = Math.ceil(badge.scrollWidth);
-        if (badge.hasAttribute("data-compact"))
-          compactSourceWidth = sourceWidth + rowGap;
-        badge.hidden = true;
-        // Keep the compact source intact; at extreme widths preserve the counter first.
-        const withSource = available - sourceWidth - rowGap;
-        if (withSource >= CHIP_WIDTH) room = Math.min(room, withSource);
-      }
-      fit = fitCapsuleTags(room, widths, gap);
-      if (family) {
-        const withFamily = fitCapsuleTags(
-          room - familyWidth - gap,
-          widths,
-          gap,
-        );
-        // Preserve the whole labels first; the action remains in the cover menu.
-        family.hidden =
-          withFamily.hidden !== fit.hidden ||
-          room < familyWidth + gap + CHIP_WIDTH;
-        if (!family.hidden) fit = withFamily;
-      }
-    } else {
-      fit = fitTags(
-        controls ? width - 2 : width,
-        familyWidth,
-        widths,
-        Number.isFinite(gap) ? gap : undefined,
-      );
-    }
-    const visible = new Set(fit.show);
-    tags.forEach((tag, index) => {
-      tag.style.display = visible.has(index) ? "" : "none";
-    });
-    if (fit.hidden > 0) {
-      const hidden = tags.filter((_, index) => !visible.has(index));
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "genre-more-chip";
-      chip.textContent = `+${fit.hidden}`;
-      chip.title = `${fit.hidden} hidden genres: ${hidden.map((tag) => tag.textContent ?? "").join(", ")}`;
-      chip.setAttribute(
-        "aria-label",
-        `${chip.textContent} hidden genre${fit.hidden === 1 ? "" : "s"}`,
-      );
-      chip.setAttribute("aria-haspopup", "listbox");
-      chip.setAttribute("aria-expanded", "false");
-      chip.addEventListener("click", () => toggleHiddenGenres(chip, hidden));
-      chip.addEventListener("keydown", (event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          toggleHiddenGenres(chip, hidden);
-        }
-      });
-      if (capsule) capsule.appendChild(chip);
-      else if (controls) controls.insertBefore(chip, family);
-      else genreContainer.insertBefore(chip, family ?? badge);
-    }
+  const host = findTrackInfoHost();
+  if (host) coverBindings.get(strip)?.(host as HTMLElement);
+  if (!tags.length) {
+    strip.remove();
+    return;
   }
+  if (!strip.isConnected) document.body.append(strip);
+  const controls = tags[0].parentElement!;
+  const family = controls.querySelector(".wtg-family-all");
+  const badge = strip.querySelector<HTMLElement>(".genre-source-badge");
   if (badge) {
-    // The badge may only claim space that is unused by the controls.
-    const remaining = width - (controls?.scrollWidth ?? 0) - (controls ? 2 : 0);
-    if (inline) {
-      badge.hidden = badge.dataset.noMark === "true";
-      if (
-        !badge.hidden &&
-        dockUsed + rowGap + Math.ceil(badge.getBoundingClientRect().width) >
-          dockBudget - protectedArtist
-      )
-        badge.hidden = true;
-      return;
-    }
-    badge.hidden =
-      badge.dataset.noMark === "true" || remaining < (compactSourceWidth || 20);
+    paintSourceMark(badge, matchMedia("(width < 900px)").matches);
+    badge.hidden = badge.dataset.noMark === "true";
   }
+  let chip = controls.querySelector<HTMLButtonElement>(".genre-more-chip");
+  if (!chip) {
+    chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "genre-more-chip";
+    chip.setAttribute("aria-haspopup", "listbox");
+    chip.setAttribute("aria-expanded", "false");
+    const trigger = chip;
+    trigger.addEventListener("click", () =>
+      toggleHiddenGenres(
+        trigger,
+        tags.filter((tag) => tag.hidden),
+      ),
+    );
+    trigger.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        trigger.click();
+      }
+    });
+    controls.insertBefore(chip, family);
+  }
+  const show = (count: number) => {
+    tags.forEach((tag, index) => {
+      tag.hidden = index >= count;
+    });
+    const hidden = tags.length - count;
+    chip.hidden = hidden === 0;
+    chip.textContent = `+${hidden}`;
+    chip.title = tags
+      .slice(count)
+      .map((tag) => tag.textContent)
+      .join(", ");
+    chip.setAttribute("aria-label", `${hidden} hidden genres`);
+  };
+  const fits = () => {
+    const last =
+      strip.lastElementChild === badge && badge && !badge.hidden
+        ? badge
+        : controls;
+    return (
+      last.getBoundingClientRect().right <=
+      strip.getBoundingClientRect().right - 16
+    );
+  };
+  show(Math.min(2, tags.length));
+  if (!fits() && badge) badge.hidden = true;
+  if (!fits() && tags.length > 1) show(1);
 }
 
 function toggleHiddenGenres(chip: HTMLButtonElement, hidden: HTMLElement[]) {
@@ -1384,17 +615,6 @@ async function renderGenres(
   }
 
   mountFamily?.(controls);
-  if (source === "local") {
-    const note = seedNoteFor(lang, genres[0]) ?? seedNoteFor("tr", genres[0]);
-    if (note) {
-      const line = document.createElement("span");
-      line.className = "genre-local-note";
-      line.lang = "tr";
-      line.textContent = note;
-      line.title = note;
-      genreContainer.appendChild(line);
-    }
-  }
   const label =
     source === "Deezer" ? `${tr("Track", lang)} · ${sb.text}` : sb.text;
   if (source?.trim() && label.trim()) {
@@ -1415,10 +635,7 @@ async function renderGenres(
     genreContainer.appendChild(badge);
   }
 
-  await mountGenreContainer(genreContainer);
-  requestAnimationFrame(() => {
-    if (!disposed) layoutGenreContainer(genreContainer);
-  });
+  layoutGenreContainer(genreContainer);
 }
 
 function hostFamilyGenres(item: Spicetify.PlayerTrack) {

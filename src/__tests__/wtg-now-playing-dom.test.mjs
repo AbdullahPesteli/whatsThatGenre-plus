@@ -150,6 +150,12 @@ class Element extends EventTarget {
   contains(el) {
     return el === this || [...this.descendants()].includes(el);
   }
+  get childElementCount() {
+    return this.children.length;
+  }
+  get lastElementChild() {
+    return this.children.at(-1);
+  }
   get isConnected() {
     return document.body.contains(this);
   }
@@ -259,6 +265,7 @@ async function setup({
     position: "relative",
     overflow: "visible",
   });
+  globalThis.matchMedia = () => ({ matches: false });
   globalThis.requestAnimationFrame = () => 0; // mount already ran the first layout
   globalThis.fetch = async (url) => {
     queries.push(String(url));
@@ -308,7 +315,7 @@ async function cardReady(modal) {
 test("172 px row: +N matches actual hidden tags and popover rows in order", async () => {
   const { row } = await setup();
   assert.equal(tags(row).length, 6);
-  const hidden = tags(row).filter((tag) => tag.style.display === "none");
+  const hidden = tags(row).filter((tag) => tag.hidden);
   // The source label yields its space before interactive genres are hidden.
   assert.equal(hidden.length, 4);
   const { chip, items } = open(row);
@@ -321,13 +328,10 @@ test("172 px row: +N matches actual hidden tags and popover rows in order", asyn
   assert.equal(document.activeElement === items[0], true);
 });
 
-test("wide row: all tags fit without a +N button", async () => {
+test("wide strip: still caps at two full genres and counts the rest", async () => {
   const { row } = await setup({ width: 640 });
-  assert.equal(
-    tags(row).filter((tag) => tag.style.display !== "none").length,
-    6,
-  );
-  assert.equal(Boolean(row.querySelector(CHIP)), false);
+  assert.equal(tags(row).filter((tag) => !tag.hidden).length, 2);
+  assert.equal(row.querySelector(CHIP).textContent, "+4");
 });
 
 for (const [chipTop, chipLeft, expectedTop, expectedLeft] of [
@@ -377,7 +381,7 @@ test("hidden label markup is displayed literally, not as a child element", async
     genres: [...ordinary.slice(0, 5), "<em>literal</em>"],
   });
   const hidden = tags(row).at(-1);
-  assert.equal(hidden.style.display, "none");
+  assert.equal(hidden.hidden, true);
   const { items } = open(row);
   assert.equal(items.at(-1).textContent, hidden.textContent);
   assert.equal(items.at(-1).children.length, 0);

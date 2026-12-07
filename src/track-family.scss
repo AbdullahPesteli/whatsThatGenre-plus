@@ -1,33 +1,3 @@
-.wtg-family-all {
-  flex: none;
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  height: 24px;
-  padding: 4px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 999px;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.88);
-  font: inherit;
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  &:hover,
-  &:focus-visible {
-    border-color: var(--wtg-accent);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--wtg-accent);
-    outline-offset: 1px;
-  }
-  &[aria-busy="true"] {
-    cursor: progress;
-  }
-}
-
 .wtg-cover-menu {
   position: fixed;
   z-index: 99999;

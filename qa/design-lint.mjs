@@ -15,11 +15,11 @@ const number = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/i;
 const global = /^(?:inherit|initial|unset|revert(?:-layer)?)$/i;
 const allowedSpacing = [
   {
-    file: "src/row-styles.scss",
-    selector: '[data-wtg-dock-meta="line"]',
+    file: "src/strip.scss",
+    selector: "body:has(> .wtg-strip) #main [data-wtg-strip-dock]",
     property: "margin-block-start",
-    value: "2px",
-    reason: "72 px oynatma çubuğunda başlık ve sanatçı bantlarının ölçülü aralığı.",
+    value: "22px",
+    reason: "Şeridin belirtilen 22 px yüksekliğini Spotify yerleşiminde ayırır.",
   },
   {
     file: "src/styles.scss",

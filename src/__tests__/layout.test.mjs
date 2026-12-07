@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import fs from "node:fs";
+import { verifyStrip } from "./strip-harness.mjs";
 
 const require = createRequire(import.meta.url);
 const esbuild = require("esbuild");
@@ -58,12 +58,6 @@ test("layout: clipped with room -> shifted; clipped without room -> hidden", () 
   assert.equal(b.hidden, true);
 });
 
-test("layout: visibility hidden appears only in the last-resort branch", () => {
-  const src = fs.readFileSync(path.join(here, "../app.tsx"), "utf8");
-  const hits = src.match(/visibility = "hidden"/g) ?? [];
-  assert.equal(hits.length, 1);
-  assert.match(
-    src,
-    /LAST RESORT[\s\S]{0,200}visibility = "hidden";[\s\S]{0,120}data-wtg-hidden/,
-  );
+test("layout: known genres occupy their own visible band at both dock heights", async () => {
+  await verifyStrip();
 });

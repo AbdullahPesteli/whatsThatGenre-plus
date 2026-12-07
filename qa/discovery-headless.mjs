@@ -63,7 +63,7 @@ const site = createServer((req, res) => {
 });
 site.listen(0, '127.0.0.1'); await once(site,'listening');
 const base = `http://127.0.0.1:${site.address().port}`;
-const chrome = spawn(process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new','--mute-audio','--no-first-run','--no-default-browser-check','--disable-background-networking','--remote-debugging-port=0',...(process.env.WTG_QA_POINTER ? ['--proxy-server=http://127.0.0.1:1'] : []),`--user-data-dir=${dir}`,'about:blank'], {stdio:['ignore','ignore','pipe'],env:{...process.env,TMPDIR:scratch}});
+const chrome = spawn(process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new','--mute-audio','--no-first-run','--no-default-browser-check','--disable-background-networking','--remote-debugging-port=0',...((process.env.WTG_QA_POINTER || process.env.WTG_QA_STRIP) ? ['--proxy-server=http://127.0.0.1:1'] : []),`--user-data-dir=${dir}`,'about:blank'], {stdio:['ignore','ignore','pipe'],env:{...process.env,TMPDIR:scratch}});
 const exit = once(chrome,'exit');
 let diagnostics = '';
 chrome.stderr.on('data', (chunk) => { diagnostics += chunk; });
@@ -130,7 +130,10 @@ try {
   }
   if (process.env.WTG_QA_HITBOX) {
     const { testHitbox } = await import('./hitbox.mjs');
-    await testHitbox({send,evaluate,load,dest});
+    if (process.env.WTG_QA_STRIP) {
+      const { testStrip } = await import('./strip-252.mjs');
+      await testStrip({send,evaluate,load,dest});
+    } else await testHitbox({send,evaluate,load,dest});
   } else if (process.env.WTG_QA_CAPSULE) {
     const { testCapsule } = await import('./capsule.mjs');
     await testCapsule({send,evaluate,poll,load,mouse,key,dest});

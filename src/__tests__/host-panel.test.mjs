@@ -181,7 +181,7 @@ test("panel: exactly 3 sections, <=6 controls, one hint each, 13px/1.5/520", () 
   delete g.Spicetify;
 });
 
-test("panel: row style saves without invoking the genre refresh", () => {
+test("panel: obsolete row style is ignored and no appearance toggle is exposed", () => {
   const values = new Map([["whatsthatgenre:settings", '{"v":1,"lang":"tr"}']]);
   const storage = {
     getItem: (key) => values.get(key) ?? null,
@@ -194,28 +194,19 @@ test("panel: row style saves without invoking the genre refresh", () => {
     },
   };
   try {
-    let painted = 0;
     const tree = panel.buildPanel({
       storage: () => storage,
       refreshNow: () => assert.fail("forced refresh"),
       changed: () => assert.fail("genre refresh"),
-      rowStyleChanged: () => painted++,
     });
     const find = (node) => {
       if (!node || typeof node !== "object") return;
       if (node.props?.["aria-label"] === "Alt çubuk dili") return node;
       return node.kids.flat().map(find).find(Boolean);
     };
-    const select = () => find(tree.type());
-    assert.equal(select()?.props.value, "editorial");
-    for (const value of ["capsule", "instrument", "editorial"]) {
-      select().props.onChange({ target: { value } });
-      assert.equal(values.get("wtg:row-style"), value);
-      assert.equal(select().props.value, value);
-    }
-    select().props.onChange({ target: { value: "invalid" } });
-    assert.equal(values.get("wtg:row-style"), "editorial");
-    assert.equal(painted, 3);
+    values.set("wtg:row-style", "capsule");
+    assert.equal(find(tree.type()), undefined);
+    assert.equal(values.get("wtg:row-style"), "capsule");
   } finally {
     delete globalThis.Spicetify;
   }
