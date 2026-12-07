@@ -1,3 +1,41 @@
+[data-wtg-dock-meta="column"] {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  align-self: start;
+  margin-block-start: 4px;
+}
+
+:is([data-wtg-dock-meta="title"], [data-wtg-dock-meta="artist"]) {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  a {
+    font-size: inherit;
+    line-height: inherit;
+    white-space: inherit;
+  }
+}
+
+[data-wtg-dock-meta="title"] {
+  font-size: 15px;
+  line-height: 18px;
+  height: 18px;
+}
+
+[data-wtg-dock-meta="artist"] {
+  margin-block-start: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  height: 16px;
+}
+
+[data-wtg-dock-meta="hidden-artist"] {
+  display: none !important;
+}
+
 // One geometry for every style. Variants paint the same controls in place.
 .main-trackInfo-genres[data-style] {
   align-items: center;
@@ -37,6 +75,29 @@
     &:focus-visible {
       outline: 2px solid var(--wtg-row-ink);
       outline-offset: -2px;
+    }
+  }
+
+  &[data-dock] {
+    padding-block: 0;
+    pointer-events: none;
+    --wtg-chip-height: 24px;
+
+    &[data-dock="compact"] {
+      --wtg-chip-height: 22px;
+    }
+
+    .wtg-row-controls,
+    :is(.genre-tag, .wtg-family-all, .genre-more-chip, .genre-retry) {
+      height: var(--wtg-chip-height);
+    }
+
+    :is(.genre-tag, .wtg-family-all, .genre-more-chip, .genre-retry) {
+      border-radius: 0;
+    }
+
+    :is(button, a, .genre-source-badge) {
+      pointer-events: auto;
     }
   }
 
@@ -138,7 +199,7 @@
 
   &[data-style="instrument"] {
     font-variant-numeric: tabular-nums;
-    :is(.genre-tag, .genre-more-chip, .wtg-family-all) {
+    &:not([data-dock]) :is(.genre-tag, .genre-more-chip, .wtg-family-all) {
       border-radius: 4px;
     }
     .genre-tag::before,

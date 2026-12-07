@@ -266,6 +266,7 @@ export default async function main() {
     window.removeEventListener("resize", onResize);
     onResize.cancel();
     disposeGenreLayoutWatch();
+    clearDockMeta();
     clearTimeout(restoreTimer);
     window.removeEventListener("online", refresh);
     window.removeEventListener("offline", refresh);
@@ -960,16 +961,84 @@ function scheduleClockRefit(genreContainer: HTMLDivElement, host: HTMLElement) {
   clockTimers.set(genreContainer, id);
 }
 
+const dockMeta = new Map<HTMLElement, string>();
+
+function clearDockMeta() {
+  for (const el of dockMeta.keys()) el.removeAttribute("data-wtg-dock-meta");
+  dockMeta.clear();
+}
+
+/** Only restyle a dedicated metadata column, never the entire native widget. */
+function prepareDockMeta(host: HTMLElement, bar: HTMLElement, height: number) {
+  const title = bar.querySelector<HTMLElement>('a[href*="/track/"]');
+  const artists = Array.from(
+    bar.querySelectorAll<HTMLElement>('a[href*="/artist/"]'),
+  );
+  const next = new Map<HTMLElement, string>();
+  if (title && host.contains(title)) {
+    const branch = (el: HTMLElement) => {
+      while (el.parentElement && el.parentElement !== host)
+        el = el.parentElement;
+      return el;
+    };
+    const titleLine = branch(title);
+    const artistLines = new Set(
+      artists.filter((el) => host.contains(el)).map(branch),
+    );
+    const lines = new Set([titleLine, ...artistLines]);
+    if (
+      !artistLines.has(titleLine) &&
+      Array.from(host.children).every(
+        (el) =>
+          lines.has(el as HTMLElement) || el.matches(".main-trackInfo-genres"),
+      ) &&
+      [...lines].every(
+        (el) =>
+          !el.matches("button") &&
+          !el.querySelector("button, input, [role=button]"),
+      )
+    ) {
+      next.set(host, "column");
+      next.set(titleLine, "title");
+      for (const el of artistLines)
+        next.set(el, height < 72 ? "hidden-artist" : "artist");
+    }
+  }
+  for (const el of dockMeta.keys()) {
+    if (!next.has(el)) el.removeAttribute("data-wtg-dock-meta");
+  }
+  dockMeta.clear();
+  for (const [el, value] of next) {
+    if (el.dataset.wtgDockMeta !== value) el.dataset.wtgDockMeta = value;
+    dockMeta.set(el, value);
+  }
+}
+
 function layoutGenreContainer(genreContainer: HTMLDivElement) {
   const host = genreContainer.parentElement as HTMLElement | null;
   if (!host) return;
 
+  const playbackBar = genreContainer.dataset.style
+    ? host.closest<HTMLElement>('[data-testid="now-playing-bar"]')
+    : null;
+  const safe = playbackBar?.getBoundingClientRect();
+  if (playbackBar && safe) {
+    prepareDockMeta(host, playbackBar, safe.height);
+    genreContainer.dataset.dock = safe.height < 54 ? "compact" : "normal";
+  } else {
+    clearDockMeta();
+    delete genreContainer.dataset.dock;
+  }
   coverBindings.get(genreContainer)?.(host);
   const { box, watch } = resolveContentAnchor(host);
   // Re-measure on byline/host reflow (title/artist re-wrap) without a
   // window.resize; the watcher dedupes targets and never observes the row.
   const scope = localTextScope(host);
-  watchAnchor(genreContainer, watch, scope);
+  watchAnchor(
+    genreContainer,
+    playbackBar ? [...watch, playbackBar] : watch,
+    scope,
+  );
   const widget = host.closest(
     '[data-testid="now-playing-widget"], [data-testid="now-playing-bar"]',
   );
@@ -986,12 +1055,6 @@ function layoutGenreContainer(genreContainer: HTMLDivElement) {
       ? ceiling
       : Math.max(box.right - box.left, limitRight - box.left),
   );
-  const playbackBar = host.closest<HTMLElement>(
-    '[data-testid="now-playing-bar"]',
-  );
-  const safe = genreContainer.dataset.style
-    ? playbackBar?.getBoundingClientRect()
-    : undefined;
   const left = safe ? Math.max(box.left, safe.left + 8) : box.left;
   const width = Math.max(
     0,
@@ -1033,22 +1096,30 @@ function layoutGenreContainer(genreContainer: HTMLDivElement) {
     left,
     right: left + width,
   };
+  const obstacleBox = avoidLocalText(scope, genreContainer, rowBox, rowHeight);
   const geo = placeRowGeo({
-    host: avoidLocalText(scope, genreContainer, rowBox, rowHeight),
+    host: obstacleBox,
     bar: barRect,
     rowHeight,
     clipBottom,
   });
+  const obstacleFloor = obstacleBox.bottom;
+  const dockTop = safe ? Math.max(safe.top + 4, obstacleFloor + 2) : geo.top;
+  const dockHidden =
+    safe &&
+    (width <= 0 ||
+      dockTop + rowHeight > Math.min(clipBottom, safe.bottom - 6) ||
+      Boolean(
+        barRect &&
+        left < barRect.right &&
+        left + width > barRect.left &&
+        dockTop + rowHeight > barRect.top,
+      ));
   const placed = {
     left: left - parentLeft,
-    // The host can be bottom-aligned even when its byline leaves no room.
-    // Keep the padded row inside the playback bar rather than clipping it.
-    top:
-      (safe
-        ? Math.max(safe.top, Math.min(geo.top, safe.bottom - rowHeight))
-        : geo.top) - parentTop,
-    hidden: geo.hidden || Boolean(safe && safe.height < rowHeight),
-    action: geo.action,
+    top: dockTop - parentTop,
+    hidden: safe ? dockHidden : geo.hidden,
+    action: safe ? (dockHidden ? "hidden" : "keep") : geo.action,
     overlaps: geo.overlaps,
   };
   console.info("[WTG] layout", {

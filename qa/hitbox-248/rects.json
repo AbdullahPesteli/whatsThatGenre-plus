@@ -1,0 +1,4684 @@
+{
+  "fixture": "Synthetic native controls; real product dist, not live Spotify",
+  "violations": [],
+  "results": [
+    {
+      "style": "editorial",
+      "width": 670,
+      "height": 96,
+      "textBands": [
+        {
+          "x": 68,
+          "y": 709,
+          "width": 54.390625,
+          "height": 16,
+          "top": 709,
+          "right": 122.390625,
+          "bottom": 725,
+          "left": 68
+        },
+        {
+          "x": 68,
+          "y": 730,
+          "width": 76,
+          "height": 16,
+          "top": 730,
+          "right": 144,
+          "bottom": 746,
+          "left": 68
+        }
+      ],
+      "chipBands": [
+        {
+          "x": 73,
+          "y": 751,
+          "width": 50.765625,
+          "height": 17,
+          "top": 751,
+          "right": 123.765625,
+          "bottom": 768,
+          "left": 73
+        },
+        {
+          "x": 131.765625,
+          "y": 751,
+          "width": 27.453125,
+          "height": 17,
+          "top": 751,
+          "right": 159.21875,
+          "bottom": 768,
+          "left": 131.765625
+        },
+        {
+          "x": 168.21875,
+          "y": 753,
+          "width": 14,
+          "height": 13,
+          "top": 753,
+          "right": 182.21875,
+          "bottom": 766,
+          "left": 168.21875
+        },
+        {
+          "x": 196.21875,
+          "y": 752,
+          "width": 64.546875,
+          "height": 16,
+          "top": 752,
+          "right": 260.765625,
+          "bottom": 768,
+          "left": 196.21875
+        },
+        {
+          "x": 274.765625,
+          "y": 754,
+          "width": 97.0625,
+          "height": 12,
+          "top": 754,
+          "right": 371.828125,
+          "bottom": 766,
+          "left": 274.765625
+        }
+      ],
+      "textCollisions": [],
+      "meta": {
+        "title": {
+          "x": 68,
+          "y": 708,
+          "width": 117,
+          "height": 18,
+          "top": 708,
+          "right": 185,
+          "bottom": 726,
+          "left": 68
+        },
+        "artist": {
+          "x": 68,
+          "y": 730,
+          "width": 117,
+          "height": 16,
+          "top": 730,
+          "right": 185,
+          "bottom": 746,
+          "left": 68
+        },
+        "bottom": 746
+      },
+      "bar": {
+        "x": 0,
+        "y": 704,
+        "width": 670,
+        "height": 96,
+        "top": 704,
+        "right": 670,
+        "bottom": 800,
+        "left": 0
+      },
+      "row": {
+        "x": 68,
+        "y": 748,
+        "width": 224,
+        "height": 24,
+        "top": 748,
+        "right": 292,
+        "bottom": 772,
+        "left": 68
+      },
+      "placement": "position: absolute; left: 0px; margin: 0px; width: 224px; max-width: 224px; top: 40px;",
+      "host": "main-nowPlayingWidget-trackInfo",
+      "padding": [
+        0,
+        0
+      ],
+      "chips": [
+        {
+          "text": "Reggae",
+          "rect": {
+            "x": 69,
+            "y": 748,
+            "width": 54.765625,
+            "height": 24,
+            "top": 748,
+            "right": 123.765625,
+            "bottom": 772,
+            "left": 69
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Dub",
+          "rect": {
+            "x": 127.765625,
+            "y": 748,
+            "width": 31.453125,
+            "height": 24,
+            "top": 748,
+            "right": 159.21875,
+            "bottom": 772,
+            "left": 127.765625
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "+4",
+          "rect": {
+            "x": 163.21875,
+            "y": 748,
+            "width": 24,
+            "height": 24,
+            "top": 748,
+            "right": 187.21875,
+            "bottom": 772,
+            "left": 163.21875
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "KOMŞULAR",
+          "rect": {
+            "x": 191.21875,
+            "y": 748,
+            "width": 74.546875,
+            "height": 24,
+            "top": 748,
+            "right": 265.765625,
+            "bottom": 772,
+            "left": 191.21875
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "ALBÜM · DEEZER",
+          "rect": {
+            "x": 274.765625,
+            "y": 752,
+            "width": 17.234375,
+            "height": 16,
+            "top": 752,
+            "right": 292,
+            "bottom": 768,
+            "left": 274.765625
+          },
+          "interactive": false,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        }
+      ]
+    },
+    {
+      "style": "editorial",
+      "width": 760,
+      "height": 96,
+      "textBands": [
+        {
+          "x": 68,
+          "y": 709,
+          "width": 54.390625,
+          "height": 16,
+          "top": 709,
+          "right": 122.390625,
+          "bottom": 725,
+          "left": 68
+        },
+        {
+          "x": 68,
+          "y": 730,
+          "width": 76,
+          "height": 16,
+          "top": 730,
+          "right": 144,
+          "bottom": 746,
+          "left": 68
+        }
+      ],
+      "chipBands": [
+        {
+          "x": 73,
+          "y": 751,
+          "width": 50.765625,
+          "height": 17,
+          "top": 751,
+          "right": 123.765625,
+          "bottom": 768,
+          "left": 73
+        },
+        {
+          "x": 131.765625,
+          "y": 751,
+          "width": 27.453125,
+          "height": 17,
+          "top": 751,
+          "right": 159.21875,
+          "bottom": 768,
+          "left": 131.765625
+        },
+        {
+          "x": 167.21875,
+          "y": 751,
+          "width": 93.140625,
+          "height": 17,
+          "top": 751,
+          "right": 260.359375,
+          "bottom": 768,
+          "left": 167.21875
+        },
+        {
+          "x": 269.359375,
+          "y": 753,
+          "width": 14,
+          "height": 13,
+          "top": 753,
+          "right": 283.359375,
+          "bottom": 766,
+          "left": 269.359375
+        },
+        {
+          "x": 297.359375,
+          "y": 752,
+          "width": 64.546875,
+          "height": 16,
+          "top": 752,
+          "right": 361.90625,
+          "bottom": 768,
+          "left": 297.359375
+        }
+      ],
+      "textCollisions": [],
+      "meta": {
+        "title": {
+          "x": 68,
+          "y": 708,
+          "width": 190,
+          "height": 18,
+          "top": 708,
+          "right": 258,
+          "bottom": 726,
+          "left": 68
+        },
+        "artist": {
+          "x": 68,
+          "y": 730,
+          "width": 190,
+          "height": 16,
+          "top": 730,
+          "right": 258,
+          "bottom": 746,
+          "left": 68
+        },
+        "bottom": 746
+      },
+      "bar": {
+        "x": 0,
+        "y": 704,
+        "width": 760,
+        "height": 96,
+        "top": 704,
+        "right": 760,
+        "bottom": 800,
+        "left": 0
+      },
+      "row": {
+        "x": 68,
+        "y": 748,
+        "width": 314,
+        "height": 24,
+        "top": 748,
+        "right": 382,
+        "bottom": 772,
+        "left": 68
+      },
+      "placement": "position: absolute; left: 0px; margin: 0px; width: 314px; max-width: 314px; top: 40px;",
+      "host": "main-nowPlayingWidget-trackInfo",
+      "padding": [
+        0,
+        0
+      ],
+      "chips": [
+        {
+          "text": "Reggae",
+          "rect": {
+            "x": 69,
+            "y": 748,
+            "width": 54.765625,
+            "height": 24,
+            "top": 748,
+            "right": 123.765625,
+            "bottom": 772,
+            "left": 69
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Dub",
+          "rect": {
+            "x": 127.765625,
+            "y": 748,
+            "width": 31.453125,
+            "height": 24,
+            "top": 748,
+            "right": 159.21875,
+            "bottom": 772,
+            "left": 127.765625
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Roots Reggae",
+          "rect": {
+            "x": 163.21875,
+            "y": 748,
+            "width": 97.140625,
+            "height": 24,
+            "top": 748,
+            "right": 260.359375,
+            "bottom": 772,
+            "left": 163.21875
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "+3",
+          "rect": {
+            "x": 264.359375,
+            "y": 748,
+            "width": 24,
+            "height": 24,
+            "top": 748,
+            "right": 288.359375,
+            "bottom": 772,
+            "left": 264.359375
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "KOMŞULAR",
+          "rect": {
+            "x": 292.359375,
+            "y": 748,
+            "width": 74.546875,
+            "height": 24,
+            "top": 748,
+            "right": 366.90625,
+            "bottom": 772,
+            "left": 292.359375
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        }
+      ]
+    },
+    {
+      "style": "editorial",
+      "width": 900,
+      "height": 96,
+      "textBands": [
+        {
+          "x": 68,
+          "y": 709,
+          "width": 54.390625,
+          "height": 16,
+          "top": 709,
+          "right": 122.390625,
+          "bottom": 725,
+          "left": 68
+        },
+        {
+          "x": 68,
+          "y": 730,
+          "width": 76,
+          "height": 16,
+          "top": 730,
+          "right": 144,
+          "bottom": 746,
+          "left": 68
+        }
+      ],
+      "chipBands": [
+        {
+          "x": 73,
+          "y": 751,
+          "width": 50.765625,
+          "height": 17,
+          "top": 751,
+          "right": 123.765625,
+          "bottom": 768,
+          "left": 73
+        },
+        {
+          "x": 131.765625,
+          "y": 751,
+          "width": 27.453125,
+          "height": 17,
+          "top": 751,
+          "right": 159.21875,
+          "bottom": 768,
+          "left": 131.765625
+        },
+        {
+          "x": 167.21875,
+          "y": 751,
+          "width": 93.140625,
+          "height": 17,
+          "top": 751,
+          "right": 260.359375,
+          "bottom": 768,
+          "left": 167.21875
+        },
+        {
+          "x": 268.359375,
+          "y": 751,
+          "width": 66.578125,
+          "height": 17,
+          "top": 751,
+          "right": 334.9375,
+          "bottom": 768,
+          "left": 268.359375
+        },
+        {
+          "x": 342.9375,
+          "y": 751,
+          "width": 24.8125,
+          "height": 17,
+          "top": 751,
+          "right": 367.75,
+          "bottom": 768,
+          "left": 342.9375
+        },
+        {
+          "x": 376.75,
+          "y": 753,
+          "width": 14,
+          "height": 13,
+          "top": 753,
+          "right": 390.75,
+          "bottom": 766,
+          "left": 376.75
+        },
+        {
+          "x": 404.75,
+          "y": 752,
+          "width": 64.546875,
+          "height": 16,
+          "top": 752,
+          "right": 469.296875,
+          "bottom": 768,
+          "left": 404.75
+        },
+        {
+          "x": 483.296875,
+          "y": 754,
+          "width": 97.0625,
+          "height": 12,
+          "top": 754,
+          "right": 580.359375,
+          "bottom": 766,
+          "left": 483.296875
+        }
+      ],
+      "textCollisions": [],
+      "meta": {
+        "title": {
+          "x": 68,
+          "y": 708,
+          "width": 330,
+          "height": 18,
+          "top": 708,
+          "right": 398,
+          "bottom": 726,
+          "left": 68
+        },
+        "artist": {
+          "x": 68,
+          "y": 730,
+          "width": 330,
+          "height": 16,
+          "top": 730,
+          "right": 398,
+          "bottom": 746,
+          "left": 68
+        },
+        "bottom": 746
+      },
+      "bar": {
+        "x": 0,
+        "y": 704,
+        "width": 900,
+        "height": 96,
+        "top": 704,
+        "right": 900,
+        "bottom": 800,
+        "left": 0
+      },
+      "row": {
+        "x": 68,
+        "y": 748,
+        "width": 454,
+        "height": 24,
+        "top": 748,
+        "right": 522,
+        "bottom": 772,
+        "left": 68
+      },
+      "placement": "position: absolute; left: 0px; margin: 0px; width: 454px; max-width: 454px; top: 40px;",
+      "host": "main-nowPlayingWidget-trackInfo",
+      "padding": [
+        0,
+        0
+      ],
+      "chips": [
+        {
+          "text": "Reggae",
+          "rect": {
+            "x": 69,
+            "y": 748,
+            "width": 54.765625,
+            "height": 24,
+            "top": 748,
+            "right": 123.765625,
+            "bottom": 772,
+            "left": 69
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Dub",
+          "rect": {
+            "x": 127.765625,
+            "y": 748,
+            "width": 31.453125,
+            "height": 24,
+            "top": 748,
+            "right": 159.21875,
+            "bottom": 772,
+            "left": 127.765625
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Roots Reggae",
+          "rect": {
+            "x": 163.21875,
+            "y": 748,
+            "width": 97.140625,
+            "height": 24,
+            "top": 748,
+            "right": 260.359375,
+            "bottom": 772,
+            "left": 163.21875
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Dancehall",
+          "rect": {
+            "x": 264.359375,
+            "y": 748,
+            "width": 70.578125,
+            "height": 24,
+            "top": 748,
+            "right": 334.9375,
+            "bottom": 772,
+            "left": 264.359375
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Ska",
+          "rect": {
+            "x": 338.9375,
+            "y": 748,
+            "width": 28.8125,
+            "height": 24,
+            "top": 748,
+            "right": 367.75,
+            "bottom": 772,
+            "left": 338.9375
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "+1",
+          "rect": {
+            "x": 371.75,
+            "y": 748,
+            "width": 24,
+            "height": 24,
+            "top": 748,
+            "right": 395.75,
+            "bottom": 772,
+            "left": 371.75
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "KOMŞULAR",
+          "rect": {
+            "x": 399.75,
+            "y": 748,
+            "width": 74.546875,
+            "height": 24,
+            "top": 748,
+            "right": 474.296875,
+            "bottom": 772,
+            "left": 399.75
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "ALBÜM · DEEZER",
+          "rect": {
+            "x": 483.296875,
+            "y": 752,
+            "width": 38.703125,
+            "height": 16,
+            "top": 752,
+            "right": 522,
+            "bottom": 768,
+            "left": 483.296875
+          },
+          "interactive": false,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        }
+      ]
+    },
+    {
+      "style": "editorial",
+      "width": 1280,
+      "height": 96,
+      "textBands": [
+        {
+          "x": 68,
+          "y": 709,
+          "width": 54.390625,
+          "height": 16,
+          "top": 709,
+          "right": 122.390625,
+          "bottom": 725,
+          "left": 68
+        },
+        {
+          "x": 68,
+          "y": 730,
+          "width": 76,
+          "height": 16,
+          "top": 730,
+          "right": 144,
+          "bottom": 746,
+          "left": 68
+        }
+      ],
+      "chipBands": [
+        {
+          "x": 73,
+          "y": 751,
+          "width": 50.765625,
+          "height": 17,
+          "top": 751,
+          "right": 123.765625,
+          "bottom": 768,
+          "left": 73
+        },
+        {
+          "x": 131.765625,
+          "y": 751,
+          "width": 27.453125,
+          "height": 17,
+          "top": 751,
+          "right": 159.21875,
+          "bottom": 768,
+          "left": 131.765625
+        },
+        {
+          "x": 167.21875,
+          "y": 751,
+          "width": 93.140625,
+          "height": 17,
+          "top": 751,
+          "right": 260.359375,
+          "bottom": 768,
+          "left": 167.21875
+        },
+        {
+          "x": 268.359375,
+          "y": 751,
+          "width": 66.578125,
+          "height": 17,
+          "top": 751,
+          "right": 334.9375,
+          "bottom": 768,
+          "left": 268.359375
+        },
+        {
+          "x": 342.9375,
+          "y": 751,
+          "width": 24.8125,
+          "height": 17,
+          "top": 751,
+          "right": 367.75,
+          "bottom": 768,
+          "left": 342.9375
+        },
+        {
+          "x": 375.75,
+          "y": 751,
+          "width": 81.609375,
+          "height": 17,
+          "top": 751,
+          "right": 457.359375,
+          "bottom": 768,
+          "left": 375.75
+        },
+        {
+          "x": 466.359375,
+          "y": 752,
+          "width": 64.546875,
+          "height": 16,
+          "top": 752,
+          "right": 530.90625,
+          "bottom": 768,
+          "left": 466.359375
+        },
+        {
+          "x": 544.90625,
+          "y": 754,
+          "width": 97.0625,
+          "height": 12,
+          "top": 754,
+          "right": 641.96875,
+          "bottom": 766,
+          "left": 544.90625
+        }
+      ],
+      "textCollisions": [],
+      "meta": {
+        "title": {
+          "x": 68,
+          "y": 708,
+          "width": 710,
+          "height": 18,
+          "top": 708,
+          "right": 778,
+          "bottom": 726,
+          "left": 68
+        },
+        "artist": {
+          "x": 68,
+          "y": 730,
+          "width": 710,
+          "height": 16,
+          "top": 730,
+          "right": 778,
+          "bottom": 746,
+          "left": 68
+        },
+        "bottom": 746
+      },
+      "bar": {
+        "x": 0,
+        "y": 704,
+        "width": 1280,
+        "height": 96,
+        "top": 704,
+        "right": 1280,
+        "bottom": 800,
+        "left": 0
+      },
+      "row": {
+        "x": 68,
+        "y": 748,
+        "width": 640,
+        "height": 24,
+        "top": 748,
+        "right": 708,
+        "bottom": 772,
+        "left": 68
+      },
+      "placement": "position: absolute; left: 0px; margin: 0px; width: 640px; max-width: 640px; top: 40px;",
+      "host": "main-nowPlayingWidget-trackInfo",
+      "padding": [
+        0,
+        0
+      ],
+      "chips": [
+        {
+          "text": "Reggae",
+          "rect": {
+            "x": 69,
+            "y": 748,
+            "width": 54.765625,
+            "height": 24,
+            "top": 748,
+            "right": 123.765625,
+            "bottom": 772,
+            "left": 69
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Dub",
+          "rect": {
+            "x": 127.765625,
+            "y": 748,
+            "width": 31.453125,
+            "height": 24,
+            "top": 748,
+            "right": 159.21875,
+            "bottom": 772,
+            "left": 127.765625
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Roots Reggae",
+          "rect": {
+            "x": 163.21875,
+            "y": 748,
+            "width": 97.140625,
+            "height": 24,
+            "top": 748,
+            "right": 260.359375,
+            "bottom": 772,
+            "left": 163.21875
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Dancehall",
+          "rect": {
+            "x": 264.359375,
+            "y": 748,
+            "width": 70.578125,
+            "height": 24,
+            "top": 748,
+            "right": 334.9375,
+            "bottom": 772,
+            "left": 264.359375
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Ska",
+          "rect": {
+            "x": 338.9375,
+            "y": 748,
+            "width": 28.8125,
+            "height": 24,
+            "top": 748,
+            "right": 367.75,
+            "bottom": 772,
+            "left": 338.9375
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Lovers Rock",
+          "rect": {
+            "x": 371.75,
+            "y": 748,
+            "width": 85.609375,
+            "height": 24,
+            "top": 748,
+            "right": 457.359375,
+            "bottom": 772,
+            "left": 371.75
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "KOMŞULAR",
+          "rect": {
+            "x": 461.359375,
+            "y": 748,
+            "width": 74.546875,
+            "height": 24,
+            "top": 748,
+            "right": 535.90625,
+            "bottom": 772,
+            "left": 461.359375
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "ALBÜM · DEEZER",
+          "rect": {
+            "x": 544.90625,
+            "y": 752,
+            "width": 97.0625,
+            "height": 16,
+            "top": 752,
+            "right": 641.96875,
+            "bottom": 768,
+            "left": 544.90625
+          },
+          "interactive": false,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        }
+      ]
+    },
+    {
+      "style": "editorial",
+      "width": 670,
+      "height": 56,
+      "textBands": [
+        {
+          "x": 68,
+          "y": 749,
+          "width": 54.390625,
+          "height": 16,
+          "top": 749,
+          "right": 122.390625,
+          "bottom": 765,
+          "left": 68
+        }
+      ],
+      "chipBands": [
+        {
+          "x": 73,
+          "y": 771,
+          "width": 50.765625,
+          "height": 17,
+          "top": 771,
+          "right": 123.765625,
+          "bottom": 788,
+          "left": 73
+        },
+        {
+          "x": 131.765625,
+          "y": 771,
+          "width": 27.453125,
+          "height": 17,
+          "top": 771,
+          "right": 159.21875,
+          "bottom": 788,
+          "left": 131.765625
+        },
+        {
+          "x": 168.21875,
+          "y": 773,
+          "width": 14,
+          "height": 13,
+          "top": 773,
+          "right": 182.21875,
+          "bottom": 786,
+          "left": 168.21875
+        },
+        {
+          "x": 196.21875,
+          "y": 772,
+          "width": 64.546875,
+          "height": 16,
+          "top": 772,
+          "right": 260.765625,
+          "bottom": 788,
+          "left": 196.21875
+        },
+        {
+          "x": 274.765625,
+          "y": 774,
+          "width": 97.0625,
+          "height": 12,
+          "top": 774,
+          "right": 371.828125,
+          "bottom": 786,
+          "left": 274.765625
+        }
+      ],
+      "textCollisions": [],
+      "meta": {
+        "title": {
+          "x": 68,
+          "y": 748,
+          "width": 117,
+          "height": 18,
+          "top": 748,
+          "right": 185,
+          "bottom": 766,
+          "left": 68
+        },
+        "artist": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "bottom": 766
+      },
+      "bar": {
+        "x": 0,
+        "y": 744,
+        "width": 670,
+        "height": 56,
+        "top": 744,
+        "right": 670,
+        "bottom": 800,
+        "left": 0
+      },
+      "row": {
+        "x": 68,
+        "y": 768,
+        "width": 224,
+        "height": 24,
+        "top": 768,
+        "right": 292,
+        "bottom": 792,
+        "left": 68
+      },
+      "placement": "position: absolute; left: 0px; margin: 0px; width: 224px; max-width: 224px; top: 20px;",
+      "host": "main-nowPlayingWidget-trackInfo",
+      "padding": [
+        0,
+        0
+      ],
+      "chips": [
+        {
+          "text": "Reggae",
+          "rect": {
+            "x": 69,
+            "y": 768,
+            "width": 54.765625,
+            "height": 24,
+            "top": 768,
+            "right": 123.765625,
+            "bottom": 792,
+            "left": 69
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Dub",
+          "rect": {
+            "x": 127.765625,
+            "y": 768,
+            "width": 31.453125,
+            "height": 24,
+            "top": 768,
+            "right": 159.21875,
+            "bottom": 792,
+            "left": 127.765625
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "+4",
+          "rect": {
+            "x": 163.21875,
+            "y": 768,
+            "width": 24,
+            "height": 24,
+            "top": 768,
+            "right": 187.21875,
+            "bottom": 792,
+            "left": 163.21875
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "KOMŞULAR",
+          "rect": {
+            "x": 191.21875,
+            "y": 768,
+            "width": 74.546875,
+            "height": 24,
+            "top": 768,
+            "right": 265.765625,
+            "bottom": 792,
+            "left": 191.21875
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "ALBÜM · DEEZER",
+          "rect": {
+            "x": 274.765625,
+            "y": 772,
+            "width": 17.234375,
+            "height": 16,
+            "top": 772,
+            "right": 292,
+            "bottom": 788,
+            "left": 274.765625
+          },
+          "interactive": false,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        }
+      ]
+    },
+    {
+      "style": "editorial",
+      "width": 670,
+      "height": 52,
+      "textBands": [
+        {
+          "x": 68,
+          "y": 753,
+          "width": 54.390625,
+          "height": 16,
+          "top": 753,
+          "right": 122.390625,
+          "bottom": 769,
+          "left": 68
+        }
+      ],
+      "chipBands": [
+        {
+          "x": 73,
+          "y": 774,
+          "width": 50.765625,
+          "height": 17,
+          "top": 774,
+          "right": 123.765625,
+          "bottom": 791,
+          "left": 73
+        },
+        {
+          "x": 131.765625,
+          "y": 774,
+          "width": 27.453125,
+          "height": 17,
+          "top": 774,
+          "right": 159.21875,
+          "bottom": 791,
+          "left": 131.765625
+        },
+        {
+          "x": 168.21875,
+          "y": 776,
+          "width": 14,
+          "height": 13,
+          "top": 776,
+          "right": 182.21875,
+          "bottom": 789,
+          "left": 168.21875
+        },
+        {
+          "x": 196.21875,
+          "y": 775,
+          "width": 64.546875,
+          "height": 16,
+          "top": 775,
+          "right": 260.765625,
+          "bottom": 791,
+          "left": 196.21875
+        },
+        {
+          "x": 274.765625,
+          "y": 777,
+          "width": 97.0625,
+          "height": 12,
+          "top": 777,
+          "right": 371.828125,
+          "bottom": 789,
+          "left": 274.765625
+        }
+      ],
+      "textCollisions": [],
+      "meta": {
+        "title": {
+          "x": 68,
+          "y": 752,
+          "width": 117,
+          "height": 18,
+          "top": 752,
+          "right": 185,
+          "bottom": 770,
+          "left": 68
+        },
+        "artist": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "bottom": 770
+      },
+      "bar": {
+        "x": 0,
+        "y": 748,
+        "width": 670,
+        "height": 52,
+        "top": 748,
+        "right": 670,
+        "bottom": 800,
+        "left": 0
+      },
+      "row": {
+        "x": 68,
+        "y": 772,
+        "width": 224,
+        "height": 22,
+        "top": 772,
+        "right": 292,
+        "bottom": 794,
+        "left": 68
+      },
+      "placement": "position: absolute; left: 0px; margin: 0px; width: 224px; max-width: 224px; top: 20px;",
+      "host": "main-nowPlayingWidget-trackInfo",
+      "padding": [
+        0,
+        0
+      ],
+      "chips": [
+        {
+          "text": "Reggae",
+          "rect": {
+            "x": 69,
+            "y": 772,
+            "width": 54.765625,
+            "height": 22,
+            "top": 772,
+            "right": 123.765625,
+            "bottom": 794,
+            "left": 69
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Dub",
+          "rect": {
+            "x": 127.765625,
+            "y": 772,
+            "width": 31.453125,
+            "height": 22,
+            "top": 772,
+            "right": 159.21875,
+            "bottom": 794,
+            "left": 127.765625
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "+4",
+          "rect": {
+            "x": 163.21875,
+            "y": 772,
+            "width": 24,
+            "height": 22,
+            "top": 772,
+            "right": 187.21875,
+            "bottom": 794,
+            "left": 163.21875
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "KOMŞULAR",
+          "rect": {
+            "x": 191.21875,
+            "y": 772,
+            "width": 74.546875,
+            "height": 22,
+            "top": 772,
+            "right": 265.765625,
+            "bottom": 794,
+            "left": 191.21875
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "ALBÜM · DEEZER",
+          "rect": {
+            "x": 274.765625,
+            "y": 775,
+            "width": 17.234375,
+            "height": 16,
+            "top": 775,
+            "right": 292,
+            "bottom": 791,
+            "left": 274.765625
+          },
+          "interactive": false,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        }
+      ]
+    },
+    {
+      "style": "instrument",
+      "width": 670,
+      "height": 96,
+      "textBands": [
+        {
+          "x": 68,
+          "y": 709,
+          "width": 54.390625,
+          "height": 16,
+          "top": 709,
+          "right": 122.390625,
+          "bottom": 725,
+          "left": 68
+        },
+        {
+          "x": 68,
+          "y": 730,
+          "width": 76,
+          "height": 16,
+          "top": 730,
+          "right": 144,
+          "bottom": 746,
+          "left": 68
+        }
+      ],
+      "chipBands": [
+        {
+          "x": 73,
+          "y": 751,
+          "width": 50.765625,
+          "height": 17,
+          "top": 751,
+          "right": 123.765625,
+          "bottom": 768,
+          "left": 73
+        },
+        {
+          "x": 131.765625,
+          "y": 751,
+          "width": 27.453125,
+          "height": 17,
+          "top": 751,
+          "right": 159.21875,
+          "bottom": 768,
+          "left": 131.765625
+        },
+        {
+          "x": 168.21875,
+          "y": 753,
+          "width": 14,
+          "height": 13,
+          "top": 753,
+          "right": 182.21875,
+          "bottom": 766,
+          "left": 168.21875
+        },
+        {
+          "x": 196.21875,
+          "y": 752,
+          "width": 64.546875,
+          "height": 16,
+          "top": 752,
+          "right": 260.765625,
+          "bottom": 768,
+          "left": 196.21875
+        },
+        {
+          "x": 282.765625,
+          "y": 754,
+          "width": 87.78125,
+          "height": 12,
+          "top": 754,
+          "right": 370.546875,
+          "bottom": 766,
+          "left": 282.765625
+        }
+      ],
+      "textCollisions": [],
+      "meta": {
+        "title": {
+          "x": 68,
+          "y": 708,
+          "width": 117,
+          "height": 18,
+          "top": 708,
+          "right": 185,
+          "bottom": 726,
+          "left": 68
+        },
+        "artist": {
+          "x": 68,
+          "y": 730,
+          "width": 117,
+          "height": 16,
+          "top": 730,
+          "right": 185,
+          "bottom": 746,
+          "left": 68
+        },
+        "bottom": 746
+      },
+      "bar": {
+        "x": 0,
+        "y": 704,
+        "width": 670,
+        "height": 96,
+        "top": 704,
+        "right": 670,
+        "bottom": 800,
+        "left": 0
+      },
+      "row": {
+        "x": 68,
+        "y": 748,
+        "width": 224,
+        "height": 24,
+        "top": 748,
+        "right": 292,
+        "bottom": 772,
+        "left": 68
+      },
+      "placement": "position: absolute; left: 0px; margin: 0px; width: 224px; max-width: 224px; top: 40px;",
+      "host": "main-nowPlayingWidget-trackInfo",
+      "padding": [
+        0,
+        0
+      ],
+      "chips": [
+        {
+          "text": "Reggae",
+          "rect": {
+            "x": 69,
+            "y": 748,
+            "width": 54.765625,
+            "height": 24,
+            "top": 748,
+            "right": 123.765625,
+            "bottom": 772,
+            "left": 69
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Dub",
+          "rect": {
+            "x": 127.765625,
+            "y": 748,
+            "width": 31.453125,
+            "height": 24,
+            "top": 748,
+            "right": 159.21875,
+            "bottom": 772,
+            "left": 127.765625
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "+4",
+          "rect": {
+            "x": 163.21875,
+            "y": 748,
+            "width": 24,
+            "height": 24,
+            "top": 748,
+            "right": 187.21875,
+            "bottom": 772,
+            "left": 163.21875
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Komşular",
+          "rect": {
+            "x": 191.21875,
+            "y": 748,
+            "width": 74.546875,
+            "height": 24,
+            "top": 748,
+            "right": 265.765625,
+            "bottom": 772,
+            "left": 191.21875
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Albüm · Deezer",
+          "rect": {
+            "x": 274.765625,
+            "y": 752,
+            "width": 17.234375,
+            "height": 16,
+            "top": 752,
+            "right": 292,
+            "bottom": 768,
+            "left": 274.765625
+          },
+          "interactive": false,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        }
+      ]
+    },
+    {
+      "style": "instrument",
+      "width": 760,
+      "height": 96,
+      "textBands": [
+        {
+          "x": 68,
+          "y": 709,
+          "width": 54.390625,
+          "height": 16,
+          "top": 709,
+          "right": 122.390625,
+          "bottom": 725,
+          "left": 68
+        },
+        {
+          "x": 68,
+          "y": 730,
+          "width": 76,
+          "height": 16,
+          "top": 730,
+          "right": 144,
+          "bottom": 746,
+          "left": 68
+        }
+      ],
+      "chipBands": [
+        {
+          "x": 73,
+          "y": 751,
+          "width": 50.765625,
+          "height": 17,
+          "top": 751,
+          "right": 123.765625,
+          "bottom": 768,
+          "left": 73
+        },
+        {
+          "x": 131.765625,
+          "y": 751,
+          "width": 27.453125,
+          "height": 17,
+          "top": 751,
+          "right": 159.21875,
+          "bottom": 768,
+          "left": 131.765625
+        },
+        {
+          "x": 167.21875,
+          "y": 751,
+          "width": 93.140625,
+          "height": 17,
+          "top": 751,
+          "right": 260.359375,
+          "bottom": 768,
+          "left": 167.21875
+        },
+        {
+          "x": 269.359375,
+          "y": 753,
+          "width": 14,
+          "height": 13,
+          "top": 753,
+          "right": 283.359375,
+          "bottom": 766,
+          "left": 269.359375
+        },
+        {
+          "x": 297.359375,
+          "y": 752,
+          "width": 64.546875,
+          "height": 16,
+          "top": 752,
+          "right": 361.90625,
+          "bottom": 768,
+          "left": 297.359375
+        }
+      ],
+      "textCollisions": [],
+      "meta": {
+        "title": {
+          "x": 68,
+          "y": 708,
+          "width": 190,
+          "height": 18,
+          "top": 708,
+          "right": 258,
+          "bottom": 726,
+          "left": 68
+        },
+        "artist": {
+          "x": 68,
+          "y": 730,
+          "width": 190,
+          "height": 16,
+          "top": 730,
+          "right": 258,
+          "bottom": 746,
+          "left": 68
+        },
+        "bottom": 746
+      },
+      "bar": {
+        "x": 0,
+        "y": 704,
+        "width": 760,
+        "height": 96,
+        "top": 704,
+        "right": 760,
+        "bottom": 800,
+        "left": 0
+      },
+      "row": {
+        "x": 68,
+        "y": 748,
+        "width": 314,
+        "height": 24,
+        "top": 748,
+        "right": 382,
+        "bottom": 772,
+        "left": 68
+      },
+      "placement": "position: absolute; left: 0px; margin: 0px; width: 314px; max-width: 314px; top: 40px;",
+      "host": "main-nowPlayingWidget-trackInfo",
+      "padding": [
+        0,
+        0
+      ],
+      "chips": [
+        {
+          "text": "Reggae",
+          "rect": {
+            "x": 69,
+            "y": 748,
+            "width": 54.765625,
+            "height": 24,
+            "top": 748,
+            "right": 123.765625,
+            "bottom": 772,
+            "left": 69
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Dub",
+          "rect": {
+            "x": 127.765625,
+            "y": 748,
+            "width": 31.453125,
+            "height": 24,
+            "top": 748,
+            "right": 159.21875,
+            "bottom": 772,
+            "left": 127.765625
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Roots Reggae",
+          "rect": {
+            "x": 163.21875,
+            "y": 748,
+            "width": 97.140625,
+            "height": 24,
+            "top": 748,
+            "right": 260.359375,
+            "bottom": 772,
+            "left": 163.21875
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "+3",
+          "rect": {
+            "x": 264.359375,
+            "y": 748,
+            "width": 24,
+            "height": 24,
+            "top": 748,
+            "right": 288.359375,
+            "bottom": 772,
+            "left": 264.359375
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Komşular",
+          "rect": {
+            "x": 292.359375,
+            "y": 748,
+            "width": 74.546875,
+            "height": 24,
+            "top": 748,
+            "right": 366.90625,
+            "bottom": 772,
+            "left": 292.359375
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        }
+      ]
+    },
+    {
+      "style": "instrument",
+      "width": 900,
+      "height": 96,
+      "textBands": [
+        {
+          "x": 68,
+          "y": 709,
+          "width": 54.390625,
+          "height": 16,
+          "top": 709,
+          "right": 122.390625,
+          "bottom": 725,
+          "left": 68
+        },
+        {
+          "x": 68,
+          "y": 730,
+          "width": 76,
+          "height": 16,
+          "top": 730,
+          "right": 144,
+          "bottom": 746,
+          "left": 68
+        }
+      ],
+      "chipBands": [
+        {
+          "x": 73,
+          "y": 751,
+          "width": 50.765625,
+          "height": 17,
+          "top": 751,
+          "right": 123.765625,
+          "bottom": 768,
+          "left": 73
+        },
+        {
+          "x": 131.765625,
+          "y": 751,
+          "width": 27.453125,
+          "height": 17,
+          "top": 751,
+          "right": 159.21875,
+          "bottom": 768,
+          "left": 131.765625
+        },
+        {
+          "x": 167.21875,
+          "y": 751,
+          "width": 93.140625,
+          "height": 17,
+          "top": 751,
+          "right": 260.359375,
+          "bottom": 768,
+          "left": 167.21875
+        },
+        {
+          "x": 268.359375,
+          "y": 751,
+          "width": 66.578125,
+          "height": 17,
+          "top": 751,
+          "right": 334.9375,
+          "bottom": 768,
+          "left": 268.359375
+        },
+        {
+          "x": 342.9375,
+          "y": 751,
+          "width": 24.8125,
+          "height": 17,
+          "top": 751,
+          "right": 367.75,
+          "bottom": 768,
+          "left": 342.9375
+        },
+        {
+          "x": 376.75,
+          "y": 753,
+          "width": 14,
+          "height": 13,
+          "top": 753,
+          "right": 390.75,
+          "bottom": 766,
+          "left": 376.75
+        },
+        {
+          "x": 404.75,
+          "y": 752,
+          "width": 64.546875,
+          "height": 16,
+          "top": 752,
+          "right": 469.296875,
+          "bottom": 768,
+          "left": 404.75
+        },
+        {
+          "x": 491.296875,
+          "y": 754,
+          "width": 87.78125,
+          "height": 12,
+          "top": 754,
+          "right": 579.078125,
+          "bottom": 766,
+          "left": 491.296875
+        }
+      ],
+      "textCollisions": [],
+      "meta": {
+        "title": {
+          "x": 68,
+          "y": 708,
+          "width": 330,
+          "height": 18,
+          "top": 708,
+          "right": 398,
+          "bottom": 726,
+          "left": 68
+        },
+        "artist": {
+          "x": 68,
+          "y": 730,
+          "width": 330,
+          "height": 16,
+          "top": 730,
+          "right": 398,
+          "bottom": 746,
+          "left": 68
+        },
+        "bottom": 746
+      },
+      "bar": {
+        "x": 0,
+        "y": 704,
+        "width": 900,
+        "height": 96,
+        "top": 704,
+        "right": 900,
+        "bottom": 800,
+        "left": 0
+      },
+      "row": {
+        "x": 68,
+        "y": 748,
+        "width": 454,
+        "height": 24,
+        "top": 748,
+        "right": 522,
+        "bottom": 772,
+        "left": 68
+      },
+      "placement": "position: absolute; left: 0px; margin: 0px; width: 454px; max-width: 454px; top: 40px;",
+      "host": "main-nowPlayingWidget-trackInfo",
+      "padding": [
+        0,
+        0
+      ],
+      "chips": [
+        {
+          "text": "Reggae",
+          "rect": {
+            "x": 69,
+            "y": 748,
+            "width": 54.765625,
+            "height": 24,
+            "top": 748,
+            "right": 123.765625,
+            "bottom": 772,
+            "left": 69
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Dub",
+          "rect": {
+            "x": 127.765625,
+            "y": 748,
+            "width": 31.453125,
+            "height": 24,
+            "top": 748,
+            "right": 159.21875,
+            "bottom": 772,
+            "left": 127.765625
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Roots Reggae",
+          "rect": {
+            "x": 163.21875,
+            "y": 748,
+            "width": 97.140625,
+            "height": 24,
+            "top": 748,
+            "right": 260.359375,
+            "bottom": 772,
+            "left": 163.21875
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Dancehall",
+          "rect": {
+            "x": 264.359375,
+            "y": 748,
+            "width": 70.578125,
+            "height": 24,
+            "top": 748,
+            "right": 334.9375,
+            "bottom": 772,
+            "left": 264.359375
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Ska",
+          "rect": {
+            "x": 338.9375,
+            "y": 748,
+            "width": 28.8125,
+            "height": 24,
+            "top": 748,
+            "right": 367.75,
+            "bottom": 772,
+            "left": 338.9375
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "+1",
+          "rect": {
+            "x": 371.75,
+            "y": 748,
+            "width": 24,
+            "height": 24,
+            "top": 748,
+            "right": 395.75,
+            "bottom": 772,
+            "left": 371.75
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Komşular",
+          "rect": {
+            "x": 399.75,
+            "y": 748,
+            "width": 74.546875,
+            "height": 24,
+            "top": 748,
+            "right": 474.296875,
+            "bottom": 772,
+            "left": 399.75
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Albüm · Deezer",
+          "rect": {
+            "x": 483.296875,
+            "y": 752,
+            "width": 38.703125,
+            "height": 16,
+            "top": 752,
+            "right": 522,
+            "bottom": 768,
+            "left": 483.296875
+          },
+          "interactive": false,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        }
+      ]
+    },
+    {
+      "style": "instrument",
+      "width": 1280,
+      "height": 96,
+      "textBands": [
+        {
+          "x": 68,
+          "y": 709,
+          "width": 54.390625,
+          "height": 16,
+          "top": 709,
+          "right": 122.390625,
+          "bottom": 725,
+          "left": 68
+        },
+        {
+          "x": 68,
+          "y": 730,
+          "width": 76,
+          "height": 16,
+          "top": 730,
+          "right": 144,
+          "bottom": 746,
+          "left": 68
+        }
+      ],
+      "chipBands": [
+        {
+          "x": 73,
+          "y": 751,
+          "width": 50.765625,
+          "height": 17,
+          "top": 751,
+          "right": 123.765625,
+          "bottom": 768,
+          "left": 73
+        },
+        {
+          "x": 131.765625,
+          "y": 751,
+          "width": 27.453125,
+          "height": 17,
+          "top": 751,
+          "right": 159.21875,
+          "bottom": 768,
+          "left": 131.765625
+        },
+        {
+          "x": 167.21875,
+          "y": 751,
+          "width": 93.140625,
+          "height": 17,
+          "top": 751,
+          "right": 260.359375,
+          "bottom": 768,
+          "left": 167.21875
+        },
+        {
+          "x": 268.359375,
+          "y": 751,
+          "width": 66.578125,
+          "height": 17,
+          "top": 751,
+          "right": 334.9375,
+          "bottom": 768,
+          "left": 268.359375
+        },
+        {
+          "x": 342.9375,
+          "y": 751,
+          "width": 24.8125,
+          "height": 17,
+          "top": 751,
+          "right": 367.75,
+          "bottom": 768,
+          "left": 342.9375
+        },
+        {
+          "x": 375.75,
+          "y": 751,
+          "width": 81.609375,
+          "height": 17,
+          "top": 751,
+          "right": 457.359375,
+          "bottom": 768,
+          "left": 375.75
+        },
+        {
+          "x": 466.359375,
+          "y": 752,
+          "width": 64.546875,
+          "height": 16,
+          "top": 752,
+          "right": 530.90625,
+          "bottom": 768,
+          "left": 466.359375
+        },
+        {
+          "x": 552.90625,
+          "y": 754,
+          "width": 87.78125,
+          "height": 12,
+          "top": 754,
+          "right": 640.6875,
+          "bottom": 766,
+          "left": 552.90625
+        }
+      ],
+      "textCollisions": [],
+      "meta": {
+        "title": {
+          "x": 68,
+          "y": 708,
+          "width": 710,
+          "height": 18,
+          "top": 708,
+          "right": 778,
+          "bottom": 726,
+          "left": 68
+        },
+        "artist": {
+          "x": 68,
+          "y": 730,
+          "width": 710,
+          "height": 16,
+          "top": 730,
+          "right": 778,
+          "bottom": 746,
+          "left": 68
+        },
+        "bottom": 746
+      },
+      "bar": {
+        "x": 0,
+        "y": 704,
+        "width": 1280,
+        "height": 96,
+        "top": 704,
+        "right": 1280,
+        "bottom": 800,
+        "left": 0
+      },
+      "row": {
+        "x": 68,
+        "y": 748,
+        "width": 640,
+        "height": 24,
+        "top": 748,
+        "right": 708,
+        "bottom": 772,
+        "left": 68
+      },
+      "placement": "position: absolute; left: 0px; margin: 0px; width: 640px; max-width: 640px; top: 40px;",
+      "host": "main-nowPlayingWidget-trackInfo",
+      "padding": [
+        0,
+        0
+      ],
+      "chips": [
+        {
+          "text": "Reggae",
+          "rect": {
+            "x": 69,
+            "y": 748,
+            "width": 54.765625,
+            "height": 24,
+            "top": 748,
+            "right": 123.765625,
+            "bottom": 772,
+            "left": 69
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Dub",
+          "rect": {
+            "x": 127.765625,
+            "y": 748,
+            "width": 31.453125,
+            "height": 24,
+            "top": 748,
+            "right": 159.21875,
+            "bottom": 772,
+            "left": 127.765625
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Roots Reggae",
+          "rect": {
+            "x": 163.21875,
+            "y": 748,
+            "width": 97.140625,
+            "height": 24,
+            "top": 748,
+            "right": 260.359375,
+            "bottom": 772,
+            "left": 163.21875
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Dancehall",
+          "rect": {
+            "x": 264.359375,
+            "y": 748,
+            "width": 70.578125,
+            "height": 24,
+            "top": 748,
+            "right": 334.9375,
+            "bottom": 772,
+            "left": 264.359375
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Ska",
+          "rect": {
+            "x": 338.9375,
+            "y": 748,
+            "width": 28.8125,
+            "height": 24,
+            "top": 748,
+            "right": 367.75,
+            "bottom": 772,
+            "left": 338.9375
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Lovers Rock",
+          "rect": {
+            "x": 371.75,
+            "y": 748,
+            "width": 85.609375,
+            "height": 24,
+            "top": 748,
+            "right": 457.359375,
+            "bottom": 772,
+            "left": 371.75
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Komşular",
+          "rect": {
+            "x": 461.359375,
+            "y": 748,
+            "width": 74.546875,
+            "height": 24,
+            "top": 748,
+            "right": 535.90625,
+            "bottom": 772,
+            "left": 461.359375
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Albüm · Deezer",
+          "rect": {
+            "x": 544.90625,
+            "y": 752,
+            "width": 95.78125,
+            "height": 16,
+            "top": 752,
+            "right": 640.6875,
+            "bottom": 768,
+            "left": 544.90625
+          },
+          "interactive": false,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        }
+      ]
+    },
+    {
+      "style": "instrument",
+      "width": 670,
+      "height": 56,
+      "textBands": [
+        {
+          "x": 68,
+          "y": 749,
+          "width": 54.390625,
+          "height": 16,
+          "top": 749,
+          "right": 122.390625,
+          "bottom": 765,
+          "left": 68
+        }
+      ],
+      "chipBands": [
+        {
+          "x": 73,
+          "y": 771,
+          "width": 50.765625,
+          "height": 17,
+          "top": 771,
+          "right": 123.765625,
+          "bottom": 788,
+          "left": 73
+        },
+        {
+          "x": 131.765625,
+          "y": 771,
+          "width": 27.453125,
+          "height": 17,
+          "top": 771,
+          "right": 159.21875,
+          "bottom": 788,
+          "left": 131.765625
+        },
+        {
+          "x": 168.21875,
+          "y": 773,
+          "width": 14,
+          "height": 13,
+          "top": 773,
+          "right": 182.21875,
+          "bottom": 786,
+          "left": 168.21875
+        },
+        {
+          "x": 196.21875,
+          "y": 772,
+          "width": 64.546875,
+          "height": 16,
+          "top": 772,
+          "right": 260.765625,
+          "bottom": 788,
+          "left": 196.21875
+        },
+        {
+          "x": 282.765625,
+          "y": 774,
+          "width": 87.78125,
+          "height": 12,
+          "top": 774,
+          "right": 370.546875,
+          "bottom": 786,
+          "left": 282.765625
+        }
+      ],
+      "textCollisions": [],
+      "meta": {
+        "title": {
+          "x": 68,
+          "y": 748,
+          "width": 117,
+          "height": 18,
+          "top": 748,
+          "right": 185,
+          "bottom": 766,
+          "left": 68
+        },
+        "artist": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "bottom": 766
+      },
+      "bar": {
+        "x": 0,
+        "y": 744,
+        "width": 670,
+        "height": 56,
+        "top": 744,
+        "right": 670,
+        "bottom": 800,
+        "left": 0
+      },
+      "row": {
+        "x": 68,
+        "y": 768,
+        "width": 224,
+        "height": 24,
+        "top": 768,
+        "right": 292,
+        "bottom": 792,
+        "left": 68
+      },
+      "placement": "position: absolute; left: 0px; margin: 0px; width: 224px; max-width: 224px; top: 20px;",
+      "host": "main-nowPlayingWidget-trackInfo",
+      "padding": [
+        0,
+        0
+      ],
+      "chips": [
+        {
+          "text": "Reggae",
+          "rect": {
+            "x": 69,
+            "y": 768,
+            "width": 54.765625,
+            "height": 24,
+            "top": 768,
+            "right": 123.765625,
+            "bottom": 792,
+            "left": 69
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Dub",
+          "rect": {
+            "x": 127.765625,
+            "y": 768,
+            "width": 31.453125,
+            "height": 24,
+            "top": 768,
+            "right": 159.21875,
+            "bottom": 792,
+            "left": 127.765625
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "+4",
+          "rect": {
+            "x": 163.21875,
+            "y": 768,
+            "width": 24,
+            "height": 24,
+            "top": 768,
+            "right": 187.21875,
+            "bottom": 792,
+            "left": 163.21875
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Komşular",
+          "rect": {
+            "x": 191.21875,
+            "y": 768,
+            "width": 74.546875,
+            "height": 24,
+            "top": 768,
+            "right": 265.765625,
+            "bottom": 792,
+            "left": 191.21875
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Albüm · Deezer",
+          "rect": {
+            "x": 274.765625,
+            "y": 772,
+            "width": 17.234375,
+            "height": 16,
+            "top": 772,
+            "right": 292,
+            "bottom": 788,
+            "left": 274.765625
+          },
+          "interactive": false,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        }
+      ]
+    },
+    {
+      "style": "instrument",
+      "width": 670,
+      "height": 52,
+      "textBands": [
+        {
+          "x": 68,
+          "y": 753,
+          "width": 54.390625,
+          "height": 16,
+          "top": 753,
+          "right": 122.390625,
+          "bottom": 769,
+          "left": 68
+        }
+      ],
+      "chipBands": [
+        {
+          "x": 73,
+          "y": 774,
+          "width": 50.765625,
+          "height": 17,
+          "top": 774,
+          "right": 123.765625,
+          "bottom": 791,
+          "left": 73
+        },
+        {
+          "x": 131.765625,
+          "y": 774,
+          "width": 27.453125,
+          "height": 17,
+          "top": 774,
+          "right": 159.21875,
+          "bottom": 791,
+          "left": 131.765625
+        },
+        {
+          "x": 168.21875,
+          "y": 776,
+          "width": 14,
+          "height": 13,
+          "top": 776,
+          "right": 182.21875,
+          "bottom": 789,
+          "left": 168.21875
+        },
+        {
+          "x": 196.21875,
+          "y": 775,
+          "width": 64.546875,
+          "height": 16,
+          "top": 775,
+          "right": 260.765625,
+          "bottom": 791,
+          "left": 196.21875
+        },
+        {
+          "x": 282.765625,
+          "y": 777,
+          "width": 87.78125,
+          "height": 12,
+          "top": 777,
+          "right": 370.546875,
+          "bottom": 789,
+          "left": 282.765625
+        }
+      ],
+      "textCollisions": [],
+      "meta": {
+        "title": {
+          "x": 68,
+          "y": 752,
+          "width": 117,
+          "height": 18,
+          "top": 752,
+          "right": 185,
+          "bottom": 770,
+          "left": 68
+        },
+        "artist": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "bottom": 770
+      },
+      "bar": {
+        "x": 0,
+        "y": 748,
+        "width": 670,
+        "height": 52,
+        "top": 748,
+        "right": 670,
+        "bottom": 800,
+        "left": 0
+      },
+      "row": {
+        "x": 68,
+        "y": 772,
+        "width": 224,
+        "height": 22,
+        "top": 772,
+        "right": 292,
+        "bottom": 794,
+        "left": 68
+      },
+      "placement": "position: absolute; left: 0px; margin: 0px; width: 224px; max-width: 224px; top: 20px;",
+      "host": "main-nowPlayingWidget-trackInfo",
+      "padding": [
+        0,
+        0
+      ],
+      "chips": [
+        {
+          "text": "Reggae",
+          "rect": {
+            "x": 69,
+            "y": 772,
+            "width": 54.765625,
+            "height": 22,
+            "top": 772,
+            "right": 123.765625,
+            "bottom": 794,
+            "left": 69
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Dub",
+          "rect": {
+            "x": 127.765625,
+            "y": 772,
+            "width": 31.453125,
+            "height": 22,
+            "top": 772,
+            "right": 159.21875,
+            "bottom": 794,
+            "left": 127.765625
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "+4",
+          "rect": {
+            "x": 163.21875,
+            "y": 772,
+            "width": 24,
+            "height": 22,
+            "top": 772,
+            "right": 187.21875,
+            "bottom": 794,
+            "left": 163.21875
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Komşular",
+          "rect": {
+            "x": 191.21875,
+            "y": 772,
+            "width": 74.546875,
+            "height": 22,
+            "top": 772,
+            "right": 265.765625,
+            "bottom": 794,
+            "left": 191.21875
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Albüm · Deezer",
+          "rect": {
+            "x": 274.765625,
+            "y": 775,
+            "width": 17.234375,
+            "height": 16,
+            "top": 775,
+            "right": 292,
+            "bottom": 791,
+            "left": 274.765625
+          },
+          "interactive": false,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        }
+      ]
+    },
+    {
+      "style": "capsule",
+      "width": 670,
+      "height": 96,
+      "textBands": [
+        {
+          "x": 68,
+          "y": 709,
+          "width": 54.390625,
+          "height": 16,
+          "top": 709,
+          "right": 122.390625,
+          "bottom": 725,
+          "left": 68
+        },
+        {
+          "x": 68,
+          "y": 730,
+          "width": 76,
+          "height": 16,
+          "top": 730,
+          "right": 144,
+          "bottom": 746,
+          "left": 68
+        }
+      ],
+      "chipBands": [
+        {
+          "x": 73,
+          "y": 751,
+          "width": 50.765625,
+          "height": 17,
+          "top": 751,
+          "right": 123.765625,
+          "bottom": 768,
+          "left": 73
+        },
+        {
+          "x": 131.765625,
+          "y": 751,
+          "width": 27.453125,
+          "height": 17,
+          "top": 751,
+          "right": 159.21875,
+          "bottom": 768,
+          "left": 131.765625
+        },
+        {
+          "x": 168.21875,
+          "y": 753,
+          "width": 14,
+          "height": 13,
+          "top": 753,
+          "right": 182.21875,
+          "bottom": 766,
+          "left": 168.21875
+        },
+        {
+          "x": 196.21875,
+          "y": 752,
+          "width": 25.3125,
+          "height": 16,
+          "top": 752,
+          "right": 221.53125,
+          "bottom": 768,
+          "left": 196.21875
+        }
+      ],
+      "textCollisions": [],
+      "meta": {
+        "title": {
+          "x": 68,
+          "y": 708,
+          "width": 117,
+          "height": 18,
+          "top": 708,
+          "right": 185,
+          "bottom": 726,
+          "left": 68
+        },
+        "artist": {
+          "x": 68,
+          "y": 730,
+          "width": 117,
+          "height": 16,
+          "top": 730,
+          "right": 185,
+          "bottom": 746,
+          "left": 68
+        },
+        "bottom": 746
+      },
+      "bar": {
+        "x": 0,
+        "y": 704,
+        "width": 670,
+        "height": 96,
+        "top": 704,
+        "right": 670,
+        "bottom": 800,
+        "left": 0
+      },
+      "row": {
+        "x": 68,
+        "y": 748,
+        "width": 224,
+        "height": 24,
+        "top": 748,
+        "right": 292,
+        "bottom": 772,
+        "left": 68
+      },
+      "placement": "position: absolute; left: 0px; margin: 0px; width: 224px; max-width: 224px; top: 40px;",
+      "host": "main-nowPlayingWidget-trackInfo",
+      "padding": [
+        0,
+        0
+      ],
+      "chips": [
+        {
+          "text": "Reggae",
+          "rect": {
+            "x": 69,
+            "y": 748,
+            "width": 54.765625,
+            "height": 24,
+            "top": 748,
+            "right": 123.765625,
+            "bottom": 772,
+            "left": 69
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Dub",
+          "rect": {
+            "x": 127.765625,
+            "y": 748,
+            "width": 31.453125,
+            "height": 24,
+            "top": 748,
+            "right": 159.21875,
+            "bottom": 772,
+            "left": 127.765625
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "+4",
+          "rect": {
+            "x": 163.21875,
+            "y": 748,
+            "width": 24,
+            "height": 24,
+            "top": 748,
+            "right": 187.21875,
+            "bottom": 772,
+            "left": 163.21875
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "D\nA",
+          "rect": {
+            "x": 196.21875,
+            "y": 752,
+            "width": 25.3125,
+            "height": 16,
+            "top": 752,
+            "right": 221.53125,
+            "bottom": 768,
+            "left": 196.21875
+          },
+          "interactive": false,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        }
+      ],
+      "focus": {
+        "visible": true,
+        "style": "solid",
+        "width": 2,
+        "offset": -2,
+        "ring": {
+          "top": 748,
+          "bottom": 772,
+          "left": 163.21875,
+          "right": 187.21875
+        },
+        "clip": []
+      }
+    },
+    {
+      "style": "capsule",
+      "width": 760,
+      "height": 96,
+      "textBands": [
+        {
+          "x": 68,
+          "y": 709,
+          "width": 54.390625,
+          "height": 16,
+          "top": 709,
+          "right": 122.390625,
+          "bottom": 725,
+          "left": 68
+        },
+        {
+          "x": 68,
+          "y": 730,
+          "width": 76,
+          "height": 16,
+          "top": 730,
+          "right": 144,
+          "bottom": 746,
+          "left": 68
+        }
+      ],
+      "chipBands": [
+        {
+          "x": 73,
+          "y": 751,
+          "width": 50.765625,
+          "height": 17,
+          "top": 751,
+          "right": 123.765625,
+          "bottom": 768,
+          "left": 73
+        },
+        {
+          "x": 131.765625,
+          "y": 751,
+          "width": 27.453125,
+          "height": 17,
+          "top": 751,
+          "right": 159.21875,
+          "bottom": 768,
+          "left": 131.765625
+        },
+        {
+          "x": 168.21875,
+          "y": 752,
+          "width": 64.546875,
+          "height": 16,
+          "top": 752,
+          "right": 232.765625,
+          "bottom": 768,
+          "left": 168.21875
+        },
+        {
+          "x": 246.765625,
+          "y": 753,
+          "width": 14,
+          "height": 13,
+          "top": 753,
+          "right": 260.765625,
+          "bottom": 766,
+          "left": 246.765625
+        },
+        {
+          "x": 274.765625,
+          "y": 752,
+          "width": 25.3125,
+          "height": 16,
+          "top": 752,
+          "right": 300.078125,
+          "bottom": 768,
+          "left": 274.765625
+        }
+      ],
+      "textCollisions": [],
+      "meta": {
+        "title": {
+          "x": 68,
+          "y": 708,
+          "width": 190,
+          "height": 18,
+          "top": 708,
+          "right": 258,
+          "bottom": 726,
+          "left": 68
+        },
+        "artist": {
+          "x": 68,
+          "y": 730,
+          "width": 190,
+          "height": 16,
+          "top": 730,
+          "right": 258,
+          "bottom": 746,
+          "left": 68
+        },
+        "bottom": 746
+      },
+      "bar": {
+        "x": 0,
+        "y": 704,
+        "width": 760,
+        "height": 96,
+        "top": 704,
+        "right": 760,
+        "bottom": 800,
+        "left": 0
+      },
+      "row": {
+        "x": 68,
+        "y": 748,
+        "width": 314,
+        "height": 24,
+        "top": 748,
+        "right": 382,
+        "bottom": 772,
+        "left": 68
+      },
+      "placement": "position: absolute; left: 0px; margin: 0px; width: 314px; max-width: 314px; top: 40px;",
+      "host": "main-nowPlayingWidget-trackInfo",
+      "padding": [
+        0,
+        0
+      ],
+      "chips": [
+        {
+          "text": "Reggae",
+          "rect": {
+            "x": 69,
+            "y": 748,
+            "width": 54.765625,
+            "height": 24,
+            "top": 748,
+            "right": 123.765625,
+            "bottom": 772,
+            "left": 69
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Dub",
+          "rect": {
+            "x": 127.765625,
+            "y": 748,
+            "width": 31.453125,
+            "height": 24,
+            "top": 748,
+            "right": 159.21875,
+            "bottom": 772,
+            "left": 127.765625
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Komşular",
+          "rect": {
+            "x": 163.21875,
+            "y": 748,
+            "width": 74.546875,
+            "height": 24,
+            "top": 748,
+            "right": 237.765625,
+            "bottom": 772,
+            "left": 163.21875
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "+4",
+          "rect": {
+            "x": 241.765625,
+            "y": 748,
+            "width": 24,
+            "height": 24,
+            "top": 748,
+            "right": 265.765625,
+            "bottom": 772,
+            "left": 241.765625
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "D\nA",
+          "rect": {
+            "x": 274.765625,
+            "y": 752,
+            "width": 25.3125,
+            "height": 16,
+            "top": 752,
+            "right": 300.078125,
+            "bottom": 768,
+            "left": 274.765625
+          },
+          "interactive": false,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        }
+      ]
+    },
+    {
+      "style": "capsule",
+      "width": 900,
+      "height": 96,
+      "textBands": [
+        {
+          "x": 68,
+          "y": 709,
+          "width": 54.390625,
+          "height": 16,
+          "top": 709,
+          "right": 122.390625,
+          "bottom": 725,
+          "left": 68
+        },
+        {
+          "x": 68,
+          "y": 730,
+          "width": 76,
+          "height": 16,
+          "top": 730,
+          "right": 144,
+          "bottom": 746,
+          "left": 68
+        }
+      ],
+      "chipBands": [
+        {
+          "x": 73,
+          "y": 751,
+          "width": 50.765625,
+          "height": 17,
+          "top": 751,
+          "right": 123.765625,
+          "bottom": 768,
+          "left": 73
+        },
+        {
+          "x": 131.765625,
+          "y": 751,
+          "width": 27.453125,
+          "height": 17,
+          "top": 751,
+          "right": 159.21875,
+          "bottom": 768,
+          "left": 131.765625
+        },
+        {
+          "x": 168.21875,
+          "y": 752,
+          "width": 64.546875,
+          "height": 16,
+          "top": 752,
+          "right": 232.765625,
+          "bottom": 768,
+          "left": 168.21875
+        },
+        {
+          "x": 246.765625,
+          "y": 753,
+          "width": 14,
+          "height": 13,
+          "top": 753,
+          "right": 260.765625,
+          "bottom": 766,
+          "left": 246.765625
+        },
+        {
+          "x": 274.765625,
+          "y": 754,
+          "width": 97.0625,
+          "height": 12,
+          "top": 754,
+          "right": 371.828125,
+          "bottom": 766,
+          "left": 274.765625
+        }
+      ],
+      "textCollisions": [],
+      "meta": {
+        "title": {
+          "x": 68,
+          "y": 708,
+          "width": 330,
+          "height": 18,
+          "top": 708,
+          "right": 398,
+          "bottom": 726,
+          "left": 68
+        },
+        "artist": {
+          "x": 68,
+          "y": 730,
+          "width": 330,
+          "height": 16,
+          "top": 730,
+          "right": 398,
+          "bottom": 746,
+          "left": 68
+        },
+        "bottom": 746
+      },
+      "bar": {
+        "x": 0,
+        "y": 704,
+        "width": 900,
+        "height": 96,
+        "top": 704,
+        "right": 900,
+        "bottom": 800,
+        "left": 0
+      },
+      "row": {
+        "x": 68,
+        "y": 748,
+        "width": 454,
+        "height": 24,
+        "top": 748,
+        "right": 522,
+        "bottom": 772,
+        "left": 68
+      },
+      "placement": "position: absolute; left: 0px; margin: 0px; width: 454px; max-width: 454px; top: 40px;",
+      "host": "main-nowPlayingWidget-trackInfo",
+      "padding": [
+        0,
+        0
+      ],
+      "chips": [
+        {
+          "text": "Reggae",
+          "rect": {
+            "x": 69,
+            "y": 748,
+            "width": 54.765625,
+            "height": 24,
+            "top": 748,
+            "right": 123.765625,
+            "bottom": 772,
+            "left": 69
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Dub",
+          "rect": {
+            "x": 127.765625,
+            "y": 748,
+            "width": 31.453125,
+            "height": 24,
+            "top": 748,
+            "right": 159.21875,
+            "bottom": 772,
+            "left": 127.765625
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Komşular",
+          "rect": {
+            "x": 163.21875,
+            "y": 748,
+            "width": 74.546875,
+            "height": 24,
+            "top": 748,
+            "right": 237.765625,
+            "bottom": 772,
+            "left": 163.21875
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "+4",
+          "rect": {
+            "x": 241.765625,
+            "y": 748,
+            "width": 24,
+            "height": 24,
+            "top": 748,
+            "right": 265.765625,
+            "bottom": 772,
+            "left": 241.765625
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "ALBÜM · DEEZER",
+          "rect": {
+            "x": 274.765625,
+            "y": 752,
+            "width": 97.0625,
+            "height": 16,
+            "top": 752,
+            "right": 371.828125,
+            "bottom": 768,
+            "left": 274.765625
+          },
+          "interactive": false,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        }
+      ]
+    },
+    {
+      "style": "capsule",
+      "width": 1280,
+      "height": 96,
+      "textBands": [
+        {
+          "x": 68,
+          "y": 709,
+          "width": 54.390625,
+          "height": 16,
+          "top": 709,
+          "right": 122.390625,
+          "bottom": 725,
+          "left": 68
+        },
+        {
+          "x": 68,
+          "y": 730,
+          "width": 76,
+          "height": 16,
+          "top": 730,
+          "right": 144,
+          "bottom": 746,
+          "left": 68
+        }
+      ],
+      "chipBands": [
+        {
+          "x": 73,
+          "y": 751,
+          "width": 50.765625,
+          "height": 17,
+          "top": 751,
+          "right": 123.765625,
+          "bottom": 768,
+          "left": 73
+        },
+        {
+          "x": 131.765625,
+          "y": 751,
+          "width": 27.453125,
+          "height": 17,
+          "top": 751,
+          "right": 159.21875,
+          "bottom": 768,
+          "left": 131.765625
+        },
+        {
+          "x": 168.21875,
+          "y": 752,
+          "width": 64.546875,
+          "height": 16,
+          "top": 752,
+          "right": 232.765625,
+          "bottom": 768,
+          "left": 168.21875
+        },
+        {
+          "x": 246.765625,
+          "y": 753,
+          "width": 14,
+          "height": 13,
+          "top": 753,
+          "right": 260.765625,
+          "bottom": 766,
+          "left": 246.765625
+        },
+        {
+          "x": 274.765625,
+          "y": 754,
+          "width": 97.0625,
+          "height": 12,
+          "top": 754,
+          "right": 371.828125,
+          "bottom": 766,
+          "left": 274.765625
+        }
+      ],
+      "textCollisions": [],
+      "meta": {
+        "title": {
+          "x": 68,
+          "y": 708,
+          "width": 710,
+          "height": 18,
+          "top": 708,
+          "right": 778,
+          "bottom": 726,
+          "left": 68
+        },
+        "artist": {
+          "x": 68,
+          "y": 730,
+          "width": 710,
+          "height": 16,
+          "top": 730,
+          "right": 778,
+          "bottom": 746,
+          "left": 68
+        },
+        "bottom": 746
+      },
+      "bar": {
+        "x": 0,
+        "y": 704,
+        "width": 1280,
+        "height": 96,
+        "top": 704,
+        "right": 1280,
+        "bottom": 800,
+        "left": 0
+      },
+      "row": {
+        "x": 68,
+        "y": 748,
+        "width": 640,
+        "height": 24,
+        "top": 748,
+        "right": 708,
+        "bottom": 772,
+        "left": 68
+      },
+      "placement": "position: absolute; left: 0px; margin: 0px; width: 640px; max-width: 640px; top: 40px;",
+      "host": "main-nowPlayingWidget-trackInfo",
+      "padding": [
+        0,
+        0
+      ],
+      "chips": [
+        {
+          "text": "Reggae",
+          "rect": {
+            "x": 69,
+            "y": 748,
+            "width": 54.765625,
+            "height": 24,
+            "top": 748,
+            "right": 123.765625,
+            "bottom": 772,
+            "left": 69
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Dub",
+          "rect": {
+            "x": 127.765625,
+            "y": 748,
+            "width": 31.453125,
+            "height": 24,
+            "top": 748,
+            "right": 159.21875,
+            "bottom": 772,
+            "left": 127.765625
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Komşular",
+          "rect": {
+            "x": 163.21875,
+            "y": 748,
+            "width": 74.546875,
+            "height": 24,
+            "top": 748,
+            "right": 237.765625,
+            "bottom": 772,
+            "left": 163.21875
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "+4",
+          "rect": {
+            "x": 241.765625,
+            "y": 748,
+            "width": 24,
+            "height": 24,
+            "top": 748,
+            "right": 265.765625,
+            "bottom": 772,
+            "left": 241.765625
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "ALBÜM · DEEZER",
+          "rect": {
+            "x": 274.765625,
+            "y": 752,
+            "width": 97.0625,
+            "height": 16,
+            "top": 752,
+            "right": 371.828125,
+            "bottom": 768,
+            "left": 274.765625
+          },
+          "interactive": false,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        }
+      ]
+    },
+    {
+      "style": "capsule",
+      "width": 670,
+      "height": 56,
+      "textBands": [
+        {
+          "x": 68,
+          "y": 749,
+          "width": 54.390625,
+          "height": 16,
+          "top": 749,
+          "right": 122.390625,
+          "bottom": 765,
+          "left": 68
+        }
+      ],
+      "chipBands": [
+        {
+          "x": 73,
+          "y": 771,
+          "width": 50.765625,
+          "height": 17,
+          "top": 771,
+          "right": 123.765625,
+          "bottom": 788,
+          "left": 73
+        },
+        {
+          "x": 131.765625,
+          "y": 771,
+          "width": 27.453125,
+          "height": 17,
+          "top": 771,
+          "right": 159.21875,
+          "bottom": 788,
+          "left": 131.765625
+        },
+        {
+          "x": 168.21875,
+          "y": 773,
+          "width": 14,
+          "height": 13,
+          "top": 773,
+          "right": 182.21875,
+          "bottom": 786,
+          "left": 168.21875
+        },
+        {
+          "x": 196.21875,
+          "y": 772,
+          "width": 25.3125,
+          "height": 16,
+          "top": 772,
+          "right": 221.53125,
+          "bottom": 788,
+          "left": 196.21875
+        }
+      ],
+      "textCollisions": [],
+      "meta": {
+        "title": {
+          "x": 68,
+          "y": 748,
+          "width": 117,
+          "height": 18,
+          "top": 748,
+          "right": 185,
+          "bottom": 766,
+          "left": 68
+        },
+        "artist": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "bottom": 766
+      },
+      "bar": {
+        "x": 0,
+        "y": 744,
+        "width": 670,
+        "height": 56,
+        "top": 744,
+        "right": 670,
+        "bottom": 800,
+        "left": 0
+      },
+      "row": {
+        "x": 68,
+        "y": 768,
+        "width": 224,
+        "height": 24,
+        "top": 768,
+        "right": 292,
+        "bottom": 792,
+        "left": 68
+      },
+      "placement": "position: absolute; left: 0px; margin: 0px; width: 224px; max-width: 224px; top: 20px;",
+      "host": "main-nowPlayingWidget-trackInfo",
+      "padding": [
+        0,
+        0
+      ],
+      "chips": [
+        {
+          "text": "Reggae",
+          "rect": {
+            "x": 69,
+            "y": 768,
+            "width": 54.765625,
+            "height": 24,
+            "top": 768,
+            "right": 123.765625,
+            "bottom": 792,
+            "left": 69
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Dub",
+          "rect": {
+            "x": 127.765625,
+            "y": 768,
+            "width": 31.453125,
+            "height": 24,
+            "top": 768,
+            "right": 159.21875,
+            "bottom": 792,
+            "left": 127.765625
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "+4",
+          "rect": {
+            "x": 163.21875,
+            "y": 768,
+            "width": 24,
+            "height": 24,
+            "top": 768,
+            "right": 187.21875,
+            "bottom": 792,
+            "left": 163.21875
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "D\nA",
+          "rect": {
+            "x": 196.21875,
+            "y": 772,
+            "width": 25.3125,
+            "height": 16,
+            "top": 772,
+            "right": 221.53125,
+            "bottom": 788,
+            "left": 196.21875
+          },
+          "interactive": false,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        }
+      ]
+    },
+    {
+      "style": "capsule",
+      "width": 670,
+      "height": 52,
+      "textBands": [
+        {
+          "x": 68,
+          "y": 753,
+          "width": 54.390625,
+          "height": 16,
+          "top": 753,
+          "right": 122.390625,
+          "bottom": 769,
+          "left": 68
+        }
+      ],
+      "chipBands": [
+        {
+          "x": 73,
+          "y": 774,
+          "width": 50.765625,
+          "height": 17,
+          "top": 774,
+          "right": 123.765625,
+          "bottom": 791,
+          "left": 73
+        },
+        {
+          "x": 131.765625,
+          "y": 774,
+          "width": 27.453125,
+          "height": 17,
+          "top": 774,
+          "right": 159.21875,
+          "bottom": 791,
+          "left": 131.765625
+        },
+        {
+          "x": 168.21875,
+          "y": 776,
+          "width": 14,
+          "height": 13,
+          "top": 776,
+          "right": 182.21875,
+          "bottom": 789,
+          "left": 168.21875
+        },
+        {
+          "x": 196.21875,
+          "y": 775,
+          "width": 25.3125,
+          "height": 16,
+          "top": 775,
+          "right": 221.53125,
+          "bottom": 791,
+          "left": 196.21875
+        }
+      ],
+      "textCollisions": [],
+      "meta": {
+        "title": {
+          "x": 68,
+          "y": 752,
+          "width": 117,
+          "height": 18,
+          "top": 752,
+          "right": 185,
+          "bottom": 770,
+          "left": 68
+        },
+        "artist": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "bottom": 770
+      },
+      "bar": {
+        "x": 0,
+        "y": 748,
+        "width": 670,
+        "height": 52,
+        "top": 748,
+        "right": 670,
+        "bottom": 800,
+        "left": 0
+      },
+      "row": {
+        "x": 68,
+        "y": 772,
+        "width": 224,
+        "height": 22,
+        "top": 772,
+        "right": 292,
+        "bottom": 794,
+        "left": 68
+      },
+      "placement": "position: absolute; left: 0px; margin: 0px; width: 224px; max-width: 224px; top: 20px;",
+      "host": "main-nowPlayingWidget-trackInfo",
+      "padding": [
+        0,
+        0
+      ],
+      "chips": [
+        {
+          "text": "Reggae",
+          "rect": {
+            "x": 69,
+            "y": 772,
+            "width": 54.765625,
+            "height": 22,
+            "top": 772,
+            "right": 123.765625,
+            "bottom": 794,
+            "left": 69
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "Dub",
+          "rect": {
+            "x": 127.765625,
+            "y": 772,
+            "width": 31.453125,
+            "height": 22,
+            "top": 772,
+            "right": 159.21875,
+            "bottom": 794,
+            "left": 127.765625
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "+4",
+          "rect": {
+            "x": 163.21875,
+            "y": 772,
+            "width": 24,
+            "height": 22,
+            "top": 772,
+            "right": 187.21875,
+            "bottom": 794,
+            "left": 163.21875
+          },
+          "interactive": true,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        },
+        {
+          "text": "D\nA",
+          "rect": {
+            "x": 196.21875,
+            "y": 775,
+            "width": 25.3125,
+            "height": 16,
+            "top": 775,
+            "right": 221.53125,
+            "bottom": 791,
+            "left": 196.21875
+          },
+          "interactive": false,
+          "pass": {
+            "meta": true,
+            "top": true,
+            "bottom": true,
+            "left": true,
+            "right": true
+          },
+          "centerHit": true,
+          "expanded": false
+        }
+      ]
+    }
+  ]
+}
