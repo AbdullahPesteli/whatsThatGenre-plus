@@ -263,6 +263,8 @@ const TR: Record<string, string> = {
   "Looking for genre information…": "Tür bilgisi aranıyor…",
   "English source": "İngilizce kaynak",
   Source: "Kaynak",
+  "source: {label}": "kaynak: {label}",
+  Track: "Parça",
   "Related genres": "İlgili türler",
   "Find artists on Spotify": "Spotify’da sanatçı ara",
   "Open genre playlist": "Tür çalma listesini aç",

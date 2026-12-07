@@ -955,9 +955,7 @@ function layoutGenreContainer(genreContainer: HTMLDivElement) {
   const badgeEl = genreContainer.querySelector(
     ".genre-source-badge",
   ) as HTMLElement | null;
-  const badgeW = badgeEl
-    ? Math.ceil(badgeEl.getBoundingClientRect().width) + 4
-    : 0;
+  const badgeW = badgeEl ? Math.ceil(badgeEl.getBoundingClientRect().width) : 0;
   const { width } = rowWidth(
     available,
     badgeW,
@@ -1051,13 +1049,13 @@ function updateOverflow(genreContainer: HTMLDivElement) {
   const width = genreContainer.clientWidth;
   if (width > 0 && tags.length > 1) {
     const badgeWidth = badge
-      ? Math.ceil(badge.getBoundingClientRect().width) + 4
+      ? Math.ceil(badge.getBoundingClientRect().width)
       : 0;
     const widths = tags.map((tag) =>
       Math.ceil(Math.max(tag.scrollWidth, tag.getBoundingClientRect().width)),
     );
     const familyWidth = family
-      ? Math.ceil(family.getBoundingClientRect().width) + 6
+      ? Math.ceil(family.getBoundingClientRect().width) + 8
       : 0;
     const fit = fitTags(width, badgeWidth + familyWidth, widths);
     const visible = new Set(fit.show);
@@ -1197,7 +1195,25 @@ async function renderGenres(
   mountFamily?.();
   const badge = document.createElement("span");
   badge.className = "genre-source-badge";
-  badge.textContent = sb.text.toUpperCase();
+  const label =
+    source === "Deezer" ? `${tr("Track", lang)} · ${sb.text}` : sb.text;
+  badge.lang = lang;
+  badge.setAttribute("role", "img");
+  badge.setAttribute(
+    "aria-label",
+    tr("source: {label}", lang).replace("{label}", () => label),
+  );
+  const visibleLabel = label.toUpperCase();
+  const [scope, provider] = visibleLabel.split(" · ");
+  if (provider) {
+    const separator = document.createElement("span");
+    separator.className = "genre-source-separator";
+    separator.textContent = " · ";
+    badge.append(scope, separator, provider);
+  } else badge.textContent = visibleLabel;
+  if (source === "album" || source === "deezer-album")
+    badge.dataset.granularity = "album";
+  else if (source === "Deezer") badge.dataset.granularity = "track";
   badge.title = sb.title;
   if (source === "local") {
     const note = seedNoteFor(lang, genres[0]) ?? seedNoteFor("tr", genres[0]);
@@ -1421,10 +1437,13 @@ function setupTrackActions(
       const button = document.createElement("button");
       button.type = "button";
       button.className = "wtg-family-all";
-      button.textContent = familyChipLabel(safeStorage(), lang);
+      const label = document.createElement("span");
+      label.textContent = familyChipLabel(safeStorage(), lang);
+      button.append(label);
       button.title = tr("Artists, tracks and albums close to this track", lang);
       button.setAttribute("aria-label", button.title);
       button.setAttribute("aria-haspopup", "dialog");
+      button.setAttribute("aria-expanded", "false");
       artistPanelDebug(); // Exposes calls=0 even when a pointer never reaches the chip.
       button.addEventListener("click", () => void openFamily(button));
       container.append(button);
@@ -1494,8 +1513,11 @@ function openTrackPanel(
   }
   let missing = 0;
   let timer: ReturnType<typeof setInterval> | undefined;
+  const opener =
+    family && from.classList.contains("wtg-family-all") ? from : null;
   const replace = () => retire("replaced");
   const retire = (reason: PanelDismissReason) => {
+    opener?.setAttribute("aria-expanded", "false");
     clearInterval(timer);
     sidebar.dismiss(reason);
     removeGenreCard(card);
@@ -1534,6 +1556,7 @@ function openTrackPanel(
       else if (++missing === 2) retire("popup-detached");
     }, 500);
   }
+  opener?.setAttribute("aria-expanded", "true");
   return { sidebar, active };
 }
 

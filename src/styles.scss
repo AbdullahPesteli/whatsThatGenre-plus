@@ -2,11 +2,21 @@
 
 .main-trackInfo-genres {
   display: flex;
-  align-items: center;
+  align-items: baseline;
+  box-sizing: border-box;
+  height: 36px;
+  padding-block: 4px;
   flex-wrap: nowrap;
   overflow: hidden;
   max-width: 100%;
   gap: 0;
+
+  > .genre-tag {
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.92);
+  }
 
   &.genres-overflow {
     > .genre-tag,
@@ -240,32 +250,30 @@
   }
 }
 
-// Metin en az 10 px; 10–11 px metin en az 7:1 kontrast sağlar.
-// Dekoratif olmayan hiçbir metin 10 px altında olamaz.
 .genre-source-badge {
-  align-self: center;
-  flex: 0 0 auto; /* flex-shrink:0 - badge is never clipped */
+  flex: 0 0 auto;
   white-space: nowrap;
-  margin-left: 4px;
-  position: relative;
-  padding: 1px 4px 1px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 4px;
-  color: #fff;
-  &::before {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 16px;
+  text-transform: uppercase;
+
+  &[data-granularity]::before {
     content: "";
-    position: absolute;
-    inset: calc(50% - 2px) auto auto 4px;
-    width: 4px;
-    height: 4px;
-    border-radius: 1px;
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    margin-inline-end: 4px;
+    vertical-align: middle;
+    border-radius: 50%;
     background: var(--wtg-accent);
   }
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1.2;
-  opacity: 1;
+}
+
+.genre-source-separator {
+  color: rgba(255, 255, 255, 0.35);
 }
 
 .genre-local-note {

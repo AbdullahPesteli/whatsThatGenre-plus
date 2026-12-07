@@ -18,6 +18,12 @@ export function installFamily(mode) {
   localStorage.removeItem('whatsthatgenre:manual');
   localStorage.removeItem('wtg:genre-cache:v1');
   if (!['none','unknown'].includes(scenario)) localStorage.setItem('wtg:genre-cache:v1',JSON.stringify({'hermesGenre:weekend frequency|after hours':{genres:['House','Leftfield','Future Bass','HOUSE'],source:'Discogs',confidence:1,cachedAt:Date.now()}}));
+  if (mode.startsWith('pointer-family-chips-')) {
+    const source = {album:'deezer-album',track:'Deezer',artist:'deezer-artist'}[scenario];
+    localStorage.setItem('whatsthatgenre:settings', JSON.stringify({v:1,lang:'tr'}));
+    localStorage.removeItem('wtg:family-label');
+    localStorage.setItem('wtg:genre-cache:v1', JSON.stringify({'hermesGenre:weekend frequency|after hours':{genres:['Electronic'],source,confidence:1,cachedAt:Date.now()}}));
+  }
   const listeners = {songchange:new Set(),onplaypause:new Set()};
   player.addEventListener = (name, fn) => listeners[name]?.add(fn);
   player.removeEventListener = (name, fn) => listeners[name]?.delete(fn);

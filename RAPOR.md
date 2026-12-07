@@ -1,3 +1,25 @@
+# 2.39.0 — Çip satırında tipografik hiyerarşi
+
+Yerel aday, `2fabb6e` tabanına uygulanmıştır. Aşağıdaki beş satır izole başsız Chromium’da, aday dist ile çalışan `Electronic · Komşular · Albüm / Deezer` fikstüründen ölçüldü; canlı Spotify ölçümü değildir.
+
+| Öğe / durum | Kaynak | 900×800 ve 1280×800 — hesaplanan değer | Kare |
+| --- | --- | --- | --- |
+| Tür adı | `src/styles.scss` → `.main-trackInfo-genres > .genre-tag` | 15/20 px, 600, beyaz `.92` | Her iki dinlenme karesi |
+| Komşular — dinlenme | `src/track-family.scss` → `.wtg-family-all` | 12/16 px, 500, beyaz `.88`; 1 px düz beyaz `.18`; 999 px yarıçap, `4px 10px` dolgu, 24 px kutu; kırmızı kenarlı öğe **0** | Her iki dinlenme karesi |
+| Komşular — hover / klavye odağı | `src/track-family.scss` → `:hover`, `:focus-visible` | İkisinde de 1 px `rgb(229, 72, 77)`; hover’da kırmızı kenarlı öğe **1**; fare ayrılınca tekrar **0** | Her iki hover karesi |
+| Kaynak etiketi | `src/styles.scss` → `.genre-source-badge`; `src/app.tsx` → `renderGenres` | 10/16 px, 700, uppercase, `.08em` (0.8 px), beyaz `.55`; kenarlık 0, dolgu 0, şeffaf arka plan; ayırıcı `.35`; 5×5 px `#E5484D` nokta Albüm/Parça’da var, Sanatçı’da yok | Her iki dinlenme karesi |
+| Geometri | `src/styles.scss` → `.main-trackInfo-genres`; `src/track-family.scss` → `.wtg-family-all` | 36 px satır; 8 / 8 px aralık; üç metnin ölçülen baseline’ı aynı (761.5 px) | Her iki dinlenme karesi |
+
+**Kareler ve ham ölçümler** (`qa/chip-evidence/`): [900 dinlenme](qa/chip-evidence/900x800-rest.png), [900 hover](qa/chip-evidence/900x800-hover.png), [1280 dinlenme](qa/chip-evidence/1280x800-rest.png), [1280 hover](qa/chip-evidence/1280x800-hover.png), [computed.json](qa/chip-evidence/computed.json).
+
+**Klavye ve erişilebilirlik:** Rozetin erişilebilir adı `kaynak: Albüm · Deezer`; rozet eylem değil. Komşular yerel `<button>` (doğal `button` rolü). Başsız testte tık ve Enter ile `aria-expanded=false→true`; Escape ve modalın dışarıdan kapanmasıyla `true→false`. Escape odağı çipe döndürür.
+
+**Kapılar:** `npm test` **308/308**; `npm run design-lint` **0 ihlal / 138 boşluk bildirimi**, yalnız görevde istenen `4px 10px` dolgusu için dar istisna; typecheck, lint ve build-local geçti. Sass, mevcut legacy API uyarısı dışında derlemeyi tamamladı. `WTG_QA_CHIP_HIERARCHY=1 node qa/discovery-headless.mjs qa/chip-evidence` geçti; aynı test tabanda tür tipografisinde kırmızı. `node qa/chip-hierarchy-mutants.mjs`: eski 1 px etiket kenarı `[source-label-box]` ile design-lint’i, 15 px Komşular harfi hesaplanan 12 px kontrolünü kırdı; kontrol derlemesi bayt eş. Yoğunluk testi ve Matador kaynağı ayrıca geçti. Ek eski Komşular giriş testinde 5 senaryo geçti; `missing` senaryosu hem tabanda hem adayda aynı zaman aşımını verdi; bu test değiştirilmedi. 2.24 ve 2.22 tarihsel görsel problarının eski rozet rengi/noktası ve Komşular hareket beklentileri bu kartın sözleşmesi değildir.
+
+Dist: `dist/whatsThatGenre-plus.js`, SHA-256 `687a978c83fa5724f80c1d45f2ea3153f55b2e19546f6564bfd998c8259d657c`. Kurulu kopya SHA-256 `49d3bf0335951bdd6cd9d09377cf7dabefb6563395dfeac7ae87c3adcfc293a6` olarak değişmeden kaldı. Kurulum, push ve merge yapılmadı.
+
+---
+
 # 2.36.0 — Yoğunluk turu / E1–E8
 
 **Yerel aday.** Tasarım kaynağı `qa/tasarim-263/2{a,b,c}-*.html`; referans değerler HTML tarayıcıda açılarak `getComputedStyle` ile okundu, aday dist aynı başsız Chrome ile ölçüldü. 900×800’de HTML’nin 760’lık artboard’u, 1280×800’de geniş artboard ölçüldü. Ürün, 1280 ekranında 24 px pencere kenarlarını koruyor; geniş artboard’un sütun düzeni korunuyor. Canlı Spotify kullanılmadı; fikstürün sayıları sentetik, alan yolları sağlayıcı sözleşmesinden.

@@ -1,0 +1,232 @@
+[
+  {
+    "viewport": [
+      900,
+      800
+    ],
+    "row": {
+      "x": 86,
+      "y": 741.5,
+      "width": 640,
+      "height": 36,
+      "top": 741.5,
+      "right": 726,
+      "bottom": 777.5,
+      "left": 86
+    },
+    "labels": [
+      "Electronic",
+      "Komşular",
+      "ALBÜM · DEEZER"
+    ],
+    "title": {
+      "x": 86,
+      "y": 705.5,
+      "width": 80.234375,
+      "height": 17,
+      "top": 705.5,
+      "right": 166.234375,
+      "bottom": 722.5,
+      "left": 86
+    },
+    "tag": {
+      "fontSize": "15px",
+      "lineHeight": "20px",
+      "fontWeight": "600",
+      "color": "rgba(255, 255, 255, 0.92)"
+    },
+    "chip": {
+      "fontSize": "12px",
+      "lineHeight": "16px",
+      "fontWeight": "500",
+      "color": "rgba(255, 255, 255, 0.88)",
+      "borderTopColor": "rgba(255, 255, 255, 0.18)",
+      "borderTopStyle": "solid",
+      "borderTopWidth": "1px",
+      "borderRadius": "999px",
+      "padding": "4px 10px",
+      "height": "24px"
+    },
+    "badge": {
+      "fontSize": "10px",
+      "lineHeight": "16px",
+      "fontWeight": "700",
+      "color": "rgba(255, 255, 255, 0.55)",
+      "textTransform": "uppercase",
+      "letterSpacing": "0.8px",
+      "borderTopWidth": "0px",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "padding": "0px"
+    },
+    "dot": {
+      "content": "\"\"",
+      "width": "5px",
+      "height": "5px",
+      "backgroundColor": "rgb(229, 72, 77)"
+    },
+    "separator": {
+      "color": "rgba(255, 255, 255, 0.35)"
+    },
+    "boxes": [
+      {
+        "x": 86,
+        "y": 745.5,
+        "width": 71.828125,
+        "height": 20,
+        "top": 745.5,
+        "right": 157.828125,
+        "bottom": 765.5,
+        "left": 86
+      },
+      {
+        "x": 165.828125,
+        "y": 745.5,
+        "width": 75.921875,
+        "height": 24,
+        "top": 745.5,
+        "right": 241.75,
+        "bottom": 769.5,
+        "left": 165.828125
+      },
+      {
+        "x": 249.75,
+        "y": 749.5,
+        "width": 107.203125,
+        "height": 16,
+        "top": 749.5,
+        "right": 356.953125,
+        "bottom": 765.5,
+        "left": 249.75
+      }
+    ],
+    "baselines": [
+      761.5,
+      761.5,
+      761.5
+    ],
+    "aria": {
+      "badge": "kaynak: Albüm · Deezer",
+      "chip": "button",
+      "expanded": "false"
+    },
+    "restRedBorders": 0,
+    "hoverRedBorders": 1,
+    "hover": "rgb(229, 72, 77)",
+    "focusVisible": "rgb(229, 72, 77)"
+  },
+  {
+    "viewport": [
+      1280,
+      800
+    ],
+    "row": {
+      "x": 86,
+      "y": 741.5,
+      "width": 640,
+      "height": 36,
+      "top": 741.5,
+      "right": 726,
+      "bottom": 777.5,
+      "left": 86
+    },
+    "labels": [
+      "Electronic",
+      "Komşular",
+      "ALBÜM · DEEZER"
+    ],
+    "title": {
+      "x": 86,
+      "y": 705.5,
+      "width": 80.234375,
+      "height": 17,
+      "top": 705.5,
+      "right": 166.234375,
+      "bottom": 722.5,
+      "left": 86
+    },
+    "tag": {
+      "fontSize": "15px",
+      "lineHeight": "20px",
+      "fontWeight": "600",
+      "color": "rgba(255, 255, 255, 0.92)"
+    },
+    "chip": {
+      "fontSize": "12px",
+      "lineHeight": "16px",
+      "fontWeight": "500",
+      "color": "rgba(255, 255, 255, 0.88)",
+      "borderTopColor": "rgba(255, 255, 255, 0.18)",
+      "borderTopStyle": "solid",
+      "borderTopWidth": "1px",
+      "borderRadius": "999px",
+      "padding": "4px 10px",
+      "height": "24px"
+    },
+    "badge": {
+      "fontSize": "10px",
+      "lineHeight": "16px",
+      "fontWeight": "700",
+      "color": "rgba(255, 255, 255, 0.55)",
+      "textTransform": "uppercase",
+      "letterSpacing": "0.8px",
+      "borderTopWidth": "0px",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "padding": "0px"
+    },
+    "dot": {
+      "content": "\"\"",
+      "width": "5px",
+      "height": "5px",
+      "backgroundColor": "rgb(229, 72, 77)"
+    },
+    "separator": {
+      "color": "rgba(255, 255, 255, 0.35)"
+    },
+    "boxes": [
+      {
+        "x": 86,
+        "y": 745.5,
+        "width": 71.828125,
+        "height": 20,
+        "top": 745.5,
+        "right": 157.828125,
+        "bottom": 765.5,
+        "left": 86
+      },
+      {
+        "x": 165.828125,
+        "y": 745.5,
+        "width": 75.921875,
+        "height": 24,
+        "top": 745.5,
+        "right": 241.75,
+        "bottom": 769.5,
+        "left": 165.828125
+      },
+      {
+        "x": 249.75,
+        "y": 749.5,
+        "width": 107.203125,
+        "height": 16,
+        "top": 749.5,
+        "right": 356.953125,
+        "bottom": 765.5,
+        "left": 249.75
+      }
+    ],
+    "baselines": [
+      761.5,
+      761.5,
+      761.5
+    ],
+    "aria": {
+      "badge": "kaynak: Albüm · Deezer",
+      "chip": "button",
+      "expanded": "false"
+    },
+    "restRedBorders": 0,
+    "hoverRedBorders": 1,
+    "hover": "rgb(229, 72, 77)",
+    "focusVisible": "rgb(229, 72, 77)"
+  }
+]

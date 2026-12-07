@@ -14,14 +14,12 @@ const spacing =
 const number = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/i;
 const global = /^(?:inherit|initial|unset|revert(?:-layer)?)$/i;
 const allowedSpacing = [
-  // The dot/text composite must retain its compact height in the fixed bar row.
   {
-    file: "src/styles.scss",
-    selector: ".genre-source-badge",
+    file: "src/track-family.scss",
+    selector: ".wtg-family-all",
     property: "padding",
-    value: "1px 4px 1px 12px",
-    reason:
-      "Çip satırındaki kaynak rozetinin yüksekliğini sabit tutar; nokta ile yazı arasındaki boşluk yatay ızgaraya oturur.",
+    value: "4px 10px",
+    reason: "Komşular etkileşim çipinin tasarımda belirlenen iç boşluğu.",
   },
 ];
 
@@ -369,6 +367,12 @@ function audit(root, rev) {
       if (invalid.length && !permit)
         fail("spacing", `outside 4px half-grid: ${invalid.join(", ")}`);
     }
+    if (
+      /(?:^|[\s>+~,])\.genre-source-badge(?:\[[^\]]*\]|:(?!:)[\w-]+)*(?=\s*(?:,|$))/.test(selector) &&
+      /^(?:border|outline)(?:-[a-z-]+)?$/.test(property) &&
+      !/^(?:0(?:px)?|none)$/.test(value)
+    )
+      fail("source-label-box", "the chip-row source label must not have a border or outline");
     if (file === "src/claude-surfaces.scss" && selector.endsWith(" > :is(.wtg-design-label, h3, h5)") && property === "font-size" && value !== "11px")
       fail("section-label", "Claude Design section label must be 11px");
     if (property === "font-size" || property === "font") {

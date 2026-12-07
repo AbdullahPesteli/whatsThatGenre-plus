@@ -42,6 +42,21 @@ test("design gate rejects each prohibited CSS feature in nested rules", (t) => {
   assert.match(result.stderr, /theme\.scss:2.*7px/);
 });
 
+test("design gate rejects a border on the chip-row source label, not its decorative dot", (t) => {
+  const result = run(t, {
+    "theme.scss": `.genre-source-badge { border: 1px solid #fff;
+      &::before { border-radius: 50%; } }
+      .main-trackInfo-genres > .genre-source-badge:hover { border-inline-start: 1px solid #fff; }`,
+  });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.equal((result.stderr.match(/\[source-label-box\]/g) ?? []).length, 2);
+  const clean = run(t, {
+    "theme.scss": `.genre-source-badge { border: 0; background: transparent;
+      &::before { background: #e5484d; border-radius: 50%; } }`,
+  });
+  assert.equal(clean.status, 0, clean.stderr);
+});
+
 test("design gate sees React and direct DOM inline styles, not unrelated fields", (t) => {
   const result = run(t, {
     "inline.ts": `const layout = { gap: 7 }; h('div', { style: { gap: 8, fontSize: 9 } });

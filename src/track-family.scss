@@ -1,21 +1,28 @@
 .wtg-family-all {
   flex: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
   height: 24px;
   margin-inline-end: 8px;
-  padding: 0 8px;
-  border: 1px solid transparent;
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 999px;
-  background: var(--spice-highlight, #292929);
-  color: var(--spice-text, white);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.88);
   font: inherit;
   font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
-  &:hover {
-    background: var(--spice-highlight-elevated, #3d3d3d);
+  &:hover,
+  &:focus-visible {
+    border-color: var(--wtg-accent);
   }
   &:focus-visible {
-    outline: 2px solid;
-    outline-offset: -2px;
+    outline: 2px solid var(--wtg-accent);
+    outline-offset: 1px;
   }
   &[aria-busy="true"] {
     cursor: progress;
