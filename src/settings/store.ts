@@ -6,6 +6,9 @@
 
 export const SETTINGS_KEY = "whatsthatgenre:settings";
 const FAMILY_LABEL_KEY = "wtg:family-label";
+export const ROW_STYLE_KEY = "wtg:row-style";
+export const ROW_STYLES = ["editorial", "instrument", "capsule"] as const;
+export type RowStyle = (typeof ROW_STYLES)[number];
 export const MANUAL_KEY = "whatsthatgenre:manual";
 /** Only keys with these prefixes are touched by "clear cache". */
 export const WTG_CACHE_PREFIXES = ["wtg:", "hermesGenre:"];
@@ -47,6 +50,30 @@ export type KV = {
   key?(index: number): string | null;
   readonly length?: number;
 };
+
+function isRowStyle(value: unknown): value is RowStyle {
+  return ROW_STYLES.some((style) => style === value);
+}
+
+export function currentRowStyle(storage: KV | undefined): RowStyle {
+  const override = (globalThis as { WTG_ROW_STYLE?: unknown }).WTG_ROW_STYLE;
+  if (isRowStyle(override)) return override;
+  try {
+    const stored = storage?.getItem(ROW_STYLE_KEY);
+    if (isRowStyle(stored)) return stored;
+  } catch {} // Storage can be disabled in the host.
+  return "editorial";
+}
+
+export function saveRowStyle(storage: KV | undefined, value: unknown): boolean {
+  if (!storage || !isRowStyle(value)) return false;
+  try {
+    storage.setItem(ROW_STYLE_KEY, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export const defaultSettings = (): Settings => ({
   v: 1,
@@ -205,6 +232,7 @@ export function clearWtgCache(storage: KV | undefined): number {
       if (
         k &&
         k !== FAMILY_LABEL_KEY &&
+        k !== ROW_STYLE_KEY &&
         WTG_CACHE_PREFIXES.some((p) => k.startsWith(p))
       )
         doomed.push(k);
@@ -374,6 +402,8 @@ type PanelKey =
   | "descSource"
   | "secLang"
   | "descLang"
+  | "rowStyle"
+  | RowStyle
   | "secTrack"
   | "descTrack"
   | "langAuto"
@@ -399,6 +429,10 @@ const PANEL: Record<Lang, Record<PanelKey, string>> = {
     descSource: "If no track matches, try its album and then its artists.",
     secLang: "Language",
     descLang: "Language of this panel and the notes under the genre.",
+    rowStyle: "Now-playing bar style",
+    editorial: "Editorial",
+    instrument: "Instrumental",
+    capsule: "Capsule",
     secTrack: "This track",
     descTrack:
       "Type your own genre for the song playing now. Leave empty to remove it.",
@@ -424,6 +458,10 @@ const PANEL: Record<Lang, Record<PanelKey, string>> = {
     descSource: "Parça eşleşmezse önce albümüne, sonra sanatçılarına bakılır.",
     secLang: "Dil",
     descLang: "Bu panelin ve türün altındaki notların dili.",
+    rowStyle: "Alt çubuk dili",
+    editorial: "Editoryal",
+    instrument: "Enstrümantal",
+    capsule: "Kapsül",
     secTrack: "Bu parça",
     descTrack: "Çalan şarkı için kendi türünü yaz. Boş bırakırsan silinir.",
     langAuto: "Spotify ile aynı",

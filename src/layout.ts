@@ -1,17 +1,22 @@
 /** Whole genre labels and hidden-count chip fit. */
 export const CHIP_WIDTH = 24;
 const TAG_GAP = 10;
-export function fitTags(width: number, badgeWidth: number, widths: number[]) {
+export function fitTags(
+  width: number,
+  badgeWidth: number,
+  widths: number[],
+  gap = TAG_GAP,
+) {
   if (!widths.length) return { show: [] as number[], hidden: 0 };
   const room = width - badgeWidth;
-  const total = widths.reduce((sum, item) => sum + item + TAG_GAP, 0);
+  const total = widths.reduce((sum, item) => sum + item + gap, 0);
   if (total <= room) return { show: widths.map((_, i) => i), hidden: 0 };
   const show: number[] = [];
   let used = CHIP_WIDTH;
   widths.forEach((item, i) => {
-    if (used + item + TAG_GAP <= room) {
+    if (used + item + gap <= room) {
       show.push(i);
-      used += item + TAG_GAP;
+      used += item + gap;
     }
   });
   if (!show.length) show.push(widths.indexOf(Math.min(...widths)));

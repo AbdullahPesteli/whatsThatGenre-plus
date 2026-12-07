@@ -24,6 +24,9 @@ const dir = await mkdtemp(join(scratch, 'wtg260-chrome-'));
 const dest = resolve(process.argv[2] ?? 'qa/evidence');
 await mkdir(dest, { recursive: true });
 const dist = await readFile(process.env.WTG_QA_DIST ?? 'dist/whatsThatGenre-plus.js');
+const qaStyle = process.env.WTG_ROW_STYLE;
+const applyQAStyle = ['editorial','instrument','capsule'].includes(qaStyle)
+  ? `globalThis.WTG_ROW_STYLE=${JSON.stringify(qaStyle)};` : '';
 const cover = (index) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="${['#945136','#355a71','#55487c','#637443','#35594b'][index%5]}"/><circle cx="${17+index%4*10}" cy="32" r="24" fill="#eecbc0" opacity=".32"/><path d="M0 54L64 10V30L8 64H0Z" fill="#121212" opacity=".52"/><circle cx="32" cy="32" r="6" fill="#ededed" opacity=".6"/></svg>`;
 const site = createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
@@ -49,9 +52,10 @@ const site = createServer((req, res) => {
   .main-nowPlayingWidget-trackInfo{max-width:100%}
   .app-name{margin:24px;font-size:17px;font-weight:700}.scene{position:fixed;bottom:0;width:100%;padding:18px;background:#0e0e0e}.main-nowPlayingWidget-trackInfo{width:${mode === 'pointer-overflow' ? 155 : 420}px}.genre-tag{cursor:pointer}
   ${mode.startsWith('pointer-family-chips-') ? '.scene{max-width:calc(100vw - 485px)}.main-nowPlayingWidget-trackInfo{min-width:0}.main-nowPlayingWidget-trackInfo>b{font-size:15px;font-weight:700}.main-nowPlayingWidget-trackInfo>div:not(.main-trackInfo-genres){font-size:13px;font-weight:400}' : ''}
+  ${mode.startsWith('pointer-') && !mode.startsWith('pointer-family-') ? '.scene{padding-bottom:48px}' : ''}
   ${mode === 'pointer-badge' ? '.scene{top:80px;bottom:auto;--spice-button:#1db954;--spice-player:#181818;--text-subdued:#b3b3b3;background:var(--spice-player)}' : ''}
   generic-modal .GenericModal__overlay{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:100}generic-modal .GenericModal{max-height:100vh;display:flex;border-radius:8px;overflow:hidden}generic-modal :where(.spicetify-popup-container){display:flex;flex-direction:column;width:524px;min-height:0}generic-modal :where(.spicetify-popup-header){display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px}generic-modal :where(.spicetify-popup-title){margin:0;font-size:24px}generic-modal :where(.spicetify-popup-content){overflow:hidden;padding:0 24px 24px}generic-modal :where(.spicetify-popup-closeBtn){width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:#b3b3b3;font-size:23px;cursor:pointer}
-  </style><div class="app-name">Spotify · Genre discovery QA</div><div class="scene"${mode.startsWith('pointer-family-') ? ` data-testid="now-playing-widget" style="display:flex;gap:12px;align-items:center${mode.startsWith('pointer-family-chips-') ? ';padding-bottom:48px;color:#fff;--text-subdued:#b3b3b3' : ''}"` : ''}>${mode.startsWith('pointer-family-') ? '<div data-testid="CoverSlotContainer"><img width="56" height="56" alt="Album cover" src="https://i.scdn.co/image/fixture-9"></div>' : ''}<div class="main-nowPlayingWidget-trackInfo"><b>${mode.startsWith('pointer-family-chips-') ? 'All I Need (feat. Beth Hirsch)' : 'After Hours'}</b><div>${mode.startsWith('pointer-family-chips-') ? 'Air' : 'Weekend Frequency'}</div></div></div><script>(${installFixture.toString()})(${JSON.stringify(mode)},${JSON.stringify(labels)},${JSON.stringify(lists)},${JSON.stringify(genre).replaceAll('<','\\u003c')});${resilience}${family}${deezer}${timing}</script><script src="/dist.js"></script>`);
+  </style><div class="app-name">Spotify · Genre discovery QA</div><div class="scene"${mode.startsWith('pointer-family-') ? ` data-testid="now-playing-widget" style="display:flex;gap:12px;align-items:center${mode.startsWith('pointer-family-chips-') ? ';padding-bottom:48px;color:#fff;--text-subdued:#b3b3b3' : ''}"` : ''}>${mode.startsWith('pointer-family-') ? '<div data-testid="CoverSlotContainer"><img width="56" height="56" alt="Album cover" src="https://i.scdn.co/image/fixture-9"></div>' : ''}<div class="main-nowPlayingWidget-trackInfo"><b>${mode.startsWith('pointer-family-chips-') ? 'All I Need (feat. Beth Hirsch)' : 'After Hours'}</b><div>${mode.startsWith('pointer-family-chips-') ? 'Air' : 'Weekend Frequency'}</div></div></div><script>(${installFixture.toString()})(${JSON.stringify(mode)},${JSON.stringify(labels)},${JSON.stringify(lists)},${JSON.stringify(genre).replaceAll('<','\\u003c')});${resilience}${family}${deezer}${timing}${applyQAStyle}</script><script src="/dist.js"></script>`);
 });
 site.listen(0, '127.0.0.1'); await once(site,'listening');
 const base = `http://127.0.0.1:${site.address().port}`;
@@ -120,7 +124,10 @@ try {
   async function ready(mode) {
     await poll(() => evaluate(`document.querySelector('.wtg-info-attribution') && !document.querySelector('.wtg-info-card [aria-busy]') && (location.search.includes('empty') || location.search.includes('slow') || location.search.includes('error') || !!document.querySelector('.wtg-info-playlist-meta')) ? true : false`),mode==='slow'?9800:5500);
   }
-  if (process.env.WTG_QA_CHIP_HIERARCHY) {
+  if (process.env.WTG_QA_ROW_STYLES) {
+    const { testRowStyles } = await import('./row-styles.mjs');
+    await testRowStyles({send,evaluate,poll,load,dest});
+  } else if (process.env.WTG_QA_CHIP_HIERARCHY) {
     const { testChipHierarchy } = await import('./chip-hierarchy.mjs');
     await testChipHierarchy({send,evaluate,poll,load,mouse,key,dest});
   } else if (process.env.WTG_QA_DENSITY) {

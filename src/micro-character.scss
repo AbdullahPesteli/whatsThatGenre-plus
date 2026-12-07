@@ -1,10 +1,5 @@
 // Only extension-owned surfaces and controls receive the accent and texture.
-:is(
-  .wtg-info-card,
-  .main-trackInfo-genres,
-  .wtg-cover-menu,
-  .genre-more-popover
-) {
+:is(.wtg-info-card, .wtg-cover-menu, .genre-more-popover) {
   --wtg-accent: #e5484d;
 }
 
@@ -38,7 +33,6 @@
 }
 
 :is(
-  .main-trackInfo-genres .genre-more-chip,
   .wtg-info-card
     :is(
       .wtg-family-card .wtg-family-chips > button,
@@ -72,9 +66,6 @@
   }
 }
 
-:is(
-  .main-trackInfo-genres .genre-more-chip,
-  .wtg-info-card :is(a, button, [tabindex])
-):focus-visible {
+:is(.wtg-info-card :is(a, button, [tabindex])):focus-visible {
   outline-color: var(--wtg-accent);
 }

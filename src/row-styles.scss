@@ -1,0 +1,216 @@
+// One geometry for every style. Variants paint the same controls in place.
+.main-trackInfo-genres[data-style] {
+  align-items: center;
+  column-gap: 8px;
+  container-type: inline-size;
+  --wtg-accent: #e8e8e8;
+  --wtg-row-ink: #e8e8e8;
+  color: var(--wtg-row-ink);
+
+  .wtg-row-controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    height: 28px;
+    border: 1px solid transparent;
+  }
+
+  :is(.genre-tag, .wtg-family-all, .genre-more-chip, .genre-retry) {
+    box-sizing: border-box;
+    min-width: 24px;
+    height: 24px;
+    color: var(--wtg-row-ink);
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    transition: none;
+    transform: none;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--wtg-row-ink);
+      outline-offset: -2px;
+    }
+  }
+
+  .genre-tag {
+    position: relative;
+    padding-inline-start: 4px;
+    font-size: 14px;
+    line-height: 18px;
+    font-weight: 600;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .wtg-family-all {
+    display: inline-grid;
+    align-items: center;
+    padding: 0 4px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 16px;
+    border-radius: 8px;
+    flex: 0 0 auto;
+
+    > span,
+    &::before,
+    &::after {
+      grid-area: 1 / 1;
+    }
+    // Reserve exactly the same width when the editorial spelling is painted.
+    &::before,
+    &::after {
+      content: attr(data-label);
+      visibility: hidden;
+    }
+    &::before {
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    &::after {
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+  }
+
+  .genre-local-note {
+    flex: 0 1 auto;
+  }
+
+  @container (max-width: 140px) {
+    .wtg-family-all {
+      padding-inline: 0;
+    }
+  }
+
+  .genre-more-chip {
+    width: 24px;
+    padding: 0;
+  }
+
+  .genre-source-badge[hidden] {
+    display: none;
+  }
+
+  .genre-source-badge {
+    color: #bcbcbc;
+    position: relative;
+    font-weight: 600;
+  }
+
+  :is(.genre-local-note, .genre-loading, .genre-unavailable) {
+    color: #bcbcbc;
+    animation: none;
+  }
+  :is(.genre-loading, .genre-unavailable, .genre-local-note) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &[data-style="editorial"] {
+    .wtg-row-controls {
+      border-block-color: rgba(255, 255, 255, 0.1);
+    }
+    .genre-tag {
+      text-decoration: underline;
+      text-decoration-color: #bcbcbc;
+      text-underline-offset: 3px;
+      &:hover {
+        text-decoration-color: currentColor;
+      }
+    }
+    .wtg-family-all {
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+  }
+
+  &[data-style="instrument"] {
+    font-variant-numeric: tabular-nums;
+    :is(.genre-tag, .genre-more-chip, .wtg-family-all) {
+      border-radius: 4px;
+    }
+    .genre-tag::before,
+    .genre-source-badge::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      width: 2px;
+      background-color: #bcbcbc;
+      pointer-events: none;
+    }
+    .genre-tag::before {
+      top: 7px;
+      height: 10px;
+    }
+    .genre-source-badge {
+      text-transform: none;
+      text-indent: 8px;
+      &::before {
+        top: 5px;
+        height: 6px;
+      }
+    }
+    .wtg-row-controls {
+      position: relative;
+    }
+    .wtg-row-controls:has(.genre-tag)::after {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      bottom: 0;
+      width: 2px;
+      height: 2px;
+      background-color: #bcbcbc;
+      pointer-events: none;
+    }
+    .wtg-row-controls:has(.genre-tag)::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 4px;
+      bottom: 0;
+      width: 6px;
+      height: 2px;
+      border-inline: 2px solid #bcbcbc;
+      box-sizing: border-box;
+      pointer-events: none;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-playing] .wtg-row-controls:has(.genre-tag)::after {
+        animation: wtg-row-meter 1.2s ease-in-out infinite alternate;
+      }
+    }
+  }
+
+  &[data-style="capsule"] {
+    .wtg-row-controls:has(button) {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+    }
+    .wtg-row-controls .wtg-family-all {
+      border-inline-start-color: rgba(255, 255, 255, 0.1);
+    }
+    .genre-source-badge {
+      text-transform: none;
+      letter-spacing: normal;
+    }
+  }
+}
+
+@keyframes wtg-row-meter {
+  to {
+    transform: scaleY(2);
+  }
+}

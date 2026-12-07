@@ -1,3 +1,41 @@
+# 2.43.0 — Alt çubuğun üç görsel dili
+
+**Yerel aday hazır; kurulum yapılmadı.** Ayarlar → **Alt çubuk dili** (`Now-playing bar style`): Editoryal (varsayılan), Enstrümantal, Kapsül. Üçü aynı tür düğmelerini, Komşular eylemini ve doğrulanmış kaynak metnini kullanıyor. Seçim tür aramasını yenilemeden, düğmeleri yeniden oluşturmadan ve oynatma API’sini çağırmadan uygulanıyor. `wtg:row-style` önbellek temizliğinden de ayrı tutuluyor. QA’da geçerli `globalThis.WTG_ROW_STYLE` saklanan tercihin önüne geçer fakat onu değiştirmez; `WTG_ROW_STYLE` kabuk değişkenini başsız koşucu bu globale taşır.
+
+| Dil | Ne değişiyor | Daralma davranışı | Risk |
+|---|---|---|---|
+| Editoryal | Alt çizgili tür, hover’da daha belirgin alt çizgi; `KOMŞULAR` .08em; `ALBÜM · DEEZER` künye | Önce kaynak elipslenir ve sonra gizlenir; gerekirse tür elipslenir | Çok dar gerçek satırda görünen tür metni kısalır |
+| Enstrümantal | 2 px tür tiki, üç mikro çubuk, tabular rakam, kaynakta 2 px tik + etiket | Aynı düğme kutuları ve kaynak önceliği | Mikro çubuk ses ölçümü değil durum işaretidir; yalnız çalarken hareket eder |
+| Kapsül | Tür ve eylem tek 28 px kapsül, 1 px %10 kenar, %4 dolgu, radius 12; kaynak dışta | Kapsül düğmelerle daralır; kaynak kapsüle girmez | Dar durumda tür kısalır; kapsül tek eylem değildir, ayrı düğmeler kalır |
+
+264’ün künye örnekleri ve 265’in üç yönü kaynak alındı. Prototipteki farklı iç boşluklar ve örnek rakamlar aktarılmadı: hedef aynı hitbox ve gerçek içerik. Sayısal tipografi ortak kontrol geometrisini korumak için düğmelerde tabular; Enstrümantal’de satıra da uygulanıyor.
+
+### Hesaplanan stiller (900 px viewport, 329 px satır)
+
+| Dil | Öğe | Boyut / satır / ağırlık | Renk · kontrast | Varyant |
+|---|---|---|---|---|
+| Editoryal | Tür | 14/18/600 | `#e8e8e8` · 15,76:1 | Alt çizgi |
+| Editoryal | Komşular | 10/16/600 | `#e8e8e8` · 15,76:1 | Uppercase, .8 px |
+| Editoryal | Kaynak | 10/16/600 | `#bcbcbc` · 10,16:1 | Uppercase, .8 px |
+| Enstrümantal | Tür | 14/18/600 | `#e8e8e8` · 15,76:1 | 2 px tik |
+| Enstrümantal | Komşular | 10/16/600 | `#e8e8e8` · 15,76:1 | Tabular rakam, 4 px radius |
+| Enstrümantal | Kaynak | 10/16/600 | `#bcbcbc` · 10,16:1 | 2 px tik, düz harf |
+| Kapsül | Tür | 14/18/600 | `#e8e8e8` · 14,54:1 | Ortak kapsül içinde |
+| Kapsül | Komşular | 10/16/600 | `#e8e8e8` · 14,54:1 | Aynı kapsül, ince ayraç |
+| Kapsül | Kaynak | 10/16/600 | `#bcbcbc` · 10,16:1 | Kapsül dışında, düz |
+
+### Kanıt
+
+- [12 PNG ve ölçümler](qa/cila-243/): 670/760/900/1280 px viewport’ta 99/189/329/640 px gerçek fikstür satırı. Tüm kareler 800 px yüksek; satır 36 px, satır/sayfa taşması 0, satırda kırmızı piksel 0. Kare üst yazısı DOM’dan okunan `data-style` değerini gösterir. Kaynak 760’ta elipsli, 670’te yok; bu son genişlikte `Electronic` elipsli fakat hedef alanı **26,45×24 px**, Komşular tam ve **66,55×24 px**. 760 ve üstünde hedefler **71,72×24** ve **74,55×24 px**; koordinatlar da her genişlikte üç stilde birebir aynı. Kaynak yoksa DOM’da rozet yok. Ham hesaplanan değerler: [measurements.json](qa/cila-243/measurements.json).
+- `WTG_QA_ROW_STYLES=1 node qa/discovery-headless.mjs qa/cila-243`: gerçek dist ile varsayılan, geçersiz tercih, reload, StorageEvent, TR/EN panel etiketi, değiştirme sonrası aynı panel/düğme nesneleri ve aynı oynatma durumu doğrulandı. Chrome CDP sağ tıkla panel açıldı; yerel select popup’ı yerine gerçek ürünün DOM `change` bağı çalıştırıldı. Spicetify/React ev sahibi fikstür; canlı Spotify oturumu ölçülmedi. Enstrümantal animasyon sayısı çalarken 1, duraklatılınca veya azaltılmış harekette 0.
+- `WTG_QA_ROW_STYLES=1 WTG_ROW_STYLE=instrument node qa/discovery-headless.mjs qa/cila-243`: kabuk değişkeni → global → ürün satırı yeşil. Taban aynı testte `null ≠ editorial`; izole mutant (her zaman `editorial`) gerçekten derlendi ve `editorial ≠ capsule` iddiasında çıkış 1 verdi.
+- `npm test` **309/309** (0 atlanan), `design-lint` **0 ihlal / 141 ölçü**, `typecheck`, `lint`, `build-local`, `git diff --check`: geçti. `generic-veri-tara.py`: **64 dosya / 0 eşleşme**. Sass legacy uyarısı mevcut. Pointer envanteri **26/26** ve çip hover/press hareket kapısı yeşil.
+- Ek tarihsel QA: `FAMILY_ENTRY`’nin `missing` zaman aşımı ve `MICRO`’nun `surfaces` başlık kenarı ile `accent` envanteri, `d5e1230` dist’inde de aynı nedenle kırmızı. Bunlar geçer sayılmadı; aday ve taban karşılaştırıldı. Canlı GUI, kurulum, restart, push, merge veya deploy yok.
+
+Dist SHA-256: `d04372f1bdd39fa7fd0aa6762e7d0ca563e8658f74123e91d783156e09b9909d`.
+
+---
+
 # 2.41.0 — Renksiz kaynak rozeti, taşmayan tür satırı
 
 Yerel aday, `1a0e5d7` tabanı. Ölçümler izole başsız Chrome’da derlenmiş eklentiyle ve `All I Need (feat. Beth Hirsch) · Air` fikstürüyle yapıldı; canlı Spotify ölçümü değildir. Kaynak rozeti yalnızca atıftır; kaynak yoksa çizilmez, sonuç bulunamadığında mevcut ayrı hata metni korunur.

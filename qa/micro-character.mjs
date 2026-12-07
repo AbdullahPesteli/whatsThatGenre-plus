@@ -38,11 +38,12 @@ export async function testMicroCharacter({send,evaluate:ev,poll,mouse,base,dest,
       await park();
       assert.equal(await dom(entry,'e.textContent'),'Komşular');
       await shot('01-normal','.scene');
-      const point = await hover(entry,accent);
+      const y = await dom(entry,'rect.y');
+      const point = await move(entry);
+      assert.deepEqual(await dom(entry,'[rect.y,s.transform,s.transitionDuration,s.boxShadow]'),[y,'none','0s','none'],'bar hover stays still');
       await shot('02-hover','.scene');
       await send('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',buttons:1,clickCount:1,...point});
-      await poll(()=>dom(entry,'s.transform === "matrix(0.985, 0, 0, 0.985, 0, 0)"'));
-      assert.equal(await dom(entry,'s.transitionDuration'),'0.09s');
+      assert.deepEqual(await dom(entry,'[rect.y,s.transform,s.transitionDuration]'),[y,'none','0s'],'bar press keeps the same hitbox');
       await send('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',buttons:0,clickCount:1,...point});
       await poll(()=>ev(`!!document.querySelector('${pill}')`));
       await hover(pill,'rgba(255, 255, 255, 0.22)');
@@ -52,12 +53,13 @@ export async function testMicroCharacter({send,evaluate:ev,poll,mouse,base,dest,
       await send('Emulation.setEmulatedMedia',{features:[]});
       await key('Escape','Escape',27);
       await key('Shift','ShiftLeft',16);
-      assert.deepEqual(await dom(entry,'[s.outlineColor,s.outlineStyle,s.outlineWidth]'),[accent,'solid','2px']);
+      assert.deepEqual(await dom(entry,'[s.outlineColor,s.outlineStyle,s.outlineWidth]'),['rgb(232, 232, 232)','solid','2px']);
       await park();
       assert.notEqual(await dom(entry,'s.borderTopColor'),accent);
     },
     async surfaces() {
       await load('pointer-family-playback');
+      const baselineListeners = await ev('qa.familyPlaybackListeners()');
       await mouse(entry);
       await poll(()=>ev(`!!document.querySelector('${row}')`));
       await park();
@@ -84,7 +86,7 @@ export async function testMicroCharacter({send,evaluate:ev,poll,mouse,base,dest,
       await ev('qa.familyResume()');
       await poll(()=>dom(row,'e.getAttribute("aria-current") === "true"'));
       await key('Escape','Escape',27);
-      assert.equal(await ev('qa.familyPlaybackListeners()'),0,'listener detached on close');
+      assert.equal(await ev('qa.familyPlaybackListeners()'),baselineListeners,'panel listener detached on close; bar listener stays');
       await load('pointer-full');
       await mouse('.main-trackInfo-genres .genre-tag');
       await poll(()=>ev(`!!document.querySelector('${card} .wtg-info-artist')`));

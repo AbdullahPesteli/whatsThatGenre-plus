@@ -21,6 +21,7 @@ import "./artist-panel.scss";
 import "./track-family.scss";
 import "./micro-character.scss";
 import "./claude-surfaces.scss";
+import "./row-styles.scss";
 import {
   readTrackFamily,
   type FamilySeed,
@@ -70,6 +71,8 @@ import {
 } from "./sources/discovery-extras";
 import {
   currentLang,
+  currentRowStyle,
+  ROW_STYLE_KEY,
   familyChipLabel,
   getManualGenre,
   tr,
@@ -177,8 +180,29 @@ export default async function main() {
   const genreContainer = document.createElement("div");
   genreContainer.className = "main-trackInfo-genres";
 
+  const paintRowStyle = () => {
+    genreContainer.dataset.style = currentRowStyle(safeStorage());
+  };
+  const onRowStyleStorage = (event: StorageEvent) => {
+    if (
+      event.storageArea === safeStorage() &&
+      (event.key === ROW_STYLE_KEY || event.key === null)
+    )
+      paintRowStyle();
+  };
+  const paintPlayback = () => {
+    const data = Spicetify.Player.data;
+    genreContainer.toggleAttribute(
+      "data-playing",
+      Boolean(data?.item && data.isPaused === false),
+    );
+  };
+  paintRowStyle();
+  paintPlayback();
+
   const panelHooks = {
     storage: safeStorage,
+    rowStyleChanged: paintRowStyle,
     refreshNow: () => forceRefreshHook?.(),
     changed: () => void refresh(),
   };
@@ -188,6 +212,8 @@ export default async function main() {
 
   const refresh = async (event?: Event) => {
     if (disposed) return;
+    paintRowStyle();
+    paintPlayback();
     try {
       await injectGenres(
         genreContainer,
@@ -204,6 +230,8 @@ export default async function main() {
   });
 
   Spicetify.Player.addEventListener("songchange", refresh);
+  Spicetify.Player.addEventListener("onplaypause", paintPlayback);
+  window.addEventListener("storage", onRowStyleStorage);
   window.addEventListener("resize", onResize);
   // Back online: re-validate the current track (offline/stale records).
   window.addEventListener("online", refresh);
@@ -227,6 +255,8 @@ export default async function main() {
         removeEventListener(t: string, f: () => void): void;
       }
     ).removeEventListener("songchange", refresh);
+    Spicetify.Player.removeEventListener?.("onplaypause", paintPlayback);
+    window.removeEventListener("storage", onRowStyleStorage);
     window.removeEventListener("resize", onResize);
     onResize.cancel();
     disposeGenreLayoutWatch();
@@ -1035,6 +1065,10 @@ function updateOverflow(genreContainer: HTMLDivElement) {
     ".genre-source-badge",
   );
   const family = genreContainer.querySelector<HTMLElement>(".wtg-family-all");
+  const controls =
+    genreContainer.querySelector<HTMLElement>(".wtg-row-controls");
+  // Measure the controls without the source (including its gap) in the way.
+  if (badge) badge.hidden = true;
   const width = genreContainer.clientWidth;
   existing?.remove();
   if (width > 0 && tags.length > 1) {
@@ -1044,7 +1078,15 @@ function updateOverflow(genreContainer: HTMLDivElement) {
     const familyWidth = family
       ? Math.ceil(family.getBoundingClientRect().width)
       : 0;
-    const fit = fitTags(width, familyWidth, widths);
+    const gap = controls
+      ? Number.parseFloat(getComputedStyle(controls).columnGap)
+      : undefined;
+    const fit = fitTags(
+      controls ? width - 2 : width,
+      familyWidth,
+      widths,
+      Number.isFinite(gap) ? gap : undefined,
+    );
     const visible = new Set(fit.show);
     tags.forEach((tag, index) => {
       tag.style.display = visible.has(index) ? "" : "none";
@@ -1069,13 +1111,14 @@ function updateOverflow(genreContainer: HTMLDivElement) {
           toggleHiddenGenres(chip, hidden);
         }
       });
-      genreContainer.insertBefore(chip, family ?? badge);
+      if (controls) controls.insertBefore(chip, family);
+      else genreContainer.insertBefore(chip, family ?? badge);
     }
   }
   if (badge) {
-    badge.hidden = false;
-    // Less than one ellipsis glyph: remove the label and its gap entirely.
-    badge.hidden = badge.getBoundingClientRect().width < 12;
+    // The badge may only claim space that is unused by the controls.
+    const remaining = width - (controls?.scrollWidth ?? 0) - (controls ? 2 : 0);
+    badge.hidden = remaining < 20;
   }
 }
 
@@ -1146,12 +1189,13 @@ async function renderGenres(
   genres: string[],
   source: GenreResult["source"],
   confidence = 1,
-  mountFamily?: () => void,
+  mountFamily?: (target: HTMLElement) => void,
   corroboratedBy?: string[],
   evidence?: ChipEvidence[],
 ) {
-  genreContainer.className = "main-trackInfo-genres";
-  genreContainer.innerHTML = "";
+  const controls = document.createElement("div");
+  controls.className = "wtg-row-controls";
+  genreContainer.replaceChildren(controls);
 
   const lang = currentLang(safeStorage());
   const sb = sourceBadge({ source, confidence, corroboratedBy }, lang);
@@ -1167,10 +1211,10 @@ async function renderGenres(
     const note = seedNoteFor(lang, genre);
     genreTag.title = note ? `${note}\n${chipBadge.title}` : chipBadge.title;
     genreTag.addEventListener("click", () => clickGenreTag(genre, chipBadge));
-    genreContainer.appendChild(genreTag);
+    controls.appendChild(genreTag);
   }
 
-  mountFamily?.();
+  mountFamily?.(controls);
   if (source === "local") {
     const note = seedNoteFor(lang, genres[0]) ?? seedNoteFor("tr", genres[0]);
     if (note) {
@@ -1401,7 +1445,7 @@ function setupTrackActions(
       cached = undefined;
       empty = false;
     },
-    mount() {
+    mount(target: HTMLElement = container) {
       chip = undefined;
       if (!canOpen() || !title) return;
       const button = document.createElement("button");
@@ -1409,6 +1453,8 @@ function setupTrackActions(
       button.className = "wtg-family-all";
       const label = document.createElement("span");
       label.textContent = familyChipLabel(safeStorage(), lang);
+      button.dataset.label = label.textContent;
+      button.lang = lang;
       button.append(label);
       button.title = tr("Artists, tracks and albums close to this track", lang);
       button.setAttribute("aria-label", button.title);
@@ -1416,7 +1462,7 @@ function setupTrackActions(
       button.setAttribute("aria-expanded", "false");
       artistPanelDebug(); // Exposes calls=0 even when a pointer never reaches the chip.
       button.addEventListener("click", () => void openFamily(button));
-      container.append(button);
+      target.append(button);
       chip = button;
     },
   };

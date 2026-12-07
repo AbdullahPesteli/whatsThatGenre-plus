@@ -6,6 +6,9 @@ import pkg from "../../package.json";
 import {
   clearWtgCache,
   currentLang,
+  currentRowStyle,
+  ROW_STYLES,
+  saveRowStyle,
   getManualGenre,
   loadSettings,
   panelText,
@@ -26,6 +29,8 @@ export type PanelHooks = {
   refreshNow: () => void;
   /** Called after any change that should re-render the genre row. */
   changed: () => void;
+  /** Presentation only: never refresh the current track or its lookup. */
+  rowStyleChanged: () => void;
 };
 
 export const TOPBAR_TITLE = "What's That Genre? Plus";
@@ -122,6 +127,26 @@ export function buildPanel(hooks: PanelHooks): unknown {
       h("option", { value: "tr" }, "Türkçe"),
       h("option", { value: "en" }, "English"),
     );
+    const rowStyleLabel = h(
+      "label",
+      { style: { display: "block", marginTop: 8 } },
+      t("rowStyle"),
+      h(
+        "select",
+        {
+          "aria-label": t("rowStyle"),
+          value: currentRowStyle(storage),
+          style: { ...ctl, width: "100%" },
+          onChange: (e: { target: HTMLSelectElement }) => {
+            if (saveRowStyle(storage, e.target.value)) hooks.rowStyleChanged();
+            rerender();
+          },
+        },
+        ...ROW_STYLES.map((style) =>
+          h("option", { key: style, value: style }, t(style)),
+        ),
+      ),
+    );
     const manualInput = h("input", {
       type: "text",
       "aria-label": t("secTrack"),
@@ -153,7 +178,7 @@ export function buildPanel(hooks: PanelHooks): unknown {
         },
       },
       section(t("secSource"), sourceOrder, hint(t("descSource"))),
-      section(t("secLang"), langSelect, hint(t("descLang"))),
+      section(t("secLang"), langSelect, hint(t("descLang")), rowStyleLabel),
       section(
         t("secTrack"),
         h(
