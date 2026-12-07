@@ -107,6 +107,18 @@ class Element extends EventTarget {
   setAttribute(name, value) {
     this.attrs.set(name, String(value));
   }
+  hasChildNodes() {
+    return this.#text.length > 0 || this.children.length > 0;
+  }
+  hasAttribute(name) {
+    return this.attrs.has(name);
+  }
+  toggleAttribute(name, force) {
+    const add = force ?? !this.hasAttribute(name);
+    if (add) this.setAttribute(name, "");
+    else this.removeAttribute(name);
+    return add;
+  }
   getAttribute(name) {
     return this.attrs.get(name) ?? null;
   }

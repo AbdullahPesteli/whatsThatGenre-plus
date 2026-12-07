@@ -1,3 +1,25 @@
+# 2.45.0 — Kapsül: tam tür adları, sayaç ve kaynak işareti
+
+**Yerel aday; kurulum yapılmadı.** Kapsül en fazla iki tam tür adı gösterir. Sığmayan etiketler `+N` ile mevcut listeye taşınır; sayaç kapsülün sağ ucunda ve tür düğmeleriyle aynı yüksekliktedir. Genişlik tavanı 760 px ve altında 260 px, üstünde 320 px; kapsül içeriğinden büyük bir alanı zorunlu olarak kaplamaz.
+
+| Senaryo | Genişlik (pencere / satır) | Kapsül | Kaynak modu |
+|---|---:|---|---|
+| Altı tür | [670 / 99 px](qa/cila-245/capsule-670.png) | `Dub +5` · 61,45 × 28 px | `D` + `A`; görünür tam metin yok |
+| Altı tür | [760 / 189 px](qa/cila-245/capsule-760.png) | `Reggae Dub +4` · 120,22 × 28 px | `D` + `A`; görünür tam metin yok |
+| Altı tür | [900 / 329 px](qa/cila-245/capsule-900.png) | `Reggae Dub` · `Komşular` · `+4` · 198,77 × 28 px | `ALBÜM · DEEZER` |
+| Altı tür | [1280 / 640 px](qa/cila-245/capsule-1280.png) | `Reggae Dub` · `Komşular` · `+4` · 198,77 × 28 px | `ALBÜM · DEEZER` |
+| Altı uzun tür | 670 / 99 px | `+6`; kesik etiket yok | `D` + `A` |
+
+- Dört karede satır, kapsül ve belge taşması **0 px**; `+N` hedefi **24 × 24 px**. CDP tıklaması doğru gizli türleri aynı sırada açtı; Escape sayaca odak verdi. Yer kalmadığında Komşular kapak menüsünde erişilebilir; 670 px'te menü gerçek sağ tıkla doğrulandı.
+- 899/900 ve 760/761 sınırları da ölçüldü. Sağlayıcı harfi 10 px/700; kutu 14×14 px, 1 px `%18` kenar, 4 px köşe. PNG sağlayıcı glifi/zemin kontrastı her iki dar karede **8,12:1**. Yanındaki ikincil granülerlik harfi reçetedeki 9 px/700, `.06em`, `%45` tonunda; 7:1 ölçümü sağlayıcı glifine aittir. İşaret düğme değil; `aria-label` ve `title` tam kaynağı taşır. Hover `%70`/120 ms; azaltılmış harekette geçiş yok. Kaynak yoksa boş kutu yok.
+- `D` Deezer, `i` iTunes, `M` MusicBrainz, `S` Spotify; Discogs Deezer ile karışmamak için `C`. Sağlayıcı kimliği kayıt/yayın ayrımı taşımıyorsa (MusicBrainz) ya da granülerlik sanatçıysa kapsam harfi uydurulmaz. `L` açık liste kaynağıyla fikstürde sınandı; mevcut tür aramasında playlist'ten veri alınmıyor.
+- Başsız Chrome + gerçek derlenmiş eklenti + Spicetify fikstürü: `WTG_QA_CAPSULE=1 node qa/discovery-headless.mjs qa/cila-245`; [ham ölçümler](qa/cila-245/measurements.json). Taban `24cca9d` 1280 px'te altı tür gösterdiği için kırmızı; ayrı derlenen iki mutant `node qa/capsule-mutants.mjs <yeni-dizin>` ile **2/2 kırmızı** (1280'de üçüncü tür, 760'ta kaynak metni). Üç stilin ayar, depolama ve hareket kapısı da geçti; tarihsel `WTG_QA_CHIP_HIERARCHY` tabanda ve adayda aynı 12/10 px Komşular farkından kırmızı; test değiştirilmedi.
+- `npm test`: **310/310**; typecheck, lint, build-local, git diff --check: geçti. `design-lint`: **0 ihlal / 142 ölçü**, yalnız kapsüldeki ikincil kapsam harfine tam seçiciyle 9 px izni; genel 10 px tabanı korunuyor. `generic-veri-tara.py`: **65 dosya / 0 eşleşme**. Sass legacy uyarısı mevcut. Canlı Spotify ölçülmedi; kurulum, yeniden başlatma, push, merge ve deploy yapılmadı.
+
+Dist SHA-256: `5048ed58fe2e7328c84497f8fc43a3aefb77e36b1f8f705ecfde39e51c1463b4`.
+
+---
+
 # 2.43.0 — Alt çubuğun üç görsel dili
 
 **Yerel aday hazır; kurulum yapılmadı.** Ayarlar → **Alt çubuk dili** (`Now-playing bar style`): Editoryal (varsayılan), Enstrümantal, Kapsül. Üçü aynı tür düğmelerini, Komşular eylemini ve doğrulanmış kaynak metnini kullanıyor. Seçim tür aramasını yenilemeden, düğmeleri yeniden oluşturmadan ve oynatma API’sini çağırmadan uygulanıyor. `wtg:row-style` önbellek temizliğinden de ayrı tutuluyor. QA’da geçerli `globalThis.WTG_ROW_STYLE` saklanan tercihin önüne geçer fakat onu değiştirmez; `WTG_ROW_STYLE` kabuk değişkenini başsız koşucu bu globale taşır.

@@ -19,7 +19,9 @@ await build({
   format: "esm",
   outfile: out,
 });
-const { fitTags, CHIP_WIDTH, rowCeiling } = await import(pathToFileURL(out));
+const { fitTags, fitCapsuleTags, CHIP_WIDTH, rowCeiling } = await import(
+  pathToFileURL(out)
+);
 
 const widths = (n, w) => Array.from({ length: n }, () => w);
 
@@ -54,6 +56,19 @@ test("room for the chip is reserved even when one tag would fit alone", () => {
 test("a tag that fits with the chip keeps hidden at zero", () => {
   const fit = fitTags(CHIP_WIDTH + 60, 0, widths(1, 40));
   assert.equal(fit.hidden, 0);
+});
+
+test("capsule keeps at most two whole labels with the rest counted", () => {
+  assert.deepEqual(fitCapsuleTags(320, [40, 40, 40, 40, 40, 40], 4), {
+    show: [0, 1],
+    hidden: 4,
+  });
+  assert.deepEqual(fitCapsuleTags(69, [67, 36, 90], 4), {
+    show: [1],
+    hidden: 2,
+  });
+  assert.deepEqual(fitCapsuleTags(69, [90], 4), { show: [], hidden: 1 });
+  assert.deepEqual(fitCapsuleTags(69, [65], 4), { show: [0], hidden: 0 });
 });
 
 await rm(temp, { recursive: true, force: true });

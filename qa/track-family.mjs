@@ -21,10 +21,15 @@ export function installFamily(mode) {
   if (mode.startsWith('pointer-family-chips-')) {
     item.name = 'All I Need (feat. Beth Hirsch)';
     item.artists[0].name = 'Air';
-    const source = {none:'',album:'deezer-album',track:'Deezer',artist:'deezer-artist'}[scenario];
+    const source = {none:'',album:'deezer-album',track:'Deezer',artist:'deezer-artist',six:'deezer-album',long:'deezer-album',mixed:'deezer-album',itunes:'Apple Music',brainz:'MusicBrainz',spotify:'album',list:'spotify-playlist'}[scenario];
+    const genres = scenario === 'six'
+      ? ['Reggae','Dub','Roots Reggae','Dancehall','Ska','Lovers Rock']
+      : scenario === 'long'
+        ? ['Progressive Psychedelic Trance','Contemporary Instrumental Post-Rock','Experimental Electronic Ambient','Melodic Progressive House','Symphonic Progressive Metal','Atmospheric Drum and Bass']
+        : scenario === 'mixed' ? ['Dub','Contemporary Instrumental Post-Rock','Experimental Electronic Ambient','Melodic Progressive House','Symphonic Progressive Metal','Atmospheric Drum and Bass'] : ['Electronic'];
     localStorage.setItem('whatsthatgenre:settings', JSON.stringify({v:1,lang:'tr'}));
     localStorage.removeItem('wtg:family-label');
-    localStorage.setItem('wtg:genre-cache:v1', JSON.stringify({'hermesGenre:air|all i need feat beth hirsch':{genres:['Electronic'],source,confidence:1,cachedAt:Date.now()}}));
+    localStorage.setItem('wtg:genre-cache:v1', JSON.stringify({'hermesGenre:air|all i need feat beth hirsch':{genres,source,confidence:1,cachedAt:Date.now()}}));
   }
   const listeners = {songchange:new Set(),onplaypause:new Set()};
   player.addEventListener = (name, fn) => listeners[name]?.add(fn);

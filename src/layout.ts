@@ -23,6 +23,28 @@ export function fitTags(
   return { show, hidden: widths.length - show.length };
 }
 
+/** Capsule labels are atomic: reserve the counter before picking whole tags. */
+export function fitCapsuleTags(room: number, widths: number[], gap: number) {
+  const limit = 2;
+  if (
+    widths.length <= limit &&
+    widths.reduce((sum, width) => sum + width, 0) +
+      Math.max(0, widths.length - 1) * gap <=
+      room
+  )
+    return { show: widths.map((_, i) => i), hidden: 0 };
+
+  const show: number[] = [];
+  let used = CHIP_WIDTH;
+  for (const [i, width] of widths.entries()) {
+    if (show.length === limit) break;
+    if (used + gap + width > room) continue;
+    show.push(i);
+    used += gap + width;
+  }
+  return { show, hidden: widths.length - show.length };
+}
+
 /** Anchor a fixed-position list to its chip; flip above when needed. */
 export function popoverPosition(
   chip: Pick<DOMRect, "left" | "top" | "bottom">,

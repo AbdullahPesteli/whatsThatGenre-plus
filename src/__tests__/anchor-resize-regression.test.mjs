@@ -52,6 +52,7 @@ function matches(el, selector) {
 }
 
 class FakeEl {
+  dataset = {};
   constructor(tag, opts = {}) {
     this.tagName = String(tag).toUpperCase();
     this.attrs = { ...(opts.attrs || {}) };

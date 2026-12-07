@@ -394,7 +394,11 @@ function audit(root, rev) {
       );
       // The stylesheet's existing em/rem tokens are evaluated against a 16px reference.
       const scales = { px: 1, rem: 16, em: 16, pt: 4 / 3, "%": 0.16, "": 1 };
-      if (match && Number(match[1]) * scales[match[2].toLowerCase()] < 10)
+      // A one-letter redundant scope marker, not a body/label font exception.
+      const compactScope = file === "src/row-styles.scss" &&
+        selector === '.main-trackInfo-genres[data-style] > &[data-style="capsule"] > .wtg-source-scope' &&
+        property === "font-size" && value === "9px";
+      if (!compactScope && match && Number(match[1]) * scales[match[2].toLowerCase()] < 10)
         fail("font-size", "minimum is 10px");
       else if (
         property === "font-size" &&

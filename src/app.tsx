@@ -12,6 +12,8 @@ import {
   rowCeiling,
   placeRowGeo,
   fitTags,
+  fitCapsuleTags,
+  CHIP_WIDTH,
   popoverPosition,
   type Box,
 } from "./layout";
@@ -22,6 +24,7 @@ import "./track-family.scss";
 import "./micro-character.scss";
 import "./claude-surfaces.scss";
 import "./row-styles.scss";
+import { paintSourceMark, sourceMark } from "./source-mark";
 import {
   readTrackFamily,
   type FamilySeed,
@@ -181,7 +184,10 @@ export default async function main() {
   genreContainer.className = "main-trackInfo-genres";
 
   const paintRowStyle = () => {
-    genreContainer.dataset.style = currentRowStyle(safeStorage());
+    const style = currentRowStyle(safeStorage());
+    if (genreContainer.dataset.style === style) return;
+    genreContainer.dataset.style = style;
+    if (genreContainer.isConnected) updateOverflow(genreContainer);
   };
   const onRowStyleStorage = (event: StorageEvent) => {
     if (
@@ -1067,11 +1073,19 @@ function updateOverflow(genreContainer: HTMLDivElement) {
   const family = genreContainer.querySelector<HTMLElement>(".wtg-family-all");
   const controls =
     genreContainer.querySelector<HTMLElement>(".wtg-row-controls");
+  const capsule = genreContainer.dataset.style === "capsule" && controls;
+  if (family && controls) family.hidden = false;
+  let compactSourceWidth = 0;
+  if (badge?.dataset.label)
+    paintSourceMark(
+      badge,
+      Boolean(capsule && matchMedia("(width < 900px)").matches),
+    );
   // Measure the controls without the source (including its gap) in the way.
   if (badge) badge.hidden = true;
   const width = genreContainer.clientWidth;
   existing?.remove();
-  if (width > 0 && tags.length > 1) {
+  if (width > 0 && (tags.length > 1 || (capsule && tags.length))) {
     const widths = tags.map((tag) =>
       Math.ceil(Math.max(tag.scrollWidth, tag.getBoundingClientRect().width)),
     );
@@ -1081,12 +1095,47 @@ function updateOverflow(genreContainer: HTMLDivElement) {
     const gap = controls
       ? Number.parseFloat(getComputedStyle(controls).columnGap)
       : undefined;
-    const fit = fitTags(
-      controls ? width - 2 : width,
-      familyWidth,
-      widths,
-      Number.isFinite(gap) ? gap : undefined,
-    );
+    let fit;
+    if (capsule && controls) {
+      const css = getComputedStyle(controls);
+      const rowGap = parseFloat(getComputedStyle(genreContainer).columnGap);
+      const gap = parseFloat(css.columnGap);
+      const border =
+        parseFloat(css.borderLeftWidth) + parseFloat(css.borderRightWidth);
+      const note = genreContainer.querySelector(".genre-local-note");
+      const available = width - (note ? rowGap : 0) - border;
+      let room = Math.min(parseFloat(css.maxWidth) - border, available);
+      if (badge && badge.dataset.noMark !== "true") {
+        badge.hidden = false;
+        const sourceWidth = Math.ceil(badge.scrollWidth);
+        if (badge.hasAttribute("data-compact"))
+          compactSourceWidth = sourceWidth + rowGap;
+        badge.hidden = true;
+        // Keep the compact source intact; at extreme widths preserve the counter first.
+        const withSource = available - sourceWidth - rowGap;
+        if (withSource >= CHIP_WIDTH) room = Math.min(room, withSource);
+      }
+      fit = fitCapsuleTags(room, widths, gap);
+      if (family) {
+        const withFamily = fitCapsuleTags(
+          room - familyWidth - gap,
+          widths,
+          gap,
+        );
+        // Preserve the whole labels first; the action remains in the cover menu.
+        family.hidden =
+          withFamily.hidden !== fit.hidden ||
+          room < familyWidth + gap + CHIP_WIDTH;
+        if (!family.hidden) fit = withFamily;
+      }
+    } else {
+      fit = fitTags(
+        controls ? width - 2 : width,
+        familyWidth,
+        widths,
+        Number.isFinite(gap) ? gap : undefined,
+      );
+    }
     const visible = new Set(fit.show);
     tags.forEach((tag, index) => {
       tag.style.display = visible.has(index) ? "" : "none";
@@ -1111,14 +1160,16 @@ function updateOverflow(genreContainer: HTMLDivElement) {
           toggleHiddenGenres(chip, hidden);
         }
       });
-      if (controls) controls.insertBefore(chip, family);
+      if (capsule) capsule.appendChild(chip);
+      else if (controls) controls.insertBefore(chip, family);
       else genreContainer.insertBefore(chip, family ?? badge);
     }
   }
   if (badge) {
     // The badge may only claim space that is unused by the controls.
     const remaining = width - (controls?.scrollWidth ?? 0) - (controls ? 2 : 0);
-    badge.hidden = remaining < 20;
+    badge.hidden =
+      badge.dataset.noMark === "true" || remaining < (compactSourceWidth || 20);
   }
 }
 
@@ -1233,12 +1284,16 @@ async function renderGenres(
     badge.className = "genre-source-badge";
     badge.lang = lang;
     badge.setAttribute("role", "img");
-    badge.setAttribute(
-      "aria-label",
-      tr("source: {label}", lang).replace("{label}", () => label),
-    );
-    badge.textContent = label;
-    badge.title = sb.title;
+    badge.dataset.ariaTemplate = tr("source: {label}", lang);
+    const mark = sourceMark(source, lang);
+    if (mark) {
+      badge.dataset.provider = mark.provider;
+      badge.dataset.scope = mark.scope;
+      badge.dataset.markLabel = mark.label;
+    }
+    badge.dataset.label = label;
+    badge.dataset.tooltip = sb.title;
+    paintSourceMark(badge, false);
     genreContainer.appendChild(badge);
   }
 

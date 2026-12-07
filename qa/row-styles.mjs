@@ -46,9 +46,12 @@ export async function testRowStyles({send,evaluate,poll,load,dest}) {
       assert.equal(m.overflow,0,`${variant} @ ${width}: ${JSON.stringify([m.rect,m.controls,m.source])}`);
       assert.equal(m.documentOverflow,0);
       assert.equal(m.rect.height,36);
-      assert.deepEqual(m.controls.map(c=>c.text),['Electronic','Komşular']);
-      controls ??= m.controls.map(c=>c.rect);
-      assert.deepEqual(m.controls.map(c=>c.rect),controls,`${variant} @ ${width}: hitboxes`);
+      const compact = variant==='capsule' && width<900;
+      assert.deepEqual(m.controls.map(c=>c.text),compact && width===670 ? ['+1'] : ['Electronic','Komşular']);
+      if (!compact) {
+        controls ??= m.controls.map(c=>c.rect);
+        assert.deepEqual(m.controls.map(c=>c.rect),controls,`${variant} @ ${width}: hitboxes`);
+      }
       for (const {rect,style:s,hit} of m.controls) {
         assert.ok(rect.width >= 24 && rect.height >= 24 && hit);
         assert.ok(rect.left >= m.rect.left && rect.right <= m.rect.right);
@@ -61,14 +64,14 @@ export async function testRowStyles({send,evaluate,poll,load,dest}) {
         assert.equal(s.backgroundImage,'none');
         assert.ok(s.contrast>=7);
       }
-      assert.equal(m.source.hidden,width===670);
-      assert.equal(m.source.clipped,width===760);
-      assert.equal(m.controls[0].clipped,width===670);
-      assert.equal(m.controls[1].clipped,false);
-      assert.equal(m.source.text,'Albüm · Deezer');
+      assert.equal(m.source.hidden,!compact && width===670);
+      assert.equal(m.source.clipped,!compact && width===760);
+      assert.equal(m.controls[0].clipped,!compact && width===670);
+      if (m.controls[1]) assert.equal(m.controls[1].clipped,false);
+      assert.equal(m.source.text,compact?'DA':'Albüm · Deezer');
       assert.equal(m.source.aria,'kaynak: Albüm · Deezer');
       if (!m.source.hidden) assert.ok(m.source.rect.right<=m.rect.right);
-      assert.ok(m.controls[0].title.includes('Deezer'),'provenance remains readable on the genre tooltip');
+      assert.ok(m.genreTitle.includes('Deezer'),'provenance remains readable on the genre tooltip');
       assert.equal(m.animations,0);
       if (variant==='editorial') {
         assert.equal(m.controls[0].style.textDecorationLine,'underline');
@@ -131,12 +134,12 @@ function measure() {
     for (let e=el;e;e=e.parentElement) layers.unshift(getComputedStyle(e).backgroundColor);
     return layers;
   };
-  const controls = [...group.querySelectorAll('button')].map(el=>{
+  const controls = [...group.querySelectorAll('button')].filter(el=>el.checkVisibility()).map(el=>{
     const r = rect(el);
     return {text:el.textContent,title:el.title,rect:r,style:styles(el),backgrounds:backgrounds(el),hit:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),clipped:el.scrollWidth>el.clientWidth};
   });
   return {style:row.dataset.style,rect:rect(row),overflow:row.scrollWidth-row.clientWidth,documentOverflow:document.documentElement.scrollWidth-innerWidth,
-    controls,group:styles(group),tick:styles(group.querySelector('.genre-tag'),'::before'),legend:styles(source,'::before'),meter:styles(group,'::after'),
+    controls,genreTitle:group.querySelector('.genre-tag').title,group:styles(group),tick:styles(group.querySelector('.genre-tag'),'::before'),legend:styles(source,'::before'),meter:styles(group,'::after'),
     source:{text:source.textContent,aria:source.getAttribute('aria-label'),hidden:source.hidden,clipped:source.scrollWidth>source.clientWidth,rect:rect(source),style:styles(source),backgrounds:backgrounds(source)},animations:row.getAnimations({subtree:true}).length};
 }
 
