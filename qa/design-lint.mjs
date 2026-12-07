@@ -15,6 +15,13 @@ const number = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/i;
 const global = /^(?:inherit|initial|unset|revert(?:-layer)?)$/i;
 const allowedSpacing = [
   {
+    file: "src/row-styles.scss",
+    selector: '[data-wtg-dock-meta="artist"]',
+    property: "margin-block-start",
+    value: "2px",
+    reason: "72 px oynatma çubuğunda başlık ve sanatçı bantlarının ölçülü aralığı.",
+  },
+  {
     file: "src/styles.scss",
     selector: ".main-trackInfo-genres",
     property: "column-gap",

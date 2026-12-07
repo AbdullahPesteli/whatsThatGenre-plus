@@ -78,7 +78,7 @@ export async function testHitbox({send,evaluate,load,dest}) {
   const shot = async (name,bar) => writeFile(join(dest,`${name}.png`),Buffer.from((await send('Page.captureScreenshot',{format:'png',clip:{x:bar.x,y:bar.y,width:bar.width,height:bar.height,scale:1}})).data,'base64'));
   for (const style of ['editorial','instrument','capsule']) {
     const {identifier} = await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('wtg:row-style',${JSON.stringify(style)}); if (${JSON.stringify(process.env.WTG_QA_LANG ?? '')}) localStorage.setItem('whatsthatgenre:settings', JSON.stringify({lang:${JSON.stringify(process.env.WTG_QA_LANG ?? '')}}));`});
-    for (const [width,height] of (process.env.WTG_QA_MUTANT ? [[670,96],[670,52]] : [[670,72],[760,72],[900,72],[1280,72],[670,64],[760,64],[900,64],[1280,64],[670,96],[760,96],[900,96],[1280,96],[670,56],[670,52]])) {
+    for (const [width,height] of (process.env.WTG_QA_MUTANT ? [[670,72],[670,64],[670,52]] : [72,64].flatMap(h=>[670,760,900,1280].map(w=>[w,h])).concat(process.env.WTG_QA_EXACT ? [] : [[670,56],[670,52]]))) {
       await send('Emulation.setDeviceMetricsOverride',{width,height:800,deviceScaleFactor:1,mobile:false});
       await load('pointer-family-chips-six','Reggae');
       await evaluate(`document.querySelector('[data-testid="now-playing-bar"]').style.cssText='height:${height}px;--bar-height:${height}px'`);
@@ -99,9 +99,11 @@ export async function testHitbox({send,evaluate,load,dest}) {
         await new Promise(r=>setTimeout(r,450));
       }
       const mutant = process.env.WTG_QA_MUTANT;
-      const mutation = mutant === 'upper' && height===96 ? [ '.main-trackInfo-genres', 'transform:translateY(-6px);z-index:2' ]
+      const mutation = mutant === 'upper' && height===72 ? [ '.main-trackInfo-genres', 'transform:translateY(-6px);z-index:2' ]
         : mutant === 'plus' && style==='capsule' ? ['.genre-more-chip','transform:translateX(-2px)']
         : mutant === 'plus-overlap' && style==='capsule' ? ['.genre-more-chip','margin-left:-4px;transform:translateX(-2px)']
+        : mutant === 'artist-overlap' && height===72 ? ['a[href*="/artist/"]','transform:translateY(10px)']
+        : mutant === 'chip18' ? ['.main-trackInfo-genres','height:18px!important;min-height:18px!important']
         : mutant === 'artist' && height===52 ? ['[data-wtg-dock-meta="hidden-artist"]','display:block!important;height:16px;line-height:16px'] : null;
       if(mutation) await evaluate(`document.querySelector(${JSON.stringify(mutation[0])}).style.cssText += ${JSON.stringify(';'+mutation[1])}`);
       if(mutant==='bottom') await evaluate(`(() => {
@@ -113,12 +115,14 @@ export async function testHitbox({send,evaluate,load,dest}) {
       hitmaps.push({id,inventory,matrix,overlaps,gaps}); probes.push({id,...probe});
       if (!m.visibility.visible) violations.push(`${id}: row not visible: ${JSON.stringify(m.visibility)}`);
       if (!process.env.WTG_QA_COMPARE && [64,72].includes(height)) {
+        const gapToTitle = (height === 72 ? m.meta.artist.top : m.row.top) - m.meta.title.bottom;
+        if (m.meta.title.height !== 18 || m.meta.title.top !== m.bar.top + 4 || gapToTitle !== 2 || m.row.height !== 22 || (height === 72 && m.meta.artist.height !== 16)) violations.push(`${id}: measured 18/16/22 budget violated (title gap=${gapToTitle}, row=${m.row.height})`);
         const artistVisible = m.meta.artist.height > 0;
         const gap = m.row.top - m.meta.artist.bottom;
         if (!m.meta.title.height || artistVisible !== (height === 72) || (artistVisible && gap < 2) || m.row.bottom > m.bar.bottom - 6) violations.push(`${id}: short-bar bands: artist=${artistVisible}, row-to-artist gap=${gap}, bottom=${m.bar.bottom - m.row.bottom}`);
       }
       if (replay) {
-        if (!process.env.WTG_QA_COMPARE && (overlaps.length || probe.deviations || m.textCollisions.length || !m.chips.length || m.chips.some(c=>!Object.values(c.pass).every(Boolean)))) violations.push(`${id}: visibility replay geometry failed`);
+        if (!process.env.WTG_QA_COMPARE && (overlaps.length || probe.deviations || m.textCollisions.length || !m.chips.length || m.chips.some(c=>!Object.values(c.pass).every(Boolean)))) violations.push(`${id}: visibility replay geometry failed (hitbox=${overlaps.length}, probe=${probe.deviations}, text=${m.textCollisions.length})`);
         await shot(`${style}-${width}-${height}`,m.bar);
         results.push({style,width,height,...m});
         continue;
@@ -128,7 +132,7 @@ export async function testHitbox({send,evaluate,load,dest}) {
       if (Boolean(m.meta.artist.height)!==(height>=72) || m.chips.some(c=>c.interactive && c.rect.height!==(height<=72?22:24))) violations.push(`${id}: unexpected metadata/chip size`);
       for(const c of m.chips) if(!Object.values(c.pass).every(Boolean) || !c.centerHit || c.expanded) violations.push(`${style}/${width}: ${c.text} ${JSON.stringify(c.pass)}`);
       await shot(`${style}-${width}-${height}`,m.bar);
-      if(!mutant && style==='capsule' && width===670 && height===96){
+      if(!mutant && style==='capsule' && width===670 && height===72){
         for(let i=0;i<12;i++){
           await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
           await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
@@ -155,7 +159,7 @@ export async function testHitbox({send,evaluate,load,dest}) {
         const {nodeId} = await send('DOM.querySelector',{nodeId:root.nodeId,selector:'.main-trackInfo-genres .genre-more-chip'});
         await send('CSS.enable');
         await send('CSS.forcePseudoState',{nodeId,forcedPseudoClasses:['focus','focus-visible']});
-        await shot('focus-capsule-670',m.bar);
+        if (!process.env.WTG_QA_EXACT) await shot('focus-capsule-670',m.bar);
       }
       results.push({style,width,height,...m});
     }
