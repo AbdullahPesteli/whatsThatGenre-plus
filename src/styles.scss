@@ -4,8 +4,8 @@
   display: flex;
   align-items: baseline;
   box-sizing: border-box;
-  height: 36px;
-  padding-block: 4px;
+  height: auto;
+  padding-block: 4px 8px;
   flex-wrap: nowrap;
   max-width: 100%;
   column-gap: 10px;

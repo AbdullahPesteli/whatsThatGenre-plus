@@ -986,7 +986,21 @@ function layoutGenreContainer(genreContainer: HTMLDivElement) {
       ? ceiling
       : Math.max(box.right - box.left, limitRight - box.left),
   );
-  const width = Math.max(0, Math.min(MAX_GENRE_WIDTH, available));
+  const playbackBar = host.closest<HTMLElement>(
+    '[data-testid="now-playing-bar"]',
+  );
+  const safe = genreContainer.dataset.style
+    ? playbackBar?.getBoundingClientRect()
+    : undefined;
+  const left = safe ? Math.max(box.left, safe.left + 8) : box.left;
+  const width = Math.max(
+    0,
+    Math.min(
+      MAX_GENRE_WIDTH,
+      available - (left - box.left),
+      safe ? safe.right - 8 - left : Infinity,
+    ),
+  );
   genreContainer.style.width = `${width}px`;
   genreContainer.style.maxWidth = `${width}px`;
   const anchorParent =
@@ -1016,8 +1030,8 @@ function layoutGenreContainer(genreContainer: HTMLDivElement) {
   const rowBox: Box = {
     top: box.top,
     bottom: box.bottom,
-    left: box.left,
-    right: box.left + width,
+    left,
+    right: left + width,
   };
   const geo = placeRowGeo({
     host: avoidLocalText(scope, genreContainer, rowBox, rowHeight),
@@ -1026,9 +1040,14 @@ function layoutGenreContainer(genreContainer: HTMLDivElement) {
     clipBottom,
   });
   const placed = {
-    left: box.left - parentLeft,
-    top: geo.top - parentTop,
-    hidden: geo.hidden,
+    left: left - parentLeft,
+    // The host can be bottom-aligned even when its byline leaves no room.
+    // Keep the padded row inside the playback bar rather than clipping it.
+    top:
+      (safe
+        ? Math.max(safe.top, Math.min(geo.top, safe.bottom - rowHeight))
+        : geo.top) - parentTop,
+    hidden: geo.hidden || Boolean(safe && safe.height < rowHeight),
     action: geo.action,
     overlaps: geo.overlaps,
   };
