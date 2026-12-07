@@ -2,6 +2,13 @@
 
 Başsız Chromium’da ürün dist’iyle **12 ana + 6 kısa bar** senaryosu: **78,471** prob noktası, **3,032** matris hücresi, 0 sapma, 0 kesişim, 0 metin bandı çakışması. **Spotify denetimleri sentetik fikstürdür. Gerçek Spotify penceresi ve kendi kontrol DOM’u doğrulanmadı.** Kurulum/push yok.
 
+Yerel `main` üzerindeki ürün adayı: `c4d0c10`. `npm run build-local` yeniden çalıştırıldı; çıktı commit’teki dist ile bayt düzeyinde aynı. `dist/whatsThatGenre-plus.js` SHA-256: `f34b20a6c6282bdb97f87c2bc3d7c2e0b01cdb0ef7e291e2e1721ea4ccadb645`.
+
+| Ortam | bar.height | Hitbox çakışma alanı | Prob sapması | Metin bandı kesişimi |
+|---|---:|---:|---:|---:|
+| Sentetik fikstür (12 ana senaryo) | 96 px | 0 px² | 0 | 0 |
+| UNMEASURED (canlı — Jack kurulum sonrası) | — | — | — | — |
+
 56 px: sanatçı gizli, çip 24 px. 52 px: sanatçı gizli, çip 22 px. Koordinatlar barın üstüne görelidir.
 
 | Stil | Genişlik | bar.height | Meta altı | En erken chip.top | En geç chip.bottom | Alt boşluk |
