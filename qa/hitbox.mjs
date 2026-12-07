@@ -11,6 +11,18 @@ function inspect(selector) {
   const b = rect(bar);
   const r = rect(row);
   const style = getComputedStyle(row);
+  const clips = [];
+  for (let el = row; el; el = el.parentElement) {
+    const css = getComputedStyle(el), box = rect(el);
+    if (css.clip !== 'auto' || css.clipPath !== 'none' ||
+        (el !== row && ((css.overflowY !== 'visible' && (r.top < box.top || r.bottom > box.bottom)) ||
+          (css.overflowX !== 'visible' && (r.left < box.left || r.right > box.right))))) {
+      clips.push({element:el.className,clip:css.clip,clipPath:css.clipPath,overflow:css.overflow});
+    }
+  }
+  const visibility = {height:r.height,display:style.display,visibility:style.visibility,opacity:style.opacity,clips,
+    hiddenByLayout:row.hasAttribute('data-wtg-hidden'),
+    visible:r.width>0 && r.height>=22 && !clips.length && row.checkVisibility({visibilityProperty:true,opacityProperty:true}) && r.top>=b.top && r.bottom<=b.bottom};
   const title = rect(bar.querySelector('a[href*="/track/"]'));
   const artist = rect(bar.querySelector('a[href*="/artist/"]'));
   const meta = {title,artist,bottom:Math.max(title.bottom,artist.bottom)};
@@ -58,19 +70,34 @@ function inspect(selector) {
       centerHit:!interactive || hit(left+width/2,top+height/2),
       expanded:interactive && [[left-1,top+height/2],[right+1,top+height/2],[left+width/2,top-1],[left+width/2,bottom+1]].some(([x,y])=>hit(x,y))};
   });
-  return {inventory,matrix,overlaps,gaps,probe,textBands,chipBands,textCollisions,meta,bar:b,row:r,placement:row.style.cssText,host:row.parentElement.className,padding:[parseFloat(style.paddingTop),parseFloat(style.paddingBottom)],chips};
+  return {visibility,inventory,matrix,overlaps,gaps,probe,textBands,chipBands,textCollisions,meta,bar:b,row:r,placement:row.style.cssText,host:row.parentElement.className,padding:[parseFloat(style.paddingTop),parseFloat(style.paddingBottom)],chips};
 }
 
 export async function testHitbox({send,evaluate,load,dest}) {
   const results = [], violations = [], hitmaps = [], probes = [];
   const shot = async (name,bar) => writeFile(join(dest,`${name}.png`),Buffer.from((await send('Page.captureScreenshot',{format:'png',clip:{x:bar.x,y:bar.y,width:bar.width,height:bar.height,scale:1}})).data,'base64'));
   for (const style of ['editorial','instrument','capsule']) {
-    const {identifier} = await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('wtg:row-style',${JSON.stringify(style)});`});
+    const {identifier} = await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('wtg:row-style',${JSON.stringify(style)}); if (${JSON.stringify(process.env.WTG_QA_LANG ?? '')}) localStorage.setItem('whatsthatgenre:settings', JSON.stringify({lang:${JSON.stringify(process.env.WTG_QA_LANG ?? '')}}));`});
     for (const [width,height] of (process.env.WTG_QA_MUTANT ? [[670,96],[670,52]] : [[670,96],[760,96],[900,96],[1280,96],[670,56],[670,52]])) {
       await send('Emulation.setDeviceMetricsOverride',{width,height:800,deviceScaleFactor:1,mobile:false});
       await load('pointer-family-chips-six','Reggae');
       await evaluate(`document.querySelector('[data-testid="now-playing-bar"]').style.cssText='height:${height}px;--bar-height:${height}px'`);
       await new Promise(r=>setTimeout(r,450));
+      const replay = process.env.WTG_QA_VISIBILITY === '1';
+      if (replay) {
+        await evaluate(`(() => {
+          const title = document.querySelector('a[href*="/track/"]');
+          const status = document.createElement('span');
+          status.textContent = '✓';
+          const host = title.closest('.main-nowPlayingWidget-trackInfo');
+          host.prepend(status);
+          const css = document.createElement('style');
+          css.textContent = ':where(footer .main-nowPlayingWidget-trackInfo){align-self:center;padding-bottom:22px}';
+          document.head.append(css);
+          status.style.cssText = 'position:absolute;left:85px;top:0;color:#1ed760;pointer-events:none';
+        })()`);
+        await new Promise(r=>setTimeout(r,450));
+      }
       const mutant = process.env.WTG_QA_MUTANT;
       const mutation = mutant === 'upper' && height===96 ? [ '.main-trackInfo-genres', 'transform:translateY(-6px);z-index:2' ]
         : mutant === 'plus' && style==='capsule' ? ['.genre-more-chip','transform:translateX(-2px)']
@@ -84,6 +111,13 @@ export async function testHitbox({send,evaluate,load,dest}) {
       const {inventory,matrix,overlaps,gaps,probe,...m} = await evaluate(`(${inspect})(${JSON.stringify(selector)})`);
       const id = `${style}-${width}-${height}`;
       hitmaps.push({id,inventory,matrix,overlaps,gaps}); probes.push({id,...probe});
+      if (!m.visibility.visible) violations.push(`${id}: row not visible: ${JSON.stringify(m.visibility)}`);
+      if (replay) {
+        if (!process.env.WTG_QA_COMPARE && (overlaps.length || probe.deviations || m.textCollisions.length || !m.chips.length || m.chips.some(c=>!Object.values(c.pass).every(Boolean)))) violations.push(`${id}: visibility replay geometry failed`);
+        await shot(`${style}-${width}-${height}`,m.bar);
+        results.push({style,width,height,...m});
+        continue;
+      }
       if (!m.chips.some(c=>c.interactive) || (style==='capsule' && !m.chips.some(c=>/^\+\d+$/.test(c.text)))) violations.push(`${id}: missing controls`);
       if (overlaps.length || gaps.some(c=>c.gap<4) || probe.deviations || m.textCollisions.length) violations.push(`${id}: overlaps=${overlaps.length}, gaps=${gaps.filter(c=>c.gap<4).length}, probe=${probe.deviations}, text=${m.textCollisions.length}`);
       if (Boolean(m.meta.artist.height)!==(height===96) || m.chips.some(c=>c.interactive && c.rect.height!==(height===52?22:24))) violations.push(`${id}: unexpected metadata/chip size`);

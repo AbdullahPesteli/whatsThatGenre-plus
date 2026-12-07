@@ -990,7 +990,9 @@ function prepareDockMeta(host: HTMLElement, bar: HTMLElement, height: number) {
       !artistLines.has(titleLine) &&
       Array.from(host.children).every(
         (el) =>
-          lines.has(el as HTMLElement) || el.matches(".main-trackInfo-genres"),
+          lines.has(el as HTMLElement) ||
+          el.matches(".main-trackInfo-genres") ||
+          ["absolute", "fixed"].includes(getComputedStyle(el).position),
       ) &&
       [...lines].every(
         (el) =>
@@ -1103,23 +1105,47 @@ function layoutGenreContainer(genreContainer: HTMLDivElement) {
     rowHeight,
     clipBottom,
   });
-  const obstacleFloor = obstacleBox.bottom;
-  const dockTop = safe ? Math.max(safe.top + 4, obstacleFloor + 2) : geo.top;
-  const dockHidden =
-    safe &&
-    (width <= 0 ||
-      dockTop + rowHeight > Math.min(clipBottom, safe.bottom - 6) ||
-      Boolean(
-        barRect &&
-        left < barRect.right &&
-        left + width > barRect.left &&
-        dockTop + rowHeight > barRect.top,
-      ));
+  const dockLimit = safe
+    ? Math.min(
+        clipBottom,
+        safe.bottom - 6,
+        barRect && left < barRect.right && left + width > barRect.left
+          ? barRect.top
+          : safe.bottom,
+      ) - rowHeight
+    : geo.top;
+  let dockFloor = obstacleBox.bottom;
+  if (safe && dockFloor + 2 > dockLimit) {
+    // Prefer the chips to bylines, but never hide an ancestor of the title or
+    // a shared wrapper that might own native controls.
+    const artists = host.querySelectorAll<HTMLElement>('a[href*="/artist/"]');
+    const title = host.querySelector<HTMLElement>('a[href*="/track/"]');
+    for (const artist of Array.from(artists)) {
+      const line =
+        [...dockMeta.keys()].find(
+          (el) => dockMeta.get(el) === "artist" && el.contains(artist),
+        ) ?? artist;
+      if (title && !line.contains(title)) {
+        line.dataset.wtgDockMeta = "hidden-artist";
+        dockMeta.set(line, "hidden-artist");
+      }
+    }
+    const measured = resolveContentAnchor(host).box;
+    dockFloor = avoidLocalText(
+      scope,
+      genreContainer,
+      { ...rowBox, bottom: measured.bottom },
+      rowHeight,
+    ).bottom;
+  }
+  const dockTop = safe
+    ? Math.max(safe.top + 4, Math.min(dockLimit, dockFloor + 2))
+    : geo.top;
   const placed = {
     left: left - parentLeft,
     top: dockTop - parentTop,
-    hidden: safe ? dockHidden : geo.hidden,
-    action: safe ? (dockHidden ? "hidden" : "keep") : geo.action,
+    hidden: !safe && geo.hidden,
+    action: safe ? "keep" : geo.action,
     overlaps: geo.overlaps,
   };
   console.info("[WTG] layout", {
