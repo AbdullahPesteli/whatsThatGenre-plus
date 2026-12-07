@@ -1,6 +1,6 @@
 /** Whole genre labels and hidden-count chip fit. */
 export const CHIP_WIDTH = 24;
-const TAG_GAP = 8;
+const TAG_GAP = 10;
 export function fitTags(width: number, badgeWidth: number, widths: number[]) {
   if (!widths.length) return { show: [] as number[], hidden: 0 };
   const room = width - badgeWidth;

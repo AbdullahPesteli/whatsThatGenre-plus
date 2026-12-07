@@ -52,11 +52,14 @@ test("bar-layout K2: wide badge never squeezed below MIN; max respected otherwis
   assert.ok(layout.rowWidth(10, 200, 120, 340).width >= 248);
   assert.equal(layout.rowWidth(900, 50, 120, 340).width, 340);
 });
-test("bar-layout K2: css - badge flex-shrink 0, tags ellipsize", () => {
+test("bar-layout K2: css - badge gets only spare width; both labels ellipsize", () => {
   const css = fs.readFileSync(path.join(here, "../styles.scss"), "utf8");
   const badge = css.match(/\n\.genre-source-badge \{[^}]*\}/)[0];
   const tag = css.match(/\n\.genre-tag \{[\s\S]*?\n\}/)[0];
-  assert.match(badge, /flex: 0 0 auto/);
+  assert.match(badge, /flex: 1 0 0/);
+  assert.match(badge, /max-width: max-content/);
+  assert.match(badge, /text-overflow: ellipsis/);
+  assert.doesNotMatch(css, /genre-source-badge[^}]*::before|genres-overflow/);
   assert.match(tag, /min-width: 0/);
   assert.match(tag, /text-overflow: ellipsis/);
   assert.match(tag, /flex: 0 1 auto/);

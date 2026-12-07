@@ -15,6 +15,13 @@ const number = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/i;
 const global = /^(?:inherit|initial|unset|revert(?:-layer)?)$/i;
 const allowedSpacing = [
   {
+    file: "src/styles.scss",
+    selector: ".main-trackInfo-genres",
+    property: "column-gap",
+    value: "10px",
+    reason: "Tür, Komşular ve kaynak arasındaki 2.41.0 tasarım ölçüsü.",
+  },
+  {
     file: "src/track-family.scss",
     selector: ".wtg-family-all",
     property: "padding",

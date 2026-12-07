@@ -11,7 +11,6 @@ import {
   anchorTop,
   rowCeiling,
   placeRowGeo,
-  rowWidth,
   fitTags,
   popoverPosition,
   type Box,
@@ -111,7 +110,6 @@ const coverBindings = new WeakMap<HTMLElement, (host: HTMLElement) => void>();
 
 /** Upper bound for the genre row, in px. The real width is measured from the host (see layoutGenreContainer). */
 const MAX_GENRE_WIDTH = 640;
-const MIN_GENRE_WIDTH = 120;
 
 let hasWarnedAboutMissingHost = false;
 
@@ -711,7 +709,7 @@ function watchAnchor(
     if (typeof MutationObserver !== "undefined") {
       watch.mutations = new MutationObserver((records) => {
         if (watch.dead) return;
-        // Ignore all our own row/marquee DOM writes to avoid feedback.
+        // Ignore all our own row DOM writes to avoid feedback.
         if (
           records.some((record) => {
             if (genreContainer.contains(record.target)) return false;
@@ -761,7 +759,7 @@ function disposeGenreLayoutWatch(): void {
  * Size and place the row from live measurements:
  *  - width: the space between the row's left start (content boundary, clear of
  *    the cover) and the now-playing widget's right edge, clamped to
- *    [MIN_GENRE_WIDTH, MAX_GENRE_WIDTH];
+ *    MAX_GENRE_WIDTH;
  *  - top: directly under the content boundary (host bottom, or the byline's
  *    real rect for a widget/bar-wide host), but only if the row fits above the
  *    seek bar. If it would overlap the progress bar (or be clipped by an
@@ -952,16 +950,7 @@ function layoutGenreContainer(genreContainer: HTMLDivElement) {
       ? ceiling
       : Math.max(box.right - box.left, limitRight - box.left),
   );
-  const badgeEl = genreContainer.querySelector(
-    ".genre-source-badge",
-  ) as HTMLElement | null;
-  const badgeW = badgeEl ? Math.ceil(badgeEl.getBoundingClientRect().width) : 0;
-  const { width } = rowWidth(
-    available,
-    badgeW,
-    MIN_GENRE_WIDTH,
-    MAX_GENRE_WIDTH,
-  );
+  const width = Math.max(0, Math.min(MAX_GENRE_WIDTH, available));
   genreContainer.style.width = `${width}px`;
   genreContainer.style.maxWidth = `${width}px`;
   const anchorParent =
@@ -1033,7 +1022,7 @@ function layoutGenreContainer(genreContainer: HTMLDivElement) {
   scheduleClockRefit(genreContainer, host);
 }
 
-/** Marquee: clientWidth is the measured visible width (set above), so scrollWidth-clientWidth is the real overflow. */
+/** Fit interactive labels first; the badge only uses spare space. */
 function updateOverflow(genreContainer: HTMLDivElement) {
   const existing = genreContainer.querySelector(".genre-more-chip");
   const tags = Array.from(
@@ -1047,22 +1036,19 @@ function updateOverflow(genreContainer: HTMLDivElement) {
   );
   const family = genreContainer.querySelector<HTMLElement>(".wtg-family-all");
   const width = genreContainer.clientWidth;
+  existing?.remove();
   if (width > 0 && tags.length > 1) {
-    const badgeWidth = badge
-      ? Math.ceil(badge.getBoundingClientRect().width)
-      : 0;
     const widths = tags.map((tag) =>
       Math.ceil(Math.max(tag.scrollWidth, tag.getBoundingClientRect().width)),
     );
     const familyWidth = family
-      ? Math.ceil(family.getBoundingClientRect().width) + 8
+      ? Math.ceil(family.getBoundingClientRect().width)
       : 0;
-    const fit = fitTags(width, badgeWidth + familyWidth, widths);
+    const fit = fitTags(width, familyWidth, widths);
     const visible = new Set(fit.show);
     tags.forEach((tag, index) => {
       tag.style.display = visible.has(index) ? "" : "none";
     });
-    existing?.remove();
     if (fit.hidden > 0) {
       const hidden = tags.filter((_, index) => !visible.has(index));
       const chip = document.createElement("button");
@@ -1085,19 +1071,11 @@ function updateOverflow(genreContainer: HTMLDivElement) {
       });
       genreContainer.insertBefore(chip, family ?? badge);
     }
-  } else existing?.remove();
-  try {
-    const overflowPx = genreContainer.scrollWidth - genreContainer.clientWidth;
-    const overflow = overflowPx > 2;
-    genreContainer.classList.toggle("genres-overflow", overflow);
-    if (overflow)
-      genreContainer.style.setProperty(
-        "--genres-scroll",
-        `${overflowPx + 12}px`,
-      );
-    else genreContainer.style.removeProperty("--genres-scroll");
-  } catch (error) {
-    console.warn("[HermesGenre] overflow check failed", error);
+  }
+  if (badge) {
+    badge.hidden = false;
+    // Less than one ellipsis glyph: remove the label and its gap entirely.
+    badge.hidden = badge.getBoundingClientRect().width < 12;
   }
 }
 
@@ -1193,28 +1171,6 @@ async function renderGenres(
   }
 
   mountFamily?.();
-  const badge = document.createElement("span");
-  badge.className = "genre-source-badge";
-  const label =
-    source === "Deezer" ? `${tr("Track", lang)} · ${sb.text}` : sb.text;
-  badge.lang = lang;
-  badge.setAttribute("role", "img");
-  badge.setAttribute(
-    "aria-label",
-    tr("source: {label}", lang).replace("{label}", () => label),
-  );
-  const visibleLabel = label.toUpperCase();
-  const [scope, provider] = visibleLabel.split(" · ");
-  if (provider) {
-    const separator = document.createElement("span");
-    separator.className = "genre-source-separator";
-    separator.textContent = " · ";
-    badge.append(scope, separator, provider);
-  } else badge.textContent = visibleLabel;
-  if (source === "album" || source === "deezer-album")
-    badge.dataset.granularity = "album";
-  else if (source === "Deezer") badge.dataset.granularity = "track";
-  badge.title = sb.title;
   if (source === "local") {
     const note = seedNoteFor(lang, genres[0]) ?? seedNoteFor("tr", genres[0]);
     if (note) {
@@ -1226,7 +1182,21 @@ async function renderGenres(
       genreContainer.appendChild(line);
     }
   }
-  genreContainer.appendChild(badge);
+  const label =
+    source === "Deezer" ? `${tr("Track", lang)} · ${sb.text}` : sb.text;
+  if (source?.trim() && label.trim()) {
+    const badge = document.createElement("span");
+    badge.className = "genre-source-badge";
+    badge.lang = lang;
+    badge.setAttribute("role", "img");
+    badge.setAttribute(
+      "aria-label",
+      tr("source: {label}", lang).replace("{label}", () => label),
+    );
+    badge.textContent = label;
+    badge.title = sb.title;
+    genreContainer.appendChild(badge);
+  }
 
   await mountGenreContainer(genreContainer);
   requestAnimationFrame(() => {

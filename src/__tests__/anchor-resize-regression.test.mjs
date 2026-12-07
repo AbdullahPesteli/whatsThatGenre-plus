@@ -74,18 +74,20 @@ class FakeEl {
     this.textContent = opts.textContent || "";
     this.title = "";
     this._runs = 0;
+    const owner = this;
     this.style = {
+      set width(value) {
+        this._width = value;
+        owner._runs += 1;
+      },
+      get width() {
+        return this._width;
+      },
       setProperty(k, v) {
         this[k] = v;
       },
       removeProperty(k) {
         delete this[k];
-      },
-    };
-    const self = this;
-    this.classList = {
-      toggle() {
-        self._runs += 1;
       },
     };
   }

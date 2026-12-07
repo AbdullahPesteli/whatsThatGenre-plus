@@ -225,7 +225,7 @@ export const MSG_SERVICE_ERROR = "Couldn't get the genre right now";
 export const MSG_UPDATE_FAILED = "Update failed";
 export const MSG_RETRY = "Try again";
 export const MSG_SEARCH_AGAIN = "Search again";
-export const EXTENSION_VERSION = "2.39.0";
+export const EXTENSION_VERSION = "2.41.0";
 
 export const isArtistGenre = (source: string) =>
   source === "artist" || source === "deezer-artist";

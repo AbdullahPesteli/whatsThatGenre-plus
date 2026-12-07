@@ -1,3 +1,30 @@
+# 2.41.0 — Renksiz kaynak rozeti, taşmayan tür satırı
+
+Yerel aday, `1a0e5d7` tabanı. Ölçümler izole başsız Chrome’da derlenmiş eklentiyle ve `All I Need (feat. Beth Hirsch) · Air` fikstürüyle yapıldı; canlı Spotify ölçümü değildir. Kaynak rozeti yalnızca atıftır; kaynak yoksa çizilmez, sonuç bulunamadığında mevcut ayrı hata metni korunur.
+
+| Hesaplanan ölçü | Aday |
+| --- | --- |
+| Tür | 14/18 px · 600 · %92 beyaz |
+| Satır ve aralıklar | 36 px · 10 + 10 px · üç metin aynı hizada |
+| Kaynak | 10/16 px · 700 · uppercase · .08em · %55 beyaz · renkli öğe 0 |
+| Komşular | Dinlenmede nötr; hover ve klavye odağında `#E5484D` |
+
+| Pencere | Satır genişliği | Rozet | Komşular | Yatay taşma |
+| --- | ---: | --- | --- | ---: |
+| [760×800](qa/source-row-evidence/760x800-rest.png) | 189 px | 25,36 px / üç nokta | Görünür | 0 px |
+| [900×800](qa/source-row-evidence/900x800-rest.png) | 329 px | Tam | Görünür | 0 px |
+| [1280×800](qa/source-row-evidence/1280x800-rest.png) | 640 px | Tam | Görünür | 0 px |
+| [670×800 stres](qa/source-row-evidence/670x800-hidden.png) | 99 px | Gizli | Görünür | 0 px |
+
+**Piksel sayımı:** Üç ana genişliğin her birinde tam `#E5484D` piksel sayısı dinlenmede 0, hover kenarında 120, klavye odağında 424. [Çalan satır karesinde](qa/source-row-evidence/1280x800-playing.png) 60 piksel, yalnız 2 px şeritte. Beklenmedik aksan ve rozet bölgesinde kırmızı piksel tüm karelerde 0. [Ham stil ve piksel ölçümleri](qa/source-row-evidence/computed.json) · [Çalan satır ölçümü](qa/source-row-evidence/playback.json).
+
+- `npm test`: 308/308. `typecheck`, `lint`, `build-local` geçti; `design-lint`: 0 ihlal, 0/134, iki dar boşluk istisnası (çip dolgusu ve istenen 10 px aralık).
+- `WTG_QA_CHIP_HIERARCHY=1 node qa/discovery-headless.mjs qa/source-row-evidence` (ImageMagick `magick` gerekir): geometri, kaynak yokluğu, pigment sayımı ve fare/klavye etkileşimi geçti. `node qa/chip-hierarchy-mutants.mjs`: geri eklenen 5 px kırmızı nokta, rozet kenarlığı ve 15 px Komşular mutantları beklenen iddialarda kırmızı. İzole kontrol derlemesi bayt eş.
+- Tarihsel `WTG_QA_MICRO` genel koşusunun 1 px hover hareketi beklentisi hem tabanda hem adayda zaman aşımına uğruyor. Yeni piksel kapısı bu eski hareket varsayımına bağlı değil.
+- Dist SHA-256: `a8cc9a877de8b01aa1d123bc5d1607d5e548ff3680f61689461fc8229497eadd`. Kurulum, canlı pencere etkileşimi, push ve merge yapılmadı.
+
+---
+
 # 2.39.0 — Çip satırında tipografik hiyerarşi
 
 Yerel aday, `2fabb6e` tabanına uygulanmıştır. Aşağıdaki beş satır izole başsız Chromium’da, aday dist ile çalışan `Electronic · Komşular · Albüm / Deezer` fikstüründen ölçüldü; canlı Spotify ölçümü değildir.

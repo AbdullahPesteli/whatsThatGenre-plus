@@ -297,7 +297,8 @@ test("172 px row: +N matches actual hidden tags and popover rows in order", asyn
   const { row } = await setup();
   assert.equal(tags(row).length, 6);
   const hidden = tags(row).filter((tag) => tag.style.display === "none");
-  assert.equal(hidden.length, 5);
+  // The source label yields its space before interactive genres are hidden.
+  assert.equal(hidden.length, 4);
   const { chip, items } = open(row);
   assert.equal(chip.textContent, `+${hidden.length}`);
   assert.equal(chip.getAttribute("aria-expanded"), "true");

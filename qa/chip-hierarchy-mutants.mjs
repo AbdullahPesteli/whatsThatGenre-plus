@@ -45,5 +45,13 @@ writeFileSync(join(size,'result.log'),browser.log);
 assert.equal(browser.status,1,browser.log);
 assert.match(browser.log,/chip hierarchy: Komşular must be 12px/);
 assert.match(browser.log,/['"]15px['"] !== ['"]12px['"]/);
+const dot = variant('badge-dot','src/styles.scss','.genre-source-badge {\n  flex:', '.genre-source-badge {\n  &::before { content: ""; display: inline-block; width: 5px; height: 5px; background: var(--wtg-accent); }\n  flex:');
+const dotResult = run(process.execPath,['qa/discovery-headless.mjs',join(dot,'out')],{
+  env:{...process.env,WTG_QA_DIST:build(dot),WTG_QA_CHIP_HIERARCHY:'1'},
+});
+writeFileSync(join(dot,'result.log'),dotResult.log);
+assert.equal(dotResult.status,1,dotResult.log);
+assert.match(dotResult.log,/source badge must not generate a dot/);
+console.log('badge dot: computed hierarchy RED');
 console.log('control: byte-identical · badge border: design-lint RED · chip 15px: computed hierarchy RED');
 console.log(work);

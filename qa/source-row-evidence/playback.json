@@ -1,0 +1,31 @@
+{
+  "viewport": [
+    1280,
+    800
+  ],
+  "boxes": [
+    null,
+    null,
+    {
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "bottom": 0
+    }
+  ],
+  "style": [
+    "2px",
+    "rgb(229, 72, 77)"
+  ],
+  "stripe": {
+    "left": 45,
+    "right": 47,
+    "top": 254,
+    "bottom": 302
+  },
+  "pixels": {
+    "accent": 60,
+    "badgeRed": 0,
+    "unexpected": 0
+  }
+}
