@@ -97,6 +97,54 @@ test("shelf state: Esc closes one level at a time and returns focus to the toggl
   ]);
 });
 
+test("shelf state: a modal or the +N popover owns Esc; the shelf keeps its level", (t) => {
+  const f = mount(t, { saved: { [KEY]: "open" } });
+  const toggle = f.shelf.root.find("wtg-shelf-toggle");
+  const esc = () => {
+    toggle.focus();
+    return document.activeElement.press("Escape");
+  };
+  const abstains = (label) => {
+    const event = esc();
+    assert.deepEqual(
+      [f.at(), f.store.get(KEY), event.defaultPrevented],
+      ["open", "open", false],
+      `${label}: the shelf must not react`,
+    );
+  };
+
+  // Layer 1 — a dialog above the shelf, in each shape the host uses.
+  const shell = document.createElement("generic-modal");
+  f.body.append(shell);
+  abstains("generic-modal");
+  shell.remove();
+  const dialog = document.createElement("div");
+  dialog.setAttribute("role", "dialog");
+  dialog.setAttribute("aria-modal", "true");
+  f.body.append(dialog);
+  abstains("role=dialog");
+  dialog.remove();
+  const modal = document.createElement("div");
+  modal.setAttribute("aria-modal", "true");
+  f.body.append(modal);
+  abstains("aria-modal=true");
+  modal.remove();
+
+  // Layer 2 — the +N popover, still above the shelf.
+  const popover = document.createElement("div");
+  popover.className = "genre-more-popover";
+  f.body.append(popover);
+  abstains("+N popover");
+  popover.remove();
+
+  // Nothing above: one level closes, exactly as before.
+  const event = esc();
+  assert.deepEqual(
+    [f.at(), f.store.get(KEY), event.defaultPrevented],
+    ["collapsed", "collapsed", true],
+  );
+});
+
 test("shelf state: a new track closes an unpinned shelf and leaves a pinned one open", (t) => {
   const f = mount(t);
   f.shelf.select("House");

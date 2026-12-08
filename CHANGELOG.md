@@ -5,6 +5,12 @@ All notable changes to **What's That Genre? Plus** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.58.0] - 2026-12-09
+
+- `Esc` artık katman katman kapanıyor: **modal > `+N` popover > raf**. Tür kartı ya da `+N` listesi açıkken rafın Esc dinleyicisi hiçbir şey yapmaz, olay üstteki katmana kalır — tek basış iki katmanı birden kapatmıyor.
+- Modal kapalıyken davranış aynı: `Esc` rafı bir kademe indirir (`deep → open → collapsed`) ve kademeyi `wtg:shelf-state`'e yazar.
+- Katman kontrolü `generic-modal` / `[role=dialog]` / `[aria-modal=true]` / `.genre-more-popover` üzerinden yapılıyor; mutant `qa/shelf-258-mutants.mjs` her iki katman için KIRMIZI.
+
 ## [2.56.0] - 2026-12-09
 
 - Raf satırı üç seviyeye ayrıldı: tür **dolu hap** (12/16 600, zemin `%10`), `Komşular` **kenarlı hap** (1 px `%16` kenar, 12/16 500, `%88` metin), kaynak **mikro metin** (10/16 700, `.08em`, uppercase, `%50`).

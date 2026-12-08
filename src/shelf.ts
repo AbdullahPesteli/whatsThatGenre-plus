@@ -9,6 +9,19 @@ export type ShelfState = "collapsed" | "open" | "deep";
 const LEVELS: ShelfState[] = ["collapsed", "open", "deep"];
 // Spotify's shell grid: global nav, then library / main view / side panel.
 const HOST = ".Root__top-container";
+// Layers that own Escape above the shelf: the modal shell (Spotify's
+// `generic-modal`, or any dialog) first, then the +N popover. While one of
+// them is open the shelf must not react, or a single press closes both.
+const ABOVE = [
+  "generic-modal",
+  ".generic-modal",
+  "[role=dialog]",
+  "[aria-modal=true]",
+  ".genre-more-popover",
+];
+const layerAbove = () =>
+  typeof document !== "undefined" &&
+  ABOVE.some((selector) => document.querySelector(selector) !== null);
 
 export type ShelfGenre = {
   name: string;
@@ -457,6 +470,9 @@ export function createShelf(storage: () => KV | undefined) {
   root.addEventListener("keydown", (event) => {
     if ((event as KeyboardEvent).key !== "Escape" || state === "collapsed")
       return;
+    // A modal or the +N popover owns Escape while it is open (modal > popover
+    // > shelf); the shelf keeps its level and lets the event through.
+    if (layerAbove()) return;
     event.preventDefault();
     event.stopPropagation();
     set(closeOne(state), true);

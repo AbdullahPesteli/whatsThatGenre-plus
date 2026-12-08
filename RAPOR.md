@@ -1,4 +1,21 @@
-# 2.56.0 — Raf satırı tipografisi: dolu hap / kenarlı hap / mikro kaynak
+# 2.58.0 — Esc katman önceliği: modal açıkken raf kapanmıyor
+
+**Yerel aday; kurulum yapılmadı, canlı Spotify ölçülmedi.** `INCELEME-256.md` madde 4'teki çift kapanma kapandı: Esc artık **modal > `+N` popover > raf** sırasına uyuyor. Rafın `keydown` dinleyicisi, `generic-modal` / `.generic-modal` / `[role=dialog]` / `[aria-modal=true]` / `.genre-more-popover` düğümlerinden biri belgede dururken hiçbir şey yapmıyor — `preventDefault`/`stopPropagation` çağırmıyor, kademeyi yazmıyor; olay üstteki katmana kalıyor. Üstte katman yokken davranış 2.55'tekiyle aynı: `deep → open → collapsed`, `wtg:shelf-state` güncelleniyor, odak `⌃` düğmesine dönüyor.
+
+## Kanıt (başsız Chromium + derlenmiş dist, `qa/shelf-258.mjs`)
+
+| Senaryo | Yapılan | Beklenen | Ölçülen |
+|---|---|---|---|
+| Modal açık | tür çipi → S2 → `Keşfet` (tür kartı açık, odak rafta) → Esc | raf `open`, `wtg:shelf-state=open`, satır görünür | `open` / `open` / satır görünür, kart kapandı |
+| `+N` popover açık | 6 tür, S2 açık, `+N` çipi ile liste açık, odak çipe geri (Tab yolu) → Esc | raf `open`, satır görünür | `open` / `open` / satır görünür, popover kapandı |
+| Yalnız raf | raf `open`, odak `⌃` → Esc | `collapsed` + kayıt | `collapsed` / `collapsed` |
+
+- `qa/shelf-258/esc.json` — üç senaryo × beklenen/ölçülen.
+- `qa/shelf-258/esc-modal-row.png` — modal açıkken Esc sonrası kare: raf paneli ve tür satırı (Electronic · Komşular · ITUNES) görünür, üstte katman yok.
+- `npm test` **332/332** (yeni birim testi: `generic-modal`, `role=dialog`, `aria-modal=true` ve `.genre-more-popover` durumlarında Esc rafı kapatmıyor; katman yokken kapatıyor).
+- Mutant `qa/shelf-258-mutants.mjs`: `no-layer-check` → KIRMIZI (`modal Esc must not close the shelf`), `popover-not-a-layer` → KIRMIZI (`popover Esc must not close the shelf`).
+
+## 2.56.0 — Raf satırı tipografisi: dolu hap / kenarlı hap / mikro kaynak
 
 **Yerel aday; kurulum yapılmadı, canlı Spotify ölçülmedi.** Raf satırı tek bir üç seviyeli sisteme oturdu: tür **dolu hap**, `Komşular` **kenarlı hap**, kaynak **mikro metin**. Ölçüm 2.55'tekiyle aynı: başsız Chromium + derlenmiş dist + Spotify 1.2.74 kabuk ızgarası fikstürü (`qa/shelf-256.mjs`).
 

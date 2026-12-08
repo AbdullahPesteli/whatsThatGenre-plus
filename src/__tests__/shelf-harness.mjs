@@ -108,7 +108,21 @@ class Node extends EventTarget {
     return this.all(css)[0];
   }
   querySelector(selector) {
-    return this.find(selector.slice(1)) ?? null;
+    // Class, tag and `[attr]` / `[attr=value]` selectors, comma lists, the
+    // shapes the product asks a document for.
+    const matches = (el, part) => {
+      if (part.startsWith(".")) return el.has(part.slice(1));
+      const attr = /^\[([\w-]+)(?:=["']?([^"'\]]*)["']?)?\]$/.exec(part);
+      if (attr) {
+        const value = el.getAttribute(attr[1]);
+        return attr[2] === undefined ? value !== null : value === attr[2];
+      }
+      return el.tagName === part;
+    };
+    const parts = selector.split(",").map((part) => part.trim());
+    for (const el of this.descendants())
+      if (parts.some((part) => matches(el, part))) return el;
+    return null;
   }
   get nextElementSibling() {
     const siblings = this.parentElement?.children ?? [];

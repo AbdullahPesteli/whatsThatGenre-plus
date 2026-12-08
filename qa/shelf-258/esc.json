@@ -1,0 +1,53 @@
+{
+  "version": "2.58.0",
+  "contract": "modal > popover > shelf: one Escape closes only the topmost layer",
+  "scenarios": [
+    {
+      "scenario": "modal open",
+      "expected": {
+        "state": "open",
+        "saved": "open",
+        "rowVisible": true
+      },
+      "actual": {
+        "state": "open",
+        "saved": "open",
+        "rowVisible": true,
+        "modal": false,
+        "popover": false
+      },
+      "pass": true
+    },
+    {
+      "scenario": "+N popover open",
+      "expected": {
+        "state": "open",
+        "saved": "open",
+        "rowVisible": true
+      },
+      "actual": {
+        "state": "open",
+        "saved": "open",
+        "rowVisible": true,
+        "modal": false,
+        "popover": false
+      },
+      "pass": true
+    },
+    {
+      "scenario": "shelf only",
+      "expected": {
+        "state": "collapsed",
+        "saved": "collapsed"
+      },
+      "actual": {
+        "state": "collapsed",
+        "saved": "collapsed",
+        "rowVisible": true,
+        "modal": false,
+        "popover": false
+      },
+      "pass": true
+    }
+  ]
+}
