@@ -82,7 +82,14 @@ export async function testPointerInventory({send,evaluate:ev,poll,load,tag,dest,
     await poll(() => ev(`!document.querySelector('.wtg-info-card [aria-busy]') && !!document.querySelector('.wtg-info-attribution')`));
     return {dialog:expected};
   };
-  const open = async (mode) => {await setup(mode);await dispatch(await point(tag));await dialog('House')();};
+  // 2.55: the chip opens the shelf on that genre; "Keşfet" opens its card.
+  const explore = '.wtg-shelf-explore';
+  const shelf = (expected) => async () => {
+    await poll(() => ev(`document.querySelector('.wtg-shelf')?.dataset.state==='open' && document.querySelector('.wtg-shelf-title')?.textContent===${q(expected)}`));
+    assert.equal(await count('[role=dialog]'),0,'the chip itself opens no card');
+    return {shelf:expected};
+  };
+  const open = async (mode) => {await setup(mode);await dispatch(await point(tag));await shelf('House')();await dispatch(await point(explore));await dialog('House')();};
   const related = async () => {
     await poll(async () => await count(cell)===6);
     assert.equal(await ev(`document.querySelector(${q(panel)}).hidden`),false);
@@ -92,7 +99,8 @@ export async function testPointerInventory({send,evaluate:ev,poll,load,tag,dest,
   const openRelated = async () => {await open();await dispatch(await point(artist));await related();};
 
   await setup('pointer-full');
-  await step('01-tur-cipi',tag,'kart:House',dialog('House'));
+  await step('01-tur-cipi',tag,'raf:House',shelf('House'));
+  await step('01b-kesfet',explore,'kart:House',dialog('House'));
   await setup('pointer-overflow');
   await step('02-fazla-tur','.genre-more-chip','popover: gizlenen türler',async () => {
     const labels=await ev(`[...document.querySelectorAll('.genre-more-popover button')].map(e=>e.textContent)`);
@@ -101,10 +109,11 @@ export async function testPointerInventory({send,evaluate:ev,poll,load,tag,dest,
     return {labels};
   });
   const hidden = await ev(`document.querySelector('.genre-more-popover button').textContent`);
-  await step('03-popover-satiri','.genre-more-popover button',`kart:${hidden}`,async () => {
+  await step('03-popover-satiri','.genre-more-popover button',`raf:${hidden}`,async () => {
     assert.equal(await count('.genre-more-popover'),0);
-    return dialog(hidden)();
+    return shelf(hidden)();
   },{center:false});
+  await step('03b-kesfet',explore,`kart:${hidden}`,dialog(hidden));
   await open();
   await step('04-sanatci-play',play,uri('track',501),started(play,uri('track',501)));
   await open();
@@ -208,7 +217,7 @@ export async function testPointerInventory({send,evaluate:ev,poll,load,tag,dest,
   await poll(() => ev('qa.calls.some(c=>c.name==="searchTracks")'));
   const absent=await ev(`({artists:document.querySelectorAll(${q(artist)}).length, playlists:document.querySelectorAll('.wtg-info-playlist').length, plays:document.querySelectorAll('.wtg-tasting-overlay').length, official:document.querySelectorAll('.wtg-info-links a[href*="/playlist/"]').length})`);
   assert.deepEqual(absent,{artists:1,playlists:0,plays:0,official:0},'no row/button wrapper without a target');
-  assert.equal(actions.length,26);
+  assert.equal(actions.length,28);
   actions.sort((a,b)=>a.test.localeCompare(b.test));
   await writeFile(join(dest,'actions.json'),JSON.stringify({mode:'headless; Spotify boundary replay; external navigation blocked at network',actions,absent},null,2)+'\n');
   console.log(`${actions.length} pointer/wheel actions; missing targets absent`);

@@ -1,8 +1,8 @@
 import test from "node:test";
-import { verifyStrip } from "./strip-harness.mjs";
+import { verifyShelf } from "./shelf-harness.mjs";
 
-// Keep the former quality/byline scenarios, but measure the real strip
-// against the dock and the native text instead of asserting anchor internals.
+// Keep the former quality/byline scenarios, but measure the real shelf
+// against the dock and the native content instead of asserting anchor internals.
 const variants = [
   "plain",
   "inset",
@@ -20,10 +20,13 @@ const variants = [
   "hidden",
   "empty",
 ];
-const matrix = verifyStrip({ quality: variants.join(",") });
+const matrix = verifyShelf({
+  cases: "native",
+  quality: variants.join(","),
+});
 for (const quality of variants) {
   test(
-    `quality layout: ${quality} native content cannot enter the strip`,
+    `quality layout: ${quality} native content cannot enter or move the shelf`,
     { timeout: 120_000 },
     async () => {
       const results = await matrix;

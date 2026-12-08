@@ -1,3 +1,155 @@
+# 2.55.0 — Üst raf: S1/S2/S3, durum koruma, alt şerit kalktı
+
+**Yerel aday; kurulum yapılmadı, canlı Spotify ölçülmedi.** Türler artık Spotify üst çubuğunun altındaki rafta: 32 px kapalı, 168 px açık, 340 px derin. Raf içeriğin üstüne binmez; kitaplık, ana görünüm ve sağ panel birlikte raf kadar aşağı iner. 2.52 şeridi ve `wtg:row-style` koddan çıktı.
+
+Ölçüm ortamı başsız Chromium + derlenmiş dist + Spotify 1.2.74 kabuk ızgarasının fikstür kopyasıdır (`qa/shelf-255.mjs` içindeki `shellStyle`). Gerçek pencerede kabuk ölçüsü alınmadı: `--panel-gap` 8 px ve üst çubuk 48 px varsayımdır. Kurulumdan sonra gerçek pencere karesi ayrıca okunmalı.
+
+## Karttan sapma: `padding-top` yerine ızgara satırı
+
+Kart "içeriği `padding-top` ile iter" diyor. Spotify kabuğu düz bir ızgara; kitaplık, ana görünüm ve sağ paneli saran tek bir öğe yok. `padding-top` yalnız ana görünüme verilirse raf tam genişlikte olamaz ya da yan panellerin üstüne biner. Bu yüzden raf `global-nav` ızgara hücresine gerçek bir öğe olarak girer ve satırı kendi yüksekliği kadar büyütür. Sonuç kartın istediğiyle aynı (`shelf.bottom == main.top`, kesişim 0, `position: static`), mekanizma farklı.
+
+## Durum tablosu
+
+| Durum | Yükseklik | İçerik | Giriş | Çıkış |
+|---|---:|---|---|---|
+| `collapsed` (S1) | 32 px | çipler, `+N`, Komşular, kaynak, ⌄, ⌖ | varsayılan; sabitsiz rafta yeni parça | çip ya da ⌄ → `open` |
+| `open` (S2) | 168 px | tür adı, tek satır tanım, kaynak, 3 eylem, 3 komşu | çip, ⌄, ⌖ | `Esc`/⌃ → `collapsed`; Komşular → `deep` |
+| `deep` (S3) | 340 px | türler · komşular (6) · detay | Komşular çipi, S2'deki Komşular, S2 komşu satırı | `Esc`/⌃ → `open` |
+
+| Senaryo | Sonuç |
+|---|---|
+| `open` → yenile | `open` |
+| `deep` → yenile | `deep` |
+| `collapsed` → yenile | `collapsed` |
+| ⌖ kapalı rafta | raf açılır, `wtg:shelf-pin=1` |
+| ⌖ açık → yenile | `open` |
+| ⌖ açık + kayıtlı `collapsed` → yenile | `open` |
+| Yeni parça, ⌖ açık | kademe korunur |
+| Yeni parça, ⌖ kapalı | `collapsed` (tasarım notu: sabitsiz raf her yeni parçada S1'e döner) |
+| `Esc` × 3 (`deep`'ten) | `open` → `collapsed` → `collapsed`; odak her seferinde ⌄/⌃ düğmesinde |
+| Komşusu olmayan parça, kayıtlı `deep` | `open` çizilir (120 px, komşu satırı ve Komşular eylemi yok); kayıtlı değer `deep` kalır |
+| Önbellek temizliği | `wtg:shelf-state` ve `wtg:shelf-pin` silinmez |
+
+Klavye sırası (her durakta `2px solid rgb(229, 72, 77)`, beyaz outline yok — `qa/shelf-255/keyboard.json`, kareler `focus-*.png`):
+
+- S1: çip → çip → `+N` → Komşular → kaynak → ⌄ → ⌖ (7 durak)
+- S2: … → Radyo → Komşular → Keşfet → komşu listesi (11 durak)
+- S3: … → tür listesi → komşu listesi → Çal (10 durak)
+
+Her liste tek Tab durağıdır; içinde ok tuşları gezer.
+
+## Yerleşim (`qa/shelf-255/rects.json`, 12 hücre)
+
+| Genişlik | S1 | S2 | S3 | `shelf.bottom == main.top` | Kesişim (çubuk/panel) | Taşma |
+|---:|---:|---:|---:|---|---:|---:|
+| 900 | 32 | 168 | 340 · 3 sütun | 104 / 240 / 412 | 0 | 0 |
+| 1100 | 32 | 168 | 340 · 3 sütun | 104 / 240 / 412 | 0 | 0 |
+| 1280 | 32 | 168 | 340 · 3 sütun | 104 / 240 / 412 | 0 | 0 |
+| 1440 | 32 | 168 | 340 · 3 sütun | 104 / 240 / 412 | 0 | 0 |
+
+Kitaplık ve sağ panel üstü de aynı değerde. Taşma dört ayrı ölçümdür: rafın dışına çıkan öğe, kendi sütunundan çıkan öğe, elipssiz kesilen metin, üst üste binen kontrol. Hepsi 0; belge yatay taşması 0.
+
+Ek hücreler (`rects-narrow.json`, 10 hücre):
+
+- **800 px:** S3 iki sütun (detay gizli); S2'de Radyo ve Komşular 32 px ikon, adları `title`/`aria` olarak duruyor, Keşfet etiketli kalıyor. Taşma 0.
+- **1200 px (tasarım karesinin kestiği genişlik):** üç sütun, elipslenen metin 0, taşma 0.
+- **Altı uzun tür adı, 800 ve 1280 px × 3 durum:** taşma 0; S3'te altı uzun ad elipsleniyor (tam ad `title`'da).
+- Oynatma çubuğu 72 ve 64 px: raf yerinden oynamıyor, çubukta çip kalmıyor.
+
+Kareler: `qa/shelf-255/{900,1100,1280,1440}-{collapsed,open,deep}.png` (12), `800-*.png` (3), `1200-deep.png`, `long-*.png` (6).
+
+## Sadakat tablosu (`qa/tasarim-266/shelf.html` ↔ ürün)
+
+| Öğe | Tasarımda | Üründe | Sonuç |
+|---|---|---|---|
+| Raf konumu | üst çubuğun altı, tam genişlik, içeriği iter | aynı | TAM |
+| Yükseklikler | 32 / 168 / 340 | 32 / 168 / 340 | TAM |
+| S1 satırı | çip · Komşular · kaynak · ⌄ · ⌖ | aynı; sığmayan tür `+N` | TAM |
+| S2 başlık | 20/24 700 | 20/24 700 | TAM |
+| S2 tanım | tek satır tür tanımı | paketli sözlükteki `oneLiner`; yoksa çevrim içi tanım gelirse çizilir | TAM; tanım yoksa SADELEŞTİ (veri yok) |
+| S2 kaynak | `KAYNAK · ITUNES` | `KAYNAK · <gerçek kaynak>` | TAM; kaynak yoksa SADELEŞTİ (veri yok) |
+| S2 eylemler | Radyo · Komşular · Keşfet | aynı üçü | TAM; komşu yoksa Komşular SADELEŞTİ (veri yok) |
+| S2 komşular | 3 satır: kapak, ad, sanatçı, süre | aynı aile aramasının ilk 3 satırı | TAM; süre yoksa SADELEŞTİ (veri yok) |
+| Çalan satır | kırmızı sol kenar | çalan parçanın satırında `#E5484D` kenar | TAM |
+| S3 tür listesi | tür + sayı, seçili ✓ | parçanın gerçek çipleri; seçili ✓ ve `%5` zemin | TAM |
+| S3 tür sayıları | `128`, `64`, `52` | sanatçının hafızada gözlenen kayıtlarındaki tür sayısı (`title`: "Hafızada gözlenen parça sayısı") | SADELEŞTİ: katalog geneli sayı kaynağı yok; gözlem yoksa sayı çizilmez |
+| S3 komşular | 6 satır | aile aramasının ilk 6 satırı | TAM |
+| S3 detay | büyük kapak, ad, sanatçı, süre | aynı; eksik alanın satırı çizilmez | TAM |
+| S3 detay eylemleri | Çal · Sıraya ekle | Çal; `Sıraya ekle` yalnız kuyruk API'si varsa | TAM; API yoksa SADELEŞTİ |
+| Sağ sütun 1200 px'te | karede kesik | kesilmiyor | DÜZELTİLDİ |
+| Tipografi | 20/24 700 · 15/20 600 · 13/18 600 · 12/16 %60 · 10/16 700 .08em %50 | computed değerler aynı (`rects.json` → `typography`) | TAM |
+| Yüzeyler | `#0b0b0b` · `#141414` · seçili `%5` | `rgb(11,11,11)` · `rgb(20,20,20)` · `rgba(255,255,255,.05)` | TAM |
+| Gölge / gradyan | yok | 0 öğe | TAM |
+| Tasarımdaki örnek veri | Dance, Daft Punk, 118–128 BPM | aktarılmadı; her metin gerçek kaynaktan | — |
+
+## Davranış değişikliği (sahibin göreceği)
+
+- Tür çipi artık kartı değil rafı açar. Tür kartı S2'deki **Keşfet** ile açılır (bir tık fazla).
+- **Komşular** çipi rafı S3'e derinleştirir. Sanatçı ve albümlü tam "Parçanın ailesi" paneli kapak sağ tık menüsünde.
+
+## Kaldırılanlar
+
+`src/strip.ts`, `src/strip.scss`, `src/__tests__/strip-harness.mjs`, `qa/strip-252.mjs`, `qa/row-styles.mjs`, `qa/capsule.mjs`, `qa/capsule-mutants.mjs`, `qa/hitbox.mjs` (toplam 891 satır). `src/` içinde `wtg-strip`, `strip-dock`, `row-style`, `ROW_STYLE` araması 0; bunu `2.52 strip is gone` testi koruyor. `qa/strip-252/` kanıt klasörü ve eski RAPOR bölümleri tarihsel kayıt olarak duruyor.
+
+## Test taşıma tablosu (311 → 331; silinen sözleşme yok)
+
+| 2.52 testi | 2.55 karşılığı |
+|---|---|
+| a wrapped metadata host cannot become the strip anchor | …cannot become the shelf anchor |
+| wrapper reflow leaves the strip offset unchanged | wrapper reflow leaves the shelf where it is |
+| legacy host replacement rebinds to the new dock | shell replacement re-attaches the shelf under the new top bar |
+| wide metadata and a nearby seek control never determine strip offset | without the shell the shelf is detached, never floated over the page |
+| one dock watcher, no strip feedback, clean dispose and remount | one watcher, no shelf feedback, clean dispose and remount |
+| dock alone supplies offset for {ambiguous, empty, row-only} metadata (3) | the shell grid alone hosts the shelf for … (3) |
+| dock does not observe a {button, span} byline ({direct, wrapped}) (4) | a … byline in the bar cannot move the shelf (…) (4) |
+| metadata scope {200, 320, 457} does not affect strip offset (3) | metadata scope … gives the shelf no inline geometry (3) |
+| quality layout: … native content cannot enter the strip (15) | quality layout: … cannot enter or move the shelf (15) |
+| playback chip row stays visible with native status decoration | genre chip row stays visible with native status decoration |
+| panel: obsolete row style is ignored and no appearance toggle is exposed | panel: no appearance toggle is exposed and the shelf level is left alone |
+
+32 ad değişti, 32 karşılık var. 20 yeni test: 6 durum, 6 veri, 1 klavye, 1 yerleşim, 1 "şerit gitti", 3 kalıcılık (kademe başına), 3 Chromium (durum, klavye/odak halkası, veri). Taban ve aday ad listeleri TAP çıktısından karşılaştırıldı.
+
+## Mutantlar (`node qa/shelf-255-mutants.mjs <dizin>` — her biri gerçek derleme)
+
+| Mutant | Değişiklik | Sonuç |
+|---|---|---|
+| overlay | raf `position: absolute` | KIRMIZI — main is pushed below the shelf (72 ≠ 104) |
+| no-write | kademe yazılmıyor | KIRMIZI — open survives reload |
+| no-read | kademe okunmuyor | KIRMIZI — open survives reload |
+| pin-ignored | sabit raf kapalı dönebiliyor | KIRMIZI — a pinned shelf never restores closed |
+| esc-all | `Esc` hepsini kapatıyor | KIRMIZI — Esc ladder |
+| white-ring | halka `currentColor` | KIRMIZI — red 2px ring, no white outline |
+
+6/6 kırmızı.
+
+## Kapılar
+
+- `npm test`: **331/331**, atlanan 0. `typecheck`, `lint`, `build-local`, `git diff --check`: geçti.
+- `design-lint`: **0 ihlal**, boşluk 0/161, 3 izinli.
+- `scripts/generic-veri-tara.py`: **69 dosya / 0 eşleşme**.
+- Raf kabulü: `WTG_QA_SHELF=1 WTG_QA_SHELF_WRITE=1 node qa/discovery-headless.mjs qa/shelf-255` → çıkış 0.
+
+### Tarihsel başsız betikler: taban `c3cf335` ↔ aday (28 senaryo)
+
+| Grup | Senaryolar | Taban | Aday |
+|---|---|---|---|
+| Yeşil kaldı | DENSITY, GENRE_MAP, PANEL_CLICK, PANEL_HISTORY, ARTIST, CHIP_KEYBOARD, PANEL_STATE, POINTER | yeşil | yeşil (POINTER 26 → 28 eylem: çip → raf → Keşfet) |
+| Aynı hatayla kırmızı | NONE, CHIP_HIERARCHY, CILA, AUDIT_VISUAL, SEED, THANK_YOU, TIMING, RESILIENCE, ARTIST_STATES, PANEL_CHURN, SOURCE_BADGE, TYPOGRAPHY, SIDEBAR, DISCLOSURE, RELATED, MATADOR, CLAUDE | kırmızı | kırmızı, ilk hata satırı aynı |
+| Kırmızı, hata yeri değişti | FAMILY, MICRO, FAMILY_ENTRY | kırmızı (`20 !== 24` çip yüksekliği; odak rengi) | kırmızı, daha erken: betikler Komşular çipinin aile panelini açmasını bekliyor |
+
+Yeşil kalan sekizin dördü (CHIP_KEYBOARD, POINTER, PANEL_STATE, ARTIST) ve PANEL_CLICK, DENSITY yeni çip → raf akışına uyarlandı; fikstür çip tıklamasından sonra `Keşfet`'i kendisi tıklıyor, ürün dist'ine girmiyor. **Son üç betik taşınmadı:** tabanda da kırmızıydılar, ama artık eski hatalarına ulaşmadan duruyorlar; aile panelinin çip girişini ölçen kısımları kapak menüsü girişine taşınmadıkça bu üçü ne eski ne yeni davranışı ölçüyor.
+
+## Açık kalanlar
+
+- **Gerçek pencere ölçülmedi.** Kabuk ızgarası Spotify 1.2.74 CSS'inden kopyalandı; başka sürümde `.Root__top-container` / `global-nav` adları değişirse raf hiç takılmaz (üstüne binmez, ama görünmez). Kurulumda ilk bakılacak şey bu.
+- **Tanım sözlüğünde Türkçe karakter eksik.** `src/data/genres.json` içindeki 250 `oneLiner`'ın 187'si ASCII'ye indirgenmiş ("zayif zamanlara dusen"). 2.55 bu metni ilk kez büyük yüzeyde gösteriyor; veri bu kartta değiştirilmedi.
+- **S3 tür sayıları tasarımdakiyle aynı anlamda değil** (yukarıdaki tablo).
+- FAMILY, MICRO, FAMILY_ENTRY betikleri (yukarıda).
+
+Dist SHA-256: `e171ddd7a7bab7e6144cc87c7bad3a4ee9ad88d64af72f707edf6ba7909f13b7`.
+
+---
+
 # 2.45.0 — Kapsül: tam tür adları, sayaç ve kaynak işareti
 
 **Yerel aday; kurulum yapılmadı.** Kapsül en fazla iki tam tür adı gösterir. Sığmayan etiketler `+N` ile mevcut listeye taşınır; sayaç kapsülün sağ ucunda ve tür düğmeleriyle aynı yüksekliktedir. Genişlik tavanı 760 px ve altında 260 px, üstünde 320 px; kapsül içeriğinden büyük bir alanı zorunlu olarak kaplamaz.

@@ -5,6 +5,13 @@ All notable changes to **What's That Genre? Plus** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.55.0] - 2026-12-09
+
+- Türler oynatma çubuğunun üstündeki şeritten, Spotify üst çubuğunun altındaki **rafa** taşındı: 32 px kapalı, 168 px açık, 340 px derin (tür → komşu → detay). Raf içeriği aşağı iter; üstüne binmez.
+- Son kademe `wtg:shelf-state` ile korunur; `⌖` açık tutar; `Esc` bir kademe kapatır. Klavye odağı kırmızı 2 px halka.
+- Tür çipi artık rafı açar; tür kartı raftaki `Keşfet` ile, tam Komşular paneli kapak menüsünden açılır.
+- 2.52 şeridi ve `wtg:row-style` ile ilgili kod ve QA betikleri kaldırıldı.
+
 ## [2.36.0] - 2026-12-04
 
 - Claude Design yoğunluk turu: bölüm etiketleri (11 px uppercase + sayaç), sanatçı hücresi 48 px (ad + aylık dinleyici, `Radyo` bölüm başlığına taşındı), parça/liste satırı 40 px, komşu 48 px, bölüm arası 20 px; kart tavanı 752 px ve alt bant tek satır.

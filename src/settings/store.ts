@@ -6,6 +6,10 @@
 
 export const SETTINGS_KEY = "whatsthatgenre:settings";
 const FAMILY_LABEL_KEY = "wtg:family-label";
+export const SHELF_STATE_KEY = "wtg:shelf-state";
+export const SHELF_PIN_KEY = "wtg:shelf-pin";
+/** Preferences under the cache prefix; "clear cache" must not reset them. */
+const KEPT_KEYS = [FAMILY_LABEL_KEY, SHELF_STATE_KEY, SHELF_PIN_KEY];
 export const MANUAL_KEY = "whatsthatgenre:manual";
 /** Only keys with these prefixes are touched by "clear cache". */
 export const WTG_CACHE_PREFIXES = ["wtg:", "hermesGenre:"];
@@ -204,7 +208,7 @@ export function clearWtgCache(storage: KV | undefined): number {
       const k = storage.key?.(i);
       if (
         k &&
-        k !== FAMILY_LABEL_KEY &&
+        !KEPT_KEYS.includes(k) &&
         WTG_CACHE_PREFIXES.some((p) => k.startsWith(p))
       )
         doomed.push(k);
@@ -295,6 +299,7 @@ const TR: Record<string, string> = {
   "Artists, tracks and albums close to this track":
     "Bu parçaya yakın sanatçı, parça ve albümler",
   "Could not start playback": "Çalma başlatılamadı",
+  "Could not add to queue": "Sıraya eklenemedi",
   "Similar tracks": "Benzer parçalar",
   "Broad genre": "Geniş tür",
   "Fine genre": "Alt tür",

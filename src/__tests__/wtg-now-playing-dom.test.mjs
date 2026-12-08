@@ -16,7 +16,7 @@ const { outputFiles } = await build({
           loader: "tsx",
           contents:
             (await readFile(path, "utf8")) +
-            "\nexport { renderGenres, injectGenres };",
+            "\nexport { renderGenres, injectGenres, mountShelf };",
         }));
       },
     },
@@ -27,7 +27,7 @@ const { outputFiles } = await build({
   write: false,
   loader: { ".scss": "text" },
 });
-const { renderGenres, injectGenres } = await import(
+const { renderGenres, injectGenres, mountShelf } = await import(
   "data:text/javascript;base64," +
     Buffer.from(outputFiles[0].text).toString("base64")
 );
@@ -213,8 +213,6 @@ async function setup({
   body.appendChild(host);
   const modal = new Element("div");
   body.appendChild(modal);
-  const row = new Element("div");
-  row.bounds = rect(90, 684, width, 16);
   const createElement = (tag) => {
     const el = new Element(tag);
     if (tag === "a") el.bounds = rect(0, 0, 60, 16);
@@ -286,11 +284,25 @@ async function setup({
       },
     },
   };
+  // The production shelf owns the chip row (2.55).
+  const row = mountShelf().row;
+  row.bounds = rect(90, 684, width, 16);
   await renderGenres(row, genres, "Discogs");
   return { row, modal, queries };
 }
 
 const tags = (row) => row.querySelectorAll(".genre-tag");
+// 2.55: a chip opens the shelf on that genre; "Keşfet" opens its card.
+function explore(row, tag) {
+  tag.click();
+  const shelf = row.closest(".wtg-shelf");
+  assert.equal(shelf.dataset.state, "open");
+  assert.equal(
+    shelf.querySelector(".wtg-shelf-title").textContent,
+    tag.textContent,
+  );
+  shelf.querySelector(".wtg-shelf-explore").click();
+}
 function open(row) {
   const chip = row.querySelector(CHIP);
   assert.ok(chip, "overflow renders the +N button");
@@ -352,6 +364,12 @@ test("selecting a hidden genre closes the list and opens that genre's card", asy
   items[0].click();
   assert.equal(Boolean(document.querySelector(LIST)), false);
   assert.equal(chip.getAttribute("aria-expanded"), "false");
+  const shelf = row.closest(".wtg-shelf");
+  assert.equal(
+    shelf.querySelector(".wtg-shelf-title").textContent,
+    items[0].textContent,
+  );
+  shelf.querySelector(".wtg-shelf-explore").click();
   assert.equal(modal.title, items[0].textContent);
   await cardReady(modal);
 });
@@ -405,7 +423,7 @@ for (const lang of ["tr", "en"]) {
 
 test("English card never renders a Turkish seed note even for a known genre", async () => {
   const { row, modal } = await setup({ lang: "en", genres: ["Downtempo"] });
-  tags(row)[0].click();
+  explore(row, tags(row)[0]);
   const card = await cardReady(modal);
   assert.equal(Boolean(card.querySelector(LINE)), false);
   assert.equal(card.textContent.includes(downtempo), false);
@@ -415,7 +433,7 @@ for (const genre of ["Zorbling Core"]) {
   test(`${genre}: missing or source-only note does not draw a line or tooltip`, async () => {
     const { row, modal } = await setup({ genres: [genre] });
     const [tag] = tags(row);
-    tag.click();
+    explore(row, tag);
     const card = await cardReady(modal);
     assert.equal(Boolean(card.querySelector(LINE)), false);
     assert.equal(tag.title, "Source: Discogs");
@@ -436,9 +454,14 @@ for (const [genre, expected] of [
   test(`${genre}: Turkish note is shown in the card and on the tag`, async () => {
     const { row, modal } = await setup({ genres: [genre] });
     const [tag] = tags(row);
-    tag.click();
+    explore(row, tag);
     const card = await cardReady(modal);
     const line = card.querySelector(LINE);
+    // The same note is the shelf's one-line description.
+    assert.equal(
+      row.closest(".wtg-shelf").querySelector(".wtg-shelf-desc").textContent,
+      line.textContent,
+    );
     assert.ok(line, `missing Turkish note for ${genre}`);
     assert.equal(line.lang, "tr");
     assert.match(line.textContent, expected);

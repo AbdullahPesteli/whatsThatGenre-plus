@@ -7,7 +7,17 @@ export async function testPanelClick({send,evaluate:ev,poll,load,tag,dest}) {
   const panel = '.wtg-info-artist-panel:not([hidden])';
   const title = `${panel} .wtg-artist-name`;
   const row = `${panel} .wtg-info-related-artist`;
-  const chip = '.wtg-family-all';
+  // 2.55: the Komşular chip opens the shelf; the family panel's entry is the
+  // first item of the cover menu.
+  const cover = '[data-testid^="CoverSlot"]';
+  const entry = '.wtg-cover-menu button';
+  const menu = async () => {
+    await poll(() => exists(cover));
+    const [x,y] = await ev(`(() => { const r=${one(cover)}.getBoundingClientRect(); return [r.x+r.width/2,r.y+r.height/2]; })()`);
+    for (const type of ['mousePressed','mouseReleased']) await send('Input.dispatchMouseEvent',{type,button:'right',clickCount:1,x,y});
+    await poll(() => exists(entry));
+    return ev(`[...document.querySelectorAll(${JSON.stringify(entry)})].map(b => b.textContent)`);
+  };
   const one = sel => `document.querySelector(${JSON.stringify(sel)})`;
   const exists = sel => ev(`!!${one(sel)}`);
   const modes = ['steady','clone','click-detach','failure','sample','family','family-empty','family-disabled','family-display-failed'];
@@ -46,10 +56,19 @@ export async function testPanelClick({send,evaluate:ev,poll,load,tag,dest}) {
     try {
       if (mode.startsWith('family')) {
         await open(`pointer-family-${mode === 'family-empty' ? 'empty' : 'entry'}`);
-        await poll(() => exists(chip));
         if (mode === 'family-disabled') await ev('Spicetify.PopupModal.display = undefined');
         if (mode === 'family-display-failed') await ev('Spicetify.PopupModal.display = () => {}');
-        await click(chip);
+        const labels = await menu();
+        if (mode === 'family-disabled') {
+          // Without a modal host the entry is not offered at all, so there is
+          // no dead control to click (the chip used to answer with a notice).
+          assert.deepEqual(labels,['Radyo başlat']);
+          results[mode] = {labels, entry:(await debug())?.family ?? null, errors:await ev('qa.errors')};
+          assert.deepEqual(results[mode].errors,[]);
+          continue;
+        }
+        assert.equal(labels[0],'Parçanın ailesi');
+        await click(entry);
         if (mode === 'family') await poll(() => exists('.wtg-family-track'));
         else if (mode === 'family-empty' || mode === 'family-display-failed') await poll(() => ev('qa.familyNotices.length === 1'),7000);
         const trace = await ev(`({trusted:qa.trusted, panel:!!${one(panel)}, graphqlCalls:qa.familyCalls.length, notices:qa.familyNotices, entry:window.__wtgPanelDebug?.family ?? null, routes:qa.routes, errors:qa.errors})`);

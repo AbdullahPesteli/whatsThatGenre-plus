@@ -1,0 +1,77 @@
+{
+  "s2": {
+    "title": "Reggae",
+    "desc": "Vurgusu zayif zamanlara dusen ritmi ve belirgin bas hattiyla taninan Jamaika kokenli tur",
+    "source": "Kaynak · Albüm · Deezer",
+    "actions": [
+      "Radyo",
+      "Komşular",
+      "Keşfet"
+    ],
+    "rows": [
+      "T | Track 9.2 | Air | 3:05",
+      "T | Track 12.1 | Artist 12 | 3:05",
+      "T | Track 11.1 | Artist 11 | 3:05"
+    ]
+  },
+  "s3": {
+    "genres": [
+      [
+        "Reggae",
+        "4",
+        "true"
+      ],
+      [
+        "Dub",
+        "3",
+        "false"
+      ],
+      [
+        "Roots Reggae",
+        "1",
+        "false"
+      ],
+      [
+        "Dancehall",
+        "1",
+        "false"
+      ],
+      [
+        "Ska",
+        "2",
+        "false"
+      ],
+      [
+        "Lovers Rock",
+        "1",
+        "false"
+      ]
+    ],
+    "heads": [
+      "TÜRLER 6",
+      "KOMŞULAR 6",
+      "DETAY 1/6"
+    ],
+    "rows": [
+      "Track 9.2",
+      "Track 12.1",
+      "Track 11.1",
+      "Track 13.1",
+      "Track 14.1",
+      "Track 15.1"
+    ],
+    "detail": "T | Track 9.2 | Air | 3:05 | Çal",
+    "buttons": [
+      "Çal"
+    ]
+  },
+  "bare": {
+    "rows": 0,
+    "actions": [
+      "Radyo",
+      "Keşfet"
+    ],
+    "height": 120,
+    "saved": "deep"
+  }
+}

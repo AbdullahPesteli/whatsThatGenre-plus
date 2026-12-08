@@ -8,23 +8,24 @@ import {
 import { findTrackInfoHost } from "./host";
 import { bindCoverMenu, type CoverAction } from "./cover-menu";
 import { popoverPosition } from "./layout";
-import { watchStrip } from "./strip";
+import { createShelf, watchShelf, type Shelf, type ShelfTrack } from "./shelf";
 import "./styles.scss";
 import "./tasting.scss";
 import "./artist-panel.scss";
 import "./track-family.scss";
 import "./micro-character.scss";
 import "./claude-surfaces.scss";
-import "./strip.scss";
+import "./shelf.scss";
 import { paintSourceMark, sourceMark } from "./source-mark";
 import {
   readTrackFamily,
   type FamilySeed,
   type TrackFamily,
 } from "./sources/track-family";
-import type {
-  FamilyAttribution,
-  GenreEvidence,
+import {
+  genreKey,
+  type FamilyAttribution,
+  type GenreEvidence,
 } from "./sources/family-evidence";
 import { readArtistPanel, type PanelArtist } from "./sources/artist-panel";
 import {
@@ -98,6 +99,14 @@ const localTracks = new Map([
 ]);
 let trackLookup: AbortController | undefined;
 const coverBindings = new WeakMap<HTMLElement, (host: HTMLElement) => void>();
+const shelves = new WeakMap<HTMLElement, Shelf>();
+
+/** The chip row lives in the shelf's 32 px bar; the shelf owns its placement. */
+function mountShelf() {
+  const shelf = createShelf(safeStorage);
+  shelves.set(shelf.row, shelf);
+  return shelf;
+}
 
 let teardownPrevious: (() => void) | undefined;
 let disposed = false;
@@ -155,10 +164,10 @@ export default async function main() {
   }
   if (disposed) return;
 
-  const genreContainer = document.createElement("div");
-  genreContainer.className = "wtg-strip main-trackInfo-genres";
-  const stopStrip = watchStrip(
-    genreContainer,
+  const shelf = mountShelf();
+  const genreContainer = shelf.row;
+  const stopShelf = watchShelf(
+    shelf,
     () => {
       const host = findTrackInfoHost();
       if (host instanceof HTMLElement)
@@ -189,6 +198,8 @@ export default async function main() {
   };
 
   Spicetify.Player.addEventListener("songchange", refresh);
+  // The playing-row mark follows play/pause without a new lookup.
+  Spicetify.Player.addEventListener("onplaypause", shelf.refresh);
   // Back online: re-validate the current track (offline/stale records).
   window.addEventListener("online", refresh);
   window.addEventListener("offline", refresh);
@@ -211,6 +222,7 @@ export default async function main() {
         removeEventListener(t: string, f: () => void): void;
       }
     ).removeEventListener("songchange", refresh);
+    Spicetify.Player.removeEventListener("onplaypause", shelf.refresh);
     clearTimeout(restoreTimer);
     window.removeEventListener("online", refresh);
     window.removeEventListener("offline", refresh);
@@ -220,8 +232,7 @@ export default async function main() {
     flushCacheIndex(safeStorage());
     if (retryTimer) clearTimeout(retryTimer);
     retryTimer = undefined;
-    genreContainer.remove();
-    stopStrip();
+    stopShelf();
   };
 
   await refresh();
@@ -349,7 +360,7 @@ async function injectGenres(
       chips.map(({ name }) => name),
       primary.source,
       primary.confidence,
-      family.mount,
+      family,
       primary.corroboratedBy,
       chips,
     );
@@ -460,11 +471,8 @@ function layoutGenreContainer(strip: HTMLDivElement) {
   );
   const host = findTrackInfoHost();
   if (host) coverBindings.get(strip)?.(host as HTMLElement);
-  if (!tags.length) {
-    strip.remove();
-    return;
-  }
-  if (!strip.isConnected) document.body.append(strip);
+  shelves.get(strip)?.show(tags.length > 0);
+  if (!tags.length) return;
   const controls = tags[0].parentElement!;
   const family = controls.querySelector(".wtg-family-all");
   const badge = strip.querySelector<HTMLElement>(".genre-source-badge");
@@ -484,6 +492,7 @@ function layoutGenreContainer(strip: HTMLDivElement) {
       toggleHiddenGenres(
         trigger,
         tags.filter((tag) => tag.hidden),
+        (genre) => shelves.get(strip)?.select(genre),
       ),
     );
     trigger.addEventListener("keydown", (event) => {
@@ -513,8 +522,7 @@ function layoutGenreContainer(strip: HTMLDivElement) {
         ? badge
         : controls;
     return (
-      last.getBoundingClientRect().right <=
-      strip.getBoundingClientRect().right - 16
+      last.getBoundingClientRect().right <= strip.getBoundingClientRect().right
     );
   };
   show(Math.min(2, tags.length));
@@ -522,7 +530,11 @@ function layoutGenreContainer(strip: HTMLDivElement) {
   if (!fits() && tags.length > 1) show(1);
 }
 
-function toggleHiddenGenres(chip: HTMLButtonElement, hidden: HTMLElement[]) {
+function toggleHiddenGenres(
+  chip: HTMLButtonElement,
+  hidden: HTMLElement[],
+  pick: (genre: string) => void,
+) {
   const previous = document.querySelector(".genre-more-popover");
   if (previous) {
     previous.remove();
@@ -540,7 +552,7 @@ function toggleHiddenGenres(chip: HTMLButtonElement, hidden: HTMLElement[]) {
     item.addEventListener("click", () => {
       list.remove();
       chip.setAttribute("aria-expanded", "false");
-      void clickGenreTag(tag.getAttribute("genre") ?? item.textContent ?? "");
+      pick(tag.getAttribute("genre") ?? item.textContent ?? "");
     });
     list.appendChild(item);
   });
@@ -589,7 +601,7 @@ async function renderGenres(
   genres: string[],
   source: GenreResult["source"],
   confidence = 1,
-  mountFamily?: (target: HTMLElement) => void,
+  actions?: ReturnType<typeof setupTrackActions>,
   corroboratedBy?: string[],
   evidence?: ChipEvidence[],
 ) {
@@ -599,9 +611,13 @@ async function renderGenres(
 
   const lang = currentLang(safeStorage());
   const sb = sourceBadge({ source, confidence, corroboratedBy }, lang);
-  for (const [index, genre] of genres.entries()) {
+  const shelf = shelves.get(genreContainer);
+  const extras = actions?.shelf();
+  const entries = genres.map((genre, index) => {
     const origin = evidence?.[index]?.result;
-    const chipBadge = origin ? sourceBadge(origin, lang) : sb;
+    return { genre, chipBadge: origin ? sourceBadge(origin, lang) : sb };
+  });
+  for (const { genre, chipBadge } of entries) {
     const genreTag = document.createElement("button");
     genreTag.type = "button";
     genreTag.className =
@@ -610,11 +626,11 @@ async function renderGenres(
     genreTag.setAttribute("genre", genre);
     const note = seedNoteFor(lang, genre);
     genreTag.title = note ? `${note}\n${chipBadge.title}` : chipBadge.title;
-    genreTag.addEventListener("click", () => clickGenreTag(genre, chipBadge));
+    genreTag.addEventListener("click", () => shelf?.select(genre));
     controls.appendChild(genreTag);
   }
 
-  mountFamily?.(controls);
+  actions?.mount(controls);
   const label =
     source === "Deezer" ? `${tr("Track", lang)} · ${sb.text}` : sb.text;
   if (source?.trim() && label.trim()) {
@@ -631,11 +647,35 @@ async function renderGenres(
     }
     badge.dataset.label = label;
     badge.dataset.tooltip = sb.title;
+    badge.tabIndex = 0;
     paintSourceMark(badge, false);
     genreContainer.appendChild(badge);
   }
 
   layoutGenreContainer(genreContainer);
+  // Only fields with real data reach the shelf; it draws nothing for the rest.
+  shelf?.setModel({
+    lang,
+    track: extras?.track ?? "",
+    cover: rowImage,
+    genres: entries.map(({ genre, chipBadge }) => ({
+      name: genre,
+      label: camelize(genre),
+      note:
+        seedNoteFor(lang, genre) ??
+        savedGenreInfo(genre, lang)?.info.description?.split("\n")[0],
+      source: chipBadge.text.trim() || undefined,
+      count: extras?.counts.get(genreKey(genre)),
+      explore: () => void clickGenreTag(genre, chipBadge),
+    })),
+    describe: async (genre) =>
+      (
+        await fetchGenreInfo(genre, lang, { interactive: true }).catch(
+          () => undefined,
+        )
+      )?.description?.split("\n")[0],
+    ...extras?.actions,
+  });
 }
 
 function hostFamilyGenres(item: Spicetify.PlayerTrack) {
@@ -678,10 +718,21 @@ function setupTrackActions(
     Spicetify.Player.data?.item?.uri === item.uri;
   const hasGenres = () =>
     validTrack && Boolean(title && evidence.some(({ name }) => name.trim()));
+  const canDeep = () => !empty && hasGenres();
   const canOpen = () =>
-    !empty &&
-    hasGenres() &&
-    typeof Spicetify.PopupModal?.display === "function";
+    canDeep() && typeof Spicetify.PopupModal?.display === "function";
+  const canPlay = () =>
+    validTrack && typeof Spicetify.Player.playUri === "function";
+  const canRadio = () =>
+    canPlay() &&
+    typeof Spicetify.Platform?.RequestBuilder?.build === "function";
+  const dropChip = () => {
+    empty = true;
+    const focused = chip === document.activeElement;
+    chip?.remove();
+    layoutGenreContainer(container);
+    if (focused) cover?.focus({ preventScroll: true });
+  };
   const notify = (message: string) =>
     Spicetify.showNotification(tr(message, lang), true);
   async function openFamily(from: HTMLElement) {
@@ -702,8 +753,6 @@ function setupTrackActions(
     }
     if (debug) debug.last = "loading";
     opening = true;
-    const currentChip = chip;
-    currentChip?.setAttribute("aria-busy", "true");
     const request = genreRequestId;
     const snapshot = evidence;
     try {
@@ -723,13 +772,7 @@ function setupTrackActions(
       }
       if (!result) {
         if (debug) debug.last = "empty";
-        if (evidence === snapshot) {
-          empty = true;
-          const focused = chip === document.activeElement;
-          chip?.remove();
-          layoutGenreContainer(container);
-          if (focused) cover?.focus({ preventScroll: true });
-        }
+        if (evidence === snapshot) dropChip();
         notify("No genre combination for this track");
         return;
       }
@@ -744,7 +787,37 @@ function setupTrackActions(
         notify("Could not find track family");
     } finally {
       opening = false;
-      currentChip?.removeAttribute("aria-busy");
+    }
+  }
+  /** The shelf's neighbor rows: the nearest tracks of the same family. */
+  async function neighborTracks(): Promise<ShelfTrack[]> {
+    if (!active() || !canDeep()) return [];
+    const snapshot = evidence;
+    try {
+      const result =
+        cached ??
+        (await readTrackFamily(
+          Spicetify.GraphQL,
+          evidence,
+          seed,
+          discoveryLocale(),
+          lifetime,
+          deps,
+        ));
+      if (!active()) return [];
+      if (evidence === snapshot) {
+        if (result?.tracks.length) cached = result;
+        else dropChip();
+      }
+      return (result?.tracks ?? []).slice(0, 6).map((track) => ({
+        uri: track.uri,
+        name: track.name,
+        artist: track.artistName,
+        image: track.image,
+        duration: track.duration,
+      }));
+    } catch {
+      return [];
     }
   }
   async function startRadio() {
@@ -772,11 +845,7 @@ function setupTrackActions(
         label: tr("This track’s family", lang),
         run: (from) => void openFamily(from),
       });
-    if (
-      validTrack &&
-      typeof Spicetify.Platform?.RequestBuilder?.build === "function" &&
-      typeof Spicetify.Player.playUri === "function"
-    )
+    if (canRadio())
       result.push({
         label: tr("Start radio", lang),
         run: () => void startRadio(),
@@ -835,9 +904,43 @@ function setupTrackActions(
       cached = undefined;
       empty = false;
     },
+    shelf() {
+      const queue = Spicetify.addToQueue;
+      return {
+        track: item.uri,
+        counts: new Map(
+          seed.artist
+            ? artistGenreObservations(seed.artist.spotifyId, deps).map(
+                ([name, count]) => [genreKey(name), count],
+              )
+            : [],
+        ),
+        actions: {
+          playing: () =>
+            Spicetify.Player.data?.isPaused === false
+              ? Spicetify.Player.data.item?.uri
+              : undefined,
+          neighbors: canDeep() ? neighborTracks : undefined,
+          radio: canRadio() ? () => void startRadio() : undefined,
+          play: canPlay()
+            ? (uri: string) =>
+                void Spicetify.Player.playUri(uri).catch(() =>
+                  notify("Could not start playback"),
+                )
+            : undefined,
+          queue:
+            typeof queue === "function"
+              ? (uri: string) =>
+                  void queue([{ uri }]).catch(() =>
+                    notify("Could not add to queue"),
+                  )
+              : undefined,
+        },
+      };
+    },
     mount(target: HTMLElement = container) {
       chip = undefined;
-      if (!canOpen() || !title) return;
+      if (!canDeep() || !title) return;
       const button = document.createElement("button");
       button.type = "button";
       button.className = "wtg-family-all";
@@ -848,10 +951,7 @@ function setupTrackActions(
       button.append(label);
       button.title = tr("Artists, tracks and albums close to this track", lang);
       button.setAttribute("aria-label", button.title);
-      button.setAttribute("aria-haspopup", "dialog");
-      button.setAttribute("aria-expanded", "false");
-      artistPanelDebug(); // Exposes calls=0 even when a pointer never reaches the chip.
-      button.addEventListener("click", () => void openFamily(button));
+      button.addEventListener("click", () => shelves.get(container)?.deep());
       target.append(button);
       chip = button;
     },
@@ -919,11 +1019,8 @@ function openTrackPanel(
   }
   let missing = 0;
   let timer: ReturnType<typeof setInterval> | undefined;
-  const opener =
-    family && from.classList.contains("wtg-family-all") ? from : null;
   const replace = () => retire("replaced");
   const retire = (reason: PanelDismissReason) => {
-    opener?.setAttribute("aria-expanded", "false");
     clearInterval(timer);
     sidebar.dismiss(reason);
     removeGenreCard(card);
@@ -962,7 +1059,6 @@ function openTrackPanel(
       else if (++missing === 2) retire("popup-detached");
     }, 500);
   }
-  opener?.setAttribute("aria-expanded", "true");
   return { sidebar, active };
 }
 

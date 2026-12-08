@@ -181,7 +181,7 @@ test("panel: exactly 3 sections, <=6 controls, one hint each, 13px/1.5/520", () 
   delete g.Spicetify;
 });
 
-test("panel: obsolete row style is ignored and no appearance toggle is exposed", () => {
+test("panel: no appearance toggle is exposed and the shelf level is left alone", () => {
   const values = new Map([["whatsthatgenre:settings", '{"v":1,"lang":"tr"}']]);
   const storage = {
     getItem: (key) => values.get(key) ?? null,
@@ -204,9 +204,9 @@ test("panel: obsolete row style is ignored and no appearance toggle is exposed",
       if (node.props?.["aria-label"] === "Alt çubuk dili") return node;
       return node.kids.flat().map(find).find(Boolean);
     };
-    values.set("wtg:row-style", "capsule");
+    values.set("wtg:shelf-state", "deep");
     assert.equal(find(tree.type()), undefined);
-    assert.equal(values.get("wtg:row-style"), "capsule");
+    assert.equal(values.get("wtg:shelf-state"), "deep");
   } finally {
     delete globalThis.Spicetify;
   }

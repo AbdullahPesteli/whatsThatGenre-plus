@@ -1,0 +1,260 @@
+{
+  "collapsed": [
+    {
+      "name": "genre-tag",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    },
+    {
+      "name": "genre-tag",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    },
+    {
+      "name": "genre-more-chip",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    },
+    {
+      "name": "wtg-family-all",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    },
+    {
+      "name": "genre-source-badge",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    },
+    {
+      "name": "wtg-shelf-toggle",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    },
+    {
+      "name": "wtg-shelf-pin",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    }
+  ],
+  "open": [
+    {
+      "name": "genre-tag",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    },
+    {
+      "name": "genre-tag",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    },
+    {
+      "name": "genre-more-chip",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    },
+    {
+      "name": "wtg-family-all",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    },
+    {
+      "name": "genre-source-badge",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    },
+    {
+      "name": "wtg-shelf-toggle",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    },
+    {
+      "name": "wtg-shelf-pin",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    },
+    {
+      "name": "wtg-shelf-btn",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    },
+    {
+      "name": "wtg-shelf-btn",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    },
+    {
+      "name": "wtg-shelf-explore",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    },
+    {
+      "name": "wtg-shelf-row",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    }
+  ],
+  "deep": [
+    {
+      "name": "genre-tag",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    },
+    {
+      "name": "genre-tag",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    },
+    {
+      "name": "genre-more-chip",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    },
+    {
+      "name": "wtg-family-all",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    },
+    {
+      "name": "genre-source-badge",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    },
+    {
+      "name": "wtg-shelf-toggle",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    },
+    {
+      "name": "wtg-shelf-pin",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    },
+    {
+      "name": "wtg-shelf-g",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    },
+    {
+      "name": "wtg-shelf-row",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    },
+    {
+      "name": "wtg-shelf-primary",
+      "visible": true,
+      "outline": [
+        "solid",
+        "2px",
+        "rgb(229, 72, 77)"
+      ]
+    }
+  ]
+}

@@ -41,6 +41,9 @@ declare namespace Spicetify {
     ): void;
   }
 
+  const addToQueue:
+    ((items: { uri: string }[]) => Promise<unknown>) | undefined;
+
   function showNotification(
     message: string,
     isError?: boolean,

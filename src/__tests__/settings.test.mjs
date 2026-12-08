@@ -236,6 +236,8 @@ test("clear cache removes only wtg prefixes", () => {
     "wtg:v2:idx": "{}",
     "hermesGenre:old": "1",
     "wtg:family-label": "yakini",
+    "wtg:shelf-state": "deep",
+    "wtg:shelf-pin": "1",
     [st.SETTINGS_KEY]: "{}",
     [st.MANUAL_KEY]: "{}",
     "other-extension:data": "keep",
@@ -250,6 +252,9 @@ test("clear cache removes only wtg prefixes", () => {
       "lyrics-plus:x",
       "other-extension:data",
       "wtg:family-label",
+      // The shelf level is a preference, not a cache entry (2.55).
+      "wtg:shelf-pin",
+      "wtg:shelf-state",
     ].sort(),
   );
 });

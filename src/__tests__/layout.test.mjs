@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { verifyStrip } from "./strip-harness.mjs";
+import { verifyShelf } from "./shelf-harness.mjs";
 
 const require = createRequire(import.meta.url);
 const esbuild = require("esbuild");
@@ -58,6 +58,10 @@ test("layout: clipped with room -> shifted; clipped without room -> hidden", () 
   assert.equal(b.hidden, true);
 });
 
-test("layout: known genres occupy their own visible band at both dock heights", async () => {
-  await verifyStrip();
-});
+test(
+  "layout: known genres occupy their own visible band at both dock heights",
+  { timeout: 120_000 },
+  async () => {
+    await verifyShelf({ cases: "native" });
+  },
+);

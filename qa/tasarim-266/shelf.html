@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genre Shelf — üst şerit (5. tur)</title>
+<style>
+  :root{
+    --strip:#0b0b0b; --panel:#141414; --win:#121212; --bar:#000;
+    --line:rgba(255,255,255,.10); --sel:rgba(255,255,255,.05);
+    --fg:#fff; --fg2:rgba(255,255,255,.60); --fg3:rgba(255,255,255,.50);
+    --accent:#E5484D;
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#1c1c1c;color:var(--fg);font-family:var(--font);-webkit-font-smoothing:antialiased}
+  body{padding:48px 48px 64px}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  :focus{outline:none}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+  /* ---------- tipografi ölçeği ---------- */
+  .t-title{font-size:20px;line-height:24px;font-weight:700}
+  .t-sec{font-size:15px;line-height:20px;font-weight:600}
+  .t-row{font-size:13px;line-height:18px;font-weight:600}
+  .t-2nd{font-size:12px;line-height:16px;font-weight:400;color:var(--fg2)}
+  .t-micro{font-size:10px;line-height:16px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+
+  /* ---------- sayfa / artboard düzeni ---------- */
+  .page-head{display:flex;align-items:baseline;gap:16px;margin:0 0 32px 120px}
+  .page-head .t-micro{color:var(--fg3)}
+  .page-head .tog{margin-left:auto;margin-right:0;height:24px;padding:0 12px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--fg2)}
+  .page-head .tog[aria-pressed="true"]{color:#fff;border-color:rgba(255,255,255,.4)}
+  .board{display:flex;gap:0;margin-bottom:24px}
+  .board-label{width:120px;flex:none;padding-top:56px}
+  .board-label .t-micro{display:block;color:var(--fg)}
+  .board-label .dim{display:block;font-size:10px;line-height:16px;color:var(--fg3);font-variant-numeric:tabular-nums}
+  .artboard{width:1200px;flex:none;background:var(--win);border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+  body.narrow .artboard,body.narrow .notes{width:800px}
+
+  /* Spotify'ın kendi üst çubuğu (yer tutucu, şeridin ÜSTÜNDE) */
+  .sp-top{height:48px;background:var(--bar);display:flex;align-items:center;gap:8px;padding:0 16px}
+  .sp-dot{width:12px;height:12px;border-radius:999px;background:#2a2a2a}
+  .sp-search{margin:0 auto;width:360px;max-width:40%;height:32px;border-radius:999px;background:#1f1f1f;display:flex;align-items:center;padding:0 16px;font-size:12px;color:var(--fg3)}
+  .sp-av{width:32px;height:32px;border-radius:999px;background:#2a2a2a}
+
+  /* Ana içerik (şerit açılınca AŞAĞI itilir — overlay yok) */
+  .sp-main{background:var(--win);padding:8px 16px 16px;opacity:.45}
+  .sp-row{height:40px;display:grid;grid-template-columns:32px 40px 1fr 1fr 56px;align-items:center;gap:16px;font-size:13px;color:var(--fg2)}
+  .sp-row .n{text-align:right;font-variant-numeric:tabular-nums}
+  .sp-row i{width:40px;height:40px;border-radius:4px;background:#2a2a2a;display:block}
+  .sp-row .d{text-align:right;font-variant-numeric:tabular-nums}
+  .push{font-size:10px;line-height:16px;letter-spacing:.08em;font-weight:700;color:var(--fg3);padding:8px 16px 0;text-transform:uppercase;opacity:1}
+
+  /* ---------- ŞERİT ---------- */
+  .shelf{background:var(--strip);border-bottom:1px solid var(--line);container-type:inline-size;container-name:shelf}
+  .bar{height:31px;display:flex;align-items:center;gap:8px;padding:0 16px}
+  .chip{height:24px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.10);font-size:13px;line-height:18px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+  .chip:hover{outline:1px solid var(--accent);outline-offset:-1px}
+  .sep{color:var(--fg3);font-size:12px}
+  .link{font-size:12px;line-height:16px;color:var(--fg2);height:24px;padding:0 4px;border-radius:4px}
+  .link:hover{color:#fff}
+  .src{font-size:10px;line-height:16px;font-weight:700;letter-spacing:.08em;color:var(--fg3)}
+  .bar .sp{flex:1}
+  .ib{width:24px;height:24px;border-radius:4px;display:inline-grid;place-items:center;color:var(--fg2)}
+  .ib:hover{color:#fff;outline:1px solid var(--accent);outline-offset:-1px}
+  .ib[aria-pressed="true"]{color:#fff;background:rgba(255,255,255,.10)}
+  svg{display:block}
+
+  /* S2 */
+  .s2{padding:16px;display:grid;grid-template-columns:1fr auto;grid-template-rows:56px 32px;row-gap:16px;column-gap:32px;height:136px}
+  .s2 .info{min-width:0}
+  .s2 .info .t-2nd{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .s2 .info .src{display:block}
+  .acts{display:flex;gap:8px;align-items:flex-start}
+  .btn{height:32px;padding:0 16px;border-radius:999px;border:1px solid var(--line);display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+  .btn:hover{outline:1px solid var(--accent);outline-offset:-1px}
+  .btn.primary{background:#fff;color:#000;border-color:#fff}
+  .nbrs{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+
+  /* Satır (komşu, 32 px) */
+  .row{position:relative;height:32px;display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:8px;padding-right:8px;border-radius:4px;text-align:left;width:100%}
+  .row:hover{outline:1px solid var(--accent);outline-offset:-1px}
+  .row[aria-selected="true"]{background:var(--sel)}
+  .row.playing::before{content:"";position:absolute;left:-8px;top:4px;bottom:4px;width:2px;border-radius:2px;background:var(--accent)}
+  .cov{width:32px;height:32px;border-radius:4px;display:grid;place-items:center;font-size:10px;font-weight:700;color:rgba(255,255,255,.85)}
+  .row .tx{min-width:0;display:flex;flex-direction:column}
+  .row .tx b{font-size:13px;line-height:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .tx span{font-size:12px;line-height:16px;color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .du{font-size:12px;color:var(--fg2);font-variant-numeric:tabular-nums}
+
+  /* S3 — Apple sütun görünümü */
+  .s3{height:308px;display:grid;grid-template-columns:240px minmax(0,1fr) 320px;background:var(--panel)}
+  .col{padding:16px;min-width:0;overflow:hidden}
+  .col + .col{border-left:1px solid var(--line)}
+  .col-h{display:flex;justify-content:space-between;margin-bottom:8px;color:var(--fg3)}
+  .col-h .n{font-variant-numeric:tabular-nums}
+  .gl{display:flex;flex-direction:column}
+  .g{height:28px;display:flex;align-items:center;gap:8px;padding:0 8px;border-radius:4px;font-size:13px;line-height:18px;font-weight:600;color:var(--fg2);text-align:left;width:100%}
+  .g:hover{outline:1px solid var(--accent);outline-offset:-1px}
+  .g[aria-selected="true"]{background:var(--sel);color:#fff}
+  .g .ck{width:12px;flex:none;color:#fff;visibility:hidden}
+  .g[aria-selected="true"] .ck{visibility:visible}
+  .g .c{margin-left:auto;font-size:12px;color:var(--fg3);font-weight:400;font-variant-numeric:tabular-nums}
+  .nl{display:flex;flex-direction:column;padding-left:8px}
+  .det{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-content:start}
+  .det .big{width:96px;height:96px;border-radius:8px;display:grid;place-items:center;font-size:16px;font-weight:700}
+  .det .meta{min-width:0;display:flex;flex-direction:column;gap:0}
+  .det .meta .t-sec{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .det .meta .du{margin-top:8px;font-variant-numeric:tabular-nums}
+  .det .acts{grid-column:1 / -1;margin-top:8px}
+
+  /* ---------- Daralma (<900 px konteyner) ---------- */
+  @container shelf (max-width: 899px){
+    .s3{grid-template-columns:200px minmax(0,1fr)}
+    .s3 .col.detail{display:none}
+    .s2 .btn .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .s2 .btn{padding:0;width:32px;justify-content:center}
+    .s2 .btn.primary{width:auto;padding:0 12px}
+    .nbrs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  }
+
+  /* ---------- notlar ---------- */
+  .notes{margin:40px 0 0 120px;width:1200px;border-top:1px solid var(--line);padding-top:24px}
+  .notes ol{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .notes li{font-size:13px;line-height:18px;color:var(--fg2);display:grid;grid-template-columns:120px 1fr;gap:16px}
+  .notes li b{color:#fff;font-size:10px;line-height:18px;letter-spacing:.08em;text-transform:uppercase}
+  kbd{font-family:inherit;font-size:11px;padding:0 6px;border:1px solid var(--line);border-radius:4px;color:#fff}
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <span class="t-sec">Genre Shelf — üst şerit</span>
+  <span class="t-micro">5. tur · 1200 px · overlay değil, içeriği iter</span>
+  <button class="tog" id="narrowTog" aria-pressed="false">Daralma önizle: 800 px</button>
+</header>
+
+<section class="board" data-board="1">
+  <div class="board-label"><span class="t-micro">S1 KAPALI</span><span class="dim">şerit 32 px</span></div>
+  <div class="artboard"><div class="sp-top" aria-hidden="true"><span class="sp-dot"></span><span class="sp-dot"></span><span class="sp-dot"></span><span class="sp-search">Ne çalmak istiyorsun?</span><span class="sp-av"></span></div><div class="shelf" data-state="1" data-pinned="false"></div><div class="sp-main" aria-hidden="true"></div></div>
+</section>
+
+<section class="board" data-board="2">
+  <div class="board-label"><span class="t-micro">S2 AÇIK</span><span class="dim">şerit 168 px</span></div>
+  <div class="artboard"><div class="sp-top" aria-hidden="true"><span class="sp-dot"></span><span class="sp-dot"></span><span class="sp-dot"></span><span class="sp-search">Ne çalmak istiyorsun?</span><span class="sp-av"></span></div><div class="shelf" data-state="2" data-pinned="false"></div><div class="sp-main" aria-hidden="true"></div></div>
+</section>
+
+<section class="board" data-board="3">
+  <div class="board-label"><span class="t-micro">S3 DERİN</span><span class="dim">şerit 340 px</span></div>
+  <div class="artboard"><div class="sp-top" aria-hidden="true"><span class="sp-dot"></span><span class="sp-dot"></span><span class="sp-dot"></span><span class="sp-search">Ne çalmak istiyorsun?</span><span class="sp-av"></span></div><div class="shelf" data-state="3" data-pinned="true"></div><div class="sp-main" aria-hidden="true"></div></div>
+</section>
+
+<section class="notes" aria-label="Notlar">
+  <ol>
+    <li><b>S1 kapalı</b><span>32 px'lik tek satır: tür + kaynak hep görünür, içerik neredeyse hiç kaybolmaz — alt çubuktaki ölü alan ve kesilen satırlar ortadan kalkar.</span></li>
+    <li><b>S2 açık</b><span>Türü bir cümleyle tanır, tek tıkla Radyo / Komşular / Keşfet'e geçer, en yakın 3 komşuyu kapağıyla görür; içerik 168 px aşağı iner, üstüne binmez.</span></li>
+    <li><b>S3 derin</b><span>Apple sütun mantığı: tür → komşu → detay soldan sağa daralan bir seçim zinciri; başka türe atlamak ve aday parçayı çalmadan incelemek aynı yüzeyde.</span></li>
+    <li><b>Daralma</b><span>Şerit kendi genişliğine bakar (container query): 900 px altında S3 iki sütuna iner, detay gizlenir (komşu satırı zaten ad/sanatçı/süre taşır); S2 eylemleri ikona iner, etiket ekran okuyucuya kalır.</span></li>
+    <li><b>Durum koruma</b><span><kbd>⌖</kbd> sabitlenince seviye (S1/S2/S3) ve seçili tür şarkı değişiminde ve yeniden açılışta korunur; sabitsiz şerit her yeni parçada S1'e döner. <kbd>Esc</kbd> bir kademe kapatır (S3→S2→S1), odak ⌄/⌃ düğmesine döner.</span></li>
+  </ol>
+</section>
+
+<script>
+/* ---- veri ---- */
+const GENRES = [
+  ["Dance",128],["French House",64],["Nu-Disco",52],["Electronic",210],
+  ["Synth-pop",88],["Downtempo",41],["Disco",77],["House",156],["Funk",39]
+];
+const NBRS = [
+  {t:"Voyager",a:"Daft Punk",d:"3:47",c:"#3b2f5c",i:"DP",playing:true},
+  {t:"Music Sounds Better With You",a:"Stardust",d:"6:48",c:"#5c3b2f",i:"ST"},
+  {t:"Lady (Hear Me Tonight)",a:"Modjo",d:"5:07",c:"#2f4f5c",i:"MO"},
+  {t:"D.A.N.C.E.",a:"Justice",d:"4:03",c:"#4a4a4a",i:"JU"},
+  {t:"Sexy Boy",a:"Air",d:"4:58",c:"#2f5c44",i:"AI"},
+  {t:"1999",a:"Cassius",d:"3:52",c:"#5c2f4a",i:"CA"}
+];
+
+/* ---- ikonlar (1.5 px çizgi) ---- */
+const I = {
+  down:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>',
+  up:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l4-4 4 4"/></svg>',
+  pin:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="4"/><path d="M8 1v3M8 12v3M1 8h3M12 8h3"/></svg>',
+  radio:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="1.5"/><path d="M5 5a4.2 4.2 0 000 6M11 5a4.2 4.2 0 010 6M3 3a7 7 0 000 10M13 3a7 7 0 010 10"/></svg>',
+  nb:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="8" r="3"/><circle cx="11" cy="8" r="3"/></svg>',
+  arr:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>',
+  play:'<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>',
+  plus:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>',
+  ck:'<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.5 3.5L13 4"/></svg>'
+};
+
+const row = (n, sel, idx, tab) => `<button class="row${n.playing?' playing':''}" role="option" aria-selected="${sel}" data-i="${idx}" tabindex="${tab}">
+  <span class="cov" style="background:${n.c}">${n.i}</span>
+  <span class="tx"><b>${n.t}</b><span>${n.a}</span></span><span class="du">${n.d}</span></button>`;
+
+function render(sh){
+  const s = +sh.dataset.state, pinned = sh.dataset.pinned === "true";
+  const g = sh.dataset.genre || "Dance", ni = +(sh.dataset.n || 0);
+  const desc = "Dans pistine yazılmış elektronik pop — four-on-the-floor davul, filtreli sample, 118–128 BPM.";
+  let h = `<div class="bar">
+    <button class="chip" data-act="open" aria-label="Tür: ${g}, ayrıntıyı aç">${g}</button>
+    <span class="sep" aria-hidden="true">·</span>
+    <button class="link" data-act="deep">Komşular</button>
+    <span class="src" title="Tür kaynağı">ITUNES</span>
+    <span class="sp"></span>
+    <button class="ib" data-act="toggle" aria-expanded="${s>1}" aria-label="${s>1?'Bir kademe kapat':'Şeridi aç'}">${s>1?I.up:I.down}</button>
+    <button class="ib" data-act="pin" aria-pressed="${pinned}" aria-label="Durumu sabitle">${I.pin}</button>
+  </div>`;
+  if (s === 2){
+    h += `<div class="s2">
+      <div class="info"><div class="t-title">${g}</div><div class="t-2nd">${desc}</div><span class="src">KAYNAK · ITUNES</span></div>
+      <div class="acts">
+        <button class="btn" aria-label="Radyo">${I.radio}<span class="lbl">Radyo</span></button>
+        <button class="btn" data-act="deep" aria-label="Komşular">${I.nb}<span class="lbl">Komşular</span></button>
+        <button class="btn primary">Keşfet ${I.arr}</button>
+      </div>
+      <div class="nbrs" role="listbox" aria-label="En yakın komşular">${NBRS.slice(0,3).map((n,k)=>row(n,false,k,k===0?0:-1)).join("")}</div>
+    </div>`;
+  }
+  if (s === 3){
+    const n = NBRS[ni];
+    h += `<div class="s3">
+      <div class="col"><div class="col-h t-micro"><span>Türler</span><span class="n">${GENRES.length}</span></div>
+        <div class="gl" role="listbox" aria-label="Türler">${GENRES.map(([name,c])=>`<button class="g" role="option" aria-selected="${name===g}" tabindex="${name===g?0:-1}" data-g="${name}"><span class="ck">${I.ck}</span>${name}<span class="c">${c}</span></button>`).join("")}</div></div>
+      <div class="col"><div class="col-h t-micro"><span>Komşular</span><span class="n">${NBRS.length}</span></div>
+        <div class="nl" role="listbox" aria-label="Komşular">${NBRS.map((x,k)=>row(x,k===ni,k,k===ni?0:-1)).join("")}</div></div>
+      <div class="col detail"><div class="col-h t-micro"><span>Detay</span><span class="n">${ni+1}/${NBRS.length}</span></div>
+        <div class="det"><span class="big" style="background:${n.c}">${n.i}</span>
+          <div class="meta"><span class="t-sec">${n.t}</span><span class="t-2nd">${n.a}</span><span class="t-2nd du">${n.d}</span></div>
+          <div class="acts"><button class="btn primary">${I.play} Çal</button><button class="btn">${I.plus} Sıraya ekle</button></div>
+        </div></div>
+    </div>`;
+  }
+  sh.innerHTML = h;
+}
+
+function setState(sh, s, focusToggle){
+  sh.dataset.state = Math.max(1, Math.min(3, s));
+  render(sh);
+  if (focusToggle) sh.querySelector('[data-act="toggle"]').focus();
+}
+
+/* içerik stub'ı */
+const mainHTML = [["74","Around the World","Daft Punk","7:09"],["75","Cola Bottle Baby","Edwin Birdsong","4:12"],["76","Flat Beat","Mr. Oizo","3:44"]]
+  .map(r=>`<div class="sp-row"><span class="n">${r[0]}</span><i></i><span>${r[1]}</span><span>${r[2]}</span><span class="d">${r[3]}</span></div>`).join("");
+document.querySelectorAll(".sp-main").forEach(m=>m.innerHTML = `<div class="push">↓ ana içerik — şerit kadar aşağı itilir</div>` + mainHTML);
+
+document.querySelectorAll(".shelf").forEach(sh=>{
+  render(sh);
+  sh.addEventListener("click", e=>{
+    const b = e.target.closest("button"); if(!b) return;
+    const s = +sh.dataset.state, a = b.dataset.act;
+    if (a==="toggle") setState(sh, s>1 ? s-1 : 2, true);
+    else if (a==="open") setState(sh, s===1 ? 2 : s);
+    else if (a==="deep") setState(sh, 3);
+    else if (a==="pin"){ sh.dataset.pinned = String(sh.dataset.pinned!=="true"); render(sh); sh.querySelector('[data-act="pin"]').focus(); }
+    else if (b.dataset.g){ sh.dataset.genre = b.dataset.g; render(sh); sh.querySelector('.g[aria-selected="true"]').focus(); }
+    else if (b.classList.contains("row") && s===3){ sh.dataset.n = b.dataset.i; render(sh); sh.querySelector('.nl .row[aria-selected="true"]').focus(); }
+  });
+  sh.addEventListener("keydown", e=>{
+    if (e.key==="Escape"){ const s=+sh.dataset.state; if(s>1){ e.preventDefault(); setState(sh, s-1, true); } return; }
+    if (e.key==="ArrowDown"||e.key==="ArrowUp"){           /* listelerde gezinme: tek Tab durağı */
+      const list = e.target.closest('[role="listbox"]'); if(!list) return;
+      e.preventDefault();
+      const items=[...list.querySelectorAll('[role="option"]')], k=items.indexOf(e.target);
+      const nx = items[(k + (e.key==="ArrowDown"?1:-1) + items.length) % items.length];
+      items.forEach(x=>x.tabIndex=-1); nx.tabIndex=0; nx.focus();
+    }
+  });
+});
+
+document.getElementById("narrowTog").addEventListener("click", e=>{
+  const on = document.body.classList.toggle("narrow");
+  e.currentTarget.setAttribute("aria-pressed", on);
+  e.currentTarget.textContent = on ? "Daralma önizle: 800 px (açık)" : "Daralma önizle: 800 px";
+});
+</script>
+</body>
+</html>

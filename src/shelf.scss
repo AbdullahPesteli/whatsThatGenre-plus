@@ -1,0 +1,535 @@
+// The shelf is a real item of Spotify's shell grid. It shares the global-nav
+// cell and its margins size that row, so library, main view and side panel
+// all start below it: nothing is overlaid.
+.wtg-shelf {
+  grid-area: global-nav;
+  align-self: start;
+  margin-block-start: calc(48px + var(--panel-gap, 8px));
+  margin-block-end: calc(var(--panel-gap, 8px) * -1);
+  margin-inline: calc(var(--panel-gap, 8px) * -1);
+  min-width: 0;
+  box-sizing: border-box;
+  container: wtg-shelf / inline-size;
+  background: #0b0b0b;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-family: var(--encore-body-font-stack, system-ui), sans-serif;
+  -webkit-app-region: no-drag;
+
+  *,
+  *::before {
+    box-sizing: border-box;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  :where(button) {
+    appearance: none;
+    padding: 0;
+    border: 0;
+    margin: 0;
+    background: none;
+    color: inherit;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  svg {
+    display: block;
+  }
+}
+
+.wtg-shelf-bar {
+  height: 31px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+
+  .main-trackInfo-genres,
+  .wtg-row-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .main-trackInfo-genres {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .wtg-row-controls {
+    flex: none;
+  }
+
+  .genre-tag,
+  .genre-more-chip {
+    flex: none;
+    height: 24px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .genre-more-chip {
+    padding: 0 8px;
+    color: rgba(255, 255, 255, 0.6);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wtg-family-all {
+    position: relative;
+    flex: none;
+    height: 24px;
+    margin-left: 12px;
+    padding: 0 4px;
+    border-radius: 4px;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 12px;
+    line-height: 16px;
+    white-space: nowrap;
+
+    &:hover {
+      color: #fff;
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: -8px;
+      top: 50%;
+      translate: 0 -50%;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.5);
+      pointer-events: none;
+    }
+  }
+
+  .genre-source-badge {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+    font-size: 10px;
+    line-height: 16px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .wtg-source-provider {
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    line-height: 12px;
+    letter-spacing: 0;
+    text-transform: none;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 4px;
+  }
+}
+
+.wtg-shelf-ib {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 4px;
+  display: inline-grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.6);
+
+  &:hover,
+  &[aria-pressed="true"] {
+    color: #fff;
+  }
+
+  &[aria-pressed="true"] {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+.wtg-shelf-micro {
+  font-size: 10px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.wtg-shelf-2nd {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wtg-shelf-sec {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wtg-shelf-du,
+.wtg-shelf-n,
+.wtg-shelf-c {
+  font-variant-numeric: tabular-nums;
+}
+
+// S2
+.wtg-shelf-open {
+  padding: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-auto-rows: 56px 32px;
+  gap: 16px 32px;
+}
+
+.wtg-shelf-info {
+  min-width: 0;
+}
+
+.wtg-shelf-title {
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wtg-shelf-desc {
+  font-size: 12px;
+  line-height: 16px;
+  color: rgba(255, 255, 255, 0.6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wtg-shelf-src {
+  display: block;
+}
+
+.wtg-shelf-acts {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.wtg-shelf-btn {
+  flex: none;
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.wtg-shelf-explore,
+.wtg-shelf-primary {
+  background: #fff;
+  color: #000;
+  border-color: #fff;
+}
+
+.wtg-shelf-nbrs {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+// Neighbor row, 32 px
+.wtg-shelf-row {
+  position: relative;
+  width: 100%;
+  height: 32px;
+  padding: 0 8px 0 0;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  border-radius: 4px;
+  text-align: left;
+
+  &[aria-selected="true"] {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  &[aria-current="true"]::before {
+    content: "";
+    position: absolute;
+    left: -8px;
+    top: 4px;
+    bottom: 4px;
+    width: 2px;
+    border-radius: 2px;
+    background: #e5484d;
+  }
+}
+
+.wtg-shelf-cov {
+  position: relative;
+  overflow: hidden;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  background: #2a2a2a;
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.85);
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.wtg-shelf-tx {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+
+  b,
+  span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  b {
+    font-size: 13px;
+    line-height: 16px;
+    font-weight: 600;
+  }
+
+  span {
+    font-size: 12px;
+    line-height: 16px;
+    color: rgba(255, 255, 255, 0.6);
+  }
+}
+
+.wtg-shelf-row .wtg-shelf-du {
+  font-size: 12px;
+  line-height: 16px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+// S3: genre → neighbor → detail
+.wtg-shelf-deep {
+  height: 308px;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr) 320px;
+  background: #141414;
+}
+
+.wtg-shelf-col {
+  min-width: 0;
+  min-height: 0;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+
+  & + & {
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+  }
+}
+
+.wtg-shelf-col-h {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.wtg-shelf-gl,
+.wtg-shelf-nl {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.wtg-shelf-nl {
+  padding-left: 8px;
+}
+
+.wtg-shelf-row,
+.wtg-shelf-g {
+  flex: none;
+}
+
+.wtg-shelf-g {
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 4px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.6);
+  text-align: left;
+
+  &[aria-selected="true"] {
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+  }
+}
+
+.wtg-shelf-g-name {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wtg-shelf-ck {
+  flex: none;
+  width: 12px;
+  color: #fff;
+  visibility: hidden;
+
+  [aria-selected="true"] > & {
+    visibility: visible;
+  }
+}
+
+.wtg-shelf-c {
+  flex: none;
+  margin-left: auto;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.wtg-shelf-det {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 16px;
+  align-content: start;
+
+  .wtg-shelf-acts {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+  }
+}
+
+.wtg-shelf-big {
+  width: 96px;
+  height: 96px;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.wtg-shelf-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+
+  .wtg-shelf-du {
+    margin-top: 8px;
+  }
+}
+
+// One accent: the hover edge and the keyboard ring. No white outline.
+.wtg-shelf
+  :is(
+    .genre-tag,
+    .genre-more-chip,
+    .wtg-shelf-ib,
+    .wtg-shelf-btn,
+    .wtg-shelf-row,
+    .wtg-shelf-g
+  ):hover {
+  outline: 1px solid #e5484d;
+  outline-offset: -1px;
+}
+
+.wtg-shelf :is(button, [tabindex]):focus {
+  outline: none;
+}
+
+.wtg-shelf :is(button, [tabindex]):focus-visible {
+  outline: 2px solid #e5484d;
+  outline-offset: 2px;
+}
+
+// The 32 px bar leaves 3 px around its 24 px controls.
+.wtg-shelf-bar :is(button, [tabindex]):focus-visible {
+  outline-offset: 1px;
+}
+
+// Rows inside a scrolling list keep the ring within the list's clip.
+.wtg-shelf :is(.wtg-shelf-row, .wtg-shelf-g):focus-visible {
+  outline-offset: -2px;
+}
+
+// The shelf measures itself, not the window.
+@container wtg-shelf (max-width: 899px) {
+  .wtg-shelf-deep {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+
+  .wtg-shelf-detail {
+    display: none;
+  }
+
+  .wtg-shelf-open {
+    column-gap: 16px;
+  }
+
+  .wtg-shelf-nbrs {
+    gap: 8px;
+  }
+
+  .wtg-shelf-open .wtg-shelf-btn:not(.wtg-shelf-explore) {
+    width: 32px;
+    padding: 0;
+    justify-content: center;
+
+    .wtg-shelf-lbl {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+}

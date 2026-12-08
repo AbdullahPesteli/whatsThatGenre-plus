@@ -1,5 +1,5 @@
 import test from "node:test";
-import { verifyStrip } from "./strip-harness.mjs";
+import { verifyShelf } from "./shelf-harness.mjs";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -52,10 +52,15 @@ test("bar-layout K2: wide badge never squeezed below MIN; max respected otherwis
   assert.ok(layout.rowWidth(10, 200, 120, 340).width >= 248);
   assert.equal(layout.rowWidth(900, 50, 120, 340).width, 340);
 });
-test("bar-layout K2: full names and compact source have distinct computed styles", async () => {
-  // The Chromium strip contract checks actual computed styles at all widths.
-  await verifyStrip();
-});
+test(
+  "bar-layout K2: full names and compact source have distinct computed styles",
+  { timeout: 120_000 },
+  async () => {
+    // The Chromium shelf contract checks computed styles, overflow and the
+    // pushed content at every width and level.
+    await verifyShelf({ cases: "layout" });
+  },
+);
 test("bar-layout K3: settings missing, gear present -> gear used", () => {
   const g = globalThis;
   const hooks = { storage: () => undefined, refreshNow() {}, changed() {} };

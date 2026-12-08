@@ -1,0 +1,1184 @@
+[
+  {
+    "width": 800,
+    "state": "collapsed",
+    "pinned": "false",
+    "position": "static",
+    "shelf": {
+      "left": 0,
+      "top": 72,
+      "right": 800,
+      "bottom": 104,
+      "width": 800,
+      "height": 32
+    },
+    "nav": {
+      "left": 0,
+      "top": 8,
+      "right": 800,
+      "bottom": 72,
+      "width": 800,
+      "height": 64
+    },
+    "main": {
+      "left": 88,
+      "top": 104,
+      "right": 784,
+      "bottom": 712,
+      "width": 696,
+      "height": 608
+    },
+    "library": {
+      "left": 8,
+      "top": 104,
+      "right": 80,
+      "bottom": 712,
+      "width": 72,
+      "height": 608
+    },
+    "bar": {
+      "left": 0,
+      "top": 712,
+      "right": 800,
+      "bottom": 800,
+      "width": 800,
+      "height": 88
+    },
+    "intersections": {
+      "nav": 0,
+      "main": 0,
+      "library": 0,
+      "bar": 0
+    },
+    "overflow": {
+      "document": 0,
+      "outside": [],
+      "escaped": [],
+      "hidden": [],
+      "overlaps": 0
+    },
+    "ellipsized": [],
+    "columns": 0,
+    "labels": [],
+    "rows": {
+      "open": 0,
+      "deep": 0,
+      "genres": 0
+    },
+    "typography": {
+      "title": null,
+      "section": null,
+      "row": null,
+      "rowTitle": null,
+      "secondary": null,
+      "micro": [
+        "10px",
+        "16px",
+        "700",
+        "0.8px",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "chip": [
+        "13px",
+        "18px",
+        "600",
+        "normal",
+        "rgb(255, 255, 255)"
+      ]
+    },
+    "surfaces": {
+      "strip": "rgb(11, 11, 11)",
+      "panel": null,
+      "selected": null,
+      "shadow": 0
+    }
+  },
+  {
+    "width": 800,
+    "state": "open",
+    "pinned": "false",
+    "position": "static",
+    "shelf": {
+      "left": 0,
+      "top": 72,
+      "right": 800,
+      "bottom": 240,
+      "width": 800,
+      "height": 168
+    },
+    "nav": {
+      "left": 0,
+      "top": 8,
+      "right": 800,
+      "bottom": 72,
+      "width": 800,
+      "height": 64
+    },
+    "main": {
+      "left": 88,
+      "top": 240,
+      "right": 784,
+      "bottom": 712,
+      "width": 696,
+      "height": 472
+    },
+    "library": {
+      "left": 8,
+      "top": 240,
+      "right": 80,
+      "bottom": 712,
+      "width": 72,
+      "height": 472
+    },
+    "bar": {
+      "left": 0,
+      "top": 712,
+      "right": 800,
+      "bottom": 800,
+      "width": 800,
+      "height": 88
+    },
+    "intersections": {
+      "nav": 0,
+      "main": 0,
+      "library": 0,
+      "bar": 0
+    },
+    "overflow": {
+      "document": 0,
+      "outside": [],
+      "escaped": [],
+      "hidden": [],
+      "overlaps": 0
+    },
+    "ellipsized": [],
+    "columns": 0,
+    "labels": [
+      {
+        "aria": "Radyo",
+        "width": 32,
+        "text": false
+      },
+      {
+        "aria": "Komşular",
+        "width": 32,
+        "text": false
+      },
+      {
+        "aria": "Keşfet",
+        "width": 96.5625,
+        "text": true
+      }
+    ],
+    "rows": {
+      "open": 3,
+      "deep": 0,
+      "genres": 0
+    },
+    "typography": {
+      "title": [
+        "20px",
+        "24px",
+        "700",
+        "normal",
+        "rgb(255, 255, 255)"
+      ],
+      "section": null,
+      "row": null,
+      "rowTitle": [
+        "13px",
+        "16px",
+        "600",
+        "normal",
+        "rgb(255, 255, 255)"
+      ],
+      "secondary": [
+        "12px",
+        "16px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.6)"
+      ],
+      "micro": [
+        "10px",
+        "16px",
+        "700",
+        "0.8px",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "chip": [
+        "13px",
+        "18px",
+        "600",
+        "normal",
+        "rgb(255, 255, 255)"
+      ]
+    },
+    "surfaces": {
+      "strip": "rgb(11, 11, 11)",
+      "panel": null,
+      "selected": null,
+      "shadow": 0
+    }
+  },
+  {
+    "width": 800,
+    "state": "deep",
+    "pinned": "false",
+    "position": "static",
+    "shelf": {
+      "left": 0,
+      "top": 72,
+      "right": 800,
+      "bottom": 412,
+      "width": 800,
+      "height": 340
+    },
+    "nav": {
+      "left": 0,
+      "top": 8,
+      "right": 800,
+      "bottom": 72,
+      "width": 800,
+      "height": 64
+    },
+    "main": {
+      "left": 88,
+      "top": 412,
+      "right": 784,
+      "bottom": 712,
+      "width": 696,
+      "height": 300
+    },
+    "library": {
+      "left": 8,
+      "top": 412,
+      "right": 80,
+      "bottom": 712,
+      "width": 72,
+      "height": 300
+    },
+    "bar": {
+      "left": 0,
+      "top": 712,
+      "right": 800,
+      "bottom": 800,
+      "width": 800,
+      "height": 88
+    },
+    "intersections": {
+      "nav": 0,
+      "main": 0,
+      "library": 0,
+      "bar": 0
+    },
+    "overflow": {
+      "document": 0,
+      "outside": [],
+      "escaped": [],
+      "hidden": [],
+      "overlaps": 0
+    },
+    "ellipsized": [],
+    "columns": 2,
+    "labels": [],
+    "rows": {
+      "open": 0,
+      "deep": 6,
+      "genres": 6
+    },
+    "typography": {
+      "title": null,
+      "section": null,
+      "row": [
+        "13px",
+        "18px",
+        "600",
+        "normal",
+        "rgb(255, 255, 255)"
+      ],
+      "rowTitle": [
+        "13px",
+        "16px",
+        "600",
+        "normal",
+        "rgb(255, 255, 255)"
+      ],
+      "secondary": [
+        "12px",
+        "16px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.6)"
+      ],
+      "micro": [
+        "10px",
+        "16px",
+        "700",
+        "0.8px",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "chip": [
+        "13px",
+        "18px",
+        "600",
+        "normal",
+        "rgb(255, 255, 255)"
+      ]
+    },
+    "surfaces": {
+      "strip": "rgb(11, 11, 11)",
+      "panel": "rgb(20, 20, 20)",
+      "selected": "rgba(255, 255, 255, 0.05)",
+      "shadow": 0
+    }
+  },
+  {
+    "width": 1200,
+    "state": "deep",
+    "pinned": "false",
+    "position": "static",
+    "shelf": {
+      "left": 0,
+      "top": 72,
+      "right": 1200,
+      "bottom": 412,
+      "width": 1200,
+      "height": 340
+    },
+    "nav": {
+      "left": 0,
+      "top": 8,
+      "right": 1200,
+      "bottom": 72,
+      "width": 1200,
+      "height": 64
+    },
+    "main": {
+      "left": 296,
+      "top": 412,
+      "right": 904,
+      "bottom": 712,
+      "width": 608,
+      "height": 300
+    },
+    "library": {
+      "left": 8,
+      "top": 412,
+      "right": 288,
+      "bottom": 712,
+      "width": 280,
+      "height": 300
+    },
+    "side": {
+      "left": 912,
+      "top": 412,
+      "right": 1192,
+      "bottom": 712,
+      "width": 280,
+      "height": 300
+    },
+    "bar": {
+      "left": 0,
+      "top": 712,
+      "right": 1200,
+      "bottom": 800,
+      "width": 1200,
+      "height": 88
+    },
+    "intersections": {
+      "nav": 0,
+      "main": 0,
+      "library": 0,
+      "side": 0,
+      "bar": 0
+    },
+    "overflow": {
+      "document": 0,
+      "outside": [],
+      "escaped": [],
+      "hidden": [],
+      "overlaps": 0
+    },
+    "ellipsized": [],
+    "columns": 3,
+    "labels": [],
+    "rows": {
+      "open": 0,
+      "deep": 6,
+      "genres": 6
+    },
+    "typography": {
+      "title": null,
+      "section": [
+        "15px",
+        "20px",
+        "600",
+        "normal",
+        "rgb(255, 255, 255)"
+      ],
+      "row": [
+        "13px",
+        "18px",
+        "600",
+        "normal",
+        "rgb(255, 255, 255)"
+      ],
+      "rowTitle": [
+        "13px",
+        "16px",
+        "600",
+        "normal",
+        "rgb(255, 255, 255)"
+      ],
+      "secondary": [
+        "12px",
+        "16px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.6)"
+      ],
+      "micro": [
+        "10px",
+        "16px",
+        "700",
+        "0.8px",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "chip": [
+        "13px",
+        "18px",
+        "600",
+        "normal",
+        "rgb(255, 255, 255)"
+      ]
+    },
+    "surfaces": {
+      "strip": "rgb(11, 11, 11)",
+      "panel": "rgb(20, 20, 20)",
+      "selected": "rgba(255, 255, 255, 0.05)",
+      "shadow": 0
+    }
+  },
+  {
+    "case": "long",
+    "width": 800,
+    "state": "collapsed",
+    "pinned": "false",
+    "position": "static",
+    "shelf": {
+      "left": 0,
+      "top": 72,
+      "right": 800,
+      "bottom": 104,
+      "width": 800,
+      "height": 32
+    },
+    "nav": {
+      "left": 0,
+      "top": 8,
+      "right": 800,
+      "bottom": 72,
+      "width": 800,
+      "height": 64
+    },
+    "main": {
+      "left": 88,
+      "top": 104,
+      "right": 784,
+      "bottom": 712,
+      "width": 696,
+      "height": 608
+    },
+    "library": {
+      "left": 8,
+      "top": 104,
+      "right": 80,
+      "bottom": 712,
+      "width": 72,
+      "height": 608
+    },
+    "bar": {
+      "left": 0,
+      "top": 712,
+      "right": 800,
+      "bottom": 800,
+      "width": 800,
+      "height": 88
+    },
+    "intersections": {
+      "nav": 0,
+      "main": 0,
+      "library": 0,
+      "bar": 0
+    },
+    "overflow": {
+      "document": 0,
+      "outside": [],
+      "escaped": [],
+      "hidden": [],
+      "overlaps": 0
+    },
+    "ellipsized": [],
+    "columns": 0,
+    "labels": [],
+    "rows": {
+      "open": 0,
+      "deep": 0,
+      "genres": 0
+    },
+    "typography": {
+      "title": null,
+      "section": null,
+      "row": null,
+      "rowTitle": null,
+      "secondary": null,
+      "micro": [
+        "10px",
+        "16px",
+        "700",
+        "0.8px",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "chip": [
+        "13px",
+        "18px",
+        "600",
+        "normal",
+        "rgb(255, 255, 255)"
+      ]
+    },
+    "surfaces": {
+      "strip": "rgb(11, 11, 11)",
+      "panel": null,
+      "selected": null,
+      "shadow": 0
+    }
+  },
+  {
+    "case": "long",
+    "width": 800,
+    "state": "open",
+    "pinned": "false",
+    "position": "static",
+    "shelf": {
+      "left": 0,
+      "top": 72,
+      "right": 800,
+      "bottom": 240,
+      "width": 800,
+      "height": 168
+    },
+    "nav": {
+      "left": 0,
+      "top": 8,
+      "right": 800,
+      "bottom": 72,
+      "width": 800,
+      "height": 64
+    },
+    "main": {
+      "left": 88,
+      "top": 240,
+      "right": 784,
+      "bottom": 712,
+      "width": 696,
+      "height": 472
+    },
+    "library": {
+      "left": 8,
+      "top": 240,
+      "right": 80,
+      "bottom": 712,
+      "width": 72,
+      "height": 472
+    },
+    "bar": {
+      "left": 0,
+      "top": 712,
+      "right": 800,
+      "bottom": 800,
+      "width": 800,
+      "height": 88
+    },
+    "intersections": {
+      "nav": 0,
+      "main": 0,
+      "library": 0,
+      "bar": 0
+    },
+    "overflow": {
+      "document": 0,
+      "outside": [],
+      "escaped": [],
+      "hidden": [],
+      "overlaps": 0
+    },
+    "ellipsized": [],
+    "columns": 0,
+    "labels": [
+      {
+        "aria": "Radyo",
+        "width": 32,
+        "text": false
+      },
+      {
+        "aria": "Komşular",
+        "width": 32,
+        "text": false
+      },
+      {
+        "aria": "Keşfet",
+        "width": 96.5625,
+        "text": true
+      }
+    ],
+    "rows": {
+      "open": 3,
+      "deep": 0,
+      "genres": 0
+    },
+    "typography": {
+      "title": [
+        "20px",
+        "24px",
+        "700",
+        "normal",
+        "rgb(255, 255, 255)"
+      ],
+      "section": null,
+      "row": null,
+      "rowTitle": [
+        "13px",
+        "16px",
+        "600",
+        "normal",
+        "rgb(255, 255, 255)"
+      ],
+      "secondary": [
+        "12px",
+        "16px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.6)"
+      ],
+      "micro": [
+        "10px",
+        "16px",
+        "700",
+        "0.8px",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "chip": [
+        "13px",
+        "18px",
+        "600",
+        "normal",
+        "rgb(255, 255, 255)"
+      ]
+    },
+    "surfaces": {
+      "strip": "rgb(11, 11, 11)",
+      "panel": null,
+      "selected": null,
+      "shadow": 0
+    }
+  },
+  {
+    "case": "long",
+    "width": 800,
+    "state": "deep",
+    "pinned": "false",
+    "position": "static",
+    "shelf": {
+      "left": 0,
+      "top": 72,
+      "right": 800,
+      "bottom": 412,
+      "width": 800,
+      "height": 340
+    },
+    "nav": {
+      "left": 0,
+      "top": 8,
+      "right": 800,
+      "bottom": 72,
+      "width": 800,
+      "height": 64
+    },
+    "main": {
+      "left": 88,
+      "top": 412,
+      "right": 784,
+      "bottom": 712,
+      "width": 696,
+      "height": 300
+    },
+    "library": {
+      "left": 8,
+      "top": 412,
+      "right": 80,
+      "bottom": 712,
+      "width": 72,
+      "height": 300
+    },
+    "bar": {
+      "left": 0,
+      "top": 712,
+      "right": 800,
+      "bottom": 800,
+      "width": 800,
+      "height": 88
+    },
+    "intersections": {
+      "nav": 0,
+      "main": 0,
+      "library": 0,
+      "bar": 0
+    },
+    "overflow": {
+      "document": 0,
+      "outside": [],
+      "escaped": [],
+      "hidden": [],
+      "overlaps": 0
+    },
+    "ellipsized": [
+      "wtg-shelf-g-name: Progressive Psychedelic Trance",
+      "wtg-shelf-g-name: Contemporary Instrumental Post-Rock",
+      "wtg-shelf-g-name: Experimental Electronic Ambient",
+      "wtg-shelf-g-name: Melodic Progressive House",
+      "wtg-shelf-g-name: Symphonic Progressive Metal",
+      "wtg-shelf-g-name: Atmospheric Drum And Bass"
+    ],
+    "columns": 2,
+    "labels": [],
+    "rows": {
+      "open": 0,
+      "deep": 6,
+      "genres": 9
+    },
+    "typography": {
+      "title": null,
+      "section": null,
+      "row": [
+        "13px",
+        "18px",
+        "600",
+        "normal",
+        "rgb(255, 255, 255)"
+      ],
+      "rowTitle": [
+        "13px",
+        "16px",
+        "600",
+        "normal",
+        "rgb(255, 255, 255)"
+      ],
+      "secondary": [
+        "12px",
+        "16px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.6)"
+      ],
+      "micro": [
+        "10px",
+        "16px",
+        "700",
+        "0.8px",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "chip": [
+        "13px",
+        "18px",
+        "600",
+        "normal",
+        "rgb(255, 255, 255)"
+      ]
+    },
+    "surfaces": {
+      "strip": "rgb(11, 11, 11)",
+      "panel": "rgb(20, 20, 20)",
+      "selected": "rgba(255, 255, 255, 0.05)",
+      "shadow": 0
+    }
+  },
+  {
+    "case": "long",
+    "width": 1280,
+    "state": "collapsed",
+    "pinned": "false",
+    "position": "static",
+    "shelf": {
+      "left": 0,
+      "top": 72,
+      "right": 1280,
+      "bottom": 104,
+      "width": 1280,
+      "height": 32
+    },
+    "nav": {
+      "left": 0,
+      "top": 8,
+      "right": 1280,
+      "bottom": 72,
+      "width": 1280,
+      "height": 64
+    },
+    "main": {
+      "left": 296,
+      "top": 104,
+      "right": 984,
+      "bottom": 712,
+      "width": 688,
+      "height": 608
+    },
+    "library": {
+      "left": 8,
+      "top": 104,
+      "right": 288,
+      "bottom": 712,
+      "width": 280,
+      "height": 608
+    },
+    "side": {
+      "left": 992,
+      "top": 104,
+      "right": 1272,
+      "bottom": 712,
+      "width": 280,
+      "height": 608
+    },
+    "bar": {
+      "left": 0,
+      "top": 712,
+      "right": 1280,
+      "bottom": 800,
+      "width": 1280,
+      "height": 88
+    },
+    "intersections": {
+      "nav": 0,
+      "main": 0,
+      "library": 0,
+      "side": 0,
+      "bar": 0
+    },
+    "overflow": {
+      "document": 0,
+      "outside": [],
+      "escaped": [],
+      "hidden": [],
+      "overlaps": 0
+    },
+    "ellipsized": [],
+    "columns": 0,
+    "labels": [],
+    "rows": {
+      "open": 0,
+      "deep": 0,
+      "genres": 0
+    },
+    "typography": {
+      "title": null,
+      "section": null,
+      "row": null,
+      "rowTitle": null,
+      "secondary": null,
+      "micro": [
+        "10px",
+        "16px",
+        "700",
+        "0.8px",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "chip": [
+        "13px",
+        "18px",
+        "600",
+        "normal",
+        "rgb(255, 255, 255)"
+      ]
+    },
+    "surfaces": {
+      "strip": "rgb(11, 11, 11)",
+      "panel": null,
+      "selected": null,
+      "shadow": 0
+    }
+  },
+  {
+    "case": "long",
+    "width": 1280,
+    "state": "open",
+    "pinned": "false",
+    "position": "static",
+    "shelf": {
+      "left": 0,
+      "top": 72,
+      "right": 1280,
+      "bottom": 240,
+      "width": 1280,
+      "height": 168
+    },
+    "nav": {
+      "left": 0,
+      "top": 8,
+      "right": 1280,
+      "bottom": 72,
+      "width": 1280,
+      "height": 64
+    },
+    "main": {
+      "left": 296,
+      "top": 240,
+      "right": 984,
+      "bottom": 712,
+      "width": 688,
+      "height": 472
+    },
+    "library": {
+      "left": 8,
+      "top": 240,
+      "right": 288,
+      "bottom": 712,
+      "width": 280,
+      "height": 472
+    },
+    "side": {
+      "left": 992,
+      "top": 240,
+      "right": 1272,
+      "bottom": 712,
+      "width": 280,
+      "height": 472
+    },
+    "bar": {
+      "left": 0,
+      "top": 712,
+      "right": 1280,
+      "bottom": 800,
+      "width": 1280,
+      "height": 88
+    },
+    "intersections": {
+      "nav": 0,
+      "main": 0,
+      "library": 0,
+      "side": 0,
+      "bar": 0
+    },
+    "overflow": {
+      "document": 0,
+      "outside": [],
+      "escaped": [],
+      "hidden": [],
+      "overlaps": 0
+    },
+    "ellipsized": [],
+    "columns": 0,
+    "labels": [
+      {
+        "aria": "Radyo",
+        "width": 95.453125,
+        "text": true
+      },
+      {
+        "aria": "Komşular",
+        "width": 115.375,
+        "text": true
+      },
+      {
+        "aria": "Keşfet",
+        "width": 96.5625,
+        "text": true
+      }
+    ],
+    "rows": {
+      "open": 3,
+      "deep": 0,
+      "genres": 0
+    },
+    "typography": {
+      "title": [
+        "20px",
+        "24px",
+        "700",
+        "normal",
+        "rgb(255, 255, 255)"
+      ],
+      "section": null,
+      "row": null,
+      "rowTitle": [
+        "13px",
+        "16px",
+        "600",
+        "normal",
+        "rgb(255, 255, 255)"
+      ],
+      "secondary": [
+        "12px",
+        "16px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.6)"
+      ],
+      "micro": [
+        "10px",
+        "16px",
+        "700",
+        "0.8px",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "chip": [
+        "13px",
+        "18px",
+        "600",
+        "normal",
+        "rgb(255, 255, 255)"
+      ]
+    },
+    "surfaces": {
+      "strip": "rgb(11, 11, 11)",
+      "panel": null,
+      "selected": null,
+      "shadow": 0
+    }
+  },
+  {
+    "case": "long",
+    "width": 1280,
+    "state": "deep",
+    "pinned": "false",
+    "position": "static",
+    "shelf": {
+      "left": 0,
+      "top": 72,
+      "right": 1280,
+      "bottom": 412,
+      "width": 1280,
+      "height": 340
+    },
+    "nav": {
+      "left": 0,
+      "top": 8,
+      "right": 1280,
+      "bottom": 72,
+      "width": 1280,
+      "height": 64
+    },
+    "main": {
+      "left": 296,
+      "top": 412,
+      "right": 984,
+      "bottom": 712,
+      "width": 688,
+      "height": 300
+    },
+    "library": {
+      "left": 8,
+      "top": 412,
+      "right": 288,
+      "bottom": 712,
+      "width": 280,
+      "height": 300
+    },
+    "side": {
+      "left": 992,
+      "top": 412,
+      "right": 1272,
+      "bottom": 712,
+      "width": 280,
+      "height": 300
+    },
+    "bar": {
+      "left": 0,
+      "top": 712,
+      "right": 1280,
+      "bottom": 800,
+      "width": 1280,
+      "height": 88
+    },
+    "intersections": {
+      "nav": 0,
+      "main": 0,
+      "library": 0,
+      "side": 0,
+      "bar": 0
+    },
+    "overflow": {
+      "document": 0,
+      "outside": [],
+      "escaped": [],
+      "hidden": [],
+      "overlaps": 0
+    },
+    "ellipsized": [
+      "wtg-shelf-g-name: Progressive Psychedelic Trance",
+      "wtg-shelf-g-name: Contemporary Instrumental Post-Rock",
+      "wtg-shelf-g-name: Experimental Electronic Ambient",
+      "wtg-shelf-g-name: Melodic Progressive House",
+      "wtg-shelf-g-name: Symphonic Progressive Metal",
+      "wtg-shelf-g-name: Atmospheric Drum And Bass"
+    ],
+    "columns": 3,
+    "labels": [],
+    "rows": {
+      "open": 0,
+      "deep": 6,
+      "genres": 9
+    },
+    "typography": {
+      "title": null,
+      "section": [
+        "15px",
+        "20px",
+        "600",
+        "normal",
+        "rgb(255, 255, 255)"
+      ],
+      "row": [
+        "13px",
+        "18px",
+        "600",
+        "normal",
+        "rgb(255, 255, 255)"
+      ],
+      "rowTitle": [
+        "13px",
+        "16px",
+        "600",
+        "normal",
+        "rgb(255, 255, 255)"
+      ],
+      "secondary": [
+        "12px",
+        "16px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.6)"
+      ],
+      "micro": [
+        "10px",
+        "16px",
+        "700",
+        "0.8px",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "chip": [
+        "13px",
+        "18px",
+        "600",
+        "normal",
+        "rgb(255, 255, 255)"
+      ]
+    },
+    "surfaces": {
+      "strip": "rgb(11, 11, 11)",
+      "panel": "rgb(20, 20, 20)",
+      "selected": "rgba(255, 255, 255, 0.05)",
+      "shadow": 0
+    }
+  }
+]

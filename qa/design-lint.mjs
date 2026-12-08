@@ -14,13 +14,19 @@ const spacing =
 const number = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/i;
 const global = /^(?:inherit|initial|unset|revert(?:-layer)?)$/i;
 const allowedSpacing = [
-  {
-    file: "src/strip.scss",
-    selector: "body:has(> .wtg-strip) #main [data-wtg-strip-dock]",
-    property: "margin-block-start",
-    value: "22px",
-    reason: "Şeridin belirtilen 22 px yüksekliğini Spotify yerleşiminde ayırır.",
-  },
+  // The shelf's margins are host geometry, not design spacing: they reserve
+  // Spotify's own nav row and cancel its shell padding (--panel-gap).
+  ...[
+    ["margin-block-start", "calc(48px + var(--panel-gap, 8px))"],
+    ["margin-block-end", "calc(var(--panel-gap, 8px) * -1)"],
+    ["margin-inline", "calc(var(--panel-gap, 8px) * -1)"],
+  ].map(([property, value]) => ({
+    file: "src/shelf.scss",
+    selector: ".wtg-shelf",
+    property,
+    value,
+    reason: "Rafı Spotify kabuk ızgarasının üst çubuk satırına yerleştirir.",
+  })),
   {
     file: "src/styles.scss",
     selector: ".main-trackInfo-genres",
@@ -401,11 +407,7 @@ function audit(root, rev) {
       );
       // The stylesheet's existing em/rem tokens are evaluated against a 16px reference.
       const scales = { px: 1, rem: 16, em: 16, pt: 4 / 3, "%": 0.16, "": 1 };
-      // A one-letter redundant scope marker, not a body/label font exception.
-      const compactScope = file === "src/row-styles.scss" &&
-        selector === '.main-trackInfo-genres[data-style] > &[data-style="capsule"] > .wtg-source-scope' &&
-        property === "font-size" && value === "9px";
-      if (!compactScope && match && Number(match[1]) * scales[match[2].toLowerCase()] < 10)
+      if (match && Number(match[1]) * scales[match[2].toLowerCase()] < 10)
         fail("font-size", "minimum is 10px");
       else if (
         property === "font-size" &&

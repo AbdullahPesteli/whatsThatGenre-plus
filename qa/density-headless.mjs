@@ -157,7 +157,11 @@ export async function testDensity({ send, evaluate, poll, load, mouse, tag, dest
     await capture('sanatci-paneli',2);
     if (width === 900) await narrowBand(width);
     await load('pointer-family-full');
-    await mouse('.wtg-family-all');
+    // 2.55: the bar's Komşular entry opens the shelf; the panel is in the cover menu.
+    const [cx,cy] = await evaluate(`(() => { const r=document.querySelector('[data-testid^="CoverSlot"]').getBoundingClientRect(); return [r.x+r.width/2,r.y+r.height/2]; })()`);
+    for (const type of ['mousePressed','mouseReleased']) await send('Input.dispatchMouseEvent',{type,button:'right',clickCount:1,x:cx,y:cy});
+    await ready('.wtg-cover-menu button');
+    await mouse('.wtg-cover-menu button');
     await ready('.wtg-design-pagination');
     assert.equal(await evaluate(`document.querySelectorAll('.wtg-family-track:not([hidden])').length`),6);
     await capture('komsular',3);
