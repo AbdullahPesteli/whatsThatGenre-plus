@@ -1,3 +1,39 @@
+# 2.56.0 — Raf satırı tipografisi: dolu hap / kenarlı hap / mikro kaynak
+
+**Yerel aday; kurulum yapılmadı, canlı Spotify ölçülmedi.** Raf satırı tek bir üç seviyeli sisteme oturdu: tür **dolu hap**, `Komşular` **kenarlı hap**, kaynak **mikro metin**. Ölçüm 2.55'tekiyle aynı: başsız Chromium + derlenmiş dist + Spotify 1.2.74 kabuk ızgarası fikstürü (`qa/shelf-256.mjs`).
+
+Jack'in canlı kırpıntısı bu makinede yok. Onun yerine **kurulu 2.55 dist'i** (`e171ddd7…`) aynı fikstürde kırpıldı: `qa/shelf-256/before-700x44.png` ↔ `after-700x44.png` → `compare-700x44.png` (700×44, yan yana). Taban kare karttaki dört belirtiyi birebir üretti: `Komşular` kenarlıksız (border 0, radius 4), kaynak `%50` ama Komşular `%60` olduğu için ayrışmıyor, Komşular→kaynak 8 px, şeridin kendi alt kenarı yok (kenar raf kökünde, panelin altında kalıyordu).
+
+## Üç seviye (computed, üç kademede de aynı)
+
+| Öğe | Görünüm | computed |
+|---|---|---|
+| Tür | dolu hap | `12px/16px 600`, `rgba(255,255,255,.96)`, zemin `rgba(255,255,255,.10)`, radius 999, h 20, px 9 |
+| `Komşular` | kenarlı hap | `12px/16px 500`, `rgba(255,255,255,.88)`, zemin şeffaf, kenar 1 px `rgba(255,255,255,.16)`, radius 999, h 20, px 9 |
+| Kaynak | mikro metin | `10px/16px 700`, uppercase, `.08em` (0.8 px), `rgba(255,255,255,.50)` |
+| `+N` taşma çipi | kenarlı hap (aynı seviye) | `12px/16px 500`, `.88`, kenar `%16`, h 20 |
+
+Aralıklar üç kademede birebir: tür → `·` **8**, `·` → `Komşular` **8**, `Komşular` → kaynak **10**, sol iç boşluk **16** (`gaps.json`). Nokta 3×3 px `%25`. Bütün öğeler ve metinleri 32 px bandın ortasında; merkez farkı ≤1 px (`computed-style.json` → `centers`).
+
+Şerit `#0b0b0b` ve **kendi** alt kenarı 1 px `rgba(255,255,255,.08)`; kenar raf kökünden `.wtg-shelf-bar`'a taşındı. Raf yükseklikleri değişmedi (32/168/340): 32 px satır border-box + 1 px kenar.
+
+**S2 / S3 başlık satırları:** aynı üç tipografik kademe — S2 tanım satırı ve S3 ikincil satırı `12/16 500 %88`, S2 kaynak satırı ve S3 kolon başlıkları `10/16 700 .08em uppercase %50`, S2 başlığı ve S3 bölüm adı `%96` mürekkep (`headers.json`). Panellerde hap yok; kademe tipografi olarak uygulandı (karttan sapma notu).
+
+## Kanıt
+
+- `qa/shelf-256/computed-style.json` (üç kademe), `gaps.json` (8/8/10/16), `pixels.json` — kırpıntıdan okunan pikseller: şerit 11, hap zemini 36, Komşular kenarı 50, nokta 72, alt kenar 30.
+- `qa/shelf-256/compare-700x44.png`, `after-open-1280.png`, `after-deep-six-1280.png`, `after-deep-1280.png`, `row-eight.json` (iki çip + `+N` ritmi 8/8/8).
+
+## Kapılar ve mutantlar
+
+- `npm test` **331/331**; `design-lint` **0 ihlal** (162 bildirim, 7 izinli: 9 px hap dolgusu ×2, 11 px nokta marjı, 10 px grup boşluğu); `typecheck`, `lint`, `build-local` geçti.
+- 2.55 raf sözleşmesi (`WTG_QA_SHELF=1`, layout/state/keyboard/data/native) tamamı yeşil; 2.56 satır sözleşmesi (`WTG_QA_SHELF_ROW=1`) yeşil.
+- `node qa/shelf-256-mutants.mjs`: **7/7 KIRMIZI** — kenarlık yok, kaynak parlak, hap ağır, izleme gevşek, grup boşluğu dar, şerit kenarı yok, üstten hizalı.
+
+Dist SHA-256: `926f0451ddea6aeba69cbfce5d481f602f6fab3444db6dd86da60a6947804559` (yeniden derleme bayt-eş). Kurulum, canlı GUI etkileşimi, push ve merge yok.
+
+---
+
 # 2.55.0 — Üst raf: S1/S2/S3, durum koruma, alt şerit kalktı
 
 **Yerel aday; kurulum yapılmadı, canlı Spotify ölçülmedi.** Türler artık Spotify üst çubuğunun altındaki rafta: 32 px kapalı, 168 px açık, 340 px derin. Raf içeriğin üstüne binmez; kitaplık, ana görünüm ve sağ panel birlikte raf kadar aşağı iner. 2.52 şeridi ve `wtg:row-style` koddan çıktı.

@@ -1,0 +1,31 @@
+{
+  "spec": {
+    "tagToDot": 8,
+    "dotToNeighbors": 8,
+    "neighborsToSource": 10,
+    "left": 16
+  },
+  "measured": [
+    {
+      "state": "collapsed",
+      "tagToDot": 8,
+      "dotToNeighbors": 8,
+      "neighborsToSource": 10,
+      "left": 16
+    },
+    {
+      "state": "open",
+      "tagToDot": 8,
+      "dotToNeighbors": 8,
+      "neighborsToSource": 10,
+      "left": 16
+    },
+    {
+      "state": "deep",
+      "tagToDot": 8,
+      "dotToNeighbors": 8,
+      "neighborsToSource": 10,
+      "left": 16
+    }
+  ]
+}

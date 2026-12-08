@@ -128,10 +128,10 @@ export async function testShelf({send,evaluate,poll,load,key,dest}) {
       assert.ok(cell.bar.bottom <= 800 && cell.main.bottom <= cell.bar.top, `${at}: shell still fits the window`);
       assert.deepEqual(cell.overflow, {document:0, outside:[], escaped:[], hidden:[], overlaps:0}, `${at}: overflow ${JSON.stringify(cell.overflow)}`);
       assert.equal(cell.surfaces.strip, 'rgb(11, 11, 11)', at); assert.equal(cell.surfaces.shadow, 0, `${at}: shadow/gradient`);
-      assert.deepEqual(cell.typography.chip?.slice(0,3), ['13px','18px','600'], at);
+      assert.deepEqual(cell.typography.chip?.slice(0,3), ['12px','16px','600'], at);
       if (name === 'open') {
         assert.deepEqual(cell.typography.title.slice(0,3), ['20px','24px','700'], at);
-        assert.deepEqual(cell.typography.secondary, ['12px','16px','400','normal','rgba(255, 255, 255, 0.6)'], at);
+        assert.deepEqual(cell.typography.secondary, ['12px','16px','500','normal','rgba(255, 255, 255, 0.88)'], at);
         assert.deepEqual(cell.typography.rowTitle.slice(0,3), ['13px','16px','600'], at);
         assert.equal(cell.rows.open, 3, at); assert.equal(cell.labels.length, 3, at);
       }

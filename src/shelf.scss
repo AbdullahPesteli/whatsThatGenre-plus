@@ -11,7 +11,6 @@
   box-sizing: border-box;
   container: wtg-shelf / inline-size;
   background: #0b0b0b;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   color: #fff;
   font-family: var(--encore-body-font-stack, system-ui), sans-serif;
   -webkit-app-region: no-drag;
@@ -42,11 +41,13 @@
 }
 
 .wtg-shelf-bar {
-  height: 31px;
+  height: 32px;
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 0 16px;
+  // The strip's own edge: the row must not sit flush on the panel below.
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 
   .main-trackInfo-genres,
   .wtg-row-controls {
@@ -55,62 +56,85 @@
     gap: 8px;
   }
 
+  // Group gap: pill · neighbors → 10 px before the source line.
   .main-trackInfo-genres {
     flex: 1;
     min-width: 0;
+    gap: 10px;
   }
 
   .wtg-row-controls {
     flex: none;
   }
 
-  .genre-tag,
-  .genre-more-chip {
+  // Tier 1 — filled pill.
+  .genre-tag {
     flex: none;
-    height: 24px;
-    padding: 0 12px;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 9px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.1);
-    color: #fff;
-    font-size: 13px;
-    line-height: 18px;
+    color: rgba(255, 255, 255, 0.96);
+    font-size: 12px;
+    line-height: 16px;
     font-weight: 600;
     white-space: nowrap;
     text-decoration: none;
   }
 
+  // Tier 2 — bordered pill (the +N overflow chip reads with it).
   .genre-more-chip {
+    flex: none;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
     padding: 0 8px;
-    color: rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   .wtg-family-all {
     position: relative;
     flex: none;
-    height: 24px;
-    margin-left: 12px;
-    padding: 0 4px;
-    border-radius: 4px;
-    color: rgba(255, 255, 255, 0.6);
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    // 11 px: the 3 px dot needs 8 px on both sides.
+    margin-left: 11px;
+    padding: 0 9px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.88);
     font-size: 12px;
     line-height: 16px;
+    font-weight: 500;
     white-space: nowrap;
 
     &:hover {
       color: #fff;
     }
 
+    // 11 px margin + 8 px gap: the 3 px dot keeps 8 px on both sides
+    // (its ::before is placed from the padding box, i.e. 1 px inside).
     &::before {
       content: "";
       position: absolute;
-      left: -8px;
+      left: -12px;
       top: 50%;
       translate: 0 -50%;
       width: 3px;
       height: 3px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.25);
       pointer-events: none;
     }
   }
@@ -174,8 +198,8 @@
 .wtg-shelf-2nd {
   font-size: 12px;
   line-height: 16px;
-  font-weight: 400;
-  color: rgba(255, 255, 255, 0.6);
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.88);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -185,6 +209,7 @@
   font-size: 15px;
   line-height: 20px;
   font-weight: 600;
+  color: rgba(255, 255, 255, 0.96);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -213,6 +238,7 @@
   font-size: 20px;
   line-height: 24px;
   font-weight: 700;
+  color: rgba(255, 255, 255, 0.96);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -221,7 +247,8 @@
 .wtg-shelf-desc {
   font-size: 12px;
   line-height: 16px;
-  color: rgba(255, 255, 255, 0.6);
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.88);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

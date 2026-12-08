@@ -5,6 +5,12 @@ All notable changes to **What's That Genre? Plus** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.56.0] - 2026-12-09
+
+- Raf satırı üç seviyeye ayrıldı: tür **dolu hap** (12/16 600, zemin `%10`), `Komşular` **kenarlı hap** (1 px `%16` kenar, 12/16 500, `%88` metin), kaynak **mikro metin** (10/16 700, `.08em`, uppercase, `%50`).
+- Ölçülü aralıklar: tür → `·` 8 px → `Komşular` 8 px → kaynak 10 px; sol iç boşluk 16 px. Tüm öğeler 32 px bandın ortasında.
+- Şerit `#0b0b0b`, kendi alt kenarı 1 px `%08`: satır artık içeriğe yapışmıyor. Aynı üç seviye S2 ve S3 başlık satırlarında da geçerli.
+
 ## [2.55.0] - 2026-12-09
 
 - Türler oynatma çubuğunun üstündeki şeritten, Spotify üst çubuğunun altındaki **rafa** taşındı: 32 px kapalı, 168 px açık, 340 px derin (tür → komşu → detay). Raf içeriği aşağı iter; üstüne binmez.

@@ -41,6 +41,36 @@ const allowedSpacing = [
     value: "4px 10px",
     reason: "Komşular etkileşim çipinin tasarımda belirlenen iç boşluğu.",
   },
+  // 2.56 raf satırı: dolu hap ve kenarlı hap 9 px yatay iç boşluk ister; nokta
+  // ayırıcı 3 px olduğu için iki yanında 8 px kalması 11 px marja dayanır.
+  {
+    file: "src/shelf.scss",
+    selector: ".wtg-shelf-bar > .genre-tag",
+    property: "padding",
+    value: "0 9px",
+    reason: "Dolu tür hapının 2.56.0 ölçüsü.",
+  },
+  {
+    file: "src/shelf.scss",
+    selector: ".wtg-shelf-bar > .wtg-family-all",
+    property: "padding",
+    value: "0 9px",
+    reason: "Kenarlı Komşular hapının 2.56.0 ölçüsü.",
+  },
+  {
+    file: "src/shelf.scss",
+    selector: ".wtg-shelf-bar > .wtg-family-all",
+    property: "margin-left",
+    value: "11px",
+    reason: "3 px nokta ayırıcının iki yanında 8 px bırakır.",
+  },
+  {
+    file: "src/shelf.scss",
+    selector: ".wtg-shelf-bar > .main-trackInfo-genres",
+    property: "gap",
+    value: "10px",
+    reason: "Komşular ile mikro kaynak arasındaki 2.56.0 grup ölçüsü.",
+  },
 ];
 
 function sources(root, rev) {
