@@ -24,6 +24,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tür çipi artık rafı açar; tür kartı raftaki `Keşfet` ile, tam Komşular paneli kapak menüsünden açılır.
 - 2.52 şeridi ve `wtg:row-style` ile ilgili kod ve QA betikleri kaldırıldı.
 
+## [2.37.0 – 2.54.0] - 2026-12-07 / 2026-12-08
+
+Ara sürümler, özet:
+
+- 2.39–2.45: oynatma çubuğundaki çip hiyerarşisi netleşti; türler bütün olarak çipe sığdırıldı, kaynak etiketi nötrleşti ve çiplere yer açtı.
+- 2.47–2.50: çipler çubuğun güvenli alanında kaldı, meta veri ve çip bantları ayrıldı; 72 px ve 64 px yüksekliklerde doğrulandı.
+- 2.51–2.52: çipler sanatçı satırından ayrı bir şeride taşındı; şerit kendi bandını aldı.
+- 2.53–2.54: şerit ölçüleri ve durum süsleri (çalan/duraklatılmış) aynı banda oturdu.
+
 ## [2.36.0] - 2026-12-04
 
 - Claude Design yoğunluk turu: bölüm etiketleri (11 px uppercase + sayaç), sanatçı hücresi 48 px (ad + aylık dinleyici, `Radyo` bölüm başlığına taşındı), parça/liste satırı 40 px, komşu 48 px, bölüm arası 20 px; kart tavanı 752 px ve alt bant tek satır.

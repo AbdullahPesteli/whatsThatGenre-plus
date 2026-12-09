@@ -25,7 +25,7 @@ const dest = resolve(process.argv[2] ?? 'qa/evidence');
 await mkdir(dest, { recursive: true });
 const dist = await readFile(process.env.WTG_QA_DIST ?? 'dist/whatsThatGenre-plus.js');
 import { shellStyle, shellOpen, shellMain, shellClose } from './shelf-255.mjs';
-const shelfQA = process.env.WTG_QA_SHELF || process.env.WTG_QA_SHELF_ROW || process.env.WTG_QA_SHELF_ESC;
+const shelfQA = process.env.WTG_QA_SHELF || process.env.WTG_QA_SHELF_ROW || process.env.WTG_QA_SHELF_ESC || process.env.WTG_QA_SHOWCASE;
 // 2.55: a chip opens the shelf and the genre card is its "Keşfet" action. The
 // pre-shelf scenarios below start from "chip → card", so outside the shelf
 // run the page takes that second step itself. Fixture only; never in the dist.
@@ -132,7 +132,10 @@ try {
   async function ready(mode) {
     await poll(() => evaluate(`document.querySelector('.wtg-info-attribution') && !document.querySelector('.wtg-info-card [aria-busy]') && (location.search.includes('empty') || location.search.includes('slow') || location.search.includes('error') || !!document.querySelector('.wtg-info-playlist-meta')) ? true : false`),mode==='slow'?9800:5500);
   }
-  if (process.env.WTG_QA_SHELF_ESC) {
+  if (process.env.WTG_QA_SHOWCASE) {
+    const { testShowcase } = await import('./showcase-258.mjs');
+    await testShowcase({ send, evaluate, poll, load, dest });
+  } else if (process.env.WTG_QA_SHELF_ESC) {
     const { testShelfEsc } = await import('./shelf-258.mjs');
     await testShelfEsc({ send, evaluate, poll, load, key, dest });
   } else if (process.env.WTG_QA_SHELF_ROW) {

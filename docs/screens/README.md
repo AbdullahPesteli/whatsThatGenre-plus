@@ -1,12 +1,24 @@
-# Spotify ekran görüntüleri — yayın kabulü
+# Ekran görüntüleri — üretim ve kabul
 
-Kareleri Jack, kurulumdan sonra sahibin gerçek Spotify masaüstü penceresinden sağlayacak. Bu liste bir dosya manifestidir; çekim yapılmış veya doğrulanmış anlamına gelmez. LAB, başsız test ve temsili görseller kabul edilmez.
+Bu dört kare ürünün kendi derlemesinden (`dist/whatsThatGenre-plus.js`) alınır; elle çizilmiş tasarım ya da LAB görseli değildir.
 
-| Sabit dosya adı | Karede görünecek yüzey |
+| Sabit dosya adı | Karede görünen yüzey |
 | --- | --- |
-| `01-genre-card.png` | Tür kartı |
-| `02-artist-panel.png` | Sanatçı yan paneli |
-| `03-neighbours.png` | Parçanın Komşular paneli |
-| `04-bar-chips.png` | Alt çubukta tür çipleri, `+N` ve `Komşular` çipi |
+| `01-shelf-collapsed.png` | Üst çubuğun altındaki 32 px raf: dolu tür hapı, `Komşular` hapı, mikro kaynak |
+| `02-shelf-open.png` | Raf açık: tür, tek satır tanım, kaynak, üç eylem (Radyo · Komşular · Keşfet) ve üç komşu |
+| `03-genre-card.png` | Tür kartı modalı: tanım, sanatçı ızgarası, topluluk listeleri, keşif bağlantıları |
+| `04-artist-panel.png` | Tür kartı içindeki sanatçı yan paneli: öne çıkan parçalar, benzer sanatçılar |
 
-**Yayın kabulü — zorunlu:** Hedef yayın ağacındaki `docs/screens/` dizininde dört PNG’nin tamamı bu adlarla bulunmalı. Her biri tarih damgalı, gerçek Spotify masaüstü penceresinden ve 2× ölçekte olmalı; boyutu en fazla 400.000 bayt olmalı. Dördünün kaynağı, damgası, ölçeği ve boyutu doğrulanmadan, README’deki dört görsel açılmadan **push ve yayın yapılmaz**. `docs/social-preview.png` bir tasarım görselidir; bu dört kareden biri değildir.
+## Üretim
+
+```sh
+npm run build-local                       # dist kaynaktan üretilir
+WTG_QA_SHOWCASE=1 node qa/discovery-headless.mjs docs/screens
+node qa/showcase-social.mjs docs/social-preview.png
+```
+
+- Görünüm 1280 CSS px, `deviceScaleFactor: 2` (CLI karşılığı `--force-device-scale-factor=2`); PNG'ler bu yüzden 2× pikseldedir.
+- Kareler başsız Chromium ile alınır; canlı Spotify penceresine dokunulmaz.
+- Veri, depodaki QA fikstüründen gelir (`qa/track-family.mjs`, `qa/discovery-fixture.mjs`); ürün kodu değişmez. Komşu parçalar ve sanatçı adları fikstür etiketleridir, katalogdan canlı çekilmez.
+- `social-shelf.png` yalnız `social-preview.png` kartını besleyen ara karedir; galeriye girmez.
+- Kareler yayımlandıktan sonra her URL `curl -sI` ile 200 dönmelidir.

@@ -7,10 +7,12 @@ Spotify'da dinlediğin parçanın tür ailesini, komşu sanatçılarını ve ça
 
 [Kurulum](#kurulum) · [Ekran görüntüleri](#ekran-görüntüleri) · [Sürüm notları](./CHANGELOG.md) · [English](#english)
 
+Sürüm **2.58.0** — iki kademe raf, üç seviye tipografi, katman katman `Esc`; alt şerit kaldırıldı. Ayrıntılar [CHANGELOG](./CHANGELOG.md).
+
 ## Ne yapar?
 
 - Üst çubuğun altındaki 32 px rafta parçanın türlerini gösterir; sığmayan türleri `+N` çipiyle açarsın.
-- Tür çipi rafı açar (tanım, kaynak, en yakın üç komşu); `Komşular` rafı üç sütuna derinleştirir. Raf içeriğin üstüne binmez, onu aşağı iter; `Esc` bir kademe kapatır, `⌖` açık tutar.
+- Tür çipi rafı açar: tür, tek satırlık tanım, kaynak ve üç eylem (Radyo · Komşular · Keşfet) ile en yakın üç komşu yol. `Komşular` rafı bir kademe derinleştirir. Raf içeriğin üstüne binmez, onu aşağı iter; `Esc` katman katman kapatır (önce açık modal, sonra raf), `⌖` açık tutar.
 - Raftaki `Keşfet` tür kartını açar: tür tanımı, sanatçı ızgarası, topluluk listeleri ve keşif bağlantıları, veri bulunduğunda burada görünür.
 - Sanatçı yan panelinde öne çıkan parçaları ve benzer sanatçıları bulursun; `←` ile önceki sanatçıya dönersin.
 - **Parçanın komşuları:** En yakın parçalar rafın `Komşular` kademesinde; benzer sanatçı ve albümlerle tam panel kapak menüsündeki `Parçanın ailesi` seçeneğinde; aynı sağ tık menüsünde `Radyo başlat` da var.
@@ -24,7 +26,7 @@ Spotify'da dinlediğin parçanın tür ailesini, komşu sanatçılarını ve ça
 
 ### Manuel kurulum
 
-Bu README **2.22.0** özelliklerini anlatır. İndirmeden önce [son yayımlanan sürümü](https://github.com/AbdullahPesteli/whatsThatGenre-plus/releases/latest) kontrol et; oradaki sürüm daha eskiyse bazı özellikler henüz yoktur.
+Bu README **2.58.0** özelliklerini anlatır. İndirmeden önce [son yayımlanan sürümü](https://github.com/AbdullahPesteli/whatsThatGenre-plus/releases/latest) kontrol et; oradaki sürüm daha eskiyse bazı özellikler henüz yoktur.
 
 Yayından `whatsThatGenre-plus.js` dosyasını indir. Bu sürüme ait dosya depoda [`dist/whatsThatGenre-plus.js`](./dist/whatsThatGenre-plus.js) yolundadır. `spicetify config-dir` ile açılan dizinin `Extensions/` klasörüne kopyala. Varsayılan yol macOS/Linux'ta `~/.config/spicetify/Extensions/`, Windows'ta `%APPDATA%\spicetify\Extensions\`.
 
@@ -35,15 +37,15 @@ spicetify apply
 
 ## Ekran görüntüleri
 
-<!-- Yayın engeli: docs/screens/README.md içindeki kabul sağlanmadan bu galeri yayımlanmaz. -->
+Kareler ürünün kendi `dist/whatsThatGenre-plus.js` derlemesinden, 1280 px genişlikte ve 2× ölçekte başsız Chromium ile alındı; arayüz 2.58.0 (`fadcd1b`).
 
-| Tür kartı | Sanatçı yan paneli |
+| Raf kapalı: tür · Komşular · kaynak | Raf açık: tanım, üç eylem, üç komşu |
 | --- | --- |
-| ![Tür kartı](./docs/screens/01-genre-card.png) | ![Sanatçı yan paneli](./docs/screens/02-artist-panel.png) |
+| ![Üst çubuğun altındaki 32 px raf: tür çipi, Komşular ve kaynak](./docs/screens/01-shelf-collapsed.png) | ![Raf açık: tür tanımı, Radyo/Komşular/Keşfet ve üç komşu](./docs/screens/02-shelf-open.png) |
 
-| Komşular paneli | Alt çubuk: tür çipleri, +N ve Komşular |
+| Tür kartı modalı | Sanatçı yan paneli |
 | --- | --- |
-| ![Komşular paneli](./docs/screens/03-neighbours.png) | ![Alt çubukta tür çipleri, +N ve Komşular çipi](./docs/screens/04-bar-chips.png) |
+| ![Tür kartı: tanım, sanatçı ızgarası ve topluluk listeleri](./docs/screens/03-genre-card.png) | ![Sanatçı paneli: öne çıkan parçalar ve benzer sanatçılar](./docs/screens/04-artist-panel.png) |
 
 ## Sınırlar
 
@@ -57,9 +59,9 @@ Metin en az **10 px** olmalı; **10–11 px** metin için kontrast en az **7:1**
 
 ## English
 
-What's That Genre? Plus is a Spicetify extension for Spotify desktop. Genre chips and `+N` sit in a 32 px shelf under Spotify's top bar; a chip opens the shelf (description, source, three nearest tracks), `Neighbours` deepens it to three columns, and `Explore` opens the genre card. The shelf pushes the page down instead of covering it. Browse top tracks and related artists in the artist panel, or open the full family panel from the cover menu. The cover menu can also start track radio. The interface supports Turkish and English.
+What's That Genre? Plus is a Spicetify extension for Spotify desktop. Genre chips and `+N` sit in a 32 px shelf under Spotify's top bar; a chip opens the shelf (one-line definition, source, three actions — Radio, Neighbours, Explore — and the three nearest tracks), and `Neighbours` takes it one level deeper. `Explore` opens the genre card modal. The shelf pushes the page down instead of covering it, and `Esc` closes layers one at a time (open modal first, then the shelf). Browse top tracks and related artists in the artist panel, or open the full family panel from the cover menu. The cover menu can also start track radio. The interface supports Turkish and English.
 
-For installation, search the [Marketplace](https://github.com/spicetify/marketplace), or put `whatsThatGenre-plus.js` in Spicetify's `Extensions/` directory and follow the [manual steps](#manuel-kurulum). This README covers 2.22.0; check the [latest published release](https://github.com/AbdullahPesteli/whatsThatGenre-plus/releases/latest) before downloading. Genre lookup can come up empty; the measured results (59/60 and 17/20) are for two selected samples, not the full catalogue.
+For installation, search the [Marketplace](https://github.com/spicetify/marketplace), or put `whatsThatGenre-plus.js` in Spicetify's `Extensions/` directory and follow the [manual steps](#manuel-kurulum). This README covers 2.58.0; check the [latest published release](https://github.com/AbdullahPesteli/whatsThatGenre-plus/releases/latest) before downloading. Genre lookup can come up empty; the measured results (59/60 and 17/20) are for two selected samples, not the full catalogue.
 
 ## Credits
 

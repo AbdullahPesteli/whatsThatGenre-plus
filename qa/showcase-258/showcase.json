@@ -1,0 +1,71 @@
+{
+  "version": "2.58.0",
+  "dist": "dist/whatsThatGenre-plus.js",
+  "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 2
+  },
+  "frames": {
+    "01-shelf-collapsed.png": {
+      "bytes": 19367,
+      "row": {
+        "state": "collapsed",
+        "genre": "Dance",
+        "neighbors": "Komşular",
+        "source": "iTunes",
+        "sourceUpper": "uppercase",
+        "moreVisible": false,
+        "bar": {
+          "top": 72,
+          "height": 32,
+          "width": 1280
+        },
+        "dpr": 2
+      }
+    },
+    "02-shelf-open.png": {
+      "bytes": 58710,
+      "open": {
+        "state": "open",
+        "title": "Dance",
+        "desc": "Kulüp ve sahne için üretilen, ritmi öne çıkaran elektronik müzik ailesi.",
+        "src": "Kaynak · iTunes",
+        "actions": [
+          "Radyo",
+          "Komşular",
+          "Keşfet"
+        ],
+        "neighbours": [
+          "Slow Orbit",
+          "Sixth",
+          "First Light"
+        ],
+        "height": 168,
+        "overflow": 0
+      }
+    },
+    "social-shelf.png": {
+      "bytes": 54494
+    },
+    "03-genre-card.png": {
+      "bytes": 299126,
+      "card": {
+        "title": "Dance",
+        "artists": 8,
+        "playlists": 5,
+        "summary": "8 sanatçı",
+        "media": 0
+      }
+    },
+    "04-artist-panel.png": {
+      "bytes": 465693,
+      "panel": {
+        "name": "Air",
+        "tracks": 2,
+        "related": 6,
+        "overflowing": 0
+      }
+    }
+  }
+}
