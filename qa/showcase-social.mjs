@@ -9,7 +9,7 @@ const chrome = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/M
 const scratch = resolve('.scratch');
 const dir = await mkdtemp(join(scratch, 'wtg-social-'));
 const out = resolve(process.argv[2] ?? 'docs/social-preview.png');
-const page = 'file://' + resolve('qa/showcase-258/social.html');
+const page = 'file://' + resolve('qa/showcase-260/social.html');
 
 const child = spawn(chrome, [
   '--headless=new',

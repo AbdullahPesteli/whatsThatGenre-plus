@@ -218,7 +218,15 @@ export function installFixture(mode, labels, lists, genre = 'House') {
     } } });
     if (relevance && raw.includes('wikipedia.org')) return new Response(null,{status:404});
     if (relevance && raw.includes('lucasoe.github.io')) return ok({pageProps:{genresAdvancedInfo:{description:`${genre} · açıklama test verisi`}, topArtists:mode === 'relevance-b' ? [{name:'Disclosure'},{name:'Fisher'}] : []}});
-    if (raw.includes("wikipedia.org")) return ok({ type: "standard", title: "House", extract: document.documentElement.lang === "tr" ? "House, dört dörtlük ritimleriyle tanınan bir elektronik dans müziği türüdür." : "House is a genre of electronic dance music built on a steady four-on-the-floor beat." });
+    if (raw.includes("wikipedia.org")) {
+      // The summary mock only stands in for House; any other title 404s so the
+      // product falls back to its own shipped description instead of grafting
+      // the House extract onto a different genre.
+      const asked = decodeURIComponent(raw);
+      const named = asked.match(/titles?=([^&]+)/)?.[1] ?? asked.split('/').filter(Boolean).at(-1) ?? '';
+      if (!/house/i.test(named)) return new Response(null, { status: 404 });
+      return ok({ type: "standard", title: "House", extract: document.documentElement.lang === "tr" ? "House, dört dörtlük ritimleriyle tanınan bir elektronik dans müziği türüdür." : "House is a genre of electronic dance music built on a steady four-on-the-floor beat." });
+    }
     if (raw.includes("lucasoe.github.io")) return ok({ pageProps: { relatedGenres: mode === "error" ? [] : [{ genre: "Deep House" }, { genre: "Acid House" }] } });
     if (raw.includes("musicbrainz.org/ws/2/artist") && mode === "empty") return ok({ artists: [{ name: "Source Artist" }] });
     return new Response(null, { status: 404 });

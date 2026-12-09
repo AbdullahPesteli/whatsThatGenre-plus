@@ -21,8 +21,12 @@ export function installFamily(mode) {
   if (mode.startsWith('pointer-family-chips-')) {
     item.name = 'All I Need (feat. Beth Hirsch)';
     item.artists[0].name = 'Air';
-    const source = {none:'',album:'deezer-album',track:'Deezer',artist:'deezer-artist',six:'deezer-album',alternative:'deezer-album',long:'deezer-album',mixed:'deezer-album',itunes:'Apple Music',showcase:'Apple Music',brainz:'MusicBrainz',spotify:'album',list:'spotify-playlist'}[scenario];
-    const genres = scenario === 'alternative' ? ['Alternative'] : scenario === 'six'
+    const source = {none:'',album:'deezer-album',track:'Deezer',artist:'deezer-artist',six:'deezer-album',alternative:'deezer-album',long:'deezer-album',mixed:'deezer-album',itunes:'Apple Music',showcase:'Apple Music',wide:'deezer-album',brainz:'MusicBrainz',spotify:'album',list:'spotify-playlist'}[scenario];
+    // "wide" is the showcase vocabulary (real artist names) with six genres, so
+    // the S3 genre column has a list to show.
+    const genres = scenario === 'alternative' ? ['Alternative'] : scenario === 'wide'
+      ? ['Dance','House','Leftfield','Disco','Techno','Garage']
+      : scenario === 'six'
       ? ['Reggae','Dub','Roots Reggae','Dancehall','Ska','Lovers Rock']
       : scenario === 'long'
         ? ['Progressive Psychedelic Trance','Contemporary Instrumental Post-Rock','Experimental Electronic Ambient','Melodic Progressive House','Symphonic Progressive Metal','Atmospheric Drum and Bass']
@@ -32,7 +36,7 @@ export function installFamily(mode) {
     localStorage.setItem('wtg:genre-cache:v1', JSON.stringify({'hermesGenre:air|all i need feat beth hirsch':{genres,source,confidence:1,cachedAt:Date.now()}}));
     // Showcase frame only: the shelf reads its one-line note from the cached
     // genre info when the seed dictionary has no entry for "Dance".
-    if (scenario === 'showcase') localStorage.setItem('wtg:genre:v1:tr:dance', JSON.stringify({
+    if (scenario === 'showcase' || scenario === 'wide') localStorage.setItem('wtg:genre:v1:tr:dance', JSON.stringify({
       revision: 4, until: Date.now() + 30 * 864e5,
       value: {query:'Dance', lang:'tr', descLang:'tr', fallbackNote:false, title:'Dance',
         description:'Kulüp ve sahne için üretilen, ritmi öne çıkaran elektronik müzik ailesi.',
@@ -102,7 +106,7 @@ export function installFamily(mode) {
     21: 'Kevin Ayers',
   };
   const showcaseTracks = ['Afterglow','Night Transit','Out of Phase','Slow Orbit','First Light','Sixth','Seventh'];
-  const shownName = (n) => (scenario === 'showcase' ? (showcaseNames[n] ?? `Related Artist ${n}`) : `Artist ${n}`);
+  const shownName = (n) => (scenario === 'showcase' || scenario === 'wide' ? (showcaseNames[n] ?? `Related Artist ${n}`) : `Artist ${n}`);
   Spicetify.GraphQL.Request = async (def, vars, ...rest) => {
     const term = vars.searchTerm;
     const artist = (n) => ({__typename:'Artist', uri:`spotify:artist:${id(n)}`, profile:{name:shownName(n)}, visuals:{avatarImage:{sources:[cover(n)]}}});
@@ -111,7 +115,7 @@ export function installFamily(mode) {
     if (def.name === 'searchGenres') return result('genres', term === 'HOUSE' ? [] : [{__typename:'Genre',name:term,uri:`spotify:genre:${term.toLowerCase().replaceAll(' ','-')}`}]);
     if (def.name === 'searchArtists') {
       await new Promise(resolve=>setTimeout(resolve,180));
-      const entries = {House:[9,12,11,13,14,15,16,19],'Garage Rock':[12,14],Leftfield:[12,15,16],'Synth-Pop':[17,18],'Future Bass':[19,20],Dance:[9,12,11,13,14,15,16,19]};
+      const entries = {House:[9,12,11,13,14,15,16,19],'Garage Rock':[12,14],Leftfield:[12,15,16],'Synth-Pop':[17,18],'Future Bass':[19,20],Dance:[9,12,11,13,14,15,16,19],Reggae:[9,12,11,13,14,15,16,19]};
       if (scenario === 'partial' && term === 'Leftfield') throw Error('fixture partial search outage');
       const candidates = scenario === 'narrow' ? (term === 'House' ? [12,13] : [])
         : scenario === 'seed' ? (term === 'House' ? [12,9,13] : [])
@@ -122,9 +126,9 @@ export function installFamily(mode) {
       const n = Number(vars.uri.split(':').at(-1));
       if (scenario === 'empty' || (scenario === 'partial' && n !== 9)) throw Error('fixture overview outage');
       await new Promise(resolve=>setTimeout(resolve,240));
-      const album = {uri:`spotify:album:${id(n)}`,name:scenario === 'showcase' ? 'After Hours Sessions' : `Album ${n}`,coverArt:{sources:[cover(n)]}};
+      const album = {uri:`spotify:album:${id(n)}`,name:scenario === 'showcase' || scenario === 'wide' ? 'After Hours Sessions' : `Album ${n}`,coverArt:{sources:[cover(n)]}};
       const positions = scenario === 'narrow' || scenario === 'seed' ? [1,2,3,4,5] : [1,2];
-      const items = positions.map(i=>({track:{uri:n === 9 && i === 1 ? uri : `spotify:track:${id(n*10+i)}`, name:scenario === 'showcase' ? showcaseTracks[(i - 1 + n) % showcaseTracks.length] : `Track ${n}.${i}`, playability:{playable:true}, duration:{totalMilliseconds: scenario === 'showcase' ? 185000 + ((n * 10 + i) % 7) * 11000 : 185000}, albumOfTrack:album}}));
+      const items = positions.map(i=>({track:{uri:n === 9 && i === 1 ? uri : `spotify:track:${id(n*10+i)}`, name:scenario === 'showcase' || scenario === 'wide' ? showcaseTracks[(i - 1 + n) % showcaseTracks.length] : `Track ${n}.${i}`, playability:{playable:true}, duration:{totalMilliseconds: scenario === 'showcase' || scenario === 'wide' ? 185000 + ((n * 10 + i) % 7) * 11000 : 185000}, albumOfTrack:album}}));
       const details = artist(n);
       if (n === 9) details.profile.name = item.artists[0].name;
       return {data:{artistUnion:{...details,discography:{topTracks:{items:n === 9 && ['narrow','partial'].includes(scenario) ? [] : items},albums:{items:[{releases:{items:[album]}}]}},relatedContent:{relatedArtists:{items:n === 9 ? (scenario === 'narrow' || scenario === 'seed' || scenario === 'partial' ? [12,13] : [12,11,13,14,15,16,19]).map(artist) : [artist(21)]}}}}};

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<title>What's That Genre? Plus — social preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1280px; height: 640px; }
+  body {
+    background: #0a0a0a;
+    color: #fff;
+    font: 400 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    display: grid;
+    grid-template-columns: 1fr 720px;
+    overflow: hidden;
+  }
+  .copy { padding: 76px 40px 0 64px; }
+  .eyebrow { display: flex; align-items: center; gap: 12px; font: 700 12px/1 system-ui; letter-spacing: .14em; text-transform: uppercase; color: #b3b3b3; }
+  .eyebrow i { width: 28px; height: 2px; background: #e5484d; }
+  h1 { margin-top: 22px; font-size: 52px; line-height: 1.06; letter-spacing: -.02em; font-weight: 700; }
+  p { margin-top: 18px; font-size: 20px; color: #b3b3b3; }
+  .shot { position: relative; background: #0a0a0a; border-left: 1px solid rgba(255,255,255,.08); }
+  .shot img { position: absolute; display: block; width: 720px; bottom: 0; }
+</style>
+<div class="copy">
+  <div class="eyebrow"><i></i>Spicetify eklentisi</div>
+  <h1>What’s That Genre? Plus</h1>
+  <p>Oynatma çubuğunun üstünde açılan kompakt panel: tür, tanım, komşular ve kaynak. Sayfa düzeni değişmez.</p>
+</div>
+<div class="shot"><img src="social-flyout.png" alt="Kompakt panel açık: tanım, üç eylem ve dört komşu parça"></div>
+</html>

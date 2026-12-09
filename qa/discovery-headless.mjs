@@ -136,7 +136,7 @@ try {
     const { testFlyout } = await import('./flyout-259.mjs');
     await testFlyout({ send, evaluate, poll, load, key, dest });
   } else if (process.env.WTG_QA_SHOWCASE) {
-    const { testShowcase } = await import('./showcase-258.mjs');
+    const { testShowcase } = await import('./showcase-260.mjs');
     await testShowcase({ send, evaluate, poll, load, dest });
   } else if (process.env.WTG_QA_SHELF_ESC) {
     const { testShelfEsc } = await import('./shelf-258.mjs');

@@ -1,0 +1,151 @@
+{
+  "version": "2.60.0",
+  "dist": "dist/whatsThatGenre-plus.js",
+  "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 2
+  },
+  "frames": {
+    "01-flyout-capsule.png": {
+      "bytes": 17113,
+      "capsule": {
+        "state": "collapsed",
+        "genre": "Dance",
+        "genreTitle": "Source: Albüm · Deezer",
+        "neighbors": "Komşular",
+        "source": "Deezer",
+        "toggle": "Rafı aç",
+        "bar": {
+          "left": 16,
+          "top": 672,
+          "width": 228.4,
+          "height": 32
+        },
+        "panelBottom": 704,
+        "playbarTop": 712,
+        "dpr": 2
+      },
+      "crop": {
+        "x": 0,
+        "y": 620,
+        "width": 420,
+        "height": 180,
+        "scale": 1
+      }
+    },
+    "02-flyout-open.png": {
+      "bytes": 71475,
+      "open": {
+        "state": "open",
+        "title": "Dance",
+        "desc": "Kulüp ve sahne için üretilen, ritmi öne çıkaran elektronik müzik ailesi.",
+        "micro": "Deezer",
+        "actions": [
+          "Radyo",
+          "Komşular",
+          "Keşfet"
+        ],
+        "neighbours": [
+          "Slow Orbit",
+          "Sixth",
+          "First Light",
+          "Seventh"
+        ],
+        "foot": "Tümünü aç",
+        "flyout": {
+          "left": 16,
+          "top": 368,
+          "width": 360,
+          "height": 296,
+          "bottom": 664
+        },
+        "capsuleTop": 672,
+        "panelBottom": 704,
+        "playbarTop": 712,
+        "overflow": 0
+      },
+      "crop": {
+        "x": 0,
+        "y": 344,
+        "width": 560,
+        "height": 456,
+        "scale": 1
+      }
+    },
+    "social-flyout.png": {
+      "bytes": 74297,
+      "crop": {
+        "x": 0,
+        "y": 352,
+        "width": 720,
+        "height": 448,
+        "scale": 1
+      }
+    },
+    "03-flyout-wide.png": {
+      "bytes": 88872,
+      "deep": {
+        "state": "deep",
+        "title": "Dance",
+        "flyout": {
+          "left": 16,
+          "top": 372,
+          "width": 560,
+          "height": 292,
+          "bottom": 664
+        },
+        "columns": [
+          176,
+          358
+        ],
+        "listHead": "Türler6",
+        "listHeadTransform": "uppercase",
+        "genres": [
+          "Dance",
+          "House",
+          "Leftfield",
+          "Disco",
+          "Techno",
+          "Garage"
+        ],
+        "selected": "Dance",
+        "rows": [
+          "Slow Orbit",
+          "Sixth",
+          "First Light",
+          "Seventh",
+          "Afterglow"
+        ],
+        "capsuleTop": 672,
+        "panelBottom": 704,
+        "playbarTop": 712,
+        "overflow": 0
+      },
+      "crop": {
+        "x": 0,
+        "y": 348,
+        "width": 760,
+        "height": 456,
+        "scale": 1
+      }
+    },
+    "04-genre-card.png": {
+      "bytes": 300698,
+      "card": {
+        "title": "Dance",
+        "artists": 8,
+        "playlists": 5,
+        "media": 0,
+        "flyoutState": "deep"
+      },
+      "crop": {
+        "x": 24,
+        "y": 150,
+        "width": 1232,
+        "height": 500,
+        "scale": 1
+      }
+    }
+  }
+}

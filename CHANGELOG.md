@@ -5,6 +5,15 @@ All notable changes to **What's That Genre? Plus** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.60.0] - 2026-12-09
+
+- **Yayın hazırlığı:** ürün kodu değişmedi; sürüm, `README`, `CHANGELOG` ve vitrin kareleri 2.59 flyout'una göre güncellendi.
+- Flyout artık **altta**, oynatma çubuğunun hemen üstünde duruyor: **S1 kapsül** (≤240 px) → **S2 360 px** açık panel → **S3 560 px** geniş panel. Tam genişlik bant ve sayfayı aşağı itme kalktı; panelin alt kenarı çubuğun üst kenarından **8 px** yukarıda, sol çapa **16 px**.
+- S3 solda **TÜRLER** listesini taşır (176 px kolon, seçili tür `rgba(255,255,255,.06)` + 2 px `#E5484D` şerit); sağda seçili türün tanımı ve beş komşu satırı vardır. 900 px altında tek kolona iner.
+- **`Tümünü aç`** flyout'un alt satırından tür kartı modalını açar; flyout açık kalır. Katman sırası ve `Esc` kademesi korunur (modal > `+N` popover > flyout); dışına tıklama flyout'u kapatır.
+- Vitrin dört karesi ürünün kendi `dist`'inden, 1280 px / 2× başsız Chromium ile yenilendi: `01-flyout-capsule`, `02-flyout-open`, `03-flyout-wide`, `04-genre-card`; `docs/social-preview.png` yeni S2 karesinden üretildi.
+- **Bilinen sapma:** komşu satırları **30 px** (hedef 28); tür listesi satırı 26 px.
+
 ## [2.59.0] - 2026-12-09
 
 - Raf, oynatma çubuğunun hemen üstünde açılan **kompakt flyout** oldu: tam genişlik bant ve sayfayı aşağı itme kalktı. Çapa sol 16 px; panelin alt kenarı çubuğun üst kenarından **8 px** yukarıda (`panel.bottom == bar.top − 8`), panel yukarı açılır.

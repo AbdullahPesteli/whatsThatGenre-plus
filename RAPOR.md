@@ -1,3 +1,34 @@
+# 2.60.0 — Yayın hazırlığı (yerel aday)
+
+**HÜKÜM: YAYIN ADAYI HAZIR (yalnız yerel) — `git push`, tag ve `gh release` Jack'te.** Ürün kodu değişmedi; sürüm, `README`, `CHANGELOG`, vitrin kareleri ve sosyal kart 2.59 flyout'una göre güncellendi. Kareler ürünün kendi `dist`'inden, 1280 CSS px / `deviceScaleFactor: 2` ile başsız Chromium'da alındı (`qa/showcase-260/`).
+
+- **Sürüm:** `package.json` / `package-lock.json` **2.60.0**; `CHANGELOG.md` 2.60.0 bölümü + bilinen sapma satırı; `README.md` 2.60.0 ve yeni ekran görüntüleri.
+- **Dist:** `68ff6fa1aa57eb39a8eca5e9704507eb29fdba1213bd28a8c4787a4ca7ea7339` — **234224 B**. İki ardışık `build-local` bayt-eş (aynı SHA).
+- **2.59 ile fark:** yayın tabanı `9e46548f…` (2.59.0) ile `cmp -l` yalnız **2 bayt** fark veriyor (offset 123528–123529): sürüm sabiti `"2.59.0" → "2.60.0"` (`var jr=`). Ürün baytları aynı.
+- **Kapılar:** `npm test` **334/334**, `typecheck` 0, `lint` temiz, `design-lint` 0 ihlal (8 gerekçeli izin), `scripts/generic-veri-tara.py` 69 dosya 0 eşleşme.
+- **CI beklentisi:** `ci.yml` iki iş — *Typecheck* (typecheck + lint + design-lint) ve *dist/ in sync with source* (build + örnek-veri taraması + `git diff --exit-code -- dist/`). Beklenen **2/2**.
+- **Bilinen sapma:** komşu satırları **30 px** (hedef 28); tür listesi satırı 26 px.
+
+## Vitrin kareleri (`qa/showcase-260/`, aynı baytlar `docs/screens/` altında)
+
+| Dosya | Piksel (2×) | Bayt | SHA-256 (ilk 16) | İçerik |
+|---|---|---|---|---|
+| `01-flyout-capsule.png` | 840×360 | 17113 | `a4bcb79e76f150a7` | Kapsül (S1, 228.4×32, sol 16) çubuğun 8 px üstünde |
+| `02-flyout-open.png` | 1120×912 | 71475 | `44f6a1876d4e07f8` | S2 360×296: tanım, üç eylem, 4 komşu, `Tümünü aç` |
+| `03-flyout-wide.png` | 1520×912 | 88872 | `5d063b9529a06ed0` | S3 560×292: sol TÜRLER (176 px, Dance seçili), 5 komşu |
+| `04-genre-card.png` | 2464×1000 | 300698 | `9adc91a2ab7744eb` | Tür kartı modalı, S2'nin `Tümünü aç` bağından |
+| `docs/social-preview.png` | 1280×640 | 63162 | `0c9627dd5611f32a` | Yeni S2 karesinden sosyal kart |
+
+Üretim sırasında doğrulanan ölçüler (`qa/showcase-260/showcase.json`): kapsül ≤240 px / sol 16, S2 360, S3 560 ve sol 16, S3 kolonları 176+358, flyout altı kapsül üstünden 8 px yukarıda, panel altı çubuk üstünden 8 px yukarıda, yatay taşma 0. Kare üretimi sırasında fikstürde iki düzeltme yapıldı: yeni `wide` senaryosu (gerçek sanatçı adları + altı tür) ve Wikipedia taklidinin House dışındaki başlıklarda 404 dönmesi (tür kartına yabancı tanım sızmasın).
+
+Eski dosyalar (`01-shelf-collapsed`, `02-shelf-open`, `03-genre-card`, `04-artist-panel`) silindi; `README.md` ve `docs/screens/README.md` yeni adlara bağlandı ve yerel dosya varlığı doğrulandı. Galeri URL'lerinin 200 dönmesi push sonrası Jack'in adımı.
+
+## Commit adayı
+
+Yerel commit hazır — `2.60.0: publish the compact flyout release — version, README, showcase frames` (push edilmedi; `origin/main` 1 commit geride). SHA: `git log -1 --format=%h`.
+
+---
+
 # 2.59.0 — Alt çapa kompakt flyout
 
 **HÜKÜM: YEREL ADAY HAZIR — kurulum yapılmadı, canlı Spotify ölçülmedi.** Raf, oynatma çubuğunun üstünde açılan kompakt bir overlay oldu: tam genişlik bant ve sayfayı aşağı itme kalktı. Ölçüm başsız Chromium'da, ürünün kendi `dist`'i üzerinden yapıldı (`qa/flyout-259/`).
