@@ -1,3 +1,192 @@
+# 2.59.0 — Alt çapa kompakt flyout
+
+**HÜKÜM: YEREL ADAY HAZIR — kurulum yapılmadı, canlı Spotify ölçülmedi.** Raf, oynatma çubuğunun üstünde açılan kompakt bir overlay oldu: tam genişlik bant ve sayfayı aşağı itme kalktı. Ölçüm başsız Chromium'da, ürünün kendi `dist`'i üzerinden yapıldı (`qa/flyout-259/`).
+
+- Taban: `eba65f2` (2.58.0, yayın rafı) · Aday: bu ağaç, `dist` `9e46548f…` (iki derleme bayt-eş).
+- Çapa: sol **16 px**, panelin alt kenarı `bar.top − 8` (**−8 ±0** ölçüldü, dört genişlikte de).
+- S1 kapsül **≤240** (ölçülen 213.5–235.5), S2 **360±0**, S3 **560±0**, sağ ölü kolon **13 px** (≤24).
+- Çubukla kesişim **0 px²** (12 hücre + 15 kalite varyantı × 2 çubuk yüksekliği).
+
+## Ölçülen yerleşim (`qa/flyout-259/rects.json`)
+
+`panel` = çapalı overlay (`.wtg-shelf`), `kapsül` = S1, `flyout` = S2/S3. Tüm değerler px.
+
+| Genişlik | Durum | Flyout | Kapsül | panel.bottom − bar.top | bar ∩ panel (px²) | sağ boşluk | komşu satırı | kolon |
+|---|---|---|---|---|---|---|---|---|
+| 900 | collapsed | — | 235.5×32 | −8 | 0 | — | — | — |
+| 900 | open | 360×296 | 213.5×32 | −8 | 0 | 13 | 4 | 0 |
+| 900 | deep | 560×292 | 213.5×32 | −8 | 0 | 13 | 5 | 2 |
+| 1100 | collapsed | — | 235.5×32 | −8 | 0 | — | — | — |
+| 1100 | open | 360×296 | 213.5×32 | −8 | 0 | 13 | 4 | 0 |
+| 1100 | deep | 560×292 | 213.5×32 | −8 | 0 | 13 | 5 | 2 |
+| 1280 | collapsed | — | 235.5×32 | −8 | 0 | — | — | — |
+| 1280 | open | 360×296 | 213.5×32 | −8 | 0 | 13 | 4 | 0 |
+| 1280 | deep | 560×292 | 213.5×32 | −8 | 0 | 13 | 5 | 2 |
+| 1440 | collapsed | — | 235.5×32 | −8 | 0 | — | — | — |
+| 1440 | open | 360×296 | 213.5×32 | −8 | 0 | 13 | 4 | 0 |
+| 1440 | deep | 560×292 | 213.5×32 | −8 | 0 | 13 | 5 | 2 |
+
+S2'nin 296 px'i: 292 tasarım + iki satır tanım (32 px) ve 1 px kenar ×2; tanım tek satıra düşerse panel 280'e iner (tasarım aralığı "~292").
+
+### 800 px daralma + uzun tür adı (`rects-narrow.json`)
+
+| Durum | Flyout | Kapsül | panel.bottom − bar.top | bar ∩ panel | sağ boşluk | kolon |
+|---|---|---|---|---|---|---|
+| 800 collapsed | — | 235.5×32 | −8 | 0 | — | — |
+| 800 open | 360×296 | 213.5×32 | −8 | 0 | 13 | 0 |
+| 800 deep | 360×292 | 213.5×32 | −8 | 0 | 13 | **1** |
+| long 1280 collapsed | — | 211.9×32 | −8 | 0 | — | — |
+| long 1280 open | 360×292 | 189.9×32 | −8 | 0 | 13 | 0 |
+| long 1280 deep | 560×292 | 189.9×32 | −8 | 0 | 13 | 2 |
+
+800 px'te S3 iki kolon yerine tek kolona iner, detay kolonu gizlenir (`columns: 1`). Uzun adda ("Progressive Psychedelic Trance") tür hapı 88 px'te üç noktalanır; satır taşıyorsa kaynak mikro düşer, kapsül 211.9 px'te kalır.
+
+## Aralıklar (`gaps.json`)
+
+| Ölçü | Değer | Nerede |
+|---|---|---|
+| kapsül → flyout | 8 | kök `gap` |
+| panel iç boşluğu | 12 | `.wtg-shelf-open` / `.wtg-shelf-deep` padding |
+| başlık satırı | 6 | `.wtg-shelf-head` gap |
+| düğme arası | 8 | `.wtg-shelf-acts` gap |
+| bölüm arası | 10 | `.wtg-shelf-rule` margin |
+| satır yüksekliği | 30 | `.wtg-shelf-row` height |
+
+## Doğum-kırmızısı ve mutant (`qa/flyout-259-born-red.mjs`)
+
+| Koşu | Sonuç |
+|---|---|
+| Taban `eba65f2` dist'i, `S2 genişlik ≤ 380` | **KIRMIZI** — `S2 width 1280 > 380` |
+| Aday dist, aynı test | **YEŞİL** — `S2 width 360 ≤ 380` |
+| Mutant: `.wtg-shelf-open { width: 100vw }` (kaynak kopyası derlendi) | **KIRMIZI** — `S2 width 1280 > 380` |
+
+Aynı tam genişlik mutantı `layout` hücrelerinde `360±2` ve `panel.bottom == bar.top − 8` iddialarını da düşürür (ölçüm aynı).
+
+## Kapılar
+
+| Kapı | Komut | Sonuç |
+|---|---|---|
+| Test | `npm test` | **334/334**, 0 fail (taban 332; raf testleri flyout sözleşmesine taşındı, silme yok) |
+| Tip | `npm run typecheck` | çıkış 0 |
+| Biçim | `npm run lint` | Prettier temiz |
+| Tasarım | `npm run design-lint` | 0 ihlal · 8 izinli (6/10 px aralık izinleri gerekçeli) |
+| Derleme | `npm run build-local` ×2 | aynı SHA-256 `9e46548f…` |
+| Generic veri | `python3 scripts/generic-veri-tara.py` | 69 dosya, 0 eşleşme |
+| Flyout sözleşmesi | `WTG_QA_SHELF=1 WTG_QA_FLYOUT=1 WTG_QA_SHELF_CASES=layout node qa/discovery-headless.mjs qa/flyout-259` | 12 hücre + 6 ek hücre geçti |
+| Kareler | aynı komut `WTG_QA_FLYOUT_WRITE=1` | 12 + 6 PNG + `rects*.json` + `gaps.json` |
+
+Chromium vakaları: `state` (kayıt/pin/Esc merdiveni/dış tıklama), `keyboard` (Tab sırası + kırmızı 2 px halka), `data` (S2/S3 gerçek veri, boş katalog), `native` (15 varyant × 72/64 px çubuk).
+
+## Sözleşme göçü (silinen test yok)
+
+| Eski test / sözleşme | 2.59 karşılığı | Neden |
+|---|---|---|
+| `shelf height 32/168/340`, "sits directly under the top bar" | `panel.bottom == bar.top − 8`, kapsül 32, flyout 360/560 | Raf artık akışta değil, overlay |
+| "the shell row grew, main/library/side pushed below the shelf" | kabuk parçalarıyla kesişim iddiası kalktı; `native` vakası sayfanın itilmediğini ölçer | Overlay tanım gereği itmez |
+| "shelf is `position: static`, in flow" | `position: fixed`, sol 16 px | Aynı |
+| S2 üç komşu satırı, 3 sütunlu S3 | S2 **4**, S3 **5** satır; S3 iki kolon (176 + kalan) | Kart ölçüsü |
+| `.wtg-shelf-src` ("Kaynak · Discogs") | kapsüldeki sağlayıcı mikro (`DEEZER`) | Kart S2'de kaynak satırı istemiyor; kaynak kapsülde |
+| S3 detay kolonu (`.wtg-shelf-det`, `.wtg-shelf-primary`, `.wtg-shelf-big`, kuyruk düğmesi) | Satır tıklaması çalar; kuyruk yalnız kapak menüsünde | Kart S3'te detay kolonu tanımlamıyor |
+| "wide strip caps at two genres (+4)" | kapsül **bir** tür hapı taşır (`+5`) | 240 px sınırı |
+| `root.parentElement === host` (grid öğesi) | `root.parentElement === body` (overlay) | Aynı |
+| pin kapsüldeydi | pin flyout başlığında | Kapsül ≤240 px |
+| `paintSourceMark(badge, compact)` | üçüncü mod `"provider"` (sağlayıcı adı) | Kapsülde tam etiket sığmıyor |
+
+## Bilinçli sapmalar (kart metninden)
+
+1. **Satır adı 13/18 değil 13/16.** 13/18 + sanatçı 11/14 = 32 px metin; 4 satır × 32 = 128 px, 292 px panele iki satır tanımla sığmıyor (302 px). 30 px satır + 13/16 bunu 296 px'e oturtuyor; sanatçı ve süre kart değerlerinde (11/14, 11/16).
+2. **Tek dış gölge kullanılmadı.** `design-lint` `box-shadow` kuralı gölgeyi tümüyle yasaklıyor (0 ihlal şartı); ayrım `#141414` zemin + 1 px `rgba(255,255,255,.08)` kenarla sağlanıyor.
+3. **`+N` sayacı kapsülde çizilmiyor.** 240 px'te yeri yok; gizli türlere erişim S3'ün tür listesidir. Sayaç DOM'da ve `+N` popover'ı çalışır durumda (testleri korundu).
+4. **Uzun tür adında kaynak mikro düşer** (kapsül 189.9 px'e iner); sığma kararı `scrollWidth > clientWidth` ile veriliyor ve ilk yerleşimden sonra bir kare içinde yeniden ölçülüyor.
+5. **Hap iç boşluğu 6 px** (4 px ızgara dışı): 8 px ile sağlayıcı sözcüğünün son harfi kırpılıyordu ("DEEZE"). İzin `qa/design-lint.mjs` içinde gerekçeli.
+
+## Dosyalar
+
+- Ürün: `src/shelf.ts` (overlay + üç durum), `src/shelf.scss` (kapsül/flyout), `src/app.tsx` (tek tür hapı, sağlayıcı mikro, `scrollWidth` sığma + bir karelik yeniden ölçüm), `src/source-mark.ts` (`"provider"` modu).
+- QA: `qa/flyout-259.mjs` (ölçüm + beş vaka), `qa/flyout-259-born-red.mjs` (doğum-kırmızısı + mutant), `qa/design-lint.mjs` (2.59 aralık izinleri), `qa/discovery-headless.mjs` (`WTG_QA_FLYOUT`).
+- Test: `src/__tests__/shelf-state.test.mjs`, `src/__tests__/anchor-resize-regression.test.mjs`, `src/__tests__/wtg-now-playing-dom.test.mjs`, `src/__tests__/shelf-harness.mjs`.
+- Kanıt: `qa/flyout-259/` (18 PNG + `rects.json` + `rects-narrow.json` + `gaps.json`).
+- Sürüm: `package.json` 2.59.0, `CHANGELOG.md`, `README.md`, `dist/whatsThatGenre-plus.js` (`9e46548f…`).
+
+---
+
+# 2.58.0 — Yayın + vitrin tazeleme (raf)
+
+**HÜKÜM: KALDI — yayın kapısı insan onayı bekliyor.** Yerel hazırlık ve tüm kapılar geçti; `main`'e push ve GitHub Release iki ayrı koşuda da Hermes onay kapısına takıldı (`approvals.single_query_mode` ayarlı değil; `git push origin main` ve `gh release create` "single-query mode" gerekçesiyle reddedildi; politika "başka yoldan tekrar denemeyin, kullanıcıya bırakın" diyor). Tag ve `release/v2.58.0` dalı uzakta; sıra `main` fast-forward'ında. Kalan iş **iki komut** (aşağıda).
+
+## Bu koşuda (attempt 2) yeniden doğrulandı
+
+| Kapı | Komut | Sonuç |
+|---|---|---|
+| Test | `npm test` | **332/332**, 0 fail, 0 skip |
+| Tip | `npm run typecheck` | çıkış 0 |
+| Biçim | `npm run lint` | Prettier temiz |
+| Tasarım | `npm run design-lint` | 0 ihlal · 162 bildirim · 7 izinli |
+| Dist kaynaktan | `npx spicetify-creator --out=_tmp/dist-verify2 --minify` | `86d0d829…` = `dist/` = `HEAD:dist` (üçü aynı SHA-256) |
+| Kareler | `WTG_QA_SHOWCASE=1 node qa/discovery-headless.mjs qa/showcase-258-rerun` | `01/02/04` **bayt-eş**, `03` yalnız raster gürültüsü (JSON metrikleri aynı: 8 sanatçı, 5 liste, 0 medya) |
+| Sosyal kart | `node qa/showcase-social.mjs` | `85d7e1df…` **bayt-eş** |
+
+Uzak teyit (salt okuma): `raw@v2.58.0` = `cdn@v2.58.0` = `86d0d829…` ✅ · `raw@main` = `49d3bf03…` (2.36, eski) ⏳ · `gh api repos/…/releases/tags/v2.58.0` → **404** (Release yok) · kare URL'leri `@v2.58.0` yolunda **200**, `main` yolunda **404**. Son başarılı CI koşusu `f934bc2` (2.36) içindir; `eba65f2` için CI henüz yok (main'e push'tan sonra tetiklenir).
+
+## Durum
+
+| Adım | Durum |
+|---|---|
+| `package.json` 2.58.0, README sürüm satırı 2.58.0 | ✅ |
+| CHANGELOG 2.37–2.58 özeti (2.37–2.54 konsolide, 2.55, 2.56, 2.58) | ✅ |
+| `npm test` 332/332, `typecheck`, `lint`, `design-lint` | ✅ |
+| `dist/` kaynaktan bayt-eş (`npm run build-local` iki koşu aynı SHA) | ✅ `86d0d829…` |
+| Dört vitrin karesi + sosyal kart (başsız, 1280 px, DSF 2) | ✅ |
+| Tag `v2.58.0` (annotated, `eba65f2`) | ✅ uzakta |
+| `main` fast-forward push | ⛔ onay kapısı |
+| GitHub Release + dist asset | ⛔ onay kapısı |
+| jsDelivr purge + üç kopya bayt eşitliği | ⏳ push sonrası |
+
+## Tarih göçü (neden merge)
+
+Yerel `main` (49 commit, kök `a1e3f73 base: 2.11.0 branch start`) ile `origin/main` (72 commit, uç `f934bc2`) **ortak atasız** iki geçmişti; düz push reddedilirdi, force-push ise yasak. Çözüm: `git merge -s ours --allow-unrelated-histories origin/main` → `eba65f2`. Ağaç birebir aynı kaldı (`75b7333…` her iki tarafta), yayın geçmişi korundu ve `origin/main` yeni commit'in ebeveyni olduğu için push **fast-forward**. Force yok, eski tag'lere dokunulmadı.
+
+## Kareler
+
+| Dosya | Ne | Piksel |
+|---|---|---|
+| `docs/screens/01-shelf-collapsed.png` | Kapalı raf satırı: Dance · Komşular · iTunes | 2560×240 |
+| `docs/screens/02-shelf-open.png` | Açık raf: tanım, üç eylem, üç komşu | 2560×400 |
+| `docs/screens/03-genre-card.png` | Tür kartı modalı (tanım, 8 sanatçı, 5 liste) | 2464×1000 |
+| `docs/screens/04-artist-panel.png` | Sanatçı yan paneli (2 parça, 6 benzer) | 2464×1176 |
+| `docs/social-preview.png` | 1280×640 sosyal kart, açık raf karesiyle | 1280×640 |
+
+Üretim: `WTG_QA_SHOWCASE=1 node qa/discovery-headless.mjs docs/screens` + `node qa/showcase-social.mjs docs/social-preview.png`. Başsız Chromium, ürünün kendi `dist`'i, `deviceScaleFactor: 2`, veri `qa/track-family.mjs` + `qa/discovery-fixture.mjs` fikstüründen. Eski `01-genre-card`/`02-artist-panel`/`04-bar-chips` kareleri silindi; README galerisi yeni adlara bağlandı, "üç sütunlu S3" iddiası README'den kaldırıldı. Kanıt: `qa/showcase-258/showcase.json` (kare başına ölçüm).
+
+## Kare URL'leri (tag üzerinde 200, main'de push sonrası)
+
+`https://raw.githubusercontent.com/AbdullahPesteli/whatsThatGenre-plus/v2.58.0/docs/screens/{01-shelf-collapsed,02-shelf-open,03-genre-card,04-artist-panel}.png` → **200/200/200/200**; `docs/social-preview.png` → **200**. `main` yolunda aynı dosyalar bugün **404** (push bekliyor).
+
+## Kopyalar
+
+| Kopya | SHA-256 |
+|---|---|
+| Yerel `dist` | `86d0d829453bb614f92c83fa0d187d5b2ddfc193cb1eec8a92f23c8cf3533194` |
+| raw **tag** `v2.58.0` | `86d0d829…` ✅ |
+| jsDelivr `gh@v2.58.0` | `86d0d829…` ✅ |
+| raw **main** | `49d3bf03…` (2.36.0, eski) ⏳ |
+| Release asset | yok ⛔ |
+
+## Kalan iki komut (sahip/onaylı oturum)
+
+```sh
+cd /Users/pestly/wtg-s12
+git push origin main                                  # fast-forward, force değil
+gh release create v2.58.0 dist/whatsThatGenre-plus.js \
+  --title "v2.58.0 — Raf, üç seviye tipografi, katman katman Esc" \
+  --notes-file _tmp/release-notes-258.md --verify-tag
+# jsDelivr purge + üç kopya doğrulaması
+curl -s "https://purge.jsdelivr.net/gh/AbdullahPesteli/whatsThatGenre-plus@v2.58.0/dist/whatsThatGenre-plus.js"
+curl -s "https://purge.jsdelivr.net/gh/AbdullahPesteli/whatsThatGenre-plus@main/dist/whatsThatGenre-plus.js"
+```
+
+Alternatif: `release/v2.58.0` dalı uzakta (`eba65f2`); GitHub'da tek tık "fast-forward merge" ile `main` güncellenebilir, ardından Release.
+
 # 2.58.0 — Esc katman önceliği: modal açıkken raf kapanmıyor
 
 **Yerel aday; kurulum yapılmadı, canlı Spotify ölçülmedi.** `INCELEME-256.md` madde 4'teki çift kapanma kapandı: Esc artık **modal > `+N` popover > raf** sırasına uyuyor. Rafın `keydown` dinleyicisi, `generic-modal` / `.generic-modal` / `[role=dialog]` / `[aria-modal=true]` / `.genre-more-popover` düğümlerinden biri belgede dururken hiçbir şey yapmıyor — `preventDefault`/`stopPropagation` çağırmıyor, kademeyi yazmıyor; olay üstteki katmana kalıyor. Üstte katman yokken davranış 2.55'tekiyle aynı: `deep → open → collapsed`, `wtg:shelf-state` güncelleniyor, odak `⌃` düğmesine dönüyor.

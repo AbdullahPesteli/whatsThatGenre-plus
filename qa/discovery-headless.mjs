@@ -132,7 +132,10 @@ try {
   async function ready(mode) {
     await poll(() => evaluate(`document.querySelector('.wtg-info-attribution') && !document.querySelector('.wtg-info-card [aria-busy]') && (location.search.includes('empty') || location.search.includes('slow') || location.search.includes('error') || !!document.querySelector('.wtg-info-playlist-meta')) ? true : false`),mode==='slow'?9800:5500);
   }
-  if (process.env.WTG_QA_SHOWCASE) {
+  if (process.env.WTG_QA_FLYOUT) {
+    const { testFlyout } = await import('./flyout-259.mjs');
+    await testFlyout({ send, evaluate, poll, load, key, dest });
+  } else if (process.env.WTG_QA_SHOWCASE) {
     const { testShowcase } = await import('./showcase-258.mjs');
     await testShowcase({ send, evaluate, poll, load, dest });
   } else if (process.env.WTG_QA_SHELF_ESC) {

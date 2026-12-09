@@ -328,8 +328,8 @@ test("172 px row: +N matches actual hidden tags and popover rows in order", asyn
   const { row } = await setup();
   assert.equal(tags(row).length, 6);
   const hidden = tags(row).filter((tag) => tag.hidden);
-  // The source label yields its space before interactive genres are hidden.
-  assert.equal(hidden.length, 4);
+  // 2.59: the capsule carries one genre pill; the +N counter lists the rest.
+  assert.equal(hidden.length, 5);
   const { chip, items } = open(row);
   assert.equal(chip.textContent, `+${hidden.length}`);
   assert.equal(chip.getAttribute("aria-expanded"), "true");
@@ -340,10 +340,10 @@ test("172 px row: +N matches actual hidden tags and popover rows in order", asyn
   assert.equal(document.activeElement === items[0], true);
 });
 
-test("wide strip: still caps at two full genres and counts the rest", async () => {
+test("wide capsule: one full genre pill and the rest counted", async () => {
   const { row } = await setup({ width: 640 });
-  assert.equal(tags(row).filter((tag) => !tag.hidden).length, 2);
-  assert.equal(row.querySelector(CHIP).textContent, "+4");
+  assert.equal(tags(row).filter((tag) => !tag.hidden).length, 1);
+  assert.equal(row.querySelector(CHIP).textContent, "+5");
 });
 
 for (const [chipTop, chipLeft, expectedTop, expectedLeft] of [

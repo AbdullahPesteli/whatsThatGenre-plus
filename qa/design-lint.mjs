@@ -14,19 +14,6 @@ const spacing =
 const number = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/i;
 const global = /^(?:inherit|initial|unset|revert(?:-layer)?)$/i;
 const allowedSpacing = [
-  // The shelf's margins are host geometry, not design spacing: they reserve
-  // Spotify's own nav row and cancel its shell padding (--panel-gap).
-  ...[
-    ["margin-block-start", "calc(48px + var(--panel-gap, 8px))"],
-    ["margin-block-end", "calc(var(--panel-gap, 8px) * -1)"],
-    ["margin-inline", "calc(var(--panel-gap, 8px) * -1)"],
-  ].map(([property, value]) => ({
-    file: "src/shelf.scss",
-    selector: ".wtg-shelf",
-    property,
-    value,
-    reason: "Rafı Spotify kabuk ızgarasının üst çubuk satırına yerleştirir.",
-  })),
   {
     file: "src/styles.scss",
     selector: ".main-trackInfo-genres",
@@ -41,36 +28,26 @@ const allowedSpacing = [
     value: "4px 10px",
     reason: "Komşular etkileşim çipinin tasarımda belirlenen iç boşluğu.",
   },
-  // 2.56 raf satırı: dolu hap ve kenarlı hap 9 px yatay iç boşluk ister; nokta
-  // ayırıcı 3 px olduğu için iki yanında 8 px kalması 11 px marja dayanır.
-  {
+  // 2.59 flyout: the card's density table asks for 6 px vertical gaps, a
+  // 10 px section gap and a 10 px group gap on the capsule's row.
+  ...[
+    [".wtg-shelf-bar > .main-trackInfo-genres", "gap", "10px", "Komşular ile kaynak mikro arasındaki 10 px grup ölçüsü."],
+    [".wtg-shelf-head", "gap", "6px", "Başlık satırının 6 px dikey boşluğu."],
+    [".wtg-shelf-rule", "margin", "10px 0", "Bölümler arası 10 px ayraç boşluğu."],
+    [".wtg-shelf-btn", "gap", "6px", "Düğme ikonu ile etiketi arasındaki 6 px."],
+    [".wtg-shelf-more", "gap", "6px", "Tümünü aç bağının 6 px ikon boşluğu."],
+    [".wtg-shelf-col-h", "margin-bottom", "6px", "S3 kolon başlığının 6 px boşluğu."],
+    // The capsule must hold one genre, Komşular, the provider word and the
+    // caret inside 240 px; 6 px pill padding keeps the micro line unclipped.
+    [".wtg-shelf-bar > .genre-tag", "padding", "0 6px", "Kompakt kapsülde hap iç boşluğu."],
+    [".wtg-shelf-bar > .wtg-family-all", "padding", "0 6px", "Kompakt kapsülde Komşular hapı iç boşluğu."],
+  ].map(([selector, property, value, reason]) => ({
     file: "src/shelf.scss",
-    selector: ".wtg-shelf-bar > .genre-tag",
-    property: "padding",
-    value: "0 9px",
-    reason: "Dolu tür hapının 2.56.0 ölçüsü.",
-  },
-  {
-    file: "src/shelf.scss",
-    selector: ".wtg-shelf-bar > .wtg-family-all",
-    property: "padding",
-    value: "0 9px",
-    reason: "Kenarlı Komşular hapının 2.56.0 ölçüsü.",
-  },
-  {
-    file: "src/shelf.scss",
-    selector: ".wtg-shelf-bar > .wtg-family-all",
-    property: "margin-left",
-    value: "11px",
-    reason: "3 px nokta ayırıcının iki yanında 8 px bırakır.",
-  },
-  {
-    file: "src/shelf.scss",
-    selector: ".wtg-shelf-bar > .main-trackInfo-genres",
-    property: "gap",
-    value: "10px",
-    reason: "Komşular ile mikro kaynak arasındaki 2.56.0 grup ölçüsü.",
-  },
+    selector,
+    property,
+    value,
+    reason,
+  })),
 ];
 
 function sources(root, rev) {

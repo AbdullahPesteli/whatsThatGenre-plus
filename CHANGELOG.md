@@ -5,6 +5,17 @@ All notable changes to **What's That Genre? Plus** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.59.0] - 2026-12-09
+
+- Raf, oynatma çubuğunun hemen üstünde açılan **kompakt flyout** oldu: tam genişlik bant ve sayfayı aşağı itme kalktı. Çapa sol 16 px; panelin alt kenarı çubuğun üst kenarından **8 px** yukarıda (`panel.bottom == bar.top − 8`), panel yukarı açılır.
+- **S1 kapsül** (≤240 px, 32 px, radius 10): dolu tür hapı · nokta · kenarlı `Komşular` hapı · 10 px · sağlayıcı mikro (`DEEZER`, `ITUNES`) · `⌃`. Kapsül tek tür hapı taşır; kalan türler S3 listesindedir.
+- **S2 flyout** (360 × ~292): başlık 17/22 700, iki satır tanım (%60), üç eşit düğme (`Radyo` / `Komşular` / `Keşfet`, 30 px), katalogdan **4 komşu satırı** ve alt `Tümünü aç →`. Eylemler ve komşular gerçek kaynaktan; alan yoksa satır çizilmez.
+- **S3 geniş** (560 × 292): S2 sağa büyür, sol kenar sabit. Sol kolon 176 px tür listesi (26 px satır, seçili `rgba(255,255,255,.06)` + 2 px `#E5484D` şerit); sağ kolon seçili türün tanımı + **5 komşu satırı**. Tür seçimi flyout'u kapatmaz. 900 px altında tek kolona iner, detay gizlenir.
+- Yoğunluk ölçüleri: satır 30, düğme 30, başlık boşluğu 6, düğme arası 8, bölüm arası 10, iç boşluk 12. Sağda ölü kolon yok (son öğe sağ kenardan 13 px).
+- Dışına tıklama flyout'u kapatır; `Esc` kademesi korunur (modal > `+N` popover > flyout). Pin açıkken flyout yeniden açılışta `open` gelir.
+- Çubuk yüksekliği değişince (72/64 px) flyout kendini yeniden çapalar (`ResizeObserver`), çubukla kesişme 0.
+- Kapsül satırı taşarsa kaynak mikro önce düşer, tür hapı 88 px'te üç noktalanır (`scrollWidth` tabanlı sığma ölçümü).
+
 ## [2.58.0] - 2026-12-09
 
 - `Esc` artık katman katman kapanıyor: **modal > `+N` popover > raf**. Tür kartı ya da `+N` listesi açıkken rafın Esc dinleyicisi hiçbir şey yapmaz, olay üstteki katmana kalır — tek basış iki katmanı birden kapatmıyor.

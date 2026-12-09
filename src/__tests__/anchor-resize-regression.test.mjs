@@ -2,10 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadShelf, shelfDom, shelfModel } from "./shelf-harness.mjs";
 
-// 2.55: the chips left the playback bar. The former dock-anchor scenarios are
-// kept one for one, now asserting that nothing in the bar can place, move or
-// size the shelf: Spotify's shell grid is its only anchor.
-const { createShelf, watchShelf } = await loadShelf();
+// 2.59: the shelf is a fixed overlay anchored above the playback bar, not a
+// grid item. The former dock-anchor scenarios are kept one for one: nothing in
+// the bar may move, resize or re-parent the overlay, and the drop stays 8 px.
+const { createShelf, watchShelf, shelfBottom } = await loadShelf();
 
 function fixture(t, metadata = {}) {
   const dom = shelfDom(t);
@@ -52,12 +52,13 @@ function fixture(t, metadata = {}) {
     order: () => dom.host.children.map((el) => el.className),
   };
 }
-const SHELL = [
-  "Root__globalNav",
-  "wtg-shelf",
-  "Root__main-view",
-  "Root__now-playing-bar",
-];
+const SHELL = ["Root__globalNav", "Root__main-view", "Root__now-playing-bar"];
+
+test("anchor: the overlay drops to bar.top - 8 and falls back to a 72 px bar", () => {
+  assert.equal(shelfBottom({ top: 712 }, 800), 96);
+  assert.equal(shelfBottom({ top: 728 }, 800), 80);
+  assert.equal(shelfBottom(undefined, 800), 88);
+});
 
 for (const tag of ["span", "button"]) {
   for (const wrapped of [false, true]) {
@@ -68,21 +69,22 @@ for (const tag of ["span", "button"]) {
       f.mutate(f.bar);
       assert.deepEqual(f.order(), SHELL);
       assert.equal(f.moves, 0);
+      assert.equal(f.shelf.root.parentElement, f.body);
     });
   }
 }
 for (const variant of ["empty", "ambiguous", "row-only"]) {
   test(`the shell grid alone hosts the shelf for ${variant} metadata`, (t) => {
     const f = fixture(t, { variant });
-    assert.equal(f.shelf.root.parentElement, f.host);
+    // The overlay lives on body; Spotify's grid keeps its own children.
+    assert.equal(f.shelf.root.parentElement, f.body);
     assert.deepEqual(f.order(), SHELL);
   });
 }
 for (const width of [200, 320, 457]) {
   test(`metadata scope ${width} gives the shelf no inline geometry`, (t) => {
     const f = fixture(t, { width });
-    // Placement is CSS grid only: the product never writes a style or offset.
-    assert.equal(f.shelf.root.style, undefined);
+    // Placement is the bar's rect only: the product writes no width or offset.
     assert.equal(f.shelf.root.getAttribute("style"), null);
     assert.equal(f.bar.getAttribute("data-wtg-strip-dock"), null);
   });
@@ -93,6 +95,7 @@ for (const width of [200, 320, 457]) {
     assert.deepEqual(f.order(), SHELL);
     assert.equal(f.layouts, 0);
     assert.equal(f.moves, 0);
+    assert.equal(f.shelf.root.parentElement, f.body);
   });
 }
 
@@ -102,7 +105,7 @@ test("a wrapped metadata host cannot become the shelf anchor", (t) => {
   wrapper.className = "main-nowPlayingWidget-trackInfo";
   f.bar.append(wrapper);
   f.mutate(wrapper);
-  assert.equal(f.shelf.root.parentElement, f.host);
+  assert.equal(f.shelf.root.parentElement, f.body);
   assert.equal(f.bar.contains(f.shelf.root), false);
 });
 test("wrapper reflow leaves the shelf where it is", (t) => {
@@ -112,7 +115,7 @@ test("wrapper reflow leaves the shelf where it is", (t) => {
   assert.deepEqual(f.order(), SHELL);
   assert.equal(f.moves, 0);
 });
-test("shell replacement re-attaches the shelf under the new top bar", (t) => {
+test("shell replacement re-attaches the shelf above the new bar", (t) => {
   const f = fixture(t, { className: "main-nowPlayingWidget-trackInfo" });
   f.host.remove();
   const next = document.createElement("div");
@@ -126,8 +129,9 @@ test("shell replacement re-attaches the shelf under the new top bar", (t) => {
   f.mutate(f.body);
   assert.deepEqual(
     next.children.map((el) => el.className),
-    SHELL.slice(0, 3),
+    ["Root__globalNav", "Root__main-view"],
   );
+  assert.equal(f.shelf.root.parentElement, f.body);
 });
 test("without the shell the shelf is detached, never floated over the page", (t) => {
   const f = fixture(t, { width: 1280, seek: { height: 4 } });

@@ -7,8 +7,14 @@ import {
 
 export type ShelfState = "collapsed" | "open" | "deep";
 const LEVELS: ShelfState[] = ["collapsed", "open", "deep"];
-// Spotify's shell grid: global nav, then library / main view / side panel.
+// The overlay is only attached while Spotify's own shell is on the page.
 const HOST = ".Root__top-container";
+// The playback bar is the anchor: the flyout opens upward from its top edge.
+const BAR = '.Root__now-playing-bar, [data-testid="now-playing-bar"], footer';
+// Gap between the anchored overlay and the playback bar, and between the
+// capsule and the flyout above it. px.
+export const SHELF_DROP = 8;
+export const SHELF_INSET = 16;
 // Layers that own Escape above the shelf: the modal shell (Spotify's
 // `generic-modal`, or any dialog) first, then the +N popover. While one of
 // them is open the shelf must not react, or a single press closes both.
@@ -48,8 +54,12 @@ export type ShelfModel = {
   radio?(): void;
   playing?(): string | undefined;
   play?(uri: string): void;
-  queue?(uri: string): void;
 };
+
+// Neighbour rows: four in the compact flyout, five in the wide one — both from
+// the same catalog lookup, never invented.
+export const OPEN_ROWS = 4;
+export const DEEP_ROWS = 5;
 
 const TEXT = {
   en: {
@@ -66,6 +76,7 @@ const TEXT = {
     detail: "Detail",
     play: "Play",
     queue: "Add to queue",
+    all: "Open all",
   },
   tr: {
     open: "Rafı aç",
@@ -81,13 +92,13 @@ const TEXT = {
     detail: "Detay",
     play: "Çal",
     queue: "Sıraya ekle",
+    all: "Tümünü aç",
   },
 };
 
 const line = (path: string, size = 14) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
 const ICON = {
-  down: line('<path d="M4 6l4 4 4-4"/>'),
   up: line('<path d="M4 10l4-4 4 4"/>'),
   pin: line(
     '<circle cx="8" cy="8" r="4"/><path d="M8 1v3M8 12v3M1 8h3M12 8h3"/>',
@@ -99,9 +110,7 @@ const ICON = {
     '<circle cx="5" cy="8" r="3"/><circle cx="11" cy="8" r="3"/>',
   ),
   arrow: line('<path d="M3 8h10M9 4l4 4-4 4"/>'),
-  plus: line('<path d="M8 3v10M3 8h10"/>'),
   check: line('<path d="M3 8.5l3.5 3.5L13 4"/>', 12),
-  play: '<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>',
 };
 
 /** The saved level survives a reload; a pinned shelf never comes back closed. */
@@ -125,6 +134,29 @@ const clock = (ms: number) => {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 };
 
+/** Viewport rect of the playback bar, or undefined when the host lacks one. */
+function barBox(): { top: number } | undefined {
+  const node =
+    typeof document === "undefined"
+      ? null
+      : (document.querySelector(BAR) as HTMLElement | null);
+  const rect = node?.getBoundingClientRect?.();
+  return rect && rect.height > 0 ? rect : undefined;
+}
+
+/**
+ * Bottom offset of the anchored overlay: the bar's top edge minus the drop.
+ * Falls back to a 72 px bar when the host draws no playback bar.
+ */
+export function shelfBottom(
+  bar: { top: number } | undefined,
+  viewport: number,
+) {
+  return bar
+    ? Math.round(viewport - bar.top + SHELF_DROP)
+    : 72 + SHELF_DROP * 2;
+}
+
 export function createShelf(storage: () => KV | undefined) {
   const el = (tag: string, css: string, text?: string) => {
     const node = document.createElement(tag);
@@ -145,13 +177,14 @@ export function createShelf(storage: () => KV | undefined) {
   };
 
   const root = el("div", "wtg-shelf");
-  const bar = el("div", "wtg-shelf-bar");
+  const capsule = el("div", "wtg-shelf-bar");
   const row = el("div", "main-trackInfo-genres") as HTMLDivElement;
   const toggle = button("wtg-shelf-ib wtg-shelf-toggle");
   const pin = button("wtg-shelf-ib wtg-shelf-pin");
   const panel = el("div", "wtg-shelf-panel");
-  bar.append(row, toggle, pin);
-  root.append(bar, panel);
+  capsule.append(row, toggle);
+  // The flyout opens upward: panel first, capsule on the bar.
+  root.append(panel, capsule);
 
   let { state, pinned } = readShelf(storage());
   let model: ShelfModel | undefined;
@@ -180,6 +213,18 @@ export function createShelf(storage: () => KV | undefined) {
     save();
     paint();
     if (focusToggle) toggle.focus();
+  };
+
+  /** Anchor the overlay to the bar's top edge; grow upward from there. */
+  const position = () => {
+    const viewport =
+      typeof window === "undefined"
+        ? 0
+        : ((window as unknown as { innerHeight?: number }).innerHeight ?? 0);
+    const bar = barBox();
+    root.dataset.dock = bar ? "bar" : "fallback";
+    const style = (root as unknown as HTMLElement).style;
+    if (style) style.bottom = `${shelfBottom(bar, viewport)}px`;
   };
 
   function load() {
@@ -229,6 +274,7 @@ export function createShelf(storage: () => KV | undefined) {
     return list;
   }
 
+  /** A neighbor row: 28 px cover, name, artist, duration — only real fields. */
   function trackRow(track: ShelfTrack, selected: boolean, pick: () => void) {
     const item = button("wtg-shelf-row");
     item.title = track.name;
@@ -253,6 +299,36 @@ export function createShelf(storage: () => KV | undefined) {
     return item;
   }
 
+  /** "Tümünü aç →" — the genre card this flyout summarizes. */
+  function foot(selected: ShelfGenre) {
+    const t = TEXT[model?.lang ?? "en"];
+    const strip = el("div", "wtg-shelf-foot");
+    const more = button("wtg-shelf-more");
+    more.append(el("span", "wtg-shelf-lbl", t.all), glyph(ICON.arrow));
+    more.title = t.all;
+    more.setAttribute("aria-label", `${t.all}: ${selected.label}`);
+    more.addEventListener("click", selected.explore);
+    strip.append(more);
+    keys.set("more", more);
+    return strip;
+  }
+
+  const rule = () => el("div", "wtg-shelf-rule");
+  const head = (label: string, count?: string) => {
+    const node = el("div", "wtg-shelf-col-h wtg-shelf-micro");
+    node.append(el("span", "", label));
+    if (count) node.append(el("span", "wtg-shelf-n", count));
+    return node;
+  };
+  /** The flyout header: genre name on the left, keep-open and close on the right. */
+  const titleRow = (label: string) => {
+    const node = el("div", "wtg-shelf-head");
+    const title = el("div", "wtg-shelf-title", label);
+    title.title = label;
+    node.append(title);
+    return node;
+  };
+
   function action(
     key: string,
     css: string,
@@ -270,39 +346,35 @@ export function createShelf(storage: () => KV | undefined) {
     return item;
   }
 
-  function head(label: string, count?: string) {
-    const node = el("div", "wtg-shelf-col-h wtg-shelf-micro");
-    node.append(el("span", "", label));
-    if (count) node.append(el("span", "wtg-shelf-n", count));
-    return node;
-  }
-
-  function openPanel(current: ShelfModel, selected: ShelfGenre) {
-    const t = TEXT[current.lang];
-    const wrap = el("div", "wtg-shelf-open");
-    const info = el("div", "wtg-shelf-info");
-    info.append(el("div", "wtg-shelf-title", selected.label));
+  /** 2 lines of real description, fetched once per genre. */
+  function describe(
+    current: ShelfModel,
+    selected: ShelfGenre,
+    into: HTMLElement,
+  ) {
     const note = selected.note ?? notes.get(selected.name);
     if (note) {
       const desc = el("div", "wtg-shelf-desc", note);
       desc.title = note;
-      info.append(desc);
-    } else if (current.describe && !asked.has(selected.name)) {
-      asked.add(selected.name);
-      void current.describe(selected.name).then((text) => {
-        if (!text) return;
-        notes.set(selected.name, text);
-        paint();
-      });
+      into.append(desc);
+      return;
     }
-    if (selected.source)
-      info.append(
-        el(
-          "span",
-          "wtg-shelf-src wtg-shelf-micro",
-          `${t.source} · ${selected.source}`,
-        ),
-      );
+    if (!current.describe || asked.has(selected.name)) return;
+    asked.add(selected.name);
+    void current.describe(selected.name).then((text) => {
+      if (!text) return;
+      notes.set(selected.name, text);
+      paint();
+    });
+  }
+
+  /** S2 — compact flyout above the capsule. */
+  function openPanel(current: ShelfModel, selected: ShelfGenre) {
+    const t = TEXT[current.lang];
+    const wrap = el("div", "wtg-shelf-open");
+    wrap.append(titleRow(selected.label));
+    describe(current, selected, wrap);
+    wrap.append(rule());
     const acts = el("div", "wtg-shelf-acts");
     if (current.radio)
       acts.append(action("radio", "", ICON.radio, t.radio, current.radio));
@@ -320,38 +392,42 @@ export function createShelf(storage: () => KV | undefined) {
         true,
       ),
     );
-    wrap.append(info, acts);
-    if (!canDeep()) return wrap;
-    // The row is reserved while neighbors load, so the page moves only once.
-    const rows = listbox(
-      "wtg-shelf-nbrs",
-      t.nearest,
-      (neighbors ?? []).slice(0, 3).map((track, index) =>
-        trackRow(track, false, () => {
-          picked = index;
-          set("deep");
-        }),
-      ),
-      0,
-    );
-    if (!fresh) rows.setAttribute("aria-busy", "true");
-    wrap.append(rows);
+    wrap.append(acts, rule());
+    if (canDeep()) {
+      const rows = (neighbors ?? []).slice(0, OPEN_ROWS);
+      const list = listbox(
+        "wtg-shelf-nbrs",
+        t.nearest,
+        rows.map((track) =>
+          trackRow(track, false, () => {
+            picked = 0;
+            current.play?.(track.uri);
+          }),
+        ),
+        0,
+      );
+      if (!fresh) list.setAttribute("aria-busy", "true");
+      wrap.append(list);
+    }
+    wrap.append(foot(selected));
     return wrap;
   }
 
+  /** S3 — the same flyout grown to the right: genres left, neighbors right. */
   function deepPanel(current: ShelfModel) {
     const t = TEXT[current.lang];
     const wrap = el("div", "wtg-shelf-deep");
-    const column = (...nodes: HTMLElement[]) => {
-      const node = el("div", "wtg-shelf-col");
-      node.append(...nodes);
-      return node;
-    };
-    const at = current.genres.findIndex(({ name }) => name === genre);
-    const genres = current.genres.map((entry) => {
+    const at = Math.max(
+      current.genres.findIndex(({ name }) => name === genre),
+      0,
+    );
+    const selected = current.genres[at];
+    wrap.append(titleRow(selected?.label ?? ""));
+    const left = el("div", "wtg-shelf-col wtg-shelf-genres");
+    const options = current.genres.map((entry) => {
       const item = button("wtg-shelf-g");
       item.title = entry.label;
-      item.setAttribute("aria-selected", String(entry.name === genre));
+      item.setAttribute("aria-selected", String(entry.name === selected?.name));
       item.append(
         glyph(ICON.check, "wtg-shelf-ck"),
         el("span", "wtg-shelf-g-name", entry.label),
@@ -372,13 +448,16 @@ export function createShelf(storage: () => KV | undefined) {
       keys.set(`g:${entry.name}`, item);
       return item;
     });
-    wrap.append(
-      column(
-        head(t.genres, String(genres.length)),
-        listbox("wtg-shelf-gl", t.genres, genres, Math.max(at, 0)),
-      ),
+    left.append(
+      head(t.genres, String(options.length)),
+      listbox("wtg-shelf-gl", t.genres, options, at),
     );
-    const rows = neighbors ?? [];
+    const right = el("div", "wtg-shelf-col wtg-shelf-detail");
+    if (selected) {
+      describe(current, selected, right);
+      right.append(rule());
+    }
+    const rows = (neighbors ?? []).slice(0, DEEP_ROWS);
     picked = Math.min(picked, Math.max(rows.length - 1, 0));
     const list = listbox(
       "wtg-shelf-nl",
@@ -386,54 +465,15 @@ export function createShelf(storage: () => KV | undefined) {
       rows.map((track, index) =>
         trackRow(track, index === picked, () => {
           picked = index;
-          paint();
+          current.play?.(track.uri);
         }),
       ),
       picked,
     );
     if (!fresh) list.setAttribute("aria-busy", "true");
-    wrap.append(
-      column(head(t.neighbors, rows.length ? String(rows.length) : ""), list),
-    );
-    const track = rows[picked];
-    if (!track) return wrap;
-    const detail = el("div", "wtg-shelf-det");
-    const meta = el("div", "wtg-shelf-meta");
-    const name = el("span", "wtg-shelf-sec", track.name);
-    name.title = track.name;
-    meta.append(name);
-    if (track.artist) meta.append(el("span", "wtg-shelf-2nd", track.artist));
-    if (track.duration !== undefined)
-      meta.append(
-        el("span", "wtg-shelf-2nd wtg-shelf-du", clock(track.duration)),
-      );
-    detail.append(
-      current.cover(
-        track.image,
-        Array.from(track.name)[0] ?? "",
-        "wtg-shelf-cov wtg-shelf-big",
-      ),
-      meta,
-    );
-    const { play, queue } = current;
-    if (play || queue) {
-      const acts = el("div", "wtg-shelf-acts");
-      if (play)
-        acts.append(
-          action("play", "wtg-shelf-primary", ICON.play, t.play, () => {
-            startedAt = Date.now();
-            play(track.uri);
-          }),
-        );
-      if (queue)
-        acts.append(
-          action("queue", "", ICON.plus, t.queue, () => queue(track.uri)),
-        );
-      detail.append(acts);
-    }
-    const side = column(head(t.detail, `${picked + 1}/${rows.length}`), detail);
-    side.className += " wtg-shelf-detail";
-    wrap.append(side);
+    right.append(list);
+    if (selected) right.append(foot(selected));
+    wrap.append(left, right);
     return wrap;
   }
 
@@ -445,7 +485,7 @@ export function createShelf(storage: () => KV | undefined) {
     toggle.setAttribute("aria-expanded", String(state !== "collapsed"));
     toggle.setAttribute("aria-label", label);
     toggle.title = label;
-    toggle.innerHTML = state === "collapsed" ? ICON.down : ICON.up;
+    toggle.innerHTML = ICON.up;
     pin.setAttribute("aria-pressed", String(pinned));
     pin.setAttribute("aria-label", t.pin);
     pin.title = t.pin;
@@ -458,12 +498,18 @@ export function createShelf(storage: () => KV | undefined) {
     const selected = model?.genres.find(({ name }) => name === genre);
     if (!model || !selected || state === "collapsed") {
       panel.replaceChildren();
+      pin.remove();
+      capsule.append(toggle);
+      position();
       return;
     }
     load();
-    panel.replaceChildren(
-      state === "open" ? openPanel(model, selected) : deepPanel(model),
-    );
+    const node =
+      state === "open" ? openPanel(model, selected) : deepPanel(model);
+    panel.replaceChildren(node);
+    const top = node.querySelector(".wtg-shelf-head") as HTMLElement | null;
+    if (top) top.append(pin, toggle);
+    position();
     if (focused) keys.get(focused)?.focus();
   }
 
@@ -487,24 +533,43 @@ export function createShelf(storage: () => KV | undefined) {
     paint();
     pin.focus();
   });
+  // A click outside the flyout closes it; the capsule is part of the overlay.
+  const doc = typeof document === "undefined" ? undefined : document;
+  const outside = (event: Event) => {
+    if (state === "collapsed") return;
+    const target = event.target as Node | null;
+    if (target && root.contains(target)) return;
+    if (layerAbove()) return;
+    state = "collapsed";
+    pinned = false;
+    save();
+    paint();
+  };
+  if (typeof doc?.addEventListener === "function")
+    doc.addEventListener("pointerdown", outside);
   paint();
+  const detachOutside = () =>
+    doc?.removeEventListener?.("pointerdown", outside);
 
   const place = () => {
     const host = wanted ? document.querySelector(HOST) : null;
-    if (!host) root.remove();
-    else if (root.parentElement !== host)
-      // Directly after the global nav, so Tab reaches it in visual order.
-      host.insertBefore(
-        root,
-        host.querySelector(".Root__globalNav")?.nextElementSibling ?? null,
-      );
+    if (!host) {
+      root.remove();
+      return;
+    }
+    if (root.parentElement !== doc?.body) doc?.body?.append(root);
+    position();
   };
 
   return {
     root,
     row,
     place,
-    refresh: paint,
+    detach: detachOutside,
+    refresh: () => {
+      position();
+      paint();
+    },
     /** Without genres there is nothing to shelve; the shell gets its row back. */
     show(visible: boolean) {
       wanted = visible;
@@ -551,19 +616,40 @@ export function watchShelf(
   syncCover: () => void,
   layout: () => void,
 ) {
+  // The dock can change height without a window resize (Spotify's own bar
+  // toggles); the overlay keeps its 8 px drop by watching the bar itself.
+  let watched: Element | undefined;
+  let resizer: ResizeObserver | undefined;
+  const track = () => {
+    if (typeof ResizeObserver !== "function") return;
+    const bar = document.querySelector(BAR);
+    if (!bar || bar === watched) return;
+    resizer ??= new ResizeObserver(() => shelf.place());
+    if (watched) resizer.unobserve(watched);
+    watched = bar;
+    resizer.observe(bar);
+  };
   const mutations = new MutationObserver((records) => {
     if (records.some(({ target }) => !shelf.root.contains(target))) {
       shelf.place();
+      track();
       syncCover();
     }
   });
   mutations.observe(document.body, { childList: true, subtree: true });
-  window.addEventListener("resize", layout);
+  const resize = () => {
+    shelf.place();
+    layout();
+  };
+  window.addEventListener("resize", resize);
   shelf.place();
+  track();
   syncCover();
   return () => {
     mutations.disconnect();
-    window.removeEventListener("resize", layout);
+    resizer?.disconnect();
+    watched = undefined;
+    window.removeEventListener("resize", resize);
     shelf.root.remove();
   };
 }

@@ -477,7 +477,8 @@ function layoutGenreContainer(strip: HTMLDivElement) {
   const family = controls.querySelector(".wtg-family-all");
   const badge = strip.querySelector<HTMLElement>(".genre-source-badge");
   if (badge) {
-    paintSourceMark(badge, matchMedia("(width < 900px)").matches);
+    // The capsule always shows the provider word as its micro line.
+    paintSourceMark(badge, "provider");
     badge.hidden = badge.dataset.noMark === "true";
   }
   let chip = controls.querySelector<HTMLButtonElement>(".genre-more-chip");
@@ -516,16 +517,11 @@ function layoutGenreContainer(strip: HTMLDivElement) {
       .join(", ");
     chip.setAttribute("aria-label", `${hidden} hidden genres`);
   };
-  const fits = () => {
-    const last =
-      strip.lastElementChild === badge && badge && !badge.hidden
-        ? badge
-        : controls;
-    return (
-      last.getBoundingClientRect().right <= strip.getBoundingClientRect().right
-    );
-  };
-  show(Math.min(2, tags.length));
+  // The capsule clips its row, so fit is decided by real overflow, not by an
+  // element's rect (a shrunk flex row would report a fitting last child).
+  const fits = () => strip.scrollWidth <= strip.clientWidth + 1;
+  // 2.59: the capsule is one genre pill wide; the rest live in the flyout.
+  show(Math.min(1, tags.length));
   if (!fits() && badge) badge.hidden = true;
   if (!fits() && tags.length > 1) show(1);
 }
@@ -646,13 +642,19 @@ async function renderGenres(
       badge.dataset.markLabel = mark.label;
     }
     badge.dataset.label = label;
+    // Provider word for the capsule's micro line ("Deezer", "iTunes").
+    badge.dataset.providerWord = (label.split("·").pop() ?? label).trim();
     badge.dataset.tooltip = sb.title;
     badge.tabIndex = 0;
-    paintSourceMark(badge, false);
+    paintSourceMark(badge, "provider");
     genreContainer.appendChild(badge);
   }
 
   layoutGenreContainer(genreContainer);
+  // The capsule's width settles after the first layout pass (font metrics,
+  // icon boxes); re-fit once so a long genre never overflows its pill row.
+  if (typeof requestAnimationFrame === "function")
+    requestAnimationFrame(() => layoutGenreContainer(genreContainer));
   // Only fields with real data reach the shelf; it draws nothing for the rest.
   shelf?.setModel({
     lang,

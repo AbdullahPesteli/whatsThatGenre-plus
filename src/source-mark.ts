@@ -39,19 +39,53 @@ export function sourceMark(source: string, lang: Lang) {
   }
 }
 
-export function paintSourceMark(badge: HTMLElement, compact: boolean) {
-  const { provider, scope, markLabel, label, tooltip } = badge.dataset;
-  const showMark = compact && Boolean(provider);
-  badge.dataset.noMark = String(compact && !provider);
-  if (badge.hasAttribute("data-compact") === showMark && badge.hasChildNodes())
-    return;
-  badge.toggleAttribute("data-compact", showMark);
-  const ariaLabel = showMark ? markLabel : label;
+/**
+ * How the badge reads: the whole provenance label, the compact provider mark
+ * (16 px letter box) or just the provider word for a micro line. `true`/`false`
+ * remain the historical compact/full booleans.
+ */
+export type SourceMarkMode = "full" | "mark" | "provider";
+
+export function paintSourceMark(
+  badge: HTMLElement,
+  mode: SourceMarkMode | boolean = "full",
+) {
+  const next: SourceMarkMode =
+    mode === true ? "mark" : mode === false ? "full" : mode;
+  const {
+    provider,
+    scope,
+    markLabel,
+    label,
+    tooltip,
+    providerWord,
+    mode: was,
+  } = badge.dataset;
+  const ariaLabel = next === "mark" ? markLabel : label;
   if (ariaLabel)
     badge.setAttribute(
       "aria-label",
       badge.dataset.ariaTemplate!.replace("{label}", () => ariaLabel),
     );
+  if (next === "provider") {
+    // The capsule's micro line: the provider name, nothing invented.
+    badge.removeAttribute("data-compact");
+    badge.dataset.noMark = "false";
+    badge.dataset.mode = next;
+    badge.textContent = providerWord ?? label ?? "";
+    badge.title = tooltip ?? "";
+    return;
+  }
+  const showMark = next === "mark" && Boolean(provider);
+  if (
+    was === next &&
+    badge.hasAttribute("data-compact") === showMark &&
+    badge.hasChildNodes()
+  )
+    return;
+  badge.dataset.mode = next;
+  badge.dataset.noMark = String(next === "mark" && !provider);
+  badge.toggleAttribute("data-compact", showMark);
   if (!showMark) {
     badge.textContent = label ?? "";
     badge.title = tooltip ?? "";

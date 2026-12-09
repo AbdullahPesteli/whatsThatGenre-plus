@@ -17,6 +17,7 @@ export async function verifyShelf({ cases, quality = "" } = {}) {
       env: {
         ...process.env,
         WTG_QA_SHELF: "1",
+        WTG_QA_FLYOUT: "1",
         WTG_QA_SHELF_CASES: cases,
         WTG_QA_SHELF_WRITE: "",
         WTG_QA_VISIBILITY: quality,

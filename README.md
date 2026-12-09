@@ -7,7 +7,7 @@ Spotify'da dinlediğin parçanın tür ailesini, komşu sanatçılarını ve ça
 
 [Kurulum](#kurulum) · [Ekran görüntüleri](#ekran-görüntüleri) · [Sürüm notları](./CHANGELOG.md) · [English](#english)
 
-Sürüm **2.58.0** — iki kademe raf, üç seviye tipografi, katman katman `Esc`; alt şerit kaldırıldı. Ayrıntılar [CHANGELOG](./CHANGELOG.md).
+Sürüm **2.59.0** — raf, oynatma çubuğunun üstünde açılan kompakt flyout: kapsül (≤240 px), 360 px açık panel, 560 px geniş panel. Ayrıntılar [CHANGELOG](./CHANGELOG.md).
 
 ## Ne yapar?
 
@@ -26,7 +26,7 @@ Sürüm **2.58.0** — iki kademe raf, üç seviye tipografi, katman katman `Esc
 
 ### Manuel kurulum
 
-Bu README **2.58.0** özelliklerini anlatır. İndirmeden önce [son yayımlanan sürümü](https://github.com/AbdullahPesteli/whatsThatGenre-plus/releases/latest) kontrol et; oradaki sürüm daha eskiyse bazı özellikler henüz yoktur.
+Bu README **2.59.0** özelliklerini anlatır. İndirmeden önce [son yayımlanan sürümü](https://github.com/AbdullahPesteli/whatsThatGenre-plus/releases/latest) kontrol et; oradaki sürüm daha eskiyse bazı özellikler henüz yoktur.
 
 Yayından `whatsThatGenre-plus.js` dosyasını indir. Bu sürüme ait dosya depoda [`dist/whatsThatGenre-plus.js`](./dist/whatsThatGenre-plus.js) yolundadır. `spicetify config-dir` ile açılan dizinin `Extensions/` klasörüne kopyala. Varsayılan yol macOS/Linux'ta `~/.config/spicetify/Extensions/`, Windows'ta `%APPDATA%\spicetify\Extensions\`.
 
@@ -37,7 +37,7 @@ spicetify apply
 
 ## Ekran görüntüleri
 
-Kareler ürünün kendi `dist/whatsThatGenre-plus.js` derlemesinden, 1280 px genişlikte ve 2× ölçekte başsız Chromium ile alındı; arayüz 2.58.0 (`fadcd1b`).
+Kareler ürünün kendi `dist/whatsThatGenre-plus.js` derlemesinden, 1280 px genişlikte ve 2× ölçekte başsız Chromium ile alındı; vitrindeki dört kare hâlâ 2.58.0 (`fadcd1b`) rafını gösterir. 2.59 flyout kareleri `qa/flyout-259/` altındadır (4 genişlik × 3 durum + 800 px daralma).
 
 | Raf kapalı: tür · Komşular · kaynak | Raf açık: tanım, üç eylem, üç komşu |
 | --- | --- |
@@ -59,9 +59,9 @@ Metin en az **10 px** olmalı; **10–11 px** metin için kontrast en az **7:1**
 
 ## English
 
-What's That Genre? Plus is a Spicetify extension for Spotify desktop. Genre chips and `+N` sit in a 32 px shelf under Spotify's top bar; a chip opens the shelf (one-line definition, source, three actions — Radio, Neighbours, Explore — and the three nearest tracks), and `Neighbours` takes it one level deeper. `Explore` opens the genre card modal. The shelf pushes the page down instead of covering it, and `Esc` closes layers one at a time (open modal first, then the shelf). Browse top tracks and related artists in the artist panel, or open the full family panel from the cover menu. The cover menu can also start track radio. The interface supports Turkish and English.
+What's That Genre? Plus is a Spicetify extension for Spotify desktop. A compact capsule sits just above the playback bar: the genre pill, a `Neighbours` pill, the provider micro and a caret. The caret (or a genre chip) opens a 360 px flyout upward — title, a two-line definition, three actions (Radio, Neighbours, Explore), four real neighbour rows and `Open all →`; `Neighbours` grows the same flyout right to 560 px with the genre list beside the definition and five neighbour rows. The flyout is an overlay: it never pushes or covers the playback bar, an outside click or `Esc` closes it, and `Esc` still closes layers one at a time (modal first, then the flyout). Below 900 px the wide flyout folds to one column. Browse top tracks and related artists in the artist panel, or open the full family panel from the cover menu. The cover menu can also start track radio. The interface supports Turkish and English.
 
-For installation, search the [Marketplace](https://github.com/spicetify/marketplace), or put `whatsThatGenre-plus.js` in Spicetify's `Extensions/` directory and follow the [manual steps](#manuel-kurulum). This README covers 2.58.0; check the [latest published release](https://github.com/AbdullahPesteli/whatsThatGenre-plus/releases/latest) before downloading. Genre lookup can come up empty; the measured results (59/60 and 17/20) are for two selected samples, not the full catalogue.
+For installation, search the [Marketplace](https://github.com/spicetify/marketplace), or put `whatsThatGenre-plus.js` in Spicetify's `Extensions/` directory and follow the [manual steps](#manuel-kurulum). This README covers 2.59.0; check the [latest published release](https://github.com/AbdullahPesteli/whatsThatGenre-plus/releases/latest) before downloading. Genre lookup can come up empty; the measured results (59/60 and 17/20) are for two selected samples, not the full catalogue.
 
 ## Credits
 

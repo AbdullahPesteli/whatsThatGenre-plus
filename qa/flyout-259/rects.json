@@ -1,0 +1,2071 @@
+[
+  {
+    "width": 900,
+    "state": "collapsed",
+    "pinned": "false",
+    "position": "fixed",
+    "left": 16,
+    "panel": {
+      "left": 16,
+      "top": 672,
+      "right": 251.546875,
+      "bottom": 704,
+      "width": 235.546875,
+      "height": 32
+    },
+    "capsule": {
+      "left": 16,
+      "top": 672,
+      "right": 251.546875,
+      "bottom": 704,
+      "width": 235.546875,
+      "height": 32
+    },
+    "flyout": null,
+    "bar": {
+      "left": 0,
+      "top": 712,
+      "right": 900,
+      "bottom": 800,
+      "width": 900,
+      "height": 88
+    },
+    "intersections": {
+      "nav": 0,
+      "main": 5233.5,
+      "library": 2048,
+      "bar": 0
+    },
+    "belowBar": -8,
+    "barOverlap": 0,
+    "rightGap": null,
+    "overflow": {
+      "escaped": [],
+      "overflow": [],
+      "overlaps": 0,
+      "pairs": []
+    },
+    "columns": 0,
+    "rows": {
+      "open": 0,
+      "deep": 0,
+      "genres": 0
+    },
+    "gaps": {
+      "capsuleGap": null,
+      "panelPadding": null,
+      "head": null,
+      "acts": null,
+      "section": null,
+      "row": null
+    },
+    "typography": {
+      "title": null,
+      "desc": null,
+      "action": null,
+      "rowTitle": null,
+      "rowSecondary": null,
+      "rowDuration": null,
+      "micro": [
+        "10px",
+        "16px",
+        "700",
+        "0.8px",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "genre": null,
+      "chip": [
+        "12px",
+        "20px",
+        "600",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "more": null
+    },
+    "surfaces": {
+      "capsule": [
+        "rgb(20, 20, 20)",
+        "1px",
+        "rgba(255, 255, 255, 0.08)",
+        "10px"
+      ],
+      "flyout": null,
+      "selected": null,
+      "rail": null,
+      "shadow": 0
+    },
+    "parts": null,
+    "widths": {
+      ".genre-tag": "56@9",
+      ".wtg-family-all": "68@81",
+      ".genre-source-badge": "45@159",
+      ".wtg-shelf-toggle": "18@209",
+      ".main-trackInfo-genres": "196@9",
+      ".wtg-row-controls": "140@9"
+    },
+    "texts": {
+      "title": null,
+      "desc": null,
+      "actions": [],
+      "more": null,
+      "rows": [],
+      "source": "Deezer"
+    }
+  },
+  {
+    "width": 900,
+    "state": "open",
+    "pinned": "false",
+    "position": "fixed",
+    "left": 16,
+    "panel": {
+      "left": 16,
+      "top": 368,
+      "right": 376,
+      "bottom": 704,
+      "width": 360,
+      "height": 336
+    },
+    "capsule": {
+      "left": 16,
+      "top": 672,
+      "right": 229.546875,
+      "bottom": 704,
+      "width": 213.546875,
+      "height": 32
+    },
+    "flyout": {
+      "left": 16,
+      "top": 368,
+      "right": 376,
+      "bottom": 664,
+      "width": 360,
+      "height": 296
+    },
+    "bar": {
+      "left": 0,
+      "top": 712,
+      "right": 900,
+      "bottom": 800,
+      "width": 900,
+      "height": 88
+    },
+    "intersections": {
+      "nav": 0,
+      "main": 96768,
+      "library": 21504,
+      "bar": 0
+    },
+    "belowBar": -8,
+    "barOverlap": 0,
+    "rightGap": 13,
+    "overflow": {
+      "escaped": [],
+      "overflow": [],
+      "overlaps": 0,
+      "pairs": []
+    },
+    "columns": 0,
+    "rows": {
+      "open": 4,
+      "deep": 0,
+      "genres": 0
+    },
+    "gaps": {
+      "capsuleGap": 8,
+      "panelPadding": 12,
+      "head": 6,
+      "acts": 8,
+      "section": 10,
+      "row": 30
+    },
+    "typography": {
+      "title": [
+        "17px",
+        "22px",
+        "700",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "desc": [
+        "12px",
+        "16px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.6)"
+      ],
+      "action": [
+        "12px",
+        "16px",
+        "600",
+        "normal",
+        "rgba(255, 255, 255, 0.88)"
+      ],
+      "rowTitle": [
+        "13px",
+        "16px",
+        "600",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "rowSecondary": [
+        "11px",
+        "14px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.55)"
+      ],
+      "rowDuration": [
+        "11px",
+        "16px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "micro": [
+        "10px",
+        "16px",
+        "700",
+        "0.8px",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "genre": null,
+      "chip": [
+        "12px",
+        "20px",
+        "600",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "more": [
+        "11px",
+        "16px",
+        "500",
+        "normal",
+        "rgba(255, 255, 255, 0.6)"
+      ]
+    },
+    "surfaces": {
+      "capsule": [
+        "rgb(20, 20, 20)",
+        "1px",
+        "rgba(255, 255, 255, 0.08)",
+        "10px"
+      ],
+      "flyout": [
+        "rgb(20, 20, 20)",
+        "1px",
+        "12px"
+      ],
+      "selected": null,
+      "rail": null,
+      "shadow": 0
+    },
+    "parts": [
+      [
+        "wtg-shelf-head",
+        22,
+        13
+      ],
+      [
+        "wtg-shelf-desc",
+        32,
+        39
+      ],
+      [
+        "wtg-shelf-rule",
+        1,
+        81
+      ],
+      [
+        "wtg-shelf-acts",
+        30,
+        92
+      ],
+      [
+        "wtg-shelf-rule",
+        1,
+        132
+      ],
+      [
+        "wtg-shelf-nbrs",
+        120,
+        143
+      ],
+      [
+        "wtg-shelf-foot",
+        20,
+        263
+      ]
+    ],
+    "widths": {
+      ".genre-tag": "56@9",
+      ".wtg-family-all": "68@81",
+      ".genre-source-badge": "45@159",
+      ".wtg-shelf-toggle": "18@329",
+      ".main-trackInfo-genres": "196@9",
+      ".wtg-row-controls": "140@9"
+    },
+    "texts": {
+      "title": "Reggae",
+      "desc": "Vurgusu zayif zamanlara dusen ritmi ve belirgin bas hattiyla taninan Jamaika kokenli tur",
+      "actions": [
+        "Radyo",
+        "Komşular",
+        "Keşfet"
+      ],
+      "more": "Tümünü aç",
+      "rows": [
+        "Track 9.2",
+        "Track 12.1",
+        "Track 11.1",
+        "Track 13.1"
+      ],
+      "source": "Deezer"
+    }
+  },
+  {
+    "width": 900,
+    "state": "deep",
+    "pinned": "false",
+    "position": "fixed",
+    "left": 16,
+    "panel": {
+      "left": 16,
+      "top": 372,
+      "right": 576,
+      "bottom": 704,
+      "width": 560,
+      "height": 332
+    },
+    "capsule": {
+      "left": 16,
+      "top": 672,
+      "right": 229.546875,
+      "bottom": 704,
+      "width": 213.546875,
+      "height": 32
+    },
+    "flyout": {
+      "left": 16,
+      "top": 372,
+      "right": 576,
+      "bottom": 664,
+      "width": 560,
+      "height": 292
+    },
+    "bar": {
+      "left": 0,
+      "top": 712,
+      "right": 900,
+      "bottom": 800,
+      "width": 900,
+      "height": 88
+    },
+    "intersections": {
+      "nav": 0,
+      "main": 162016,
+      "library": 21248,
+      "bar": 0
+    },
+    "belowBar": -8,
+    "barOverlap": 0,
+    "rightGap": 13,
+    "overflow": {
+      "escaped": [],
+      "overflow": [],
+      "overlaps": 0,
+      "pairs": []
+    },
+    "columns": 2,
+    "rows": {
+      "open": 0,
+      "deep": 5,
+      "genres": 6
+    },
+    "gaps": {
+      "capsuleGap": 8,
+      "panelPadding": 12,
+      "head": 6,
+      "acts": null,
+      "section": 10,
+      "row": 30
+    },
+    "typography": {
+      "title": [
+        "17px",
+        "22px",
+        "700",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "desc": [
+        "12px",
+        "16px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.6)"
+      ],
+      "action": null,
+      "rowTitle": [
+        "13px",
+        "16px",
+        "600",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "rowSecondary": [
+        "11px",
+        "14px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.55)"
+      ],
+      "rowDuration": [
+        "11px",
+        "16px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "micro": [
+        "10px",
+        "16px",
+        "700",
+        "0.8px",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "genre": [
+        "13px",
+        "18px",
+        "600",
+        "normal",
+        "rgb(255, 255, 255)"
+      ],
+      "chip": [
+        "12px",
+        "20px",
+        "600",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "more": [
+        "11px",
+        "16px",
+        "500",
+        "normal",
+        "rgba(255, 255, 255, 0.6)"
+      ]
+    },
+    "surfaces": {
+      "capsule": [
+        "rgb(20, 20, 20)",
+        "1px",
+        "rgba(255, 255, 255, 0.08)",
+        "10px"
+      ],
+      "flyout": [
+        "rgb(20, 20, 20)",
+        "1px",
+        "12px"
+      ],
+      "selected": "rgba(255, 255, 255, 0.06)",
+      "rail": null,
+      "shadow": 0
+    },
+    "parts": [
+      [
+        "wtg-shelf-head",
+        22,
+        13
+      ],
+      [
+        "wtg-shelf-col wtg-shelf-genres",
+        240,
+        39
+      ],
+      [
+        "wtg-shelf-col wtg-shelf-detail",
+        240,
+        39
+      ]
+    ],
+    "widths": {
+      ".genre-tag": "56@9",
+      ".wtg-family-all": "68@81",
+      ".genre-source-badge": "45@159",
+      ".wtg-shelf-toggle": "18@529",
+      ".main-trackInfo-genres": "196@9",
+      ".wtg-row-controls": "140@9"
+    },
+    "texts": {
+      "title": "Reggae",
+      "desc": "Vurgusu zayif zamanlara dusen ritmi ve belirgin bas hattiyla taninan Jamaika kokenli tur",
+      "actions": [],
+      "more": "Tümünü aç",
+      "rows": [
+        "Track 9.2",
+        "Track 12.1",
+        "Track 11.1",
+        "Track 13.1",
+        "Track 14.1"
+      ],
+      "source": "Deezer"
+    }
+  },
+  {
+    "width": 1100,
+    "state": "collapsed",
+    "pinned": "false",
+    "position": "fixed",
+    "left": 16,
+    "panel": {
+      "left": 16,
+      "top": 672,
+      "right": 251.546875,
+      "bottom": 704,
+      "width": 235.546875,
+      "height": 32
+    },
+    "capsule": {
+      "left": 16,
+      "top": 672,
+      "right": 251.546875,
+      "bottom": 704,
+      "width": 235.546875,
+      "height": 32
+    },
+    "flyout": null,
+    "bar": {
+      "left": 0,
+      "top": 712,
+      "right": 1100,
+      "bottom": 800,
+      "width": 1100,
+      "height": 88
+    },
+    "intersections": {
+      "nav": 0,
+      "main": 0,
+      "library": 7537.5,
+      "side": 0,
+      "bar": 0
+    },
+    "belowBar": -8,
+    "barOverlap": 0,
+    "rightGap": null,
+    "overflow": {
+      "escaped": [],
+      "overflow": [],
+      "overlaps": 0,
+      "pairs": []
+    },
+    "columns": 0,
+    "rows": {
+      "open": 0,
+      "deep": 0,
+      "genres": 0
+    },
+    "gaps": {
+      "capsuleGap": null,
+      "panelPadding": null,
+      "head": null,
+      "acts": null,
+      "section": null,
+      "row": null
+    },
+    "typography": {
+      "title": null,
+      "desc": null,
+      "action": null,
+      "rowTitle": null,
+      "rowSecondary": null,
+      "rowDuration": null,
+      "micro": [
+        "10px",
+        "16px",
+        "700",
+        "0.8px",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "genre": null,
+      "chip": [
+        "12px",
+        "20px",
+        "600",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "more": null
+    },
+    "surfaces": {
+      "capsule": [
+        "rgb(20, 20, 20)",
+        "1px",
+        "rgba(255, 255, 255, 0.08)",
+        "10px"
+      ],
+      "flyout": null,
+      "selected": null,
+      "rail": null,
+      "shadow": 0
+    },
+    "parts": null,
+    "widths": {
+      ".genre-tag": "56@9",
+      ".wtg-family-all": "68@81",
+      ".genre-source-badge": "45@159",
+      ".wtg-shelf-toggle": "18@209",
+      ".main-trackInfo-genres": "196@9",
+      ".wtg-row-controls": "140@9"
+    },
+    "texts": {
+      "title": null,
+      "desc": null,
+      "actions": [],
+      "more": null,
+      "rows": [],
+      "source": "Deezer"
+    }
+  },
+  {
+    "width": 1100,
+    "state": "open",
+    "pinned": "false",
+    "position": "fixed",
+    "left": 16,
+    "panel": {
+      "left": 16,
+      "top": 368,
+      "right": 376,
+      "bottom": 704,
+      "width": 360,
+      "height": 336
+    },
+    "capsule": {
+      "left": 16,
+      "top": 672,
+      "right": 229.546875,
+      "bottom": 704,
+      "width": 213.546875,
+      "height": 32
+    },
+    "flyout": {
+      "left": 16,
+      "top": 368,
+      "right": 376,
+      "bottom": 664,
+      "width": 360,
+      "height": 296
+    },
+    "bar": {
+      "left": 0,
+      "top": 712,
+      "right": 1100,
+      "bottom": 800,
+      "width": 1100,
+      "height": 88
+    },
+    "intersections": {
+      "nav": 0,
+      "main": 26880,
+      "library": 91392,
+      "side": 0,
+      "bar": 0
+    },
+    "belowBar": -8,
+    "barOverlap": 0,
+    "rightGap": 13,
+    "overflow": {
+      "escaped": [],
+      "overflow": [],
+      "overlaps": 0,
+      "pairs": []
+    },
+    "columns": 0,
+    "rows": {
+      "open": 4,
+      "deep": 0,
+      "genres": 0
+    },
+    "gaps": {
+      "capsuleGap": 8,
+      "panelPadding": 12,
+      "head": 6,
+      "acts": 8,
+      "section": 10,
+      "row": 30
+    },
+    "typography": {
+      "title": [
+        "17px",
+        "22px",
+        "700",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "desc": [
+        "12px",
+        "16px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.6)"
+      ],
+      "action": [
+        "12px",
+        "16px",
+        "600",
+        "normal",
+        "rgba(255, 255, 255, 0.88)"
+      ],
+      "rowTitle": [
+        "13px",
+        "16px",
+        "600",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "rowSecondary": [
+        "11px",
+        "14px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.55)"
+      ],
+      "rowDuration": [
+        "11px",
+        "16px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "micro": [
+        "10px",
+        "16px",
+        "700",
+        "0.8px",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "genre": null,
+      "chip": [
+        "12px",
+        "20px",
+        "600",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "more": [
+        "11px",
+        "16px",
+        "500",
+        "normal",
+        "rgba(255, 255, 255, 0.6)"
+      ]
+    },
+    "surfaces": {
+      "capsule": [
+        "rgb(20, 20, 20)",
+        "1px",
+        "rgba(255, 255, 255, 0.08)",
+        "10px"
+      ],
+      "flyout": [
+        "rgb(20, 20, 20)",
+        "1px",
+        "12px"
+      ],
+      "selected": null,
+      "rail": null,
+      "shadow": 0
+    },
+    "parts": [
+      [
+        "wtg-shelf-head",
+        22,
+        13
+      ],
+      [
+        "wtg-shelf-desc",
+        32,
+        39
+      ],
+      [
+        "wtg-shelf-rule",
+        1,
+        81
+      ],
+      [
+        "wtg-shelf-acts",
+        30,
+        92
+      ],
+      [
+        "wtg-shelf-rule",
+        1,
+        132
+      ],
+      [
+        "wtg-shelf-nbrs",
+        120,
+        143
+      ],
+      [
+        "wtg-shelf-foot",
+        20,
+        263
+      ]
+    ],
+    "widths": {
+      ".genre-tag": "56@9",
+      ".wtg-family-all": "68@81",
+      ".genre-source-badge": "45@159",
+      ".wtg-shelf-toggle": "18@329",
+      ".main-trackInfo-genres": "196@9",
+      ".wtg-row-controls": "140@9"
+    },
+    "texts": {
+      "title": "Reggae",
+      "desc": "Vurgusu zayif zamanlara dusen ritmi ve belirgin bas hattiyla taninan Jamaika kokenli tur",
+      "actions": [
+        "Radyo",
+        "Komşular",
+        "Keşfet"
+      ],
+      "more": "Tümünü aç",
+      "rows": [
+        "Track 9.2",
+        "Track 12.1",
+        "Track 11.1",
+        "Track 13.1"
+      ],
+      "source": "Deezer"
+    }
+  },
+  {
+    "width": 1100,
+    "state": "deep",
+    "pinned": "false",
+    "position": "fixed",
+    "left": 16,
+    "panel": {
+      "left": 16,
+      "top": 372,
+      "right": 576,
+      "bottom": 704,
+      "width": 560,
+      "height": 332
+    },
+    "capsule": {
+      "left": 16,
+      "top": 672,
+      "right": 229.546875,
+      "bottom": 704,
+      "width": 213.546875,
+      "height": 32
+    },
+    "flyout": {
+      "left": 16,
+      "top": 372,
+      "right": 576,
+      "bottom": 664,
+      "width": 560,
+      "height": 292
+    },
+    "bar": {
+      "left": 0,
+      "top": 712,
+      "right": 1100,
+      "bottom": 800,
+      "width": 1100,
+      "height": 88
+    },
+    "intersections": {
+      "nav": 0,
+      "main": 92960,
+      "library": 90304,
+      "side": 0,
+      "bar": 0
+    },
+    "belowBar": -8,
+    "barOverlap": 0,
+    "rightGap": 13,
+    "overflow": {
+      "escaped": [],
+      "overflow": [],
+      "overlaps": 0,
+      "pairs": []
+    },
+    "columns": 2,
+    "rows": {
+      "open": 0,
+      "deep": 5,
+      "genres": 6
+    },
+    "gaps": {
+      "capsuleGap": 8,
+      "panelPadding": 12,
+      "head": 6,
+      "acts": null,
+      "section": 10,
+      "row": 30
+    },
+    "typography": {
+      "title": [
+        "17px",
+        "22px",
+        "700",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "desc": [
+        "12px",
+        "16px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.6)"
+      ],
+      "action": null,
+      "rowTitle": [
+        "13px",
+        "16px",
+        "600",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "rowSecondary": [
+        "11px",
+        "14px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.55)"
+      ],
+      "rowDuration": [
+        "11px",
+        "16px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "micro": [
+        "10px",
+        "16px",
+        "700",
+        "0.8px",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "genre": [
+        "13px",
+        "18px",
+        "600",
+        "normal",
+        "rgb(255, 255, 255)"
+      ],
+      "chip": [
+        "12px",
+        "20px",
+        "600",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "more": [
+        "11px",
+        "16px",
+        "500",
+        "normal",
+        "rgba(255, 255, 255, 0.6)"
+      ]
+    },
+    "surfaces": {
+      "capsule": [
+        "rgb(20, 20, 20)",
+        "1px",
+        "rgba(255, 255, 255, 0.08)",
+        "10px"
+      ],
+      "flyout": [
+        "rgb(20, 20, 20)",
+        "1px",
+        "12px"
+      ],
+      "selected": "rgba(255, 255, 255, 0.06)",
+      "rail": null,
+      "shadow": 0
+    },
+    "parts": [
+      [
+        "wtg-shelf-head",
+        22,
+        13
+      ],
+      [
+        "wtg-shelf-col wtg-shelf-genres",
+        240,
+        39
+      ],
+      [
+        "wtg-shelf-col wtg-shelf-detail",
+        240,
+        39
+      ]
+    ],
+    "widths": {
+      ".genre-tag": "56@9",
+      ".wtg-family-all": "68@81",
+      ".genre-source-badge": "45@159",
+      ".wtg-shelf-toggle": "18@529",
+      ".main-trackInfo-genres": "196@9",
+      ".wtg-row-controls": "140@9"
+    },
+    "texts": {
+      "title": "Reggae",
+      "desc": "Vurgusu zayif zamanlara dusen ritmi ve belirgin bas hattiyla taninan Jamaika kokenli tur",
+      "actions": [],
+      "more": "Tümünü aç",
+      "rows": [
+        "Track 9.2",
+        "Track 12.1",
+        "Track 11.1",
+        "Track 13.1",
+        "Track 14.1"
+      ],
+      "source": "Deezer"
+    }
+  },
+  {
+    "width": 1280,
+    "state": "collapsed",
+    "pinned": "false",
+    "position": "fixed",
+    "left": 16,
+    "panel": {
+      "left": 16,
+      "top": 672,
+      "right": 251.546875,
+      "bottom": 704,
+      "width": 235.546875,
+      "height": 32
+    },
+    "capsule": {
+      "left": 16,
+      "top": 672,
+      "right": 251.546875,
+      "bottom": 704,
+      "width": 235.546875,
+      "height": 32
+    },
+    "flyout": null,
+    "bar": {
+      "left": 0,
+      "top": 712,
+      "right": 1280,
+      "bottom": 800,
+      "width": 1280,
+      "height": 88
+    },
+    "intersections": {
+      "nav": 0,
+      "main": 0,
+      "library": 7537.5,
+      "side": 0,
+      "bar": 0
+    },
+    "belowBar": -8,
+    "barOverlap": 0,
+    "rightGap": null,
+    "overflow": {
+      "escaped": [],
+      "overflow": [],
+      "overlaps": 0,
+      "pairs": []
+    },
+    "columns": 0,
+    "rows": {
+      "open": 0,
+      "deep": 0,
+      "genres": 0
+    },
+    "gaps": {
+      "capsuleGap": null,
+      "panelPadding": null,
+      "head": null,
+      "acts": null,
+      "section": null,
+      "row": null
+    },
+    "typography": {
+      "title": null,
+      "desc": null,
+      "action": null,
+      "rowTitle": null,
+      "rowSecondary": null,
+      "rowDuration": null,
+      "micro": [
+        "10px",
+        "16px",
+        "700",
+        "0.8px",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "genre": null,
+      "chip": [
+        "12px",
+        "20px",
+        "600",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "more": null
+    },
+    "surfaces": {
+      "capsule": [
+        "rgb(20, 20, 20)",
+        "1px",
+        "rgba(255, 255, 255, 0.08)",
+        "10px"
+      ],
+      "flyout": null,
+      "selected": null,
+      "rail": null,
+      "shadow": 0
+    },
+    "parts": null,
+    "widths": {
+      ".genre-tag": "56@9",
+      ".wtg-family-all": "68@81",
+      ".genre-source-badge": "45@159",
+      ".wtg-shelf-toggle": "18@209",
+      ".main-trackInfo-genres": "196@9",
+      ".wtg-row-controls": "140@9"
+    },
+    "texts": {
+      "title": null,
+      "desc": null,
+      "actions": [],
+      "more": null,
+      "rows": [],
+      "source": "Deezer"
+    }
+  },
+  {
+    "width": 1280,
+    "state": "open",
+    "pinned": "false",
+    "position": "fixed",
+    "left": 16,
+    "panel": {
+      "left": 16,
+      "top": 368,
+      "right": 376,
+      "bottom": 704,
+      "width": 360,
+      "height": 336
+    },
+    "capsule": {
+      "left": 16,
+      "top": 672,
+      "right": 229.546875,
+      "bottom": 704,
+      "width": 213.546875,
+      "height": 32
+    },
+    "flyout": {
+      "left": 16,
+      "top": 368,
+      "right": 376,
+      "bottom": 664,
+      "width": 360,
+      "height": 296
+    },
+    "bar": {
+      "left": 0,
+      "top": 712,
+      "right": 1280,
+      "bottom": 800,
+      "width": 1280,
+      "height": 88
+    },
+    "intersections": {
+      "nav": 0,
+      "main": 26880,
+      "library": 91392,
+      "side": 0,
+      "bar": 0
+    },
+    "belowBar": -8,
+    "barOverlap": 0,
+    "rightGap": 13,
+    "overflow": {
+      "escaped": [],
+      "overflow": [],
+      "overlaps": 0,
+      "pairs": []
+    },
+    "columns": 0,
+    "rows": {
+      "open": 4,
+      "deep": 0,
+      "genres": 0
+    },
+    "gaps": {
+      "capsuleGap": 8,
+      "panelPadding": 12,
+      "head": 6,
+      "acts": 8,
+      "section": 10,
+      "row": 30
+    },
+    "typography": {
+      "title": [
+        "17px",
+        "22px",
+        "700",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "desc": [
+        "12px",
+        "16px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.6)"
+      ],
+      "action": [
+        "12px",
+        "16px",
+        "600",
+        "normal",
+        "rgba(255, 255, 255, 0.88)"
+      ],
+      "rowTitle": [
+        "13px",
+        "16px",
+        "600",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "rowSecondary": [
+        "11px",
+        "14px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.55)"
+      ],
+      "rowDuration": [
+        "11px",
+        "16px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "micro": [
+        "10px",
+        "16px",
+        "700",
+        "0.8px",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "genre": null,
+      "chip": [
+        "12px",
+        "20px",
+        "600",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "more": [
+        "11px",
+        "16px",
+        "500",
+        "normal",
+        "rgba(255, 255, 255, 0.6)"
+      ]
+    },
+    "surfaces": {
+      "capsule": [
+        "rgb(20, 20, 20)",
+        "1px",
+        "rgba(255, 255, 255, 0.08)",
+        "10px"
+      ],
+      "flyout": [
+        "rgb(20, 20, 20)",
+        "1px",
+        "12px"
+      ],
+      "selected": null,
+      "rail": null,
+      "shadow": 0
+    },
+    "parts": [
+      [
+        "wtg-shelf-head",
+        22,
+        13
+      ],
+      [
+        "wtg-shelf-desc",
+        32,
+        39
+      ],
+      [
+        "wtg-shelf-rule",
+        1,
+        81
+      ],
+      [
+        "wtg-shelf-acts",
+        30,
+        92
+      ],
+      [
+        "wtg-shelf-rule",
+        1,
+        132
+      ],
+      [
+        "wtg-shelf-nbrs",
+        120,
+        143
+      ],
+      [
+        "wtg-shelf-foot",
+        20,
+        263
+      ]
+    ],
+    "widths": {
+      ".genre-tag": "56@9",
+      ".wtg-family-all": "68@81",
+      ".genre-source-badge": "45@159",
+      ".wtg-shelf-toggle": "18@329",
+      ".main-trackInfo-genres": "196@9",
+      ".wtg-row-controls": "140@9"
+    },
+    "texts": {
+      "title": "Reggae",
+      "desc": "Vurgusu zayif zamanlara dusen ritmi ve belirgin bas hattiyla taninan Jamaika kokenli tur",
+      "actions": [
+        "Radyo",
+        "Komşular",
+        "Keşfet"
+      ],
+      "more": "Tümünü aç",
+      "rows": [
+        "Track 9.2",
+        "Track 12.1",
+        "Track 11.1",
+        "Track 13.1"
+      ],
+      "source": "Deezer"
+    }
+  },
+  {
+    "width": 1280,
+    "state": "deep",
+    "pinned": "false",
+    "position": "fixed",
+    "left": 16,
+    "panel": {
+      "left": 16,
+      "top": 372,
+      "right": 576,
+      "bottom": 704,
+      "width": 560,
+      "height": 332
+    },
+    "capsule": {
+      "left": 16,
+      "top": 672,
+      "right": 229.546875,
+      "bottom": 704,
+      "width": 213.546875,
+      "height": 32
+    },
+    "flyout": {
+      "left": 16,
+      "top": 372,
+      "right": 576,
+      "bottom": 664,
+      "width": 560,
+      "height": 292
+    },
+    "bar": {
+      "left": 0,
+      "top": 712,
+      "right": 1280,
+      "bottom": 800,
+      "width": 1280,
+      "height": 88
+    },
+    "intersections": {
+      "nav": 0,
+      "main": 92960,
+      "library": 90304,
+      "side": 0,
+      "bar": 0
+    },
+    "belowBar": -8,
+    "barOverlap": 0,
+    "rightGap": 13,
+    "overflow": {
+      "escaped": [],
+      "overflow": [],
+      "overlaps": 0,
+      "pairs": []
+    },
+    "columns": 2,
+    "rows": {
+      "open": 0,
+      "deep": 5,
+      "genres": 6
+    },
+    "gaps": {
+      "capsuleGap": 8,
+      "panelPadding": 12,
+      "head": 6,
+      "acts": null,
+      "section": 10,
+      "row": 30
+    },
+    "typography": {
+      "title": [
+        "17px",
+        "22px",
+        "700",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "desc": [
+        "12px",
+        "16px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.6)"
+      ],
+      "action": null,
+      "rowTitle": [
+        "13px",
+        "16px",
+        "600",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "rowSecondary": [
+        "11px",
+        "14px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.55)"
+      ],
+      "rowDuration": [
+        "11px",
+        "16px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "micro": [
+        "10px",
+        "16px",
+        "700",
+        "0.8px",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "genre": [
+        "13px",
+        "18px",
+        "600",
+        "normal",
+        "rgb(255, 255, 255)"
+      ],
+      "chip": [
+        "12px",
+        "20px",
+        "600",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "more": [
+        "11px",
+        "16px",
+        "500",
+        "normal",
+        "rgba(255, 255, 255, 0.6)"
+      ]
+    },
+    "surfaces": {
+      "capsule": [
+        "rgb(20, 20, 20)",
+        "1px",
+        "rgba(255, 255, 255, 0.08)",
+        "10px"
+      ],
+      "flyout": [
+        "rgb(20, 20, 20)",
+        "1px",
+        "12px"
+      ],
+      "selected": "rgba(255, 255, 255, 0.06)",
+      "rail": null,
+      "shadow": 0
+    },
+    "parts": [
+      [
+        "wtg-shelf-head",
+        22,
+        13
+      ],
+      [
+        "wtg-shelf-col wtg-shelf-genres",
+        240,
+        39
+      ],
+      [
+        "wtg-shelf-col wtg-shelf-detail",
+        240,
+        39
+      ]
+    ],
+    "widths": {
+      ".genre-tag": "56@9",
+      ".wtg-family-all": "68@81",
+      ".genre-source-badge": "45@159",
+      ".wtg-shelf-toggle": "18@529",
+      ".main-trackInfo-genres": "196@9",
+      ".wtg-row-controls": "140@9"
+    },
+    "texts": {
+      "title": "Reggae",
+      "desc": "Vurgusu zayif zamanlara dusen ritmi ve belirgin bas hattiyla taninan Jamaika kokenli tur",
+      "actions": [],
+      "more": "Tümünü aç",
+      "rows": [
+        "Track 9.2",
+        "Track 12.1",
+        "Track 11.1",
+        "Track 13.1",
+        "Track 14.1"
+      ],
+      "source": "Deezer"
+    }
+  },
+  {
+    "width": 1440,
+    "state": "collapsed",
+    "pinned": "false",
+    "position": "fixed",
+    "left": 16,
+    "panel": {
+      "left": 16,
+      "top": 672,
+      "right": 251.546875,
+      "bottom": 704,
+      "width": 235.546875,
+      "height": 32
+    },
+    "capsule": {
+      "left": 16,
+      "top": 672,
+      "right": 251.546875,
+      "bottom": 704,
+      "width": 235.546875,
+      "height": 32
+    },
+    "flyout": null,
+    "bar": {
+      "left": 0,
+      "top": 712,
+      "right": 1440,
+      "bottom": 800,
+      "width": 1440,
+      "height": 88
+    },
+    "intersections": {
+      "nav": 0,
+      "main": 0,
+      "library": 7537.5,
+      "side": 0,
+      "bar": 0
+    },
+    "belowBar": -8,
+    "barOverlap": 0,
+    "rightGap": null,
+    "overflow": {
+      "escaped": [],
+      "overflow": [],
+      "overlaps": 0,
+      "pairs": []
+    },
+    "columns": 0,
+    "rows": {
+      "open": 0,
+      "deep": 0,
+      "genres": 0
+    },
+    "gaps": {
+      "capsuleGap": null,
+      "panelPadding": null,
+      "head": null,
+      "acts": null,
+      "section": null,
+      "row": null
+    },
+    "typography": {
+      "title": null,
+      "desc": null,
+      "action": null,
+      "rowTitle": null,
+      "rowSecondary": null,
+      "rowDuration": null,
+      "micro": [
+        "10px",
+        "16px",
+        "700",
+        "0.8px",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "genre": null,
+      "chip": [
+        "12px",
+        "20px",
+        "600",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "more": null
+    },
+    "surfaces": {
+      "capsule": [
+        "rgb(20, 20, 20)",
+        "1px",
+        "rgba(255, 255, 255, 0.08)",
+        "10px"
+      ],
+      "flyout": null,
+      "selected": null,
+      "rail": null,
+      "shadow": 0
+    },
+    "parts": null,
+    "widths": {
+      ".genre-tag": "56@9",
+      ".wtg-family-all": "68@81",
+      ".genre-source-badge": "45@159",
+      ".wtg-shelf-toggle": "18@209",
+      ".main-trackInfo-genres": "196@9",
+      ".wtg-row-controls": "140@9"
+    },
+    "texts": {
+      "title": null,
+      "desc": null,
+      "actions": [],
+      "more": null,
+      "rows": [],
+      "source": "Deezer"
+    }
+  },
+  {
+    "width": 1440,
+    "state": "open",
+    "pinned": "false",
+    "position": "fixed",
+    "left": 16,
+    "panel": {
+      "left": 16,
+      "top": 368,
+      "right": 376,
+      "bottom": 704,
+      "width": 360,
+      "height": 336
+    },
+    "capsule": {
+      "left": 16,
+      "top": 672,
+      "right": 229.546875,
+      "bottom": 704,
+      "width": 213.546875,
+      "height": 32
+    },
+    "flyout": {
+      "left": 16,
+      "top": 368,
+      "right": 376,
+      "bottom": 664,
+      "width": 360,
+      "height": 296
+    },
+    "bar": {
+      "left": 0,
+      "top": 712,
+      "right": 1440,
+      "bottom": 800,
+      "width": 1440,
+      "height": 88
+    },
+    "intersections": {
+      "nav": 0,
+      "main": 26880,
+      "library": 91392,
+      "side": 0,
+      "bar": 0
+    },
+    "belowBar": -8,
+    "barOverlap": 0,
+    "rightGap": 13,
+    "overflow": {
+      "escaped": [],
+      "overflow": [],
+      "overlaps": 0,
+      "pairs": []
+    },
+    "columns": 0,
+    "rows": {
+      "open": 4,
+      "deep": 0,
+      "genres": 0
+    },
+    "gaps": {
+      "capsuleGap": 8,
+      "panelPadding": 12,
+      "head": 6,
+      "acts": 8,
+      "section": 10,
+      "row": 30
+    },
+    "typography": {
+      "title": [
+        "17px",
+        "22px",
+        "700",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "desc": [
+        "12px",
+        "16px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.6)"
+      ],
+      "action": [
+        "12px",
+        "16px",
+        "600",
+        "normal",
+        "rgba(255, 255, 255, 0.88)"
+      ],
+      "rowTitle": [
+        "13px",
+        "16px",
+        "600",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "rowSecondary": [
+        "11px",
+        "14px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.55)"
+      ],
+      "rowDuration": [
+        "11px",
+        "16px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "micro": [
+        "10px",
+        "16px",
+        "700",
+        "0.8px",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "genre": null,
+      "chip": [
+        "12px",
+        "20px",
+        "600",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "more": [
+        "11px",
+        "16px",
+        "500",
+        "normal",
+        "rgba(255, 255, 255, 0.6)"
+      ]
+    },
+    "surfaces": {
+      "capsule": [
+        "rgb(20, 20, 20)",
+        "1px",
+        "rgba(255, 255, 255, 0.08)",
+        "10px"
+      ],
+      "flyout": [
+        "rgb(20, 20, 20)",
+        "1px",
+        "12px"
+      ],
+      "selected": null,
+      "rail": null,
+      "shadow": 0
+    },
+    "parts": [
+      [
+        "wtg-shelf-head",
+        22,
+        13
+      ],
+      [
+        "wtg-shelf-desc",
+        32,
+        39
+      ],
+      [
+        "wtg-shelf-rule",
+        1,
+        81
+      ],
+      [
+        "wtg-shelf-acts",
+        30,
+        92
+      ],
+      [
+        "wtg-shelf-rule",
+        1,
+        132
+      ],
+      [
+        "wtg-shelf-nbrs",
+        120,
+        143
+      ],
+      [
+        "wtg-shelf-foot",
+        20,
+        263
+      ]
+    ],
+    "widths": {
+      ".genre-tag": "56@9",
+      ".wtg-family-all": "68@81",
+      ".genre-source-badge": "45@159",
+      ".wtg-shelf-toggle": "18@329",
+      ".main-trackInfo-genres": "196@9",
+      ".wtg-row-controls": "140@9"
+    },
+    "texts": {
+      "title": "Reggae",
+      "desc": "Vurgusu zayif zamanlara dusen ritmi ve belirgin bas hattiyla taninan Jamaika kokenli tur",
+      "actions": [
+        "Radyo",
+        "Komşular",
+        "Keşfet"
+      ],
+      "more": "Tümünü aç",
+      "rows": [
+        "Track 9.2",
+        "Track 12.1",
+        "Track 11.1",
+        "Track 13.1"
+      ],
+      "source": "Deezer"
+    }
+  },
+  {
+    "width": 1440,
+    "state": "deep",
+    "pinned": "false",
+    "position": "fixed",
+    "left": 16,
+    "panel": {
+      "left": 16,
+      "top": 372,
+      "right": 576,
+      "bottom": 704,
+      "width": 560,
+      "height": 332
+    },
+    "capsule": {
+      "left": 16,
+      "top": 672,
+      "right": 229.546875,
+      "bottom": 704,
+      "width": 213.546875,
+      "height": 32
+    },
+    "flyout": {
+      "left": 16,
+      "top": 372,
+      "right": 576,
+      "bottom": 664,
+      "width": 560,
+      "height": 292
+    },
+    "bar": {
+      "left": 0,
+      "top": 712,
+      "right": 1440,
+      "bottom": 800,
+      "width": 1440,
+      "height": 88
+    },
+    "intersections": {
+      "nav": 0,
+      "main": 92960,
+      "library": 90304,
+      "side": 0,
+      "bar": 0
+    },
+    "belowBar": -8,
+    "barOverlap": 0,
+    "rightGap": 13,
+    "overflow": {
+      "escaped": [],
+      "overflow": [],
+      "overlaps": 0,
+      "pairs": []
+    },
+    "columns": 2,
+    "rows": {
+      "open": 0,
+      "deep": 5,
+      "genres": 6
+    },
+    "gaps": {
+      "capsuleGap": 8,
+      "panelPadding": 12,
+      "head": 6,
+      "acts": null,
+      "section": 10,
+      "row": 30
+    },
+    "typography": {
+      "title": [
+        "17px",
+        "22px",
+        "700",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "desc": [
+        "12px",
+        "16px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.6)"
+      ],
+      "action": null,
+      "rowTitle": [
+        "13px",
+        "16px",
+        "600",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "rowSecondary": [
+        "11px",
+        "14px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.55)"
+      ],
+      "rowDuration": [
+        "11px",
+        "16px",
+        "400",
+        "normal",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "micro": [
+        "10px",
+        "16px",
+        "700",
+        "0.8px",
+        "rgba(255, 255, 255, 0.5)"
+      ],
+      "genre": [
+        "13px",
+        "18px",
+        "600",
+        "normal",
+        "rgb(255, 255, 255)"
+      ],
+      "chip": [
+        "12px",
+        "20px",
+        "600",
+        "normal",
+        "rgba(255, 255, 255, 0.96)"
+      ],
+      "more": [
+        "11px",
+        "16px",
+        "500",
+        "normal",
+        "rgba(255, 255, 255, 0.6)"
+      ]
+    },
+    "surfaces": {
+      "capsule": [
+        "rgb(20, 20, 20)",
+        "1px",
+        "rgba(255, 255, 255, 0.08)",
+        "10px"
+      ],
+      "flyout": [
+        "rgb(20, 20, 20)",
+        "1px",
+        "12px"
+      ],
+      "selected": "rgba(255, 255, 255, 0.06)",
+      "rail": null,
+      "shadow": 0
+    },
+    "parts": [
+      [
+        "wtg-shelf-head",
+        22,
+        13
+      ],
+      [
+        "wtg-shelf-col wtg-shelf-genres",
+        240,
+        39
+      ],
+      [
+        "wtg-shelf-col wtg-shelf-detail",
+        240,
+        39
+      ]
+    ],
+    "widths": {
+      ".genre-tag": "56@9",
+      ".wtg-family-all": "68@81",
+      ".genre-source-badge": "45@159",
+      ".wtg-shelf-toggle": "18@529",
+      ".main-trackInfo-genres": "196@9",
+      ".wtg-row-controls": "140@9"
+    },
+    "texts": {
+      "title": "Reggae",
+      "desc": "Vurgusu zayif zamanlara dusen ritmi ve belirgin bas hattiyla taninan Jamaika kokenli tur",
+      "actions": [],
+      "more": "Tümünü aç",
+      "rows": [
+        "Track 9.2",
+        "Track 12.1",
+        "Track 11.1",
+        "Track 13.1",
+        "Track 14.1"
+      ],
+      "source": "Deezer"
+    }
+  }
+]
