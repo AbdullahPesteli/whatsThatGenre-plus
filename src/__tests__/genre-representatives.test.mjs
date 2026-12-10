@@ -87,7 +87,7 @@ const page = (topArtists, relatedGenres = [], description) => ({
 /**
  * The mirror's real answers, 2026-12-10 (QA/DNA-282 `ayna-ince.json`): the
  * coarse bucket and the fine pages the seed's own genres name. Nothing here is
- * a placeholder — the names are the pages' own lists.
+ * invented — the names are the pages' own lists.
  */
 const PAGES = {
   "hip-hop": [

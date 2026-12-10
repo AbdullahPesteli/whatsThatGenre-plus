@@ -162,9 +162,7 @@ await mkdir(scratch, { recursive: true });
 const dir = await mkdtemp(join(scratch, "wtg296-dom-"));
 const server = createServer((req, res) => {
   if (req.url?.startsWith("/dist.js"))
-    return res
-      .writeHead(200, { "Content-Type": "text/javascript" })
-      .end(dist);
+    return res.writeHead(200, { "Content-Type": "text/javascript" }).end(dist);
   res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }).end(page);
 });
 server.listen(0, "127.0.0.1");
@@ -185,7 +183,10 @@ const chrome = spawn(
     `--user-data-dir=${dir}`,
     "about:blank",
   ],
-  { stdio: ["ignore", "ignore", "pipe"], env: { ...process.env, TMPDIR: scratch } },
+  {
+    stdio: ["ignore", "ignore", "pipe"],
+    env: { ...process.env, TMPDIR: scratch },
+  },
 );
 let diagnostics = "";
 chrome.stderr.on("data", (chunk) => {
@@ -252,9 +253,13 @@ try {
       // Only the harness's own page and script; every provider is blocked, so
       // the row has exactly the stored record and nothing else to draw.
       const { requestId, request } = message.params;
-      void (request.url.startsWith(base)
-        ? send("Fetch.continueRequest", { requestId })
-        : send("Fetch.failRequest", { requestId, errorReason: "BlockedByClient" })
+      void (
+        request.url.startsWith(base)
+          ? send("Fetch.continueRequest", { requestId })
+          : send("Fetch.failRequest", {
+              requestId,
+              errorReason: "BlockedByClient",
+            })
       ).catch(() => undefined);
       return;
     }
