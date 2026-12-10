@@ -1,8 +1,14 @@
 import {
   artistChips,
   artistGenreObservations,
+  consensusLookup,
+  firstPaintGenre,
   isChipRendition,
   lookupChipGenre,
+  ownRecordChips,
+  provenanceChips,
+  seedGenreNames,
+  siblingChips,
   type ChipEvidence,
 } from "./sources/chip-union";
 import { findTrackInfoHost } from "./host";
@@ -356,10 +362,20 @@ async function injectGenres(
   ].find((name) => name && seedNoteFor("tr", name));
   let visible: GenreResult | undefined = manual
     ? { genres: [manual], source: "manual", confidence: 1 }
-    : (saved ??
-      (local
-        ? { genres: [local], source: "local", confidence: 1 }
-        : undefined));
+    : // 2.93 — nothing single-provider may be drawn as the row's title before
+      // the vote is in. A cached *decision* paints on the first frame; iTunes'
+      // lone «Ambient» from yesterday's record does not (live defect: title
+      // Ambient, source line «Deezer + MusicBrainz»). The row shows its
+      // skeleton until `run()` brings the decision.
+      firstPaintGenre({
+        storage,
+        artist,
+        title,
+        saved: saved as GenreResult | undefined,
+        local: local
+          ? { genres: [local], source: "local", confidence: 1 }
+          : undefined,
+      });
   let running = false;
   const current = () => !disposed && !controller.signal.aborted;
   const lang = currentLang(storage);
@@ -385,18 +401,30 @@ async function injectGenres(
         (name) => sourceStatus(storage, name) !== "healthy",
       ),
     });
-  const paint = (result?: GenreResult, observedAt?: number) => {
-    const chips = artistChips(track, result, deps, observedAt);
+  const paint = (
+    result?: GenreResult,
+    observedAt?: number,
+    rows?: ChipEvidence[],
+  ) => {
+    // 2.93 — a chip's badge is its *own* provider (`provenanceChips`), so the
+    // «Ambient» chip can no longer borrow the title's «Deezer + MusicBrainz».
+    const chips = provenanceChips(
+      rows ?? artistChips(track, result, deps, observedAt),
+      result,
+    );
     // The neighbour path is gated on evidence, so it gets exactly what the
     // screen shows: the track's own answer *and* every chip row the artist /
     // Deezer path supplies. Feeding it the track result alone left it with
     // zero genres while the flyout showed «Hip-Hop/Rap · DEEZER», and it then
     // refused to ask the catalog at all («no-genres», no request).
     family.setGenres(
-      mergeGenreEvidence(
-        result?.genres.map((name) => ({ name, source: result.source })) ?? [],
-        chips.map(({ name, result }) => ({ name, source: result.source })),
-      ),
+      chips.map(({ name, result: evidence }) => ({
+        name,
+        source: evidence.source,
+      })),
+      // 2.93 — the row the decision rests on, so the TUR column's seed can
+      // leave out a name only the defeated provider gave (Ambient → Drone).
+      result,
     );
     const primary = chips[0]?.result;
     if (!primary) return;
@@ -442,11 +470,33 @@ async function injectGenres(
       loading();
     let found: GenreResult | undefined;
     try {
-      found = await lookupChipGenre(track, {
-        ...deps,
-        signal: controller.signal,
-        force,
-      });
+      found = await lookupChipGenre(
+        track,
+        {
+          ...deps,
+          signal: controller.signal,
+          force,
+          // 2.91 — the row's title is decided by provider consensus, not by
+          // whichever provider the ladder finished first (Roosevelt: iTunes
+          // answers «Ambient» for one of the same recording's two entries).
+          consensus: true,
+        },
+        {
+          // 2.94 — the vote is still open and the row may already be drawn on
+          // the widest *safe* bucket («Electronic»), never on a lone provider's
+          // fine name. Each late answer recomputes the decision and repaints
+          // title, source line and (through `paint`) the TUR column's seed
+          // together, so the row does not stay locked to the first voice.
+          onProvisional: (partial) => {
+            if (!current() || manual) return;
+            if (genreContainer.contains(document.activeElement)) return;
+            visible = partial;
+            // No `observedAt`: a row drawn before the vote settled is not this
+            // recording's memory (the artist store would keep one voice's chips).
+            void paint(partial);
+          },
+        },
+      );
       if (!found && !visible && !artistChips(track, undefined, deps).length)
         await waitForGenreMiss(started, controller.signal);
     } finally {
@@ -465,32 +515,65 @@ async function injectGenres(
       if (found.confidence >= 0.85) genreContainer.dataset.genreCache = "fresh";
       await paint(
         found,
-        "cachedAt" in found && typeof found.cachedAt === "number"
-          ? found.cachedAt
-          : Date.now(),
+        // 2.94 — a row drawn before the vote settled (the widest safe bucket)
+        // is not this recording's memory, so it is not written to the store.
+        (found as { provisional?: true }).provisional
+          ? undefined
+          : "cachedAt" in found && typeof found.cachedAt === "number"
+            ? found.cachedAt
+            : Date.now(),
       );
       if (!current()) return;
       const baseline = found;
-      void refineTrackGenre(
-        track,
-        baseline,
-        {
-          ...deps,
-          signal: controller.signal,
-        },
-        isChipRendition(track),
-      )
-        .then(async (refined) => {
-          if (!refined || !current() || visible !== baseline) return;
-          // Do not steal focus or rebuild the row while its controls are in use.
-          if (genreContainer.contains(document.activeElement)) return;
-          visible = refined;
-          await paint(refined, Date.now());
-        })
-        .catch(() => undefined);
+      /**
+       * 2.95 — a row drawn on the widest safe bucket is a mid-vote frame: the
+       * background refinement would ask the same recording again a second later
+       * (its own MB rung *and* a fresh `consensusLookup`), and on an unsettled
+       * row the vote it re-runs is the one that just failed to settle (#3/#5).
+       */
+      if (!(baseline as { provisional?: true }).provisional)
+        void refineTrackGenre(
+          track,
+          baseline,
+          {
+            ...deps,
+            signal: controller.signal,
+          },
+          isChipRendition(track),
+        )
+          .then(async (refined) => {
+            if (!refined || !current() || visible !== baseline) return;
+            // Do not steal focus or rebuild the row while its controls are in use.
+            if (genreContainer.contains(document.activeElement)) return;
+            // 2.93 — a background refinement is one provider's answer again, so it
+            // is re-decided, never painted raw: else iTunes' «Ambient» could take
+            // the title back a second after the consensus named it «Electronic».
+            const decided = await consensusLookup(track, refined, deps).catch(
+              () => undefined,
+            );
+            if (!decided || !current() || visible !== baseline) return;
+            visible = decided;
+            // 2.95 — a provisional answer is not this recording's memory: it
+            // used to be written as an observation with `Date.now()` (#3), which
+            // is how an unsettled decision came back as a kept one.
+            await paint(
+              decided,
+              (decided as { provisional?: true }).provisional
+                ? undefined
+                : Date.now(),
+            );
+          })
+          .catch(() => undefined);
     } else if (!visible) {
-      if (artistChips(track, undefined, deps).length) {
-        await paint();
+      // 2.95 — the vote produced nothing (a blocked or stalled network): the row
+      // may still show the artist's *other* recordings, never this recording's
+      // own single-provider record. That record's first name becomes the row's
+      // title and the shelf's heading — the live «Ambient · iTunes» defect that
+      // 2.91–2.94 closed for the first frame (Jack's empty-state decision,
+      // qa/genre-295/P0.md).
+      const siblings = siblingChips(track, deps);
+      if (siblings.length) {
+        await paint(undefined, undefined, siblings);
         return;
       }
       painted = undefined;
@@ -503,9 +586,17 @@ async function injectGenres(
     }
   };
   forceRefreshHook = () => void run(true);
-  if (visible || artistChips(track, undefined, deps).length)
-    await paint(visible, saved?.cachedAt);
+  if (visible || siblingChips(track, deps).length)
+    await paint(
+      visible,
+      saved?.cachedAt,
+      // 2.93 — the first frame may draw the artist's *other* recordings (2.88's
+      // sibling path) but never this recording's own single-provider record.
+      visible ? undefined : siblingChips(track, deps),
+    );
   else {
+    // No cached decision and no evidence at all: the row keeps its skeleton and
+    // titles nothing before the vote.
     loading();
   }
   if (!current()) return;
@@ -986,6 +1077,11 @@ function setupTrackActions(
   }));
   let evidence = hostEvidence;
   /**
+   * 2.93 — the result the row's evidence belongs to (the decision), so the seed
+   * handed to the TUR column can be the names that decision rests on.
+   */
+  let seedRow: GenreResult | undefined;
+  /**
    * The chips the row is drawn from are evidence too. `artistChips` reads the
    * same artist/Deezer store the screen's chips come from, so a track with no
    * lookup answer of its own still has genres to ask the catalog about — the
@@ -1388,7 +1484,15 @@ function setupTrackActions(
         genreColumnRow({
           genre: name,
           lang,
-          seedGenres: evidence.map((entry) => entry.name),
+          // 2.93 — the names the row's decision backs: iTunes' lone «Ambient»
+          // (title «Electronic» on Deezer + MusicBrainz) is a chip, not a seed.
+          // Before a decision exists, this recording's own stored record is
+          // excluded the same way — it is what the row refused to draw.
+          seedGenres: seedGenreNames(evidence, seedRow, {
+            stale: seedRow
+              ? undefined
+              : ownRecordChips(seed.track, deps).map((chip) => chip.name),
+          }),
           seedArtist: seed.artist?.name,
           seedArtistId: seed.artist?.spotifyId,
           seedNeighbours: neighbourSeeds(),
@@ -1527,10 +1631,13 @@ function setupTrackActions(
   // the hook before a flyout was ever opened.
   neighborReport("idle");
   return {
-    setGenres(genres: GenreEvidence[]) {
+    setGenres(genres: GenreEvidence[], row?: GenreResult) {
       // The screen's rows are the evidence: the handed-over genres plus the
       // chips the artist/Deezer path adds, never one without the other.
       evidence = mergeGenreEvidence(genres, chipEvidence(), hostEvidence);
+      // 2.93 — the row whose decision the evidence belongs to: the TUR column's
+      // seed leaves out names only a provider the decision did not rest on gave.
+      seedRow = row;
       cached = undefined;
       empty = false;
       neighborReport("genres");

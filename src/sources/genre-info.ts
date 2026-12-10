@@ -10,6 +10,7 @@ import {
 import { resolveLang } from "../settings/store";
 import { camelize } from "../utils";
 import { genreTrName } from "./genre-tr-names";
+import { reserveMbStart } from "./mb-gate";
 import {
   FINE_FROM,
   FINE_REPEAT_FROM,
@@ -124,6 +125,15 @@ export type GenreInfo = {
       | "musicbrainz-evidence";
     /** 2.89 — the fine pages the row was built from (slugs), in row order. */
     finePages?: string[];
+    /**
+     * 2.96 — where the row's «İlgili türler» came from, kept apart from
+     * `artistSource`: the representatives can be the flyout's neighbours while
+     * the related genres come from a fine page (Roosevelt: representatives from
+     * neighbours, «İlgili türler» from `synth-pop`). Before this field the row
+     * reported `artistSource: "fine"` for a neighbour-built list, so the
+     * diagnostic contradicted what the screen showed (hakem #6).
+     */
+    relatedSource?: "fine" | "bucket" | "neighbours" | "musicbrainz";
     pool: {
       fine: number;
       neighbours: number;
@@ -202,7 +212,20 @@ const PREFIX = "wtg:genre:v1:";
 // decision empty because a cache hit carries no diagnostics). A record written
 // before those rules must not answer a row again — hence the bump, and the
 // seed-scoped key below so a seeded row can never read an unseeded record.
-export const cacheRevision = (lang: Lang) => (lang === "tr" ? 11 : 10);
+// Revision 12 (tr) / 11 (en): 2.94 changed the row's *decision* — a family one
+// provider names is no longer a title (`settled`), a late provider re-decides
+// the row, and the TÜR column's seed is derived from that decision. The seed is
+// part of the record key (`seedScope`), but a record written under 2.93 for the
+// same seed would still answer with the wrong list, so the number moves with
+// the decision. `DECISION_SCOPE` in `genre-cache-upgrade.test.mjs` now covers
+// `genre-consensus.ts` and `chip-union.ts` as well, so the next silent change
+// turns the suite red.
+// Revision 13 (tr) / 12 (en): 2.95 changed which page the row may read for a
+// seed whose only tag is a `-pop` word (`synth-pop` → the mirror's `synthpop`
+// page; Roosevelt had no «İlgili türler» at all) and what a bucketless row
+// takes from it (related genres, never artists). A record written before that
+// rule holds an empty `related` under the same key, so the number moves.
+export const cacheRevision = (lang: Lang) => (lang === "tr" ? 14 : 13);
 const ttl = { success: 30 * 864e5, partial: 7 * 864e5, negative: 864e5 };
 const queues = new Map<string, Promise<unknown>>();
 const errors = new Map<string, { count: number; until: number }>();
@@ -281,15 +304,27 @@ async function getJson(
     if ((errors.get(host)?.until ?? 0) > Date.now()) throw new CircuitOpen();
     try {
       for (let attempt = 0; ; attempt++) {
-        const gap = host === "lucasoe.github.io" ? 250 : 1000;
-        const remaining = (lastStart.get(host) ?? 0) + gap - Date.now();
+        /**
+         * 2.96 — MusicBrainz has ONE request-start counter for the whole
+         * extension (`mb-gate.ts`): the TÜR column (`queuedJson`), the
+         * consensus vote, the ladder (`utils.ts` `fetchJson`) and the identity
+         * reads all reserve the same slots, so no two MB requests start inside
+         * the same second. The hakem measured base `d44371c` at 0 ms between a
+         * column read and a ladder read. Other hosts keep this file's own gap.
+         */
+        const remaining =
+          host === "musicbrainz.org"
+            ? reserveMbStart(Date.now())
+            : (lastStart.get(host) ?? 0) +
+              (host === "lucasoe.github.io" ? 250 : 1000) -
+              Date.now();
         if (remaining > 0) await sleep(remaining, signal);
         signal.throwIfAborted();
         const requestSignal = AbortSignal.any([
           signal,
           AbortSignal.timeout(6000),
         ]);
-        lastStart.set(host, Date.now());
+        if (host !== "musicbrainz.org") lastStart.set(host, Date.now());
         const response = await abortable(
           Promise.resolve(
             fetcher(url, {
@@ -352,6 +387,31 @@ async function getJson(
     task.catch(() => undefined),
   );
   return abortable(task, signal);
+}
+
+/**
+ * 2.95 — the consensus vote's MusicBrainz reads go through the SAME per-host
+ * queue as the TÜR column (`getJson`): one request per second per host, the
+ * 429 `Retry-After` backoff, the 6 s per-request timeout and the circuit.
+ *
+ * Live defect (#4, qa/genre-294): the vote called `gather.fetch` directly, so a
+ * cold opening made three MB reads of its own (url relation, artist search,
+ * artist detail) *next to* the ladder's own MB step and the column's queued
+ * seed-tags read — four independent callers, no shared 1 s/host gap.
+ *
+ * `signal` is optional here because the caller may have none: without one the
+ * queue's own 6 s per-request timeout still applies.
+ */
+export function queuedJson(
+  url: string,
+  signal: AbortSignal | undefined,
+  fetcher: (url: string, init?: any) => Promise<any>,
+): Promise<any> {
+  return getJson(
+    url,
+    signal ?? new AbortController().signal,
+    fetcher as typeof fetch,
+  );
 }
 const array = (x: unknown): any[] => (Array.isArray(x) ? x : []);
 const text = (x: unknown): string => (typeof x === "string" ? x.trim() : "");
@@ -1211,6 +1271,10 @@ export async function fetchGenreInfo(
   let artistOrigin: NonNullable<
     NonNullable<GenreInfo["diagnostics"]>["artistOrigin"]
   > | null = null;
+  /** 2.96 — where «İlgili türler» came from (kept apart from the artists' list). */
+  let relatedSource: NonNullable<
+    NonNullable<GenreInfo["diagnostics"]>["relatedSource"]
+  > | null = null;
   const neighbourName = (neighbour: SeedNeighbour) =>
     (typeof neighbour === "string" ? neighbour : neighbour.name).trim();
 
@@ -1294,6 +1358,9 @@ export async function fetchGenreInfo(
         .flatMap((name) => (text(name) ? [{ name: text(name) }] : []))
         .slice(0, 12);
       finePageSlugs = pages.map((page) => page.slug);
+      // 2.96 — the related genres are the fine page's own, whatever list the
+      // representatives came from (hakem #6: the two were published as one).
+      relatedSource = "fine";
     }
     poolSizes.fine = pages.reduce(
       (count, page) => count + page.artists.length,
@@ -1303,12 +1370,36 @@ export async function fetchGenreInfo(
       // Nothing to fall back on, so the flyout's family leads and the seed's
       // own fine pages fill the rest (with their artwork and ids).
       if (neighbours.length) {
+        /**
+         * 2.95 — what a bucketless row takes from a fine page.
+         *
+         * The page was admitted either because it names the bucket (fit > 0) or
+         * because the seed's own tag named it. Only the first kind is artist
+         * evidence for the row *and* the second kind matters only when the tag
+         * is a class word: a broad page (`downtempo`, measured 0.30 generic) is
+         * a family list and fills the row after the flyout's neighbours, exactly
+         * as 2.89 drew it. A narrow page is a scene list — Roosevelt's
+         * «synth-pop» page is Cocteau Twins and Depeche Mode while his family is
+         * Miami Horror and Poolside — so it gives the row its RELATED genres
+         * (below) and never its artists. Same width measure as everywhere else:
+         * `isBroadGenre`.
+         */
+        const named = pages.filter(
+          (page) => page.fit > 0 || isBroadGenre(page.name),
+        );
         info.artists = bucketlessFamilyArtists(
           neighbours.map(neighbourName),
-          pages.flatMap((page) => page.artists),
+          named.flatMap((page) => page.artists),
           seed.artist,
         ).slice(0, 10);
-        info.artistSource = pages.length ? "fine" : "neighbours";
+        /**
+         * 2.96 — the representatives are the flyout's neighbours; the fine page
+         * only *filled* the row behind them. Publishing «fine» here made the
+         * diagnostic claim a list the user never saw (hakem #6, Roosevelt: two
+         * neighbours, no artist from the fine page, `artistSource: "fine"`). The
+         * related genres keep their own field (`relatedSource`).
+         */
+        info.artistSource = "neighbours";
         artistOrigin = "neighbours";
       } else if (pages.length) {
         info.artists = representativeArtists(pages, info.artists, seed.artist);
@@ -1838,6 +1929,12 @@ export async function fetchGenreInfo(
       (artist) => artist.name && !isCompilationArtist(artist.name),
     );
     // 2.89 — the row's decision, readable from the running client.
+    if (!relatedSource)
+      relatedSource = familyRelated
+        ? "fine"
+        : mirrorRelated.length
+          ? "bucket"
+          : null;
     info.diagnostics = {
       broad: isBroadGenre(query),
       fineGenres: [...fineGenres],
@@ -1845,6 +1942,7 @@ export async function fetchGenreInfo(
       ...((artistOrigin ?? info.artistSource)
         ? { artistOrigin: artistOrigin ?? info.artistSource }
         : {}),
+      ...(relatedSource ? { relatedSource } : {}),
       ...(finePageSlugs ? { finePages: [...finePageSlugs] } : {}),
       pool: { ...poolSizes },
     };

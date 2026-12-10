@@ -5,6 +5,24 @@ All notable changes to **What's That Genre? Plus** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.96.0] - 2026-12-10
+
+### Düzeltmeler
+
+- **Ana tür artık kaynakların ortak kararı.** Satırdaki başlık tek bir kaynağın söylediği ilk etiket değil; kaynakların etiketleri aile kovalarına katlanıp oylanıyor ve yalnız tek kaynağın verdiği, başka kanıtla desteklenmeyen bir ad başlık olamıyor. Roosevelt – Moving On artık «Ambient» değil.
+- **İlk açılışta yanlış tür bir an bile görünmüyor.** Önceki sürümde kayıtlı tek kaynaklı ad satıra hemen çiziliyor, uzlaşı sonradan gelince ad değişiyordu; artık satır ya doğru adı çiziyor ya hiçbir şey çizmiyor.
+- **«İlgili türler» geri geldi.** Synth-pop gibi türlerde alt tür listesi boş kalıyordu; ilgili türler artık gerçekten listeleniyor.
+- Yerel dosyalarda tür doğru görünüyor: kimliği (sanatçı tarafından doğrulanmış kaydı) olmayan bir parçada başlık uydurulmuyor.
+- Bir kaynak cevap vermezse satır 8 saniye beklemiyor; bekleme 1 saniyeye indi, cevap gelmeyen kaynak satırı kilitlemiyor.
+- MusicBrainz'e saniyede en fazla bir istek gidiyor; hızlı geçişlerde site engeli yemiyoruz.
+- Türü kesinleşen parça tekrar açıldığında yeniden sorulmaz (anında açılır).
+- Geçici kayıtlar temizleniyor: süresi dolmuş anahtarlar diskte birikmiyor.
+
+### Altyapı
+
+- Testler artık her koşuda taze derleme üzerinde çalışıyor (`pretest`); önceki sürümlerde testler depodaki eski derlemeyi ölçebiliyordu.
+- CI düzeltmesi: test işi taze derlemeyi kullanıyor, sürüm notları ve test sayısı güncel.
+
 ## [2.90.0] - 2026-12-10
 
 ### Yeni

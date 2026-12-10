@@ -188,6 +188,33 @@ export const FINE_FROM = 0.5;
  */
 export const FINE_REPEAT_FROM = 0.7;
 const broadSuffix = /(?:^| )(?:pop|rock)$/;
+/**
+ * 2.95 — the `-pop` names that are a page of their own, not another name for
+ * the Pop shelf.
+ *
+ * `broadSuffix` is right about the provider tags it was written for: a «dance
+ * pop» or «indie pop» tag is the Pop bucket again. It was wrong about the fine
+ * ones: Roosevelt's identity's ONLY label is «synth-pop», the filter dropped it,
+ * `fineGenres` stayed empty, the mirror's `synthpop` page (HTTP 200, 2026-12-10:
+ * new romantic, new wave pop, new wave, sophisti-pop, dance rock) was never
+ * read, and the row showed no «İlgili türler» at all — the one thing the user
+ * saw missing. These are the `-pop` names with a family of their own; «pop»,
+ * «rock», «k-pop», «turkish pop», «pop rap» stay filtered.
+ */
+const narrowPopNames = new Set([
+  "synth pop",
+  "synthpop",
+  "electropop",
+  "electro pop",
+  "sophisti pop",
+  "chillwave",
+  "synthwave",
+  "darkwave",
+  "indie dance",
+  "nu disco",
+  "nu-disco",
+  "indietronica",
+]);
 const measuredWidth = new Map<string, number>(
   (breadth as { rows: { slug: string; genericOran: number }[] }).rows.map(
     (row) => [genreKey(row.slug), row.genericOran],
@@ -267,7 +294,13 @@ export function fineGenreCandidates(
     const name = typeof raw === "string" ? raw.trim() : "";
     const key = genreKey(name);
     if (!key || seen.has(key)) continue;
-    if (umbrellas.has(key) || parentStyles.has(key) || broadSuffix.test(key))
+    if (
+      umbrellas.has(key) ||
+      parentStyles.has(key) ||
+      // 2.95 — a `-pop`/`-rock` word is the bucket again *unless* it names a
+      // page of its own (`synth-pop`): see `narrowPopNames`.
+      (broadSuffix.test(key) && !narrowPopNames.has(key))
+    )
       continue;
     seen.add(key);
     fine.push(name);

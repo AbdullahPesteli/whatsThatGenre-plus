@@ -30,7 +30,7 @@ jobs:
       - name: Design lint
         run: npm run design-lint
 
-      # Unit tests (525 cases at 2.90.0). They are the only gate that reads
+      # Unit tests (567 cases at 2.96.0). They are the only gate that reads
       # product behaviour, so a behaviour-breaking PR must go red here.
       # qa/discovery-headless.mjs launches headless Chrome itself and writes
       # its throwaway profiles under .scratch/ (created recursively, so a clean

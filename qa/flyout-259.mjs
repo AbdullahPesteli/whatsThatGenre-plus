@@ -555,6 +555,14 @@ export async function testFlyout({ send, evaluate, poll, load, key, dest }) {
       });
       const go = () =>
         load("pointer-family-chips-long", "Progressive Psychedelic Trance");
+      // 2.95 — OPEN (Priority 0, see qa/genre-295/P0.md): this turn used to show
+      // six long labels because the recording's OWN stored record painted.
+      // Since 2.93 a single-provider record waits for the vote and the row
+      // draws the artist's OTHER recordings instead — this fixture's history is
+      // Reggae/Dub/Ska — so the long labels no longer reach the row and the
+      // readiness gate waits for a label that cannot be there. The dump added to
+      // `load()` prints exactly that. Product fallback vs fixture rebase is a
+      // product decision (Jack), not a test edit.
       await go();
       await store(name, false);
       await go();
@@ -833,10 +841,21 @@ export async function testFlyout({ send, evaluate, poll, load, key, dest }) {
       `(() => { const s=document.querySelector('.wtg-shelf'); const t=x=>s.querySelector(x)?.textContent ?? null; return {title:t('.wtg-shelf-title'), why:t('.wtg-shelf-why'), actions:[...s.querySelectorAll('.wtg-shelf-mi')].map(b=>b.title), more:s.querySelector('.wtg-shelf-mm')?.title, card:s.querySelector('.wtg-shelf-card')?.title, rows:[...s.querySelectorAll('.wtg-shelf-nbrs .wtg-shelf-row')].map(r=>r.innerText.replaceAll('\\n',' | ')), source:s.querySelector('.wtg-shelf-bar .genre-source-badge')?.checkVisibility() ?? null}; })()`,
     );
     assert.equal(s2.title, "Reggae");
-    // SPEC §6: «Deezer etiketi · geçmişinde N parça» — the source once, a real N.
+    /**
+     * SPEC §6: «<sağlayıcı> etiketi · geçmişinde N parça» — the source once, a
+     * real N. 2.95 rebase: since 2.93 the row's title, its source line and its
+     * chips come from ONE result object (`firstPaintGenre` / the decision), and
+     * in this fixture that record is the artist's own history — `Discogs`
+     * (`wtg:artist-genres:v1`, written above). 2.90 named the *fresh track
+     * lookup's* provider instead (Deezer) while drawing the history's genres;
+     * the single-source rule is deliberate (2.93 `firstPaintGenre`), so the
+     * badge now names the record the title came from. Mutant: restore
+     * `firstPaintGenre`'s old "return the saved track record" behaviour and
+     * this assertion goes red (`Deezer etiketi`).
+     */
     assert.match(
       s2.why,
-      /^Deezer etiketi(?: · geçmişinde [\d.]+ parça)?$/,
+      /^Discogs etiketi(?: · geçmişinde [\d.]+ parça)?$/,
       s2.why,
     );
     assert.deepEqual(s2.actions, ["Parça radyosu", "Komşular"]);
@@ -894,6 +913,16 @@ export async function testFlyout({ send, evaluate, poll, load, key, dest }) {
     // A track with no neighbors keeps the `…` menu (the neighbour item is
     // disabled and explained), draws one honest line and a real retry.
     await store("open", false);
+    // 2.95 — Jack's decision 2 (qa/genre-295/P0.md): this turn's intent is «no
+    // neighbours» — the fixture's own catalog answers nothing here. The S2/S3
+    // turns above cached a family for this very recording and evidence (same
+    // track URI, same artist history), so the row was served *that* cached
+    // family and the question this test asks was never put to the page. Start
+    // the turn from an empty family cache: the lookup really runs, really
+    // answers nothing, and the empty state is genuinely empty.
+    await evaluate(
+      `(() => { for (const key of Object.keys(localStorage)) if (key.startsWith('wtg:family:')) localStorage.removeItem(key); })()`,
+    );
     await send("Page.navigate", {
       url:
         (await evaluate("location.origin")) +
@@ -906,10 +935,19 @@ export async function testFlyout({ send, evaluate, poll, load, key, dest }) {
         ).catch(() => false),
       9000,
     );
-    await poll(
-      () => evaluate(`!!document.querySelector('.wtg-shelf-none')`),
-      9000,
-    );
+    // 2.95 — a failed poll must say what stood on the page: the same rule the
+    // page-readiness gate in `load()` follows after two "nothing drawn" rounds.
+    try {
+      await poll(
+        () => evaluate(`!!document.querySelector('.wtg-shelf-none')`),
+        9000,
+      );
+    } catch (error) {
+      const dump = await evaluate(
+        `(() => { const s=document.querySelector('.wtg-shelf'); const nbr=s?.querySelector('.wtg-shelf-nbrs'); const row=document.querySelector('.main-trackInfo-genres'); return { state:s?.dataset.state ?? null, hidden:s?.hidden ?? null, tags:[...document.querySelectorAll('.genre-tag')].map(t=>t.textContent), none:s?.querySelector('.wtg-shelf-none')?.textContent ?? null, nbrs:nbr?[...nbr.children].map(c=>c.className+'|'+(c.textContent||'').slice(0,40)):null, panel:s?[...s.querySelectorAll('.wtg-shelf-panel > *')].map(c=>c.className):null, familyCache:Object.keys(localStorage).filter(k=>k.startsWith('wtg:family:')), errors:qa.errors?.slice(0,3) ?? null }; })()`,
+      ).catch(() => null);
+      throw Error(`${error.message} (empty turn): ${JSON.stringify(dump)}`);
+    }
     const bare = await evaluate(
       `(() => { const s=document.querySelector('.wtg-shelf'); const n=s.querySelector('.wtg-shelf-mi[aria-disabled]'); return {rows:s.querySelectorAll('.wtg-shelf-row[title]').length, actions:[...s.querySelectorAll('.wtg-shelf-mi')].map(b=>b.title), neighbor:n?.title ?? null, line:s.querySelector('.wtg-shelf-none')?.textContent ?? null, retry:!!s.querySelector('.wtg-shelf-retry'), saved:localStorage.getItem('wtg:shelf-state')}; })()`,
     );

@@ -1,0 +1,696 @@
+{
+  "key": "bonobo|kerala",
+  "artist": "Bonobo",
+  "title": "Kerala",
+  "itunes": {
+    "status": 200,
+    "json": {
+      "resultCount": 2,
+      "results": [
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 416281071,
+          "collectionId": 1169245868,
+          "trackId": 1169246072,
+          "artistName": "Bonobo",
+          "collectionName": "Migration",
+          "trackName": "Kerala",
+          "trackTimeMillis": 237547,
+          "releaseDate": "2017-01-13T12:00:00Z",
+          "trackCount": 12,
+          "trackNumber": 8,
+          "primaryGenreName": "Electronic"
+        },
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 416281071,
+          "collectionId": 1526276140,
+          "trackId": 1526276146,
+          "artistName": "Bonobo",
+          "collectionName": "FG Chill Out #3 (The Deep House & Lounge Music Must Have Selection)",
+          "trackName": "Kerala",
+          "trackTimeMillis": 236159,
+          "releaseDate": "2017-01-13T12:00:00Z",
+          "trackCount": 40,
+          "trackNumber": 1,
+          "primaryGenreName": "Electronic"
+        }
+      ]
+    }
+  },
+  "deezerSearch": {
+    "status": 200,
+    "json": {
+      "data": [
+        {
+          "id": 135541760,
+          "title": "Kerala",
+          "duration": 237,
+          "artist": {
+            "id": 2108,
+            "name": "Bonobo"
+          },
+          "album": {
+            "id": 14479724,
+            "title": "Kerala"
+          }
+        },
+        {
+          "id": 139705149,
+          "title": "Kerala",
+          "duration": 237,
+          "artist": {
+            "id": 2108,
+            "name": "Bonobo"
+          },
+          "album": {
+            "id": 15026857,
+            "title": "Migration"
+          }
+        },
+        {
+          "id": 65007861,
+          "title": "Cirrus",
+          "duration": 352,
+          "artist": {
+            "id": 2108,
+            "name": "Bonobo"
+          },
+          "album": {
+            "id": 6367728,
+            "title": "The North Borders"
+          }
+        },
+        {
+          "id": 63915669,
+          "title": "Cirrus",
+          "duration": 352,
+          "artist": {
+            "id": 2108,
+            "name": "Bonobo"
+          },
+          "album": {
+            "id": 6270293,
+            "title": "Cirrus"
+          }
+        },
+        {
+          "id": 456511462,
+          "title": "Namus Belası",
+          "duration": 223,
+          "artist": {
+            "id": 1204870,
+            "name": "Can Bonomo"
+          },
+          "album": {
+            "id": 56137912,
+            "title": "Cem Karaca / Merhaba Gençler 2018"
+          }
+        },
+        {
+          "id": 75559480,
+          "title": "Awake",
+          "duration": 283,
+          "artist": {
+            "id": 63750,
+            "name": "Tycho"
+          },
+          "album": {
+            "id": 7484052,
+            "title": "Awake"
+          }
+        },
+        {
+          "id": 75559487,
+          "title": "Plains",
+          "duration": 197,
+          "artist": {
+            "id": 63750,
+            "name": "Tycho"
+          },
+          "album": {
+            "id": 7484052,
+            "title": "Awake"
+          }
+        },
+        {
+          "id": 75559483,
+          "title": "Dye",
+          "duration": 317,
+          "artist": {
+            "id": 63750,
+            "name": "Tycho"
+          },
+          "album": {
+            "id": 7484052,
+            "title": "Awake"
+          }
+        },
+        {
+          "id": 75559485,
+          "title": "Apogee",
+          "duration": 260,
+          "artist": {
+            "id": 63750,
+            "name": "Tycho"
+          },
+          "album": {
+            "id": 7484052,
+            "title": "Awake"
+          }
+        },
+        {
+          "id": 75559486,
+          "title": "Spectre",
+          "duration": 226,
+          "artist": {
+            "id": 63750,
+            "name": "Tycho"
+          },
+          "album": {
+            "id": 7484052,
+            "title": "Awake"
+          }
+        }
+      ],
+      "total": 10
+    }
+  },
+  "deezerTracks": [
+    {
+      "status": 200,
+      "json": {
+        "id": 135541760,
+        "title": "Kerala",
+        "duration": 237,
+        "artist": {
+          "id": 2108,
+          "name": "Bonobo"
+        },
+        "album": {
+          "id": 14479724,
+          "title": "Kerala"
+        }
+      }
+    },
+    {
+      "status": 200,
+      "json": {
+        "id": 139705149,
+        "title": "Kerala",
+        "duration": 237,
+        "artist": {
+          "id": 2108,
+          "name": "Bonobo"
+        },
+        "album": {
+          "id": 15026857,
+          "title": "Migration"
+        }
+      }
+    }
+  ],
+  "deezerAlbums": [
+    {
+      "albumId": 14479724,
+      "status": 200,
+      "json": {
+        "id": 14479724,
+        "title": "Kerala",
+        "artist": {
+          "id": 2108,
+          "name": "Bonobo"
+        },
+        "genres": {
+          "data": [
+            {
+              "id": 106,
+              "name": "Elektronik"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "albumId": 15026857,
+      "status": 200,
+      "json": {
+        "id": 15026857,
+        "title": "Migration",
+        "artist": {
+          "id": 2108,
+          "name": "Bonobo"
+        },
+        "genres": {
+          "data": [
+            {
+              "id": 106,
+              "name": "Elektronik"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "musicbrainz": {
+    "status": 200,
+    "json": {
+      "recordings": [
+        {
+          "id": "204f2de7-02a1-4a07-96b8-43fdc60f3ffb",
+          "title": "Kerala",
+          "score": 100,
+          "length": 237547,
+          "artist-credit": [
+            {
+              "name": "Bonobo",
+              "artist": {
+                "id": "9a709693-b4f8-4da9-8cc1-038c911a61be",
+                "name": "Bonobo"
+              }
+            }
+          ],
+          "genres": [],
+          "tags": [],
+          "releases": [
+            {
+              "id": "4771eeec-e6e2-4f35-a64e-6bd23797068f",
+              "title": "Migration",
+              "status": "Official"
+            }
+          ]
+        },
+        {
+          "id": "88d74247-6dad-4ac0-b4e5-5f1e9ce24843",
+          "title": "Kerala",
+          "score": 100,
+          "length": 230933,
+          "artist-credit": [
+            {
+              "name": "Bonobo",
+              "artist": {
+                "id": "9a709693-b4f8-4da9-8cc1-038c911a61be",
+                "name": "Bonobo"
+              }
+            }
+          ],
+          "genres": [],
+          "tags": [],
+          "releases": [
+            {
+              "id": "9733b3a9-5290-40ce-a3cd-9daad1b284c2",
+              "title": "Chilled House, Session 8",
+              "status": "Official"
+            }
+          ]
+        },
+        {
+          "id": "dd9a4024-205d-4a6d-b34d-84c91ff1999b",
+          "title": "Kerala",
+          "score": 100,
+          "length": 222000,
+          "artist-credit": [
+            {
+              "name": "Bonobo",
+              "artist": {
+                "id": "9a709693-b4f8-4da9-8cc1-038c911a61be",
+                "name": "Bonobo"
+              }
+            }
+          ],
+          "genres": [],
+          "tags": [],
+          "releases": [
+            {
+              "id": "746527af-304a-4e6b-b30f-b69c11414efa",
+              "title": "Boiler Room: Bonobo in New York, Jan 20, 2018",
+              "status": "Official"
+            }
+          ]
+        },
+        {
+          "id": "5f4e240a-8769-4033-ad2f-bbe9314b2932",
+          "title": "Kerala",
+          "score": 100,
+          "length": 237547,
+          "artist-credit": [
+            {
+              "name": "Bonobo",
+              "artist": {
+                "id": "9a709693-b4f8-4da9-8cc1-038c911a61be",
+                "name": "Bonobo"
+              }
+            }
+          ],
+          "genres": [],
+          "tags": [
+            {
+              "name": "electronic",
+              "count": 2
+            },
+            {
+              "name": "downtempo",
+              "count": 1
+            },
+            {
+              "name": "chillout",
+              "count": 1
+            },
+            {
+              "name": "electronica",
+              "count": 1
+            },
+            {
+              "name": "ambient electronic",
+              "count": 1
+            },
+            {
+              "name": "future garage",
+              "count": 1
+            }
+          ],
+          "releases": [
+            {
+              "id": "cfe354f5-44bc-4fce-9879-844f87eec83c",
+              "title": "Migration"
+            },
+            {
+              "id": "7e90dc4d-4283-42de-9eb1-49ece4737641",
+              "title": "Migration",
+              "status": "Official"
+            }
+          ]
+        },
+        {
+          "id": "7e078b53-4bbc-49b9-b297-e02b738f7a76",
+          "title": "Kerala",
+          "score": 100,
+          "length": 230746,
+          "artist-credit": [
+            {
+              "name": "Bonobo",
+              "artist": {
+                "id": "9a709693-b4f8-4da9-8cc1-038c911a61be",
+                "name": "Bonobo"
+              }
+            }
+          ],
+          "genres": [],
+          "tags": [],
+          "releases": [
+            {
+              "id": "eb4cd30f-afef-4481-8280-36a052b5cf44",
+              "title": "Chillout Sessions 20",
+              "status": "Official"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "mbArtist": {
+    "search": {
+      "status": 200,
+      "json": {
+        "artists": [
+          {
+            "id": "9a709693-b4f8-4da9-8cc1-038c911a61be",
+            "name": "Bonobo",
+            "score": 100,
+            "type": "Person",
+            "tags": [
+              {
+                "name": "rock",
+                "count": 0
+              },
+              {
+                "name": "electronic",
+                "count": 8
+              },
+              {
+                "name": "downtempo",
+                "count": 15
+              },
+              {
+                "name": "pop",
+                "count": 0
+              },
+              {
+                "name": "chillout",
+                "count": 1
+              },
+              {
+                "name": "ambient",
+                "count": 1
+              },
+              {
+                "name": "jazz",
+                "count": 0
+              },
+              {
+                "name": "dance",
+                "count": 0
+              },
+              {
+                "name": "house",
+                "count": 0
+              },
+              {
+                "name": "british",
+                "count": 0
+              },
+              {
+                "name": "idm",
+                "count": 0
+              },
+              {
+                "name": "electro",
+                "count": 0
+              },
+              {
+                "name": "uk",
+                "count": 0
+              },
+              {
+                "name": "deep house",
+                "count": 0
+              },
+              {
+                "name": "techno",
+                "count": 0
+              },
+              {
+                "name": "electronica",
+                "count": 7
+              },
+              {
+                "name": "breakbeat",
+                "count": 0
+              },
+              {
+                "name": "disco",
+                "count": 0
+              },
+              {
+                "name": "lounge",
+                "count": 1
+              },
+              {
+                "name": "downbeat",
+                "count": 0
+              },
+              {
+                "name": "breaks",
+                "count": 0
+              },
+              {
+                "name": "world music",
+                "count": 0
+              },
+              {
+                "name": "acid jazz",
+                "count": 1
+              },
+              {
+                "name": "uk garage",
+                "count": 0
+              },
+              {
+                "name": "english",
+                "count": 0
+              },
+              {
+                "name": "trip hop",
+                "count": 9
+              },
+              {
+                "name": "nu jazz",
+                "count": 4
+              },
+              {
+                "name": "club",
+                "count": 0
+              },
+              {
+                "name": "ninja tune",
+                "count": 0
+              },
+              {
+                "name": "future jazz",
+                "count": 0
+              },
+              {
+                "name": "edm",
+                "count": 0
+              },
+              {
+                "name": "bassline",
+                "count": 0
+              },
+              {
+                "name": "ambient breakbeat",
+                "count": 0
+              },
+              {
+                "name": "jazz-house",
+                "count": 0
+              },
+              {
+                "name": "melodic techno",
+                "count": 0
+              },
+              {
+                "name": "melodic house",
+                "count": 0
+              },
+              {
+                "name": "organic house",
+                "count": 0
+              }
+            ]
+          },
+          {
+            "id": "6f7dea51-1d02-4be1-b138-92078518350c",
+            "name": "Bonobo",
+            "score": 78,
+            "type": "Group",
+            "tags": []
+          },
+          {
+            "id": "eb366ad8-06e9-43c5-9d74-92b1bf7ad4de",
+            "name": "Bonobo",
+            "score": 77,
+            "type": "Person",
+            "tags": []
+          },
+          {
+            "id": "ee2acc30-640d-4f28-857d-15a80a0b66ee",
+            "name": "Bonobo",
+            "score": 77,
+            "type": "Person",
+            "tags": []
+          },
+          {
+            "id": "4083ed27-96ff-4760-b326-9268baeb2511",
+            "name": "Bonobo Circus",
+            "score": 72,
+            "type": "Group",
+            "tags": []
+          }
+        ]
+      }
+    },
+    "exact": [
+      {
+        "id": "9a709693-b4f8-4da9-8cc1-038c911a61be",
+        "name": "Bonobo",
+        "score": 100
+      }
+    ],
+    "detail": {
+      "status": 200,
+      "json": {
+        "id": "9a709693-b4f8-4da9-8cc1-038c911a61be",
+        "name": "Bonobo",
+        "genres": [
+          {
+            "name": "acid jazz",
+            "count": 1
+          },
+          {
+            "name": "ambient",
+            "count": 1
+          },
+          {
+            "name": "chillout",
+            "count": 1
+          },
+          {
+            "name": "downtempo",
+            "count": 15
+          },
+          {
+            "name": "electronic",
+            "count": 8
+          },
+          {
+            "name": "electronica",
+            "count": 7
+          },
+          {
+            "name": "lounge",
+            "count": 1
+          },
+          {
+            "name": "nu jazz",
+            "count": 4
+          },
+          {
+            "name": "trip hop",
+            "count": 9
+          }
+        ],
+        "tags": [
+          {
+            "name": "acid jazz",
+            "count": 1
+          },
+          {
+            "name": "ambient",
+            "count": 1
+          },
+          {
+            "name": "chillout",
+            "count": 1
+          },
+          {
+            "name": "downtempo",
+            "count": 15
+          },
+          {
+            "name": "electronic",
+            "count": 8
+          },
+          {
+            "name": "electronica",
+            "count": 7
+          },
+          {
+            "name": "lounge",
+            "count": 1
+          },
+          {
+            "name": "nu jazz",
+            "count": 4
+          },
+          {
+            "name": "trip hop",
+            "count": 9
+          }
+        ]
+      }
+    }
+  }
+}

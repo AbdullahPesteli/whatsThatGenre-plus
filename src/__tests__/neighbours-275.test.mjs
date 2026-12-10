@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { build } from "esbuild";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
+import { withLiveLoop } from "./_keepalive.mjs";
 import { readFile } from "node:fs/promises";
 
 // 2.75.0 — the genre chip on screen never reached the neighbour path.
@@ -421,7 +422,12 @@ test("2.75: no chip and no genre still answers honestly", async () => {
     seedFor(ID(77)),
     { fetch: (url, init) => globalThis.fetch(url, init), storage: env.storage },
   );
-  const rows = await actions.shelf().actions.neighbors();
+  // No chip will ever arrive for this artist, so the answer is the product's
+  // own bounded wait (4000 ms, armed with an unref'd timer). Keep the process
+  // alive for it: under `node --test` on Node 22 the loop would otherwise drain
+  // and the runner would cancel the test before the deadline fires. Assertions
+  // and the budget itself are untouched.
+  const rows = await withLiveLoop(actions.shelf().actions.neighbors());
   assert.deepEqual(rows, []);
   assert.equal(debug().hasGenres, false);
   assert.equal(debug().lastReason, "no-genres", "and it says so");

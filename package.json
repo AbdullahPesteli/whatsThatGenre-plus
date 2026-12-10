@@ -1,6 +1,6 @@
 {
 	"name": "whats-that-genre-plus",
-	"version": "2.90.0",
+	"version": "2.96.0",
 	"description": "Spicetify extension that shows the current track's genres & sub-styles from Discogs (with Apple Music fallback), because Spotify removed genres from its client.",
 	"license": "MIT",
 	"engines": {
@@ -14,6 +14,7 @@
 		"typecheck": "tsc --noEmit",
 		"lint": "prettier --check src",
 		"design-lint": "node qa/design-lint.mjs",
+		"pretest": "npm run build-local",
 		"test": "node --test --test-concurrency=1 src/__tests__/*.test.mjs"
 	},
 	"devDependencies": {

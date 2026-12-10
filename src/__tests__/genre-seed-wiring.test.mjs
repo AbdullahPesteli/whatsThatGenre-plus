@@ -97,7 +97,10 @@ test("the TÜR column's genre call carries the seed it belongs to", () => {
   assert.match(body, /genreColumnRow\(\{/, body);
   // The three seed inputs of 2.87 plus 2.88's identity anchor, each read from
   // this row's own state.
-  assert.match(body, /seedGenres:\s*evidence\.map/, body);
+  // 2.93 — the seed is the row's own evidence, minus the names only a provider
+  // the decision did not rest on gave (`seedGenreNames`, proved in
+  // genre-consensus-first-paint.test.mjs).
+  assert.match(body, /seedGenres:\s*seedGenreNames\(evidence, seedRow/, body);
   assert.match(body, /seedArtist:\s*seed\.artist\?\.name/, body);
   assert.match(body, /seedArtistId:\s*seed\.artist\?\.spotifyId/, body);
   assert.match(body, /seedNeighbours:\s*neighbourSeeds\(\)/, body);

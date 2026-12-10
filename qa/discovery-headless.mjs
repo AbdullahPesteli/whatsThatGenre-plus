@@ -231,14 +231,14 @@ function send(method, params = {}) {
     ws.send(JSON.stringify({ id: key, method, params }));
   });
 }
-const poll = async (fn, ms = 5000) => {
+const poll = async (fn, ms = 5000, label = "") => {
   const end = Date.now() + ms;
   while (Date.now() < end) {
     const r = await fn();
     if (r) return r;
     await delay(25);
   }
-  throw Error("Condition timed out");
+  throw Error(`Condition timed out${label ? `: ${label}` : ""}`);
 };
 const evaluate = async (expression) => {
   const value = await send("Runtime.evaluate", {
@@ -290,6 +290,12 @@ try {
       (
         await readFile(join(dir, "DevToolsActivePort"), "utf8").catch(() => "")
       )?.split("\n")[0],
+    // Process readiness, not a product deadline: a cold headless renderer on a
+    // shared CI runner takes far longer than 5 s to write its debugging port
+    // (v2.90 release: the whole Chromium run died here with «Condition timed
+    // out» while Chrome was still starting). Same rule as the page-readiness
+    // poll in load() below.
+    30000,
   );
   const [page] = await (
     await fetch(`http://127.0.0.1:${port}/json/list`)
@@ -352,13 +358,24 @@ try {
     // Page readiness, not a product deadline: a cold headless renderer under a
     // loaded machine can take well over 5 s to paint the fixture chips, and a
     // short budget here used to fail the whole Chromium run as a "timeout".
-    await poll(
-      () =>
-        evaluate(
-          `document.querySelector(${JSON.stringify(tag)})?.textContent.toLowerCase() === ${JSON.stringify(genre.toLowerCase())}`,
-        ).catch(() => false),
-      30000,
-    );
+    try {
+      await poll(
+        () =>
+          evaluate(
+            `document.querySelector(${JSON.stringify(tag)})?.textContent.toLowerCase() === ${JSON.stringify(genre.toLowerCase())}`,
+          ).catch(() => false),
+        30000,
+      );
+    } catch (error) {
+      // A readiness failure must say WHAT was on the bar (2.95: a stale dist and
+      // two "nothing drawn" states cost a whole review round).
+      const dump = await evaluate(
+        `(() => { const c = document.querySelector('.main-trackInfo-genres'); return { html: c ? c.innerHTML.slice(0, 400) : null, tags: [...document.querySelectorAll('.genre-tag')].map(t => t.textContent), more: document.querySelector('.genre-more-chip')?.textContent ?? null, capsule: document.querySelector('.genre-capsule')?.textContent ?? null }; })()`,
+      ).catch(() => null);
+      throw Error(
+        `${error.message} (wanted «${genre}»): ${JSON.stringify(dump)}`,
+      );
+    }
   }
   async function ready(mode) {
     await poll(

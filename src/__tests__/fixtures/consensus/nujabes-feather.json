@@ -1,0 +1,536 @@
+{
+  "key": "nujabes|feather",
+  "artist": "Nujabes",
+  "title": "Feather",
+  "itunes": {
+    "status": 200,
+    "json": {
+      "resultCount": 7,
+      "results": [
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 1681077556,
+          "collectionId": 6824670141,
+          "trackId": 6824670143,
+          "artistName": "Sad Face Prince & Ivory Dreams",
+          "collectionName": "Nujabes Feather - Single",
+          "trackName": "Nujabes Feather",
+          "trackTimeMillis": 63702,
+          "releaseDate": "2026-10-30T12:00:00Z",
+          "trackCount": 2,
+          "trackNumber": 2,
+          "primaryGenreName": "New Age"
+        },
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 1681077556,
+          "collectionId": 6824670141,
+          "trackId": 6824670142,
+          "artistName": "Sad Face Prince",
+          "collectionName": "Nujabes Feather - Single",
+          "trackName": "Nujabes Feather",
+          "trackTimeMillis": 94966,
+          "releaseDate": "2026-10-30T12:00:00Z",
+          "trackCount": 2,
+          "trackNumber": 1,
+          "primaryGenreName": "New Age"
+        },
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 216327245,
+          "collectionId": 1597702249,
+          "trackId": 1597702255,
+          "artistName": "haruka nakamura",
+          "collectionName": "Nujabes PRAY Reflections",
+          "trackName": "Feather",
+          "trackTimeMillis": 177474,
+          "releaseDate": "2021-12-04T12:00:00Z",
+          "trackCount": 12,
+          "trackNumber": 6,
+          "primaryGenreName": "Electronic"
+        },
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 679712483,
+          "collectionId": 1078923064,
+          "trackId": 1078923526,
+          "artistName": "Nujabes",
+          "collectionName": "Kei Nishikori Meets Nujabes",
+          "trackName": "Feather (feat. Cise Starr & Akin Yai)",
+          "trackTimeMillis": 175693,
+          "releaseDate": "2006-04-10T12:00:00Z",
+          "trackCount": 17,
+          "trackNumber": 12,
+          "primaryGenreName": "Hip-Hop/Rap"
+        },
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 127247244,
+          "collectionId": 1078900903,
+          "trackId": 1078900906,
+          "artistName": "Funky DL",
+          "collectionName": "First Collection",
+          "trackName": "Don't Even Try It",
+          "trackTimeMillis": 292733,
+          "releaseDate": "2006-10-23T12:00:00Z",
+          "trackCount": 14,
+          "trackNumber": 2,
+          "primaryGenreName": "Hip-Hop/Rap"
+        },
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 1643481894,
+          "collectionId": 6772921235,
+          "trackId": 6772921548,
+          "artistName": "Amilcar Abreu",
+          "collectionName": "Feathers & Wings",
+          "trackName": "Where Can I Go",
+          "trackTimeMillis": 308304,
+          "releaseDate": "2026-08-28T12:00:00Z",
+          "trackCount": 21,
+          "trackNumber": 21,
+          "primaryGenreName": "R&B/Soul"
+        },
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 1774261912,
+          "collectionId": 6769132373,
+          "trackId": 6769132457,
+          "artistName": "Amilcar Abreu",
+          "collectionName": "Feathers & Wings",
+          "trackName": "Where Can I Go",
+          "trackTimeMillis": 308304,
+          "releaseDate": "2026-08-28T12:00:00Z",
+          "trackCount": 21,
+          "trackNumber": 21,
+          "primaryGenreName": "Afro Soul"
+        }
+      ]
+    }
+  },
+  "deezerSearch": {
+    "status": 200,
+    "json": {
+      "data": [
+        {
+          "id": 2791873032,
+          "title": "Feather",
+          "duration": 175,
+          "artist": {
+            "id": 1978,
+            "name": "Nujabes"
+          },
+          "album": {
+            "id": 584380342,
+            "title": "Modal Soul"
+          }
+        },
+        {
+          "id": 2791780102,
+          "title": "Feather",
+          "duration": 175,
+          "artist": {
+            "id": 1978,
+            "name": "Nujabes"
+          },
+          "album": {
+            "id": 584354092,
+            "title": "Free Soul Nujabes First Collection"
+          }
+        },
+        {
+          "id": 2791884882,
+          "title": "Feather",
+          "duration": 175,
+          "artist": {
+            "id": 1978,
+            "name": "Nujabes"
+          },
+          "album": {
+            "id": 584383752,
+            "title": "Kei Nishikori meets Nujabes"
+          }
+        },
+        {
+          "id": 2042768027,
+          "title": "Nuages",
+          "duration": 244,
+          "artist": {
+            "id": 411031,
+            "name": "DANY DORIZ"
+          },
+          "album": {
+            "id": 381800087,
+            "title": "Fathers & Sons - The Lionel Hampton/Illinois Jacquet Ceremony"
+          }
+        },
+        {
+          "id": 1747966677,
+          "title": ".Rip Nujabes.",
+          "duration": 59,
+          "artist": {
+            "id": 169561497,
+            "name": ".AHMAD."
+          },
+          "album": {
+            "id": 317778217,
+            "title": ".Sins of the Father."
+          }
+        },
+        {
+          "id": 1727237567,
+          "title": "Les Echos De Nuages",
+          "duration": 132,
+          "artist": {
+            "id": 207775,
+            "name": "Neuro"
+          },
+          "album": {
+            "id": 312598987,
+            "title": "The Feather Maze"
+          }
+        },
+        {
+          "id": 4358208942,
+          "title": "Nujabes Feather",
+          "duration": 63,
+          "artist": {
+            "id": 208451917,
+            "name": "Sad Face Prince"
+          },
+          "album": {
+            "id": 1125712422,
+            "title": "Nujabes Feather"
+          }
+        },
+        {
+          "id": 4358208932,
+          "title": "Nujabes Feather",
+          "duration": 95,
+          "artist": {
+            "id": 208451917,
+            "name": "Sad Face Prince"
+          },
+          "album": {
+            "id": 1125712422,
+            "title": "Nujabes Feather"
+          }
+        },
+        {
+          "id": 2791790312,
+          "title": "Feather",
+          "duration": 177,
+          "artist": {
+            "id": 1254319,
+            "name": "Haruka Nakamura"
+          },
+          "album": {
+            "id": 584356142,
+            "title": "Nujabes PRAY Reflections"
+          }
+        }
+      ]
+    }
+  },
+  "deezerTracks": [
+    {
+      "status": 200,
+      "json": {
+        "id": 2791873032,
+        "title": "Feather",
+        "duration": 175,
+        "artist": {
+          "id": 1978,
+          "name": "Nujabes"
+        },
+        "album": {
+          "id": 584380342,
+          "title": "Modal Soul"
+        }
+      }
+    },
+    {
+      "status": 200,
+      "json": {
+        "id": 2791780102,
+        "title": "Feather",
+        "duration": 175,
+        "artist": {
+          "id": 1978,
+          "name": "Nujabes"
+        },
+        "album": {
+          "id": 584354092,
+          "title": "Free Soul Nujabes First Collection"
+        }
+      }
+    }
+  ],
+  "deezerAlbums": [
+    {
+      "albumId": 584380342,
+      "status": 200,
+      "json": {
+        "id": 584380342,
+        "title": "Modal Soul",
+        "artist": {
+          "id": 1978,
+          "name": "Nujabes"
+        },
+        "genres": {
+          "data": [
+            {
+              "id": 116,
+              "name": "Rap/Hip Hop"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "albumId": 584354092,
+      "status": 200,
+      "json": {
+        "id": 584354092,
+        "title": "Free Soul Nujabes First Collection",
+        "artist": {
+          "id": 5080,
+          "name": "çeşitli sanatçılar"
+        },
+        "genres": {
+          "data": [
+            {
+              "id": 116,
+              "name": "Rap/Hip Hop"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "musicbrainz": {
+    "status": 503,
+    "json": {
+      "recordings": []
+    }
+  },
+  "mbArtist": {
+    "search": {
+      "status": 200,
+      "json": {
+        "artists": [
+          {
+            "id": "1595addf-f76b-450a-a097-af852ff35f27",
+            "name": "Nujabes",
+            "score": 100,
+            "type": "Person",
+            "tags": [
+              {
+                "name": "electronic",
+                "count": 1
+              },
+              {
+                "name": "downtempo",
+                "count": 1
+              },
+              {
+                "name": "instrumental",
+                "count": 9
+              },
+              {
+                "name": "chillout",
+                "count": 1
+              },
+              {
+                "name": "jazz",
+                "count": 1
+              },
+              {
+                "name": "hip hop",
+                "count": 9
+              },
+              {
+                "name": "jazz fusion",
+                "count": 4
+              },
+              {
+                "name": "acid jazz",
+                "count": 0
+              },
+              {
+                "name": "trip hop",
+                "count": 1
+              },
+              {
+                "name": "japan",
+                "count": 2
+              },
+              {
+                "name": "alternative hip hop",
+                "count": 6
+              },
+              {
+                "name": "boom bap",
+                "count": 1
+              },
+              {
+                "name": "jazz rap",
+                "count": 1
+              },
+              {
+                "name": "instrumental hip hop",
+                "count": 10
+              },
+              {
+                "name": "_edit",
+                "count": 0
+              },
+              {
+                "name": "death by car crash",
+                "count": 0
+              }
+            ]
+          },
+          {
+            "id": "d5bea389-32b4-4a55-b87f-62dfccda6015",
+            "name": "Nujabes",
+            "score": 81,
+            "type": "Group",
+            "tags": []
+          },
+          {
+            "id": "11a6283a-dc1b-4f54-a5f3-cdd5edffcee7",
+            "name": "Nujabes Metaphorical Ensemble",
+            "score": 68,
+            "tags": []
+          }
+        ]
+      }
+    },
+    "exact": [
+      {
+        "id": "1595addf-f76b-450a-a097-af852ff35f27",
+        "name": "Nujabes",
+        "score": 100
+      }
+    ],
+    "detail": {
+      "status": 200,
+      "json": {
+        "id": "1595addf-f76b-450a-a097-af852ff35f27",
+        "name": "Nujabes",
+        "genres": [
+          {
+            "name": "alternative hip hop",
+            "count": 6
+          },
+          {
+            "name": "boom bap",
+            "count": 1
+          },
+          {
+            "name": "chillout",
+            "count": 1
+          },
+          {
+            "name": "downtempo",
+            "count": 1
+          },
+          {
+            "name": "electronic",
+            "count": 1
+          },
+          {
+            "name": "hip hop",
+            "count": 9
+          },
+          {
+            "name": "instrumental",
+            "count": 9
+          },
+          {
+            "name": "instrumental hip hop",
+            "count": 10
+          },
+          {
+            "name": "jazz",
+            "count": 1
+          },
+          {
+            "name": "jazz fusion",
+            "count": 4
+          },
+          {
+            "name": "jazz rap",
+            "count": 1
+          },
+          {
+            "name": "trip hop",
+            "count": 1
+          }
+        ],
+        "tags": [
+          {
+            "name": "alternative hip hop",
+            "count": 6
+          },
+          {
+            "name": "boom bap",
+            "count": 1
+          },
+          {
+            "name": "chillout",
+            "count": 1
+          },
+          {
+            "name": "downtempo",
+            "count": 1
+          },
+          {
+            "name": "electronic",
+            "count": 1
+          },
+          {
+            "name": "hip hop",
+            "count": 9
+          },
+          {
+            "name": "instrumental",
+            "count": 9
+          },
+          {
+            "name": "instrumental hip hop",
+            "count": 10
+          },
+          {
+            "name": "japan",
+            "count": 2
+          },
+          {
+            "name": "jazz",
+            "count": 1
+          },
+          {
+            "name": "jazz fusion",
+            "count": 4
+          },
+          {
+            "name": "jazz rap",
+            "count": 1
+          },
+          {
+            "name": "trip hop",
+            "count": 1
+          }
+        ]
+      }
+    }
+  }
+}

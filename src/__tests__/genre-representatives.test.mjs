@@ -412,14 +412,24 @@ test("the seed's own fine genres come first, without umbrellas or wider pop/rock
   );
   // A wide tag that is only another name for the bucket is not fine evidence.
   assert.deepEqual(
-    evidence.fineGenreCandidates("Indie Pop", [
+    evidence.fineGenreCandidates("Pop", [
+      "Pop",
+      "K-Pop",
+      "Dance Pop",
       "Indie Pop",
-      "Synth-pop",
+      "Dream Pop",
       "Psychedelic Rock",
       "Indie Rock",
-      "Dream Pop",
     ]),
     [],
+  );
+  // 2.95 — a `-pop` word that names a page of its own IS fine evidence:
+  // «synth-pop» is Roosevelt's only tag, and the mirror ships `synthpop.json`
+  // (new romantic, new wave pop, sophisti-pop). Filtering it left the row with
+  // no «İlgili türler» at all.
+  assert.deepEqual(
+    evidence.fineGenreCandidates("Electronic", ["Electronic", "Synth-pop"]),
+    ["Synth-pop"],
   );
   // The bucket's own sides are never candidates for the bucket itself.
   assert.deepEqual(

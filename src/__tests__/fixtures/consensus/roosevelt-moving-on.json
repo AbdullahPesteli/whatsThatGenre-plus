@@ -1,0 +1,763 @@
+{
+  "key": "roosevelt|moving on",
+  "artist": "Roosevelt",
+  "title": "Moving On",
+  "itunes": {
+    "status": 200,
+    "json": {
+      "resultCount": 20,
+      "results": [
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 135143726,
+          "collectionId": 1722666603,
+          "trackId": 1722667549,
+          "artistName": "Roosevelt",
+          "collectionName": "Roosevelt",
+          "trackName": "Moving On",
+          "trackTimeMillis": 283007,
+          "releaseDate": "2016-08-19T12:00:00Z",
+          "trackCount": 12,
+          "trackNumber": 5,
+          "primaryGenreName": "Ambient"
+        },
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 135143726,
+          "collectionId": 1721046614,
+          "trackId": 1721047048,
+          "artistName": "Roosevelt",
+          "collectionName": "Remixed 2",
+          "trackName": "Moving On (Joe Goddard Remix)",
+          "trackTimeMillis": 378098,
+          "releaseDate": "2017-03-22T12:00:00Z",
+          "trackCount": 6,
+          "trackNumber": 1,
+          "primaryGenreName": "Ambient"
+        },
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 135143726,
+          "collectionId": 1721046614,
+          "trackId": 1721047061,
+          "artistName": "Roosevelt",
+          "collectionName": "Remixed 2",
+          "trackName": "Moving On (Andhim Remix)",
+          "trackTimeMillis": 380167,
+          "releaseDate": "2017-04-28T12:00:00Z",
+          "trackCount": 6,
+          "trackNumber": 2,
+          "primaryGenreName": "Ambient"
+        },
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 135143726,
+          "collectionId": 1286767668,
+          "trackId": 1286767670,
+          "artistName": "Roosevelt",
+          "collectionName": "Track Record: 10 Years of Greco-Roman",
+          "trackName": "Moving On (Andhim Dub)",
+          "trackTimeMillis": 380109,
+          "releaseDate": "2017-10-13T12:00:00Z",
+          "trackCount": 14,
+          "trackNumber": 2,
+          "primaryGenreName": "Electronic"
+        },
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 135143726,
+          "collectionId": 6777989696,
+          "trackId": 6777990118,
+          "artistName": "Roosevelt",
+          "collectionName": "Roosevelt (10th Anniversary Edition)",
+          "trackName": "Moving On",
+          "trackTimeMillis": 283007,
+          "releaseDate": "2016-08-19T07:00:00Z",
+          "trackCount": 12,
+          "trackNumber": 5,
+          "primaryGenreName": "Electronic"
+        },
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 135143726,
+          "collectionId": 1721045844,
+          "trackId": 1721045846,
+          "artistName": "Roosevelt",
+          "collectionName": "Remixed 2",
+          "trackName": "Moving On (Joe Goddard Remix)",
+          "trackTimeMillis": 378098,
+          "releaseDate": "2017-03-22T12:00:00Z",
+          "trackCount": 6,
+          "trackNumber": 1,
+          "primaryGenreName": "Ambient"
+        },
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 135143726,
+          "collectionId": 1721045844,
+          "trackId": 1721045853,
+          "artistName": "Roosevelt",
+          "collectionName": "Remixed 2",
+          "trackName": "Moving On (Andhim Remix)",
+          "trackTimeMillis": 380167,
+          "releaseDate": "2017-04-28T12:00:00Z",
+          "trackCount": 6,
+          "trackNumber": 2,
+          "primaryGenreName": "Ambient"
+        },
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 135143726,
+          "collectionId": 1722666603,
+          "trackId": 1722667281,
+          "artistName": "Roosevelt",
+          "collectionName": "Roosevelt",
+          "trackName": "Night Moves",
+          "trackTimeMillis": 296565,
+          "releaseDate": "2016-08-19T12:00:00Z",
+          "trackCount": 12,
+          "trackNumber": 3,
+          "primaryGenreName": "Ambient"
+        },
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 251832454,
+          "collectionId": 1443917916,
+          "trackId": 1443917919,
+          "artistName": "Soulja Boy Tell 'Em",
+          "collectionName": "souljaboytellem.com",
+          "trackName": "Crank That (Soulja Boy) [Clean]",
+          "trackTimeMillis": 221933,
+          "releaseDate": "2007-04-07T12:00:00Z",
+          "trackCount": 14,
+          "trackNumber": 2,
+          "primaryGenreName": "Hip-Hop/Rap"
+        },
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 577664282,
+          "collectionId": 1414553366,
+          "trackId": 1414553741,
+          "artistName": "K. Roosevelt",
+          "collectionName": "K. Roosevelt",
+          "trackName": "Out on the Road",
+          "trackTimeMillis": 207061,
+          "releaseDate": "2018-07-26T12:00:00Z",
+          "trackCount": 8,
+          "trackNumber": 2,
+          "primaryGenreName": "R&B/Soul"
+        },
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 10735,
+          "collectionId": 1792305379,
+          "trackId": 1792305656,
+          "artistName": "Taj Mahal & Keb' Mo'",
+          "collectionName": "Room On The Porch",
+          "trackName": "She Keeps Me Movin’",
+          "trackTimeMillis": 241749,
+          "releaseDate": "2025-05-23T12:00:00Z",
+          "trackCount": 10,
+          "trackNumber": 4,
+          "primaryGenreName": "Blues"
+        },
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 10735,
+          "collectionId": 1792305379,
+          "trackId": 1792305657,
+          "artistName": "Taj Mahal & Keb' Mo'",
+          "collectionName": "Room On The Porch",
+          "trackName": "Make Up Your Mind",
+          "trackTimeMillis": 280085,
+          "releaseDate": "2025-05-23T12:00:00Z",
+          "trackCount": 10,
+          "trackNumber": 5,
+          "primaryGenreName": "Blues"
+        },
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 577664282,
+          "collectionId": 1416258729,
+          "trackId": 1416259126,
+          "artistName": "K. Roosevelt",
+          "collectionName": "K. Roosevelt",
+          "trackName": "Out on the Road",
+          "trackTimeMillis": 207061,
+          "releaseDate": "2018-07-26T12:00:00Z",
+          "trackCount": 8,
+          "trackNumber": 2,
+          "primaryGenreName": "R&B/Soul"
+        },
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 483315,
+          "collectionId": 1085660533,
+          "trackId": 1085660537,
+          "artistName": "Keb' Mo'",
+          "collectionName": "That Hot Pink Blues Album (Live)",
+          "trackName": "Henry (Live)",
+          "trackTimeMillis": 330080,
+          "releaseDate": "2016-04-15T12:00:00Z",
+          "trackCount": 8,
+          "trackNumber": 3,
+          "primaryGenreName": "Blues"
+        },
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 1273063,
+          "collectionId": 307798975,
+          "trackId": 307799000,
+          "artistName": "Grateful Dead",
+          "collectionName": "Dick's Picks Vol. 31: 8/4/74 & 8/5/74 (Philadelphia Civic Center, Philadelphia, PA) & 8/6/74 (Roosevelt Stadium, Jersey City, NJ)",
+          "trackName": "Jack Straw (Live At Philadelphia Civic Center, Philadelphia, PA, August 4-5, 1974)",
+          "trackTimeMillis": 326960,
+          "releaseDate": "2004-03-09T12:00:00Z",
+          "trackCount": 31,
+          "trackNumber": 3,
+          "primaryGenreName": "Rock"
+        },
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 357397685,
+          "collectionId": 1737730386,
+          "trackId": 1737730388,
+          "artistName": "Purple Disco Machine",
+          "collectionName": "Higher Ground (feat. Roosevelt) - Single",
+          "trackName": "Higher Ground (feat. Roosevelt) [Extended Version]",
+          "trackTimeMillis": 387934,
+          "releaseDate": "2024-04-12T12:00:00Z",
+          "trackCount": 2,
+          "trackNumber": 2,
+          "primaryGenreName": "Dance"
+        },
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 357397685,
+          "collectionId": 1782169371,
+          "trackId": 1782169611,
+          "artistName": "Purple Disco Machine",
+          "collectionName": "Club Paradise",
+          "trackName": "Higher Ground (feat. Roosevelt) [Extended Version]",
+          "trackTimeMillis": 387934,
+          "releaseDate": "2024-04-12T12:00:00Z",
+          "trackCount": 18,
+          "trackNumber": 14,
+          "primaryGenreName": "Dance"
+        },
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 1249595,
+          "collectionId": 1440860751,
+          "trackId": 1440860838,
+          "artistName": "The Rolling Stones",
+          "collectionName": "Dirty Work (2009 Remaster)",
+          "trackName": "Hold Back",
+          "trackTimeMillis": 232973,
+          "releaseDate": "1986-03-24T12:00:00Z",
+          "trackCount": 11,
+          "trackNumber": 4,
+          "primaryGenreName": "Rock"
+        },
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 1688908286,
+          "collectionId": 1688908283,
+          "trackId": 1688908287,
+          "artistName": "Definitely! Not January",
+          "collectionName": "Roosevelt Avenue - Single",
+          "trackName": "Roosevelt Avenue",
+          "trackTimeMillis": 224625,
+          "releaseDate": "2023-06-02T12:00:00Z",
+          "trackCount": 1,
+          "trackNumber": 1,
+          "primaryGenreName": "Alternative"
+        },
+        {
+          "wrapperType": "track",
+          "kind": "song",
+          "artistId": 1583158353,
+          "collectionId": 1653364361,
+          "trackId": 1653365287,
+          "artistName": "Caesar Roosevelt",
+          "collectionName": "Lonely Hours (Deluxe)",
+          "trackName": "The Louvre",
+          "trackTimeMillis": 286000,
+          "releaseDate": "2022-11-11T12:00:00Z",
+          "trackCount": 16,
+          "trackNumber": 8,
+          "primaryGenreName": "Pop"
+        }
+      ]
+    }
+  },
+  "deezerSearch": {
+    "status": 200,
+    "json": {
+      "data": [
+        {
+          "id": 2596525632,
+          "title": "Moving On",
+          "duration": 283,
+          "artist": {
+            "id": 85901,
+            "name": "Roosevelt"
+          },
+          "album": {
+            "id": 527013112,
+            "title": "Roosevelt"
+          }
+        },
+        {
+          "id": 4070461561,
+          "title": "Moving On",
+          "duration": 283,
+          "artist": {
+            "id": 85901,
+            "name": "Roosevelt"
+          },
+          "album": {
+            "id": 1000316781,
+            "title": "Roosevelt (10th Anniversary Edition)"
+          }
+        },
+        {
+          "id": 2582853182,
+          "title": "Moving On (Andhim Remix)",
+          "duration": 380,
+          "artist": {
+            "id": 85901,
+            "name": "Roosevelt"
+          },
+          "album": {
+            "id": 523103472,
+            "title": "Remixed 2"
+          }
+        },
+        {
+          "id": 2582853172,
+          "title": "Moving On (Joe Goddard Remix)",
+          "duration": 378,
+          "artist": {
+            "id": 85901,
+            "name": "Roosevelt"
+          },
+          "album": {
+            "id": 523103472,
+            "title": "Remixed 2"
+          }
+        },
+        {
+          "id": 113420742,
+          "title": "Lips Are Movin",
+          "duration": 183,
+          "artist": {
+            "id": 1181430,
+            "name": "Meghan Trainor"
+          },
+          "album": {
+            "id": 11748268,
+            "title": "Title (Expanded Edition)"
+          }
+        },
+        {
+          "id": 4030933831,
+          "title": "You're The Only Place I Need",
+          "duration": 160,
+          "artist": {
+            "id": 78328422,
+            "name": "November Kid"
+          },
+          "album": {
+            "id": 986280201,
+            "title": "You're The Only Place I Need"
+          }
+        },
+        {
+          "id": 1875518177,
+          "title": "Keep Moving",
+          "duration": 240,
+          "artist": {
+            "id": 436163,
+            "name": "Jungle"
+          },
+          "album": {
+            "id": 348383767,
+            "title": "Keep Moving"
+          }
+        },
+        {
+          "id": 895645,
+          "title": "Movin' on Up",
+          "duration": 224,
+          "artist": {
+            "id": 3780,
+            "name": "Primal Scream"
+          },
+          "album": {
+            "id": 101389,
+            "title": "Screamadelica"
+          }
+        },
+        {
+          "id": 14130931,
+          "title": "One Man (Raw)",
+          "duration": 176,
+          "artist": {
+            "id": 1419410,
+            "name": "Gaza Slim"
+          },
+          "album": {
+            "id": 1295330,
+            "title": "Adidjaheim Records Presents Introducing Vanessa Bling As Gaza Slim (feat. Vybz Kartel)"
+          }
+        },
+        {
+          "id": 2047662387,
+          "title": "On Time",
+          "duration": 168,
+          "artist": {
+            "id": 4968870,
+            "name": "Metro Boomin"
+          },
+          "album": {
+            "id": 382760377,
+            "title": "HEROES & VILLAINS"
+          }
+        }
+      ]
+    }
+  },
+  "deezerTracks": [
+    {
+      "status": 200,
+      "json": {
+        "id": 2596525632,
+        "title": "Moving On",
+        "duration": 283,
+        "artist": {
+          "id": 85901,
+          "name": "Roosevelt"
+        },
+        "album": {
+          "id": 527013112,
+          "title": "Roosevelt"
+        }
+      }
+    },
+    {
+      "status": 200,
+      "json": {
+        "id": 4070461561,
+        "title": "Moving On",
+        "duration": 283,
+        "artist": {
+          "id": 85901,
+          "name": "Roosevelt"
+        },
+        "album": {
+          "id": 1000316781,
+          "title": "Roosevelt (10th Anniversary Edition)"
+        }
+      }
+    }
+  ],
+  "deezerAlbums": [
+    {
+      "albumId": 527013112,
+      "status": 200,
+      "json": {
+        "id": 527013112,
+        "title": "Roosevelt",
+        "artist": {
+          "id": 85901,
+          "name": "Roosevelt"
+        },
+        "genres": {
+          "data": [
+            {
+              "id": 106,
+              "name": "Elektronik"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "albumId": 1000316781,
+      "status": 200,
+      "json": {
+        "id": 1000316781,
+        "title": "Roosevelt (10th Anniversary Edition)",
+        "artist": {
+          "id": 85901,
+          "name": "Roosevelt"
+        },
+        "genres": {
+          "data": [
+            {
+              "id": 106,
+              "name": "Elektronik"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "musicbrainz": {
+    "status": 200,
+    "json": {
+      "recordings": [
+        {
+          "id": "9d0364d2-a57f-47c1-bf31-8e3d9380c3f9",
+          "title": "Moving On",
+          "score": 100,
+          "length": 283007,
+          "artist-credit": [
+            {
+              "name": "Roosevelt",
+              "artist": {
+                "id": "84825fb6-c98c-4b43-a184-c7f70619f355",
+                "name": "Roosevelt"
+              }
+            }
+          ],
+          "genres": [],
+          "tags": [
+            {
+              "name": "synth-pop",
+              "count": 1
+            }
+          ],
+          "releases": [
+            {
+              "id": "fc2694c9-55cb-40ec-a19f-7e7137ccccdd",
+              "title": "Roosevelt",
+              "status": "Official"
+            },
+            {
+              "id": "36c5dde3-6d13-4b68-9294-b9ffb03f545b",
+              "title": "Roosevelt",
+              "status": "Official"
+            }
+          ]
+        },
+        {
+          "id": "1f92490d-e648-4f9a-a8f7-5ef784c321aa",
+          "title": "Moving On",
+          "score": 100,
+          "artist-credit": [
+            {
+              "name": "Roosevelt",
+              "artist": {
+                "id": "84825fb6-c98c-4b43-a184-c7f70619f355",
+                "name": "Roosevelt"
+              }
+            }
+          ],
+          "genres": [],
+          "tags": [],
+          "releases": [
+            {
+              "id": "694b67b3-0087-4b68-9f4a-be0b851797c6",
+              "title": "Musikexpress 0916",
+              "status": "Promotion"
+            }
+          ]
+        },
+        {
+          "id": "aa730c3b-5a1d-4aa8-b699-2530c6b598e3",
+          "title": "Moving On (radio edit)",
+          "score": 88,
+          "length": 205000,
+          "artist-credit": [
+            {
+              "name": "Roosevelt",
+              "artist": {
+                "id": "84825fb6-c98c-4b43-a184-c7f70619f355",
+                "name": "Roosevelt"
+              }
+            }
+          ],
+          "genres": [],
+          "tags": [],
+          "releases": [
+            {
+              "id": "6b2c2548-b574-423b-a3aa-0ec8163fea7f",
+              "title": "Moving On (radio edit)",
+              "status": "Official"
+            },
+            {
+              "id": "d775146c-107d-49c5-9f3f-ff28e05a8d62",
+              "title": "Moving On (radio edit)",
+              "status": "Official"
+            }
+          ]
+        },
+        {
+          "id": "229f11a2-2f53-4e61-948b-bc01a32b5951",
+          "title": "Moving On (andhim dub)",
+          "score": 88,
+          "length": 380000,
+          "artist-credit": [
+            {
+              "name": "Roosevelt",
+              "artist": {
+                "id": "84825fb6-c98c-4b43-a184-c7f70619f355",
+                "name": "Roosevelt"
+              }
+            }
+          ],
+          "genres": [],
+          "tags": [],
+          "releases": [
+            {
+              "id": "4612b917-aa3e-49ca-bb8a-57d982d880ef",
+              "title": "Moving On (andhim remix)",
+              "status": "Official"
+            }
+          ]
+        },
+        {
+          "id": "c12c1a30-6f44-4084-a392-18cbfd559ceb",
+          "title": "Moving On (andhim remix)",
+          "score": 88,
+          "length": 380000,
+          "artist-credit": [
+            {
+              "name": "Roosevelt",
+              "artist": {
+                "id": "84825fb6-c98c-4b43-a184-c7f70619f355",
+                "name": "Roosevelt"
+              }
+            }
+          ],
+          "genres": [],
+          "tags": [],
+          "releases": [
+            {
+              "id": "e05f51a4-d42d-4987-b556-369fa0a9457b",
+              "title": "Remixed 2",
+              "status": "Official"
+            },
+            {
+              "id": "06b18b07-c5d3-4354-82e5-8065c7305bfc",
+              "title": "Moving On (andhim remix)",
+              "status": "Official"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "mbArtist": {
+    "search": {
+      "status": 200,
+      "json": {
+        "artists": [
+          {
+            "id": "99ab25d6-7c8e-4f0a-b168-44e0db6860c1",
+            "name": "Roosevelt Sykes",
+            "score": 100,
+            "type": "Person",
+            "tags": [
+              {
+                "name": "blues",
+                "count": 1
+              },
+              {
+                "name": "piano blues",
+                "count": 3
+              },
+              {
+                "name": "boogie-woogie",
+                "count": 2
+              },
+              {
+                "name": "new orleans blues",
+                "count": 2
+              }
+            ]
+          },
+          {
+            "id": "84825fb6-c98c-4b43-a184-c7f70619f355",
+            "name": "Roosevelt",
+            "score": 96,
+            "type": "Person",
+            "tags": [
+              {
+                "name": "synth-pop",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "id": "84efc38e-82d4-4101-9510-6f4adfc7542b",
+            "name": "Roosevelt",
+            "score": 81,
+            "type": "Group",
+            "tags": []
+          },
+          {
+            "id": "63c2406c-9895-421d-ae45-6a89f76323b7",
+            "name": "Roosevelt",
+            "score": 80,
+            "type": "Group",
+            "tags": []
+          },
+          {
+            "id": "4d858919-a9d8-4f69-81c3-d63fc96955c4",
+            "name": "Roosevelt",
+            "score": 79,
+            "tags": []
+          }
+        ]
+      }
+    },
+    "exact": [
+      {
+        "id": "84825fb6-c98c-4b43-a184-c7f70619f355",
+        "name": "Roosevelt",
+        "score": 96
+      }
+    ],
+    "detail": {
+      "status": 200,
+      "json": {
+        "id": "84825fb6-c98c-4b43-a184-c7f70619f355",
+        "name": "Roosevelt",
+        "genres": [
+          {
+            "name": "synth-pop",
+            "count": 1
+          }
+        ],
+        "tags": [
+          {
+            "name": "synth-pop",
+            "count": 1
+          }
+        ]
+      }
+    }
+  }
+}

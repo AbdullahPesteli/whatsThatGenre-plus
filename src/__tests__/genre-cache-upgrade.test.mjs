@@ -424,58 +424,404 @@ test("ISRC kredisi adda eşleşmiyorsa kimlik yok (refs[0] yedeği kaldırıldı
 });
 
 /**
+ * 2.92 — DERLEME SANATÇISI KOVANIN KENDİ LİSTESİNDEN DE TEMSİLCİ OLAMAZ.
+ *
+ * Hakem `t_06e42dc4` P2 #8: `representativeArtists` (genre-info.ts) içindeki
+ * `isCompilationArtist` kapısı silinse de mevcut iki dosya YEŞİL kalıyordu.
+ * Sebep ölçüldü: kova satırları ve ince sayfa satırları bugün yukarıda da
+ * süzülüyor (genre-info.ts `mirrorArtists(...).filter(isCompilationArtist)` ve
+ * `mirrorFinePages`), yani havuzun kendi kapısı yalnız *savunma derinliği* —
+ * tek başına silinmesi davranışı değiştirmediği için hiçbir davranış testi
+ * kırmızıya dönmüyordu. Bu test, kapının sınıfını (derleme pseudo-sanatçısı
+ * temsilci olamaz) YÜRÜTÜLEN yoldan sınar: kova sayfası «Various Artists»
+ * taşıyor, ince sayfa taşımıyor; iki üst süzgeç de kaldırıldığında satır o
+ * adı gösterir ve bu test KIRMIZI olur (qa/genre-292/MUTANT.md, M1-B).
+ */
+test("derleme sanatçısı kovanın kendi listesinden temsilci olamaz (representativeArtists)", async () => {
+  memory.clear();
+  info.resetGenreInfoStateForTests();
+  const asked = [];
+  const fetcher = async (url) => {
+    asked.push(url);
+    const u = new URL(url);
+    if (u.hostname !== "lucasoe.github.io") return ok({});
+    const slug = /\/api\/([\w-]+)\.json$/.exec(u.pathname)?.[1];
+    if (slug === "electronic")
+      return ok(
+        page(
+          "Electronic music is music that employs electronic instruments.",
+          ["Various Artists", "U2", "Bonobo"],
+          ["house", "downtempo"],
+        ),
+      );
+    if (slug === "downtempo")
+      return ok(
+        page(
+          "Downtempo is a genre of electronic music.",
+          ["Nightmares on Wax", "Tycho", "Four Tet"],
+          ["house", "electronica"],
+        ),
+      );
+    return gone();
+  };
+  const result = await info.fetchGenreInfo("Electronic", "tr", {
+    seedGenres: ["Downtempo"],
+    seedArtist: "Bonobo",
+    fetcher,
+  });
+  const shown = names(result);
+  assert.ok(
+    !shown.some((name) => /^various artists?$/i.test(name)),
+    `a compilation pseudo-artist is no one's representative: ${shown.join(", ")}`,
+  );
+  assert.ok(
+    shown.includes("Four Tet"),
+    "the fine page's own artists still fill the row",
+  );
+  assert.ok(
+    asked.some((url) => url.includes("/api/downtempo.json")),
+    "the row read the seed's fine page",
+  );
+});
+
+/**
  * 2.90 — KALICI MEKANİZMA: karar mantığı değişirse revizyon da artmak zorunda.
  *
  * Revizyon sayısı elle tutuluyor ve 2.89'da unutuldu; sonuç canlıda 30 gün
- * yanlış veriydi. Burada temsilci/seed kararını üreten fonksiyonların kaynak
- * metni hash'lenir ve hash → revizyon tablosuna bağlanır. Mantık değişip
- * `cacheRevision` aynı kalırsa tablo eşleşmez ve test KIRMIZI olur.
+ * yanlış veriydi. Burada karar kodunun kaynak metni hash'lenir ve hash →
+ * revizyon tablosuna bağlanır. Mantık değişip `cacheRevision` aynı kalırsa
+ * tablo eşleşmez ve test KIRMIZI olur.
+ *
+ * 2.92 — KAPSAM GENİŞLEDİ (hakem `t_06e42dc4` P2 #8). 2.90'ın listesi beş
+ * işlevi kapsıyordu ve `representativeArtists` içindeki derleme kapısı gibi
+ * kararlar kapsam dışıydı: silindiğinde hiçbir kapı kırmızıya dönmüyordu.
+ * Kapsam artık kaydın kendisini üreten bölgeleri de içeriyor: temsilci havuzu,
+ * kayıt anahtarı (`cacheKey`), seed kapsamı (`seedScope`), TTL sabitleri ve
+ * kimlik katmanının karar fonksiyonları (ad eşleşmesi, URL ilişkisi, ISRC
+ * kredisi). Liste TEK yerde: `DECISION_SCOPE`.
  */
+const sourceFiles = new Map();
+const hashedSource = (file) => {
+  if (!sourceFiles.has(file))
+    sourceFiles.set(
+      file,
+      readFileSync(path.join(root, "src/sources", file), "utf8"),
+    );
+  return sourceFiles.get(file);
+};
+/**
+ * Sınır işaretleri ZORUNLU: bir işlev adı değişip blok bulunamazsa test kırmızı
+ * olur, sessizce kapsam dışına çıkamaz.
+ */
+const takeBlock = (file, start, end, name) => {
+  const text = hashedSource(file);
+  const at = text.indexOf(start);
+  assert.ok(
+    at >= 0,
+    `${name}: start marker ${JSON.stringify(start)} is missing in ${file}`,
+  );
+  const to = text.indexOf(end, at + start.length);
+  assert.ok(
+    to > at,
+    `${name}: end marker ${JSON.stringify(end)} is missing in ${file}`,
+  );
+  return text.slice(at, to);
+};
+
+/** Karar kodunun kapsamı — TEK liste (2.92). */
+const DECISION_SCOPE = [
+  // --- havuz / satır kararı (2.90) ---------------------------------------
+  {
+    name: "representativeLadder",
+    file: "genre-info.ts",
+    start: "async function representativeLadder()",
+    end: "  /**\n   * The seed's fine genre pages",
+  },
+  {
+    name: "neighbourArtists",
+    file: "genre-info.ts",
+    start: "  function neighbourArtists(",
+    end: "  try {\n    const alternate",
+  },
+  {
+    name: "artistSeedGenres",
+    file: "genre-info.ts",
+    start: "export async function artistSeedGenres(",
+    end: "export async function fetchGenreInfo(",
+  },
+  {
+    name: "isCompilationArtist",
+    file: "family-evidence.ts",
+    start: "export function isCompilationArtist(",
+    end: "/**\n * 2.89 — the row of a *bucketless*",
+  },
+  {
+    name: "bucketlessFamilyArtists",
+    file: "family-evidence.ts",
+    start: "export function bucketlessFamilyArtists(",
+    end: "export const familyReasons",
+  },
+  // --- 2.92: kaydı üreten bölgeler ---------------------------------------
+  {
+    name: "representativeArtists",
+    file: "genre-info.ts",
+    start: "  function representativeArtists(",
+    end: "  /**\n   * The neighbour pool (2.87)",
+  },
+  {
+    name: "cacheKey",
+    file: "genre-info.ts",
+    start: "function cacheKey(",
+    end: "/**\n * The cached record a reader may draw from",
+  },
+  {
+    name: "savedGenreInfo",
+    file: "genre-info.ts",
+    start: "export function savedGenreInfo(",
+    end: "export function resetGenreInfoStateForTests(",
+  },
+  {
+    name: "isGenreClassOnly",
+    file: "genre-info.ts",
+    start: "export function isGenreClassOnly(",
+    end: "const genreNameKey =",
+  },
+  {
+    name: "seedScope",
+    file: "genre-info.ts",
+    start: "  const seedScope =",
+    end: "  const key = cacheKey(query, lang, fineGenres, seedScope);",
+  },
+  {
+    name: "ttl",
+    file: "genre-info.ts",
+    start: "const ttl = {",
+    end: "const queues = new Map",
+  },
+  {
+    name: "seedTagTtl",
+    file: "genre-info.ts",
+    start: "export const SEED_TAG_CACHE_PREFIX",
+    end: "export function readSeedTags(",
+  },
+  {
+    name: "seedArtistIdentity",
+    file: "genre-info.ts",
+    start: "export async function seedArtistIdentity(",
+    end: "export async function artistSeedGenres(",
+  },
+  // --- 2.92: kimlik katmanı ----------------------------------------------
+  {
+    name: "nameMatches",
+    file: "artist-identity.ts",
+    start: "export function nameMatches(",
+    end: "const cleanGenres =",
+  },
+  {
+    name: "resolveArtistIdentity",
+    file: "artist-identity.ts",
+    start: "export async function resolveArtistIdentity(",
+    end: "export function readCachedIdentity(",
+  },
+  // --- 2.94: satırın BAŞLIĞI ve ne zaman çizileceği ----------------------
+  {
+    name: "consensusGenre",
+    file: "genre-consensus.ts",
+    start: "type NameTally = {",
+    end: "/* The decision survives the next opening",
+  },
+  {
+    name: "consensusLookup",
+    file: "chip-union.ts",
+    start: "export async function consensusLookup(",
+    end: "/**\n * 2.93 — FIRST PAINT",
+  },
+  {
+    name: "firstPaintGenre",
+    file: "chip-union.ts",
+    start: "export function firstPaintGenre(input: {",
+    end: "/** A cached decision as the row's result",
+  },
+  // --- 2.95: kaydı okuyan/yazan yol ve kaydın gövdesini kuran yardımcılar ---
+  // (2.94 hakemi M2: `keepConsensus` ters çevrildiğinde hash YEŞİL kalıyordu.)
+  {
+    name: "consensusResultOf",
+    file: "chip-union.ts",
+    start: "export function consensusResultOf(",
+    end: "/**\n * A provider's word for the badge",
+  },
+  {
+    name: "provenanceChips",
+    file: "chip-union.ts",
+    start: "export function provenanceChips(",
+    end: "/**\n * 2.93 — the TÜR column's seed",
+  },
+  {
+    name: "seedGenreNames",
+    file: "chip-union.ts",
+    start: "export function seedGenreNames(",
+    end: "/** Cold and explicit retries retain the full ladder",
+  },
+  {
+    name: "readConsensusDecision",
+    file: "genre-consensus.ts",
+    start: "export function readConsensusDecision(",
+    end: "export function writeConsensusDecision(",
+  },
+  {
+    name: "writeConsensusDecision",
+    file: "genre-consensus.ts",
+    start: "export function writeConsensusDecision(",
+    end: "/**\n * 2.95 — how long an *unsettled* opening is remembered.",
+  },
+  {
+    name: "keepConsensus",
+    file: "genre-consensus.ts",
+    start: "export function keepConsensus(",
+    end: "/* --- end of the decision code",
+  },
+  // --- 2.96: geçici karar, ince tür adayları, `-pop` izin kümesi ----------
+  // (2.95 hakemi M3: geçici kaydın okuma/yazma/TTL bloğu kapsam dışıydı, yani
+  // TTL 1→2 saat olunca hash YEŞİL kalıyordu — karar kaydı sessizce değişti.)
+  {
+    name: "provisionalDecision",
+    file: "genre-consensus.ts",
+    start: "/**\n * 2.95 — how long an *unsettled* opening is remembered.",
+    end: "/**\n * The one rule the caller applies when both a cached and a fresh decision exist:",
+  },
+  {
+    name: "decideConsensus",
+    file: "chip-union.ts",
+    start: "async function decideConsensus(",
+    end: "/**\n * 2.93 — FIRST PAINT",
+  },
+  {
+    name: "fineGenreCandidates",
+    file: "family-evidence.ts",
+    start: "export function fineGenreCandidates(",
+    end: "/**\n * 2.88 — which of the artist's own tags the seed's *family* actually carries.",
+  },
+  {
+    name: "narrowPopNames",
+    file: "family-evidence.ts",
+    start: "const narrowPopNames = new Set([",
+    end: "]);\nconst measuredWidth",
+  },
+];
+
+const scopeNames = new Set(DECISION_SCOPE.map((entry) => entry.name));
+
+/**
+ * Kayıt şeması → onu üreten kapsam üyesi.
+ *
+ * `covered`: bu alanın kayda yazılan hâline karar veren kapsam üyeleri; her ad
+ * `DECISION_SCOPE` içinde olmak zorunda. `unscoped`: karar değil, kaynağın ham
+ * etiketi/telemetrisi — sebebi yazılır. Kayda YENİ bir alan eklenirse bu tablo
+ * onu tanımadığı için test kırmızı olur: alanı sınıflandırmadan (ve karar
+ * taşıyorsa üreticisini kapsama almadan) geçilemez.
+ */
+const RECORD_FIELD_PRODUCER = {
+  // zarf (genre-info.ts `store?.setItem(...)`)
+  revision: { revisionTable: true },
+  until: { covered: ["ttl"] },
+  value: {
+    unscoped: "kaydın gövdesi; alanları aşağıda tek tek sınıflandırılır",
+  },
+  // gövde (genre-info.ts `empty()` + okuma yolu)
+  query: { covered: ["cacheKey"] },
+  lang: { covered: ["cacheKey"] },
+  descLang: { unscoped: "kaynağın ham dil etiketi (provenance)" },
+  definitionLang: { covered: ["savedGenreInfo"] },
+  fallbackNote: { unscoped: "kaynağın kendi fallback etiketi (provenance)" },
+  title: { unscoped: "kaynağın başlığı (provenance)" },
+  description: { covered: ["savedGenreInfo"] },
+  descSource: { unscoped: "kaynağın adı (provenance)" },
+  descUrl: { unscoped: "kaynağın adresi (provenance)" },
+  related: { covered: ["representativeLadder"] },
+  artists: {
+    covered: [
+      "representativeArtists",
+      "neighbourArtists",
+      "bucketlessFamilyArtists",
+      "isCompilationArtist",
+    ],
+  },
+  wikidataId: { unscoped: "kaynağın kimliği (provenance)" },
+  attribution: { unscoped: "kaynağın atfı (provenance)" },
+  playlistHint: { unscoped: "kaynağın çalma listesi ipucu (provenance)" },
+  cached: { unscoped: "okuma yolunun işareti" },
+  tried: { unscoped: "kaynak telemetrisi" },
+};
+
+const recordShape = (text, start, end, label) => {
+  const block = takeBlockText(text, start, end, label);
+  return [...block.matchAll(/(?:^|[{,])\s*([A-Za-z_]\w*)\s*:/g)].map(
+    (match) => match[1],
+  );
+};
+const takeBlockText = (text, start, end, name) => {
+  const at = text.indexOf(start);
+  assert.ok(
+    at >= 0,
+    `${name}: start marker ${JSON.stringify(start)} is missing`,
+  );
+  const to = text.indexOf(end, at + start.length);
+  assert.ok(to > at, `${name}: end marker ${JSON.stringify(end)} is missing`);
+  return text.slice(at, to);
+};
+
+test("kayda yazılan her alanın üreticisi kapsam listesinde (şema ↔ kapsam)", () => {
+  const source = hashedSource("genre-info.ts");
+  const envelope = recordShape(
+    source,
+    "store?.setItem(",
+    "value: info,",
+    "cache write envelope",
+  );
+  const body = recordShape(
+    source,
+    "function empty(query: string, lang: Lang): GenreInfo {",
+    "\n}\n",
+    "empty()",
+  );
+  const fields = [...envelope, ...body];
+  assert.ok(fields.includes("revision"), "the record envelope was read");
+  assert.ok(fields.includes("artists"), "the record body was read");
+  const unmapped = fields.filter((field) => !(field in RECORD_FIELD_PRODUCER));
+  assert.deepEqual(
+    unmapped,
+    [],
+    "a record field has no producer decision: classify it in " +
+      "RECORD_FIELD_PRODUCER and, if it carries a decision, add its producer " +
+      "to DECISION_SCOPE",
+  );
+  const claimed = Object.entries(RECORD_FIELD_PRODUCER)
+    .filter(([, producer]) => producer.covered)
+    .flatMap(([field, producer]) =>
+      producer.covered.map((name) => ({ field, name })),
+    );
+  const outside = claimed.filter(({ name }) => !scopeNames.has(name));
+  assert.deepEqual(
+    outside,
+    [],
+    "a record field claims a producer that is not in DECISION_SCOPE (its code " +
+      "would change without changing the revision)",
+  );
+});
+
 test("karar mantığı değiştiyse cacheRevision artmalı (hash ↔ revizyon tablosu)", async () => {
-  const source = readFileSync(
-    path.join(root, "src/sources/genre-info.ts"),
-    "utf8",
-  );
-  const evidence = readFileSync(
-    path.join(root, "src/sources/family-evidence.ts"),
-    "utf8",
-  );
-  const take = (text, start, end) => {
-    const at = text.indexOf(start);
-    assert.ok(at >= 0, `${start} is missing`);
-    const to = text.indexOf(end, at + start.length);
-    return text.slice(at, to < 0 ? undefined : to);
-  };
-  const decision = [
-    take(
-      source,
-      "async function representativeLadder()",
-      "  /**\n   * The seed's fine genre pages",
-    ),
-    take(
-      source,
-      "  function neighbourArtists(",
-      "  try {\n    const alternate",
-    ),
-    take(
-      source,
-      "export async function artistSeedGenres(",
-      "export async function fetchGenreInfo(",
-    ),
-    take(
-      evidence,
-      "export function isCompilationArtist(",
-      "/**\n * 2.89 — the row of a *bucketless*",
-    ),
-    take(evidence, "export function bucketlessFamilyArtists(", "\n}"),
-  ]
+  const decision = DECISION_SCOPE.map(
+    (entry) =>
+      `### ${entry.name} (${entry.file})\n` +
+      takeBlock(entry.file, entry.start, entry.end, entry.name),
+  )
     .join("\n")
     // Yalnız biçim boşlukları normalize edilir; kelime değişikliği hash'i değiştirir.
     .replace(/\s+/g, " ")
     .trim();
   const hash = createHash("sha256").update(decision).digest("hex").slice(0, 16);
   /**
-   * hash → { tr, en } — temsilci kararının hangi kayıt sürümüne ait olduğu.
+   * hash → { tr, en } — karar kodunun hangi kayıt sürümüne ait olduğu.
    * Karar mantığını bilerek değiştiren kişi buraya yeni satırı ekler VE
    * `cacheRevision`'ı artırır. Unutursa bu test kırmızı olur.
    */
@@ -484,6 +830,25 @@ test("karar mantığı değiştiyse cacheRevision artmalı (hash ↔ revizyon ta
     // derleme sanatçısı kapısı, ince sayfanın kendi relatedGenres'ı, kanıtlı
     // seed'de komşuların kova listesinin önüne geçmesi.
     bad3061cf62624aa: { tr: 11, en: 10 },
+    // 2.92 — tr 11 / en 10: yalnız KAPSAM büyüdü, karar kodu değişmedi
+    // (temsilci havuzu, cacheKey, seedScope, TTL, kimlik katmanı hash'e
+    // girdi). Revizyon artmaz: kullanıcı verisi boşuna silinmez.
+    "8da68fd0a94d0d1d": { tr: 11, en: 10 },
+    // 2.94 — tr 12 / en 11: başlık kararı değişti (tek sağlayıcı başlık
+    // olamaz, geç gelen sağlayıcı yeniden hesaplar) VE kapsam
+    // `genre-consensus.ts` + `chip-union.ts` karar fonksiyonlarını içerecek
+    // şekilde büyüdü.
+    "277d737709d6e818": { tr: 12, en: 11 },
+    // 2.95 — tr 13 / en 12: kova sayfası olmayan satırın «İlgili türler»i
+    // (`synth-pop` ince sayfası) ve ince sayfanın temsilci katkısı değişti;
+    // kapsam ayrıca `keepConsensus`, `consensusResultOf`, `provenanceChips`,
+    // `seedGenreNames`, okuma/yazma yollarını içerecek şekilde büyüdü.
+    "1189dcdd9d851e65": { tr: 13, en: 12 },
+    // 2.96 — tr 14 / en 13: geçici kaydın (güvenli kova + boş sonuç) okuma,
+    // yazma ve TTL blokları, `fineGenreCandidates` ve `-pop` izin kümesi
+    // (`narrowPopNames`) artık kapsamda. Hakem #3: tabanda geçici TTL 1→2 saat
+    // olunca hash YEŞİL kalıyordu, yani karar kaydı sessizce değişebiliyordu.
+    "1e4677b0067c7398": { tr: 14, en: 13 },
   };
   const expected = REVISION_BY_DECISION[hash];
   assert.ok(
@@ -494,7 +859,7 @@ test("karar mantığı değiştiyse cacheRevision artmalı (hash ↔ revizyon ta
   );
   const line =
     /const cacheRevision = \(lang: Lang\) => \(lang === "tr" \? (\d+) : (\d+)\)/.exec(
-      source,
+      hashedSource("genre-info.ts"),
     );
   assert.ok(
     line,

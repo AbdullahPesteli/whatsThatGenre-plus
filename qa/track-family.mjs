@@ -35,6 +35,24 @@ export function installFamily(mode) {
     localStorage.setItem('whatsthatgenre:settings', JSON.stringify({v:1,lang:'tr'}));
     localStorage.removeItem('wtg:family-label');
     localStorage.setItem('wtg:genre-cache:v1', JSON.stringify({'hermesGenre:air|all i need feat beth hirsch':{genres,source,confidence:1,cachedAt:Date.now()}}));
+    // 2.95 — K2's subject is long-label *placement*. Since 2.93 a one-provider
+    // record is a chip, never the title, and this fixture's artist history
+    // (Reggae/Dub/Ska, injected by the flyout test) supplied the row instead, so
+    // the turn waited for a label nothing could draw (Jack's decision: fixture
+    // rebase, qa/genre-295/P0.md). A settled decision — the product's own
+    // `CONSENSUS_REVISION 4` shape, title first — is what the row draws.
+    if (scenario === 'long') {
+      const key = n => n.trim().normalize('NFKC').toLowerCase().replace(/[-\s]+/g, ' ');
+      localStorage.setItem('wtg:genre-consensus:v1:air|all i need (feat. beth hirsch)', JSON.stringify({
+        revision: 4, at: Date.now(), until: Date.now() + 7 * 864e5,
+        decision: {
+          title: genres[0], bucket: key(genres[0]), support: 2,
+          sources: ['Deezer', 'MusicBrainz'], order: genres, minority: [],
+          nameProviders: Object.fromEntries(genres.map(name => [key(name), ['Deezer', 'MusicBrainz']])),
+          voters: 2, settled: true,
+        },
+      }));
+    }
     // Showcase frame only: the shelf reads its one-line note from the cached
     // genre info when the seed dictionary has no entry for "Dance".
     if (scenario === 'showcase' || scenario === 'wide') localStorage.setItem('wtg:genre:v1:tr:dance', JSON.stringify({

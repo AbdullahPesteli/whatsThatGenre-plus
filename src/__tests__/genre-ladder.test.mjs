@@ -23,7 +23,7 @@ const fixture = JSON.parse(
 );
 const empty = () => Response.json({ results: [], recordings: [] });
 
-test("panel MusicBrainz recording starts independently of occupied bar slots", async (t) => {
+test("panel MusicBrainz recording queues on the same counter as the bar", async (t) => {
   t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 1000 });
   api.resetLookupState();
   const calls = [];
@@ -40,46 +40,57 @@ test("panel MusicBrainz recording starts independently of occupied bar slots", a
     api.fetchJson(url, { ...deps, signal: bar.signal }, {}, "MusicBrainz");
   const panelRequest = (signal) =>
     api.fetchFamilyMusicBrainz(url, { ...deps, signal });
+  // 2.96 — one counter for the whole extension: the panel read is NOT a second
+  // queue that may start in the same millisecond as the bar's (hakem #1: base
+  // started a `queuedJson` + `fetchJson` pair 0 ms apart).
   await barRequest();
   const queuedBar = barRequest();
   const firstPanel = panelRequest(panel.signal);
   await Promise.resolve();
-  assert.deepEqual(calls, [
-    [url, 1000],
-    [url, 1000],
-  ]);
-  assert.deepEqual(await firstPanel, { id: url });
-
-  const queuedPanel = panelRequest(panel.signal);
-  const livePanel = panelRequest(new AbortController().signal);
-  panel.abort();
-  assert.equal(await queuedPanel, undefined);
-  assert.equal(calls.length, 2);
+  assert.deepEqual(calls, [[url, 1000]]);
   t.mock.timers.tick(1000);
   assert.equal((await queuedBar).kind, "ok");
   assert.deepEqual(
     calls.map(([, at]) => at),
-    [1000, 1000, 2000],
+    [1000, 2000],
   );
+  t.mock.timers.tick(1000);
+  assert.deepEqual(await firstPanel, { id: url });
+  assert.deepEqual(
+    calls.map(([, at]) => at),
+    [1000, 2000, 3000],
+  );
+
+  // A queued slot the caller abandons is never sent, and it does not let the
+  // next caller jump the queue.
+  const queuedPanel = panelRequest(panel.signal);
+  const livePanel = panelRequest(new AbortController().signal);
+  panel.abort();
+  assert.equal(await queuedPanel, undefined);
+  assert.equal(calls.length, 3);
+  t.mock.timers.tick(1000);
+  assert.equal(calls.length, 3);
   t.mock.timers.tick(1000);
   assert.deepEqual(await livePanel, { id: url });
   assert.deepEqual(
     calls.map(([, at]) => at),
-    [1000, 1000, 2000, 3000],
+    [1000, 2000, 3000, 5000],
   );
 });
 
-test("panel and bar retain independent MusicBrainz minute budgets", () => {
+test("one MusicBrainz minute budget, shared by the panel and the bar", () => {
   api.resetLookupState();
   for (let index = 0; index < 60; index++) {
-    assert.equal(api.reserveSlot("MusicBrainz", 1000), index * 1000);
-    assert.equal(api.reserveSlot("MusicBrainz", 1000, "panel"), index * 1000);
+    const context = index % 2 ? "panel" : undefined;
+    assert.equal(api.reserveSlot("MusicBrainz", 1000, context), index * 1000);
   }
+  // The 61st grant inside the same minute waits for the window to slide —
+  // whichever entry point asks, the counter is the same one.
   assert.equal(api.reserveSlot("MusicBrainz", 1000), 60000);
-  assert.equal(api.reserveSlot("MusicBrainz", 1000, "panel"), 60000);
+  assert.equal(api.reserveSlot("MusicBrainz", 1000, "panel"), 61000);
   api.resetLookupState();
   assert.equal(api.reserveSlot("MusicBrainz", 1000), 0);
-  assert.equal(api.reserveSlot("MusicBrainz", 1000, "panel"), 0);
+  assert.equal(api.reserveSlot("MusicBrainz", 1000, "panel"), 1000);
 });
 
 test("cancelling an in-flight bar request does not cancel the panel's same URL", async () => {
@@ -486,7 +497,7 @@ test("MusicBrainz does not retry a recording before a long Retry-After", async (
 });
 
 for (const status of [429, 503]) {
-  test(`MusicBrainz ${status}: a bar retry does not delay the next panel slot`, async (t) => {
+  test(`MusicBrainz ${status}: the retry queues behind the panel's slot (one counter)`, async (t) => {
     t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 1000 });
     api.resetLookupState();
     const calls = [];
@@ -505,22 +516,21 @@ for (const status of [429, 503]) {
     await new Promise(setImmediate);
     const firstPanel = api.fetchFamilyMusicBrainz(panelUrl, deps);
     await Promise.resolve();
+    // 2.96 — the panel may not start beside the bar; its slot is the next one.
+    assert.deepEqual(calls, [[barUrl, 1000]]);
+    t.mock.timers.tick(1000);
+    assert.deepEqual(await firstPanel, { id: panelUrl });
     assert.deepEqual(calls, [
       [barUrl, 1000],
-      [panelUrl, 1000],
-    ]);
-    assert.deepEqual(await firstPanel, { id: panelUrl });
-    const nextPanel = api.fetchFamilyMusicBrainz(panelUrl, deps);
-    t.mock.timers.tick(1000);
-    assert.deepEqual(await nextPanel, { id: panelUrl });
-    assert.deepEqual(await bar, { kind: "ok", json: { id: barUrl } });
-    assert.deepEqual(calls.slice(0, 2), [
-      [barUrl, 1000],
-      [panelUrl, 1000],
-    ]);
-    assert.deepEqual(calls.slice(2).sort(), [
       [panelUrl, 2000],
-      [barUrl, 2000],
+    ]);
+    t.mock.timers.tick(1000);
+    assert.deepEqual(await bar, { kind: "ok", json: { id: barUrl } });
+    // Bar, panel, then the 429/503 retry: every start is a second apart.
+    assert.deepEqual(calls, [
+      [barUrl, 1000],
+      [panelUrl, 2000],
+      [barUrl, 3000],
     ]);
   });
 }

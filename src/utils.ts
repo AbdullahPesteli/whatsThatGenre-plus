@@ -240,7 +240,14 @@ export const isArtistGenre = (source: string) =>
 /** User-facing source name (stored value "Apple Music" is shown as iTunes). */
 export const sourceLabel = trackSourceLabel;
 
-/** Badge text + tooltip; low confidence gets a leading `~`. */
+/**
+ * Badge text + tooltip; low confidence gets a leading `~`.
+ *
+ * 2.91 — when more than one provider stands behind the label, the badge says so
+ * («Deezer + MusicBrainz»). That is the row's whole point after the consensus
+ * rule: the title is the label two providers agree on, and the line under the
+ * title names them instead of crediting whichever one answered first.
+ */
 export function sourceBadge(
   result: { source: string; confidence: number; corroboratedBy?: string[] },
   lang?: Lang,
@@ -249,10 +256,14 @@ export function sourceBadge(
   title: string;
 } {
   const label = sourceLabel(result.source, lang);
+  const others = (result.corroboratedBy ?? [])
+    .map((source) => sourceLabel(source as never, lang))
+    .filter((name) => Boolean(name) && name !== label);
+  const consensus = others.length ? [label, ...others].join(" + ") : label;
   const low = result.confidence < CACHE_MIN_CONFIDENCE;
   return {
-    text: (low ? "~" : "") + label,
-    title: `Source: ${label}${low ? " (low confidence)" : ""}${result.corroboratedBy?.length ? `; also matched by ${result.corroboratedBy.join(", ")}` : ""}`,
+    text: (low ? "~" : "") + consensus,
+    title: `Source: ${label}${low ? " (low confidence)" : ""}${others.length ? `; confirmed by ${others.join(", ")}` : ""}`,
   };
 }
 
@@ -457,6 +468,13 @@ export type LookupDeps = {
   }) => void;
   /** Source priority from settings; partial/invalid lists are completed with defaults. */
   sourceOrder?: readonly string[];
+  /**
+   * 2.91 — the caller wants the row's *title* decided by provider consensus
+   * (`sources/genre-consensus.ts`), not by whichever provider the ladder
+   * finished first. The chip path sets it; tests of the raw ladder leave it
+   * off, so their request budget is unchanged.
+   */
+  consensus?: boolean;
 };
 
 export type FetchOutcome =
@@ -2049,6 +2067,74 @@ async function lookupDeezerArtist(
     return { genres, source: "deezer-artist", confidence: 0.85 };
 }
 
+/**
+ * 2.91 — persist one answered result for a track. Extracted so the consensus
+ * pass (see `sources/chip-union.ts`) writes its decision through the same
+ * record the ladder uses: the next opening reads the decision out of the cache
+ * instead of asking the network again, which is what makes the title stable.
+ */
+export function rememberTrackGenre(
+  track: TrackQuery,
+  result: GenreResult,
+  deps: LookupDeps,
+) {
+  try {
+    const key = cacheKeyFor(track.artist, track.title);
+    if (!key) return;
+    const map = readTrackGenreCache(deps.storage);
+    map[key] = { ...result, cachedAt: nowOf(deps) };
+    const keys = Object.keys(map);
+    if (keys.length > MAX_ENTRIES) {
+      keys.sort((a, b) => (map[a]?.cachedAt ?? 0) - (map[b]?.cachedAt ?? 0));
+      for (const expired of keys.slice(0, keys.length - MAX_ENTRIES))
+        delete map[expired];
+    }
+    deps.storage?.setItem(trackGenreCache, JSON.stringify(map));
+  } catch {}
+}
+
+/**
+ * 2.91 — Deezer's answer for the recording, asked on its own.
+ *
+ * The ladder stops at the first provider that answers, so a row titled by
+ * iTunes never learns what Deezer says — which is how Roosevelt's row could be
+ * titled «Ambient» on a day Deezer called the same recording Electronic. This
+ * asks the one provider the ladder skipped, and costs at most three reads
+ * (search + album), all of them already cached by the ladder's own shapes. It
+ * never invents a label: no exact title+lead-artist match, no vote.
+ */
+export async function deezerTrackOpinion(
+  track: TrackQuery,
+  deps: LookupDeps,
+): Promise<GenreResult | undefined> {
+  if (!(deps.isOnline ?? isOnline)()) return undefined;
+  if (!sourceAllowed(deps.storage, "Deezer", nowOf(deps))) return undefined;
+  const signal = deps.signal;
+  if (signal?.aborted) return undefined;
+  const probe: Probe = { answered: 0, failed: 0, typeErrors: 0, schema: 0 };
+  const albumIds = new Set<number>();
+  const variants = genreSearchVariants(
+    track.title,
+    track.artistNames?.join(", ") || track.artist,
+  );
+  for (const variant of variants) {
+    if (signal?.aborted) break;
+    const before = albumIds.size;
+    const hit = await lookupDeezerTrack(track, deps, probe, variant, albumIds);
+    if (hit) return hit;
+    // The recording itself matched: the album ids are the evidence to read, and
+    // another spelling cannot say anything more about them.
+    if (albumIds.size > before) break;
+  }
+  for (const id of albumIds) {
+    if (signal?.aborted) break;
+    const genres = await deezerAlbumGenres(id, deps, probe);
+    if (genres.length)
+      return { genres, source: "deezer-album", confidence: 0.95 };
+  }
+  return undefined;
+}
+
 const trackLookupStages = {
   itunes: ["Apple Music", lookupApple, 1800],
   musicbrainz: ["MusicBrainz", lookupMusicBrainz, 2200],
@@ -2251,19 +2337,7 @@ export async function refreshTrackGenre(track: TrackQuery, deps: LookupDeps) {
       const saved = savedTrackGenre(track, deps);
       if (isArtistGenre(result.source) && saved && !isArtistGenre(saved.source))
         return saved;
-      try {
-        const map = readTrackGenreCache(deps.storage);
-        map[key] = { ...result, cachedAt: nowOf(deps) };
-        const keys = Object.keys(map);
-        if (keys.length > MAX_ENTRIES) {
-          keys.sort(
-            (a, b) => (map[a]?.cachedAt ?? 0) - (map[b]?.cachedAt ?? 0),
-          );
-          for (const expired of keys.slice(0, keys.length - MAX_ENTRIES))
-            delete map[expired];
-        }
-        deps.storage?.setItem(trackGenreCache, JSON.stringify(map));
-      } catch {}
+      rememberTrackGenre(track, result, deps);
       return result;
     },
     deps.signal,
