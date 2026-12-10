@@ -771,14 +771,11 @@ export function writeConsensusDecision(
 export const CONSENSUS_PROVISIONAL_TTL_MS = 3600e3;
 
 /**
- * 2.96 — how long an opening that produced *nothing* is remembered.
+ * 2.96 — how long an opening that produced *nothing* was remembered.
  *
- * Hakem #4: the 2.95 record only covers openings that found a safe bucket. A
- * recording whose sources are all silent (the row keeps its skeleton) still ran
- * the whole 3-request vote on every opening — measured on base `d44371c`:
- * two openings, 3/3 requests, both empty. A short negative record answers the
- * second opening without the wire; 15 minutes is short enough that a provider
- * that comes back is asked again the same evening.
+ * 2.97.4: the record itself is gone (see `consensusEmptyKey`). The lifetime is
+ * kept as the documented value previous versions used, so the upgrade note and
+ * the regression test can still say what «15 minutes» meant.
  */
 export const CONSENSUS_EMPTY_TTL_MS = 15 * 60e3;
 
@@ -795,9 +792,6 @@ export const CONSENSUS_EMPTY_TTL_MS = 15 * 60e3;
  */
 export const PROVISIONAL_INDEX_KEY = "wtg:genre-consensus:v1:provisional";
 export const PROVISIONAL_LIMIT = 200;
-
-/** A record that is not a decision: no title, no provenance, only a lifetime. */
-type TemporaryRecord = { revision: number; at: number; until: number };
 
 /** The directory's own list of keys — only keys this extension registered. */
 const provisionalDirectory = (storage: Store): string[] => {
@@ -852,20 +846,6 @@ function registerTemporary(storage: Store, key: string): void {
       else storage.setItem(evicted, "");
     }
     saveProvisionalDirectory(storage, keys);
-  } catch {
-    /* storage is optional */
-  }
-}
-
-/** Register and write a short-lived record (the negative answer). */
-function writeTemporaryRecord(
-  storage: Store,
-  key: string,
-  record: TemporaryRecord,
-): void {
-  try {
-    registerTemporary(storage, key);
-    storage.setItem(key, JSON.stringify(record));
   } catch {
     /* storage is optional */
   }
@@ -959,53 +939,27 @@ export function writeProvisionalDecision(
   }
 }
 
-/* --- 2.96: an opening that produced nothing is remembered briefly -------- */
+/* --- 2.96 the «produced nothing» record: REMOVED in 2.97.4 ---------------- */
 
+/**
+ * 2.96 wrote a short negative record under this key («this recording produced
+ * nothing a minute ago») and the next opening was answered without the wire.
+ *
+ * 2.97.4 removes the feature (Jack's closure decision after the fourth review):
+ * its value was a few saved requests on a recording that really carries no
+ * genre, while every rule about WHEN such a record was safe kept leaking — a
+ * MusicBrainz 503 followed by a 404, a 404 followed by a 408, one half-finished
+ * request in the search — and a wrong record kept the row blank for 15 minutes.
+ *
+ * Nothing writes these keys any more and nothing reads them: records written by
+ * previous versions must not silence a row either (their 15 minutes would still
+ * run). They are dropped by the temporary directory's bound and by the decision
+ * writers below; `clear()` is never called and no key outside `wtg:` is touched.
+ */
 export const consensusEmptyKey = (artist: string, title: string) =>
   `${CONSENSUS_KEY}:empty:${genreKey(artist)}|${genreKey(title)}`;
 
-/**
- * Hakem #4: with no safe bucket at all the 2.95 record had nothing to write,
- * so the whole 3-request vote ran again on the next opening. This is the short
- * negative answer — «this recording produced nothing a minute ago» — and the
- * caller skips the vote for `CONSENSUS_EMPTY_TTL_MS`. `force` always votes.
- */
-export function readEmptyConsensus(
-  storage: Store | undefined,
-  artist: string,
-  title: string,
-  now: number,
-): boolean {
-  if (!storage || !genreKey(artist) || !genreKey(title)) return false;
-  const key = consensusEmptyKey(artist, title);
-  try {
-    const parsed = JSON.parse(
-      storage.getItem(key) ?? "null",
-    ) as TemporaryRecord | null;
-    if (parsed && parsed.revision === CONSENSUS_REVISION && parsed.until > now)
-      return true;
-    if (parsed) dropTemporaryRecord(storage, key);
-    return false;
-  } catch {
-    dropTemporaryRecord(storage, key);
-    return false;
-  }
-}
-
-export function writeEmptyConsensus(
-  storage: Store | undefined,
-  artist: string,
-  title: string,
-  now: number,
-): void {
-  if (!storage || !genreKey(artist) || !genreKey(title)) return;
-  writeTemporaryRecord(storage, consensusEmptyKey(artist, title), {
-    revision: CONSENSUS_REVISION,
-    at: now,
-    until: now + CONSENSUS_EMPTY_TTL_MS,
-  });
-}
-
+/** Drop a «produced nothing» record left behind by a 2.96–2.97 version. */
 export function forgetEmptyConsensus(
   storage: Store | undefined,
   artist: string,

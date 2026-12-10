@@ -10,7 +10,12 @@ import {
 import { resolveLang } from "../settings/store";
 import { camelize } from "../utils";
 import { genreTrName } from "./genre-tr-names";
-import { reserveMbStart } from "./mb-gate";
+import { awaitMbStart } from "./mb-gate";
+import {
+  noteWireComplete,
+  noteWireIncomplete,
+  type WireLedger,
+} from "./wire-verdict";
 import {
   FINE_FROM,
   FINE_REPEAT_FROM,
@@ -225,7 +230,19 @@ const PREFIX = "wtg:genre:v1:";
 // page; Roosevelt had no «İlgili türler» at all) and what a bucketless row
 // takes from it (related genres, never artists). A record written before that
 // rule holds an empty `related` under the same key, so the number moves.
-export const cacheRevision = (lang: Lang) => (lang === "tr" ? 14 : 13);
+// 2.97 — the same again: the full entry now answers (and remembers) an opening
+// whose every provider was silent, so a row cached under the old gate would
+// keep a skeleton the new gate would not draw.
+// 2.97.3 — the negative-record verdict moved from host to REQUEST: a search
+// with one unanswered request keeps NO record, so a row remembered under the
+// old (host) rule would suppress providers the new rule must ask. The number
+// moves; `REVISION_BY_DECISION` in `genre-cache-upgrade.test.mjs` carries the
+// new decision hash.
+// 2.97.4 — the «türü bulunamadı» record is gone entirely (Jack's closure
+// decision): an opening that produced nothing is asked again on the next
+// opening, so a row remembered under the record would keep a skeleton the new
+// rule draws by asking. The number moves again.
+export const cacheRevision = (lang: Lang) => (lang === "tr" ? 18 : 17);
 const ttl = { success: 30 * 864e5, partial: 7 * 864e5, negative: 864e5 };
 const queues = new Map<string, Promise<unknown>>();
 const errors = new Map<string, { count: number; until: number }>();
@@ -294,11 +311,18 @@ async function getJson(
   signal: AbortSignal,
   fetcher: typeof fetch,
   interactive = false,
+  wire?: WireLedger,
 ): Promise<any> {
   const host = new URL(url).hostname.replace(
     /^(?:tr|en)\.wikipedia\.org$/,
     "wikipedia.org",
   );
+  /**
+   * 2.97.3 — flips true only when this request really reaches the provider.
+   * Declared per `getJson` call (one task per call) so the queue-cut path and
+   * the answer path see the same flag.
+   */
+  let sent = false;
   const task = (queues.get(host) ?? Promise.resolve()).then(async () => {
     signal.throwIfAborted();
     if ((errors.get(host)?.until ?? 0) > Date.now()) throw new CircuitOpen();
@@ -314,10 +338,15 @@ async function getJson(
          */
         const remaining =
           host === "musicbrainz.org"
-            ? reserveMbStart(Date.now())
+            ? 0
             : (lastStart.get(host) ?? 0) +
               (host === "lucasoe.github.io" ? 250 : 1000) -
               Date.now();
+        if (host === "musicbrainz.org")
+          // 2.97 — the full gate wait: booked slot, wait, re-check against the
+          // previous request's *real* start, then report this one (hakem 2.96
+          // #1: the planned 1000 ms gap measured 999 ms).
+          await awaitMbStart(Date.now, (ms) => sleep(ms, signal));
         if (remaining > 0) await sleep(remaining, signal);
         signal.throwIfAborted();
         const requestSignal = AbortSignal.any([
@@ -325,6 +354,13 @@ async function getJson(
           AbortSignal.timeout(6000),
         ]);
         if (host !== "musicbrainz.org") lastStart.set(host, Date.now());
+        /**
+         * 2.97.3 — the provider is asked HERE. Wait/gate aborts above never
+         * reach this line, so work the client cut before sending is not booked
+         * as an unanswered request (that is what keeps a true empty sweep
+         * recordable, hakem 2.97.2).
+         */
+        sent = true;
         const response = await abortable(
           Promise.resolve(
             fetcher(url, {
@@ -342,14 +378,21 @@ async function getJson(
         if (response.ok) {
           const data = await abortable(response.json(), requestSignal);
           errors.delete(host);
+          // 2.97.3 — a parsed body is one request that came back.
+          noteWireComplete(wire);
           return data ?? {};
         }
         if (response.status === 404 || response.status === 410) {
           errors.delete(host);
+          noteWireComplete(wire);
           return null;
         }
         if (!interactive && response.status !== 429 && response.status < 500) {
           errors.delete(host);
+          // 401/403 are the provider refusing us, not «it knows no genre».
+          if (response.status !== 401 && response.status !== 403)
+            noteWireComplete(wire);
+          else noteWireIncomplete(wire);
           return undefined;
         }
         if (interactive || attempt === (host === "www.wikidata.org" ? 1 : 2))
@@ -371,6 +414,12 @@ async function getJson(
         await sleep(delay, signal);
       }
     } catch (error) {
+      // 2.97.3 — no answer about the recording: network, abort, timeout,
+      // 429/5xx after the retries, or an open circuit. One such request
+      // withholds the negative record for the whole search — but only when the
+      // request actually left the client: work cut in our own queue before it
+      // was sent is not a request of this search (hakem 2.97.2).
+      if (sent) noteWireIncomplete(wire);
       if (!signal.aborted && !interactive) {
         const old = errors.get(host);
         const count = (old?.until ? 0 : (old?.count ?? 0)) + 1;
@@ -406,11 +455,14 @@ export function queuedJson(
   url: string,
   signal: AbortSignal | undefined,
   fetcher: (url: string, init?: any) => Promise<any>,
+  wire?: WireLedger,
 ): Promise<any> {
   return getJson(
     url,
     signal ?? new AbortController().signal,
     fetcher as typeof fetch,
+    false,
+    wire,
   );
 }
 const array = (x: unknown): any[] => (Array.isArray(x) ? x : []);

@@ -12,6 +12,7 @@ import {
 import { canonicalGenreNames } from "./deezer-genre-names";
 import { genreKey } from "./family-evidence";
 import { isOnline } from "./resilience";
+import { createWireLedger, noteWireSkip } from "./wire-verdict";
 import {
   queuedJson,
   readSeedTags,
@@ -24,11 +25,9 @@ import {
   isKnownGenre,
   keepConsensus,
   readConsensusDecision,
-  readEmptyConsensus,
   readProvisionalDecision,
   widestSafeGenre,
   writeConsensusDecision,
-  writeEmptyConsensus,
   writeProvisionalDecision,
   type ConsensusDecision,
   type ConsensusVote,
@@ -431,6 +430,14 @@ export async function consensusLookup(
   // 2.95 — an identity-less recording (a local file) is still a recording. What
   // is required is a name to ask about and a title to key the record by.
   if (!track.artist?.trim() || !track.title?.trim()) return primary;
+  /**
+   * 2.97.1 — the vote writes the same short negative record the ladder writes,
+   * so it obeys the same rule: only providers that really answered count as
+   * silence. A caller that arrives without a ledger (the background refinement)
+   * gets its own (hakem 2.97 #4b).
+   */
+  const wire = deps.wire ?? createWireLedger();
+  const scoped: LookupDeps = deps.wire ? deps : { ...deps, wire };
   const now = (deps.now ?? Date.now)();
   const cached = readConsensusDecision(
     deps.storage,
@@ -457,16 +464,11 @@ export async function consensusLookup(
     : readProvisionalDecision(deps.storage, track.artist, track.title, now);
   if (remembered) return provisionalResult(remembered, primary);
   /**
-   * 2.96 — the same recording produced nothing at all a few minutes ago (every
-   * provider silent, no safe bucket): answer the opening without the wire. Base
-   * `d44371c` re-ran the whole 3-request vote on every opening of such a
-   * recording (hakem #4). `force` is the user asking again, so it always votes.
+   * 2.97.4 — 2.96/2.97 answered an opening of such a recording from a short
+   * negative record («it produced nothing a minute ago») instead of voting.
+   * The record is gone (Jack's closure decision, see `consensusEmptyKey`): the
+   * vote runs again, and a row that has no genre is simply asked again.
    */
-  if (
-    !deps.force &&
-    readEmptyConsensus(deps.storage, track.artist, track.title, now)
-  )
-    return undefined;
   /**
    * 2.95 — in-flight dedupe: the row, its first paint and the background
    * refinement all ask about the same recording on the same opening. One vote
@@ -476,9 +478,11 @@ export async function consensusLookup(
   const key = `${genreKey(track.artist)}|${genreKey(track.title)}`;
   const running = inflightVotes.get(key);
   if (running) return running;
-  const task = decideConsensus(track, primary, deps, hooks, now).finally(() => {
-    if (inflightVotes.get(key) === task) inflightVotes.delete(key);
-  });
+  const task = decideConsensus(track, primary, scoped, hooks, now).finally(
+    () => {
+      if (inflightVotes.get(key) === task) inflightVotes.delete(key);
+    },
+  );
   inflightVotes.set(key, task);
   return task;
 }
@@ -507,13 +511,19 @@ async function decideConsensus(
   hooks: ConsensusHooks | undefined,
   now: number,
 ): Promise<GenreResult | undefined> {
+  /**
+   * 2.97.3 — one ledger per vote: the same one the caller's ladder used when it
+   * handed its deps over (`consensusLookup`), so the vote's own requests and the
+   * ladder's requests add up to ONE search-level decision.
+   */
+  const wire = deps.wire ?? createWireLedger();
   const signal =
     typeof AbortSignal.timeout === "function"
       ? deps.signal
         ? AbortSignal.any([deps.signal, AbortSignal.timeout(CONSENSUS_HARD_MS)])
         : AbortSignal.timeout(CONSENSUS_HARD_MS)
       : deps.signal;
-  const gather = { ...deps, signal };
+  const gather = { ...deps, signal, wire };
   /** `album` and `artist` are iTunes' own album/artist rungs (see `sourceMark`). */
   const voteProvider = (source: string) =>
     source === "album" || source === "artist" ? "Apple Music" : source;
@@ -533,13 +543,17 @@ async function decideConsensus(
     : Promise.resolve(undefined);
   const tags = (async () => {
     if (!(deps.isOnline ?? isOnline)()) return [];
-    if (!sourceAllowed(deps.storage, "MusicBrainz", now)) return [];
+    if (!sourceAllowed(deps.storage, "MusicBrainz", now)) {
+      // 2.97.1 — an open breaker is not «MusicBrainz knows no genre».
+      noteWireSkip(wire, "MusicBrainz");
+      return [];
+    }
     const request = async (url: string) => {
       try {
         // 2.95 — the column's own per-host queue (1 s / host, 429 backoff),
         // not the raw fetch: a cold opening made three MB reads here *next to*
         // the ladder's and the column's, all inside the same second.
-        const reply = await queuedJson(url, signal, gather.fetch);
+        const reply = await queuedJson(url, signal, gather.fetch, gather.wire);
         return reply ?? undefined;
       } catch {
         return undefined;
@@ -651,14 +665,13 @@ async function decideConsensus(
     // provider's fine name («Ambient») is a chip, never a title.
     if (!safe) {
       /**
-       * 2.96 — remember the empty opening for a few minutes as well (hakem #4):
-       * without this record the next opening of the same recording bought the
-       * whole vote again, for nothing. An *offline* opening asked nobody, so it
-       * is not a verdict about the recording and leaves no record: the row must
-       * vote as soon as the device is back on the wire.
+       * 2.97.4 — 2.96 wrote the empty opening into a short negative record here
+       * and the next opening was answered from it (hakem #4). The record is
+       * removed: the referee's four rounds showed that no rule could tell «the
+       * recording has no genre» from «this search did not finish», and a wrong
+       * record left the row blank for 15 minutes. The next opening votes again
+       * and, if the wire still knows nothing, costs the same few requests.
        */
-      if ((deps.isOnline ?? isOnline)())
-        writeEmptyConsensus(deps.storage, track.artist, track.title, now);
       return undefined;
     }
     // 2.95 — remember the settled-as-possible bucket for an hour: the next
@@ -880,10 +893,35 @@ export async function lookupChipGenre(
   deps: LookupDeps,
   hooks?: ConsensusHooks,
 ) {
-  const result =
-    !deps.force && hasArtistSiblingEvidence(track, deps)
-      ? await refineTrackGenre(track, undefined, deps, true)
-      : await refreshTrackGenre(track, deps);
+  /**
+   * 2.97.1 — this tournament asks ONE ledger what the wire did: «answered and
+   * had nothing» is a fact about the recording, «cancelled / refused / timed
+   * out / never asked» is a fact about this attempt (hakem 2.97 #4b). The
+   * ledger travels with the spawned deps so every rung — ladder, vote, queued
+   * MusicBrainz reads — books its outcome in the same place.
+   */
+  const wire = deps.wire ?? createWireLedger();
+  const scoped: LookupDeps = deps.wire ? deps : { ...deps, wire };
+  /**
+   * 2.97.4 — 2.97 answered a recording whose whole ladder came back with
+   * nothing WITHOUT the wire on the next opening, from a 15-minute negative
+   * record. The record is removed (Jack's closure decision, hakem 2.97.3): the
+   * ladder came back empty for «no genre», for a skipped track, for a 503 then
+   * a 404 and for a 404 then a 408 alike, so the record could not be told apart
+   * from a wrong one — and a wrong one kept the row blank. The next opening
+   * asks again; `force` is the user asking again either way.
+   */
+  /**
+   * 2.97.1 — the recording-only sibling probe asks MusicBrainz alone, so a
+   * silent answer there says nothing about the other providers: it is not a
+   * full sweep of the search.
+   */
+  const siblingOnly = !deps.force && hasArtistSiblingEvidence(track, deps);
+  const result = siblingOnly
+    ? await refineTrackGenre(track, undefined, scoped, true)
+    : await refreshTrackGenre(track, scoped);
   if (!deps.consensus) return result;
-  return consensusLookup(track, result, deps, hooks).catch(() => result);
+  return consensusLookup(track, result, scoped, hooks).catch(() => result);
 }
+
+/* --- end of the full-entry ladder (2.97 scope marker) --- */

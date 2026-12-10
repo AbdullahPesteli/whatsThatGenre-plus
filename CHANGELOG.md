@@ -5,6 +5,15 @@ All notable changes to **What's That Genre? Plus** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.97.0] - 2026-12-10
+
+### Düzeltmeler
+
+- **İlk açılış yaklaşık 2 saniye daha hızlı.** Sonuç aynı: parçanın türü yine kaynakların ortak kararından geliyor, yalnız bekleme kısalıyor.
+- MusicBrainz'e giden istekler arasında en az 1 saniye var; pay bırakıldığı için art arda isteklerde site engeli yemiyoruz.
+- **Yarım kalan arama «tür yok» sayılmıyor.** Ağ hatası, iptal ya da yavaş kalan bir kaynak yüzünden cevapsız kalan arama türü kaybettirmiyor; parçaya dönüldüğünde tür yeniden soruluyor.
+- Önceki sürümlerin «türü bulunamadı» kayıtları artık dikkate alınmıyor: parçaya dönüldüğünde tür her durumda yeniden soruluyor, satır boş kalmıyor.
+
 ## [2.96.0] - 2026-12-10
 
 ### Düzeltmeler

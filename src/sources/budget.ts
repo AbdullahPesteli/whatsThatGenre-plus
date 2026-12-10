@@ -9,7 +9,15 @@
  * (`MusicBrainz` vs `MusicBrainz:panel`) let two callers start in the same
  * millisecond.
  */
-import { reserveMbStart, resetMbGate } from "./mb-gate";
+import { awaitMbStart, reserveMbStart, resetMbGate } from "./mb-gate";
+
+/** The gate's planned gap, re-exported so tests state the contract once (2.97). */
+export {
+  MB_GAP_SLACK_MS,
+  MB_MIN_GAP_MS,
+  MB_SLOT_GAP_MS,
+  noteMbStart,
+} from "./mb-gate";
 
 export type BudgetSpec = { minIntervalMs: number; maxPerMinute: number };
 
@@ -62,6 +70,16 @@ export async function takeSlot(
   sleep: (ms: number) => Promise<void>,
   context?: "panel",
 ): Promise<void> {
+  /**
+   * 2.97 — MusicBrainz goes through the gate's full wait: it books the slot,
+   * waits, re-checks against the *real* start of the previous request and then
+   * reports its own start (`noteMbStart`), so a late wake-up delays the next
+   * request instead of compressing the second.
+   */
+  if (source === "MusicBrainz") {
+    await awaitMbStart(now, sleep);
+    return;
+  }
   const wait = reserveSlot(source, now(), context);
   if (wait > 0) await sleep(wait);
 }

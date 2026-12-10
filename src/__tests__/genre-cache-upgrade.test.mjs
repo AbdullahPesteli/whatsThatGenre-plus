@@ -707,6 +707,16 @@ const DECISION_SCOPE = [
     start: "const narrowPopNames = new Set([",
     end: "]);\nconst measuredWidth",
   },
+  // --- 2.97: tam girişin boş-sonuç kapısı ---------------------------------
+  // (2.96 hakemi #4: negatif kayıt yalnız oyu durduruyordu; TAM giriş yine
+  // merdiveni koşuyordu. Kapı `lookupChipGenre` içinde: kapsam dışı kalırsa
+  // merdiven kapısı sessizce değiştirilebilirdi.)
+  {
+    name: "lookupChipGenre",
+    file: "chip-union.ts",
+    start: "export async function lookupChipGenre(",
+    end: "/* --- end of the full-entry ladder",
+  },
 ];
 
 const scopeNames = new Set(DECISION_SCOPE.map((entry) => entry.name));
@@ -849,6 +859,29 @@ test("karar mantığı değiştiyse cacheRevision artmalı (hash ↔ revizyon ta
     // (`narrowPopNames`) artık kapsamda. Hakem #3: tabanda geçici TTL 1→2 saat
     // olunca hash YEŞİL kalıyordu, yani karar kaydı sessizce değişebiliyordu.
     "1e4677b0067c7398": { tr: 14, en: 13 },
+    // 2.97 — tr 15 / en 14: TAM giriş (`lookupChipGenre`) boş sonucu kısa
+    // süreli negatif kayıt olarak tutuyor ve 2. açılışta merdiveni hiç
+    // sormuyor; kapsam bu kapıyı da içeriyor (hakem 2.96 #4).
+    "3b087470eac4c6db": { tr: 15, en: 14 },
+    // 2.97.1 — tr 16 / en 15: negatif kayıt artık YALNIZ sağlayıcılar gerçekten
+    // cevap verip boş döndüğünde yazılıyor (iptal, ağ hatası, 429/503, zaman
+    // aşımı → kayıt yok); oy yolu da aynı sözleşmeye bağlı. `lookupChipGenre`,
+    // `consensusLookup` ve `decideConsensus` karar blokları değişti (hakem 2.97
+    // #4b).
+    d77d08994e66daf7: { tr: 16, en: 15 },
+    // 2.97.3 — tr 17 / en 16: negatif kayıt kararı HOST bazından İSTEK bazına
+    // geçti (hakem 2.97.2, üçüncü delik): aramadaki tek bir cevapsız/kesilen
+    // istek bile kaydı engeller ve istemci kuyruğunda kesilen iş «istek»
+    // sayılmaz. Karar blokları (`lookupChipGenre`, `consensusLookup`,
+    // `decideConsensus`) değişti; eski host kuralıyla yazılmış kayıt yeni
+    // kuralın sorması gereken sağlayıcıları sustururdu.
+    b0aa7b4810d9948b: { tr: 17, en: 16 },
+    // 2.97.4 — tr 18 / en 17: «türü bulunamadı» (negatif) kaydı TÜMDEN
+    // kaldırıldı (Jack'in kapanış kararı, hakem 2.97.3): `lookupChipGenre` ve
+    // `decideConsensus` artık boş sonucu ne yazıyor ne okuyor, 2. açılış her
+    // durumda yeniden soruyor. Eski sürümlerin bıraktığı negatif kayıtlar da
+    // dikkate alınmaz; o yüzden satırların yeniden hesaplanması gerekir.
+    c23939af0724e7f9: { tr: 18, en: 17 },
   };
   const expected = REVISION_BY_DECISION[hash];
   assert.ok(

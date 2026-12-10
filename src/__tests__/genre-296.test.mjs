@@ -13,8 +13,9 @@
  *       (`fetchJson` → budget) ile TÜR sütunu (`queuedJson` → per-host kuyruk)
  *       ayrı sayaçlar, başlangıç farkı 0 ms.
  *   #1b Sınırlayıcı kullanıcıyı yavaşlatmaz: Roosevelt soğuk dolum ≤ 5 s.
- *   #4  Güvenli kova hiç oluşmayan açılış kısa süreli negatif kayıt bırakır:
- *       2. açılış 0 oy isteği (taban: 3/3).
+ *   #4  2.97.4: güvenli kova hiç oluşmayan açılış negatif kayıt BIRAKMAZ —
+ *       2. açılış yine oy ister (2.96/2.97: kayıt yazılır, 2. açılış 0 istek;
+ *       Jack'in kapanış kararıyla kayıt kaldırıldı, qa/genre-297/tablo-4.md).
  *   #5  Geçici kayıt dizini sınırlı (200) + süresi dolan okurken silinir
  *       (taban: 230 yazım → 230 anahtar, TTL sonrası anahtar duruyor).
  *   #6  Temsilciler komşudan geldiyse `artistSource:"neighbours"`, ilgili
@@ -230,42 +231,58 @@ test("#1b sınırlayıcı soğuk dolumu yavaşlatmaz: Roosevelt ilk kare ≤ 5 s
 });
 
 /* ------------------------------------------------------------------ */
-/* #4 — güvenli kova yok: kısa süreli negatif kayıt                    */
+/* #4 — güvenli kova yok: negatif kayıt ARTIK YOK (2.97.4)             */
 /* ------------------------------------------------------------------ */
 
-test("#4 boş sonuç kısa süreli hatırlanır: 2. açılış 0 oy isteği", async () => {
+test("#4 boş sonuç hatırlanmaz: 2. açılış yine oy ister (2.97.4)", async () => {
   memory.clear();
   api.resetLookupState();
   let calls = 0;
-  const blocked = async () => {
+  /**
+   * 2.97.4 — Jack'in kapanış kararı (hakem 2.97.3): «türü bulunamadı» kaydı
+   * kaldırıldı. 2.96/2.97 burada 15 dakikalık bir negatif kayıt yazıyordu ve
+   * ikinci açılış 0 istekle dönüyordu; kayıt yanlış yazıldığında satır 15 dakika
+   * boş kalıyordu (MB 503→404, 404→408). Artık kayıt yok: ikinci açılış yine
+   * oylar. Sağlayıcılar GERÇEKTEN cevap veriyor (her istek 404) — «boş sonuç»un
+   * en elverişli hâli bile kayıt bırakmaz.
+   */
+  const silent = async () => {
     calls++;
-    throw new TypeError("fixture: network blocked");
+    return gone(404);
   };
-  const deps = { ...armed(), fetch: blocked };
+  const deps = { ...armed(), fetch: silent };
   const track = trackOf(roosevelt);
   const first = await api.consensusLookup(track, AMBIENT, deps);
-  assert.equal(first, undefined, "a blocked network leaves no decision");
+  assert.equal(first, undefined, "a silent wire leaves no decision");
   assert.ok(
     calls >= 3,
     `the cold vote really ran (${calls} requests, iTunes' lone «Ambient» is not a bucket)`,
   );
   const afterFirst = calls;
+  assert.deepEqual(
+    [...memory.keys()].filter((key) =>
+      key.startsWith(`${consensus.CONSENSUS_KEY}:empty:`),
+    ),
+    [],
+    "2.97.4: a silent vote leaves no «produced nothing» record",
+  );
   const second = await api.consensusLookup(track, AMBIENT, deps);
   assert.equal(second, undefined);
-  assert.equal(
-    calls - afterFirst,
-    0,
-    "the second opening must answer from the short negative record, not the wire",
+  assert.ok(
+    calls > afterFirst,
+    `the second opening must vote again, not answer from a record (measured ${
+      calls - afterFirst
+    } requests)`,
   );
-  // Fifteen minutes later the recording is asked again: a negative record is
-  // not a verdict about the recording.
+  // 2.97.4: süresi dolacak bir kayıt yok; 16 dakika sonraki açılış da oylar.
+  const beforeLate = calls;
   await api.consensusLookup(track, AMBIENT, {
     ...deps,
     now: () => Date.now() + 16 * 60e3,
   });
   assert.ok(
-    calls > afterFirst,
-    "an empty record older than 15 minutes expires",
+    calls > beforeLate,
+    "an opening 16 minutes later asks the wire again (nothing is remembered)",
   );
 });
 

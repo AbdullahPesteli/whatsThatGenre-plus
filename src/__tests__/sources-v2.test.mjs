@@ -286,8 +286,12 @@ test("breaker backoff 5 -> 15 -> 60 min, recovery after 4 of last 5 ok", () => {
 });
 
 test("rate budget: MusicBrainz >=1s apart, Discogs >=2.5s apart and <=20/min; queued not dropped", () => {
+  // 2.97 — the gate books the published second *plus* a timer-wake reserve, so
+  // the slots are one `MB_SLOT_GAP_MS` apart (still ≥1000 ms by construction).
+  const step = u.MB_SLOT_GAP_MS;
+  assert.ok(step >= 1000, `the booked MusicBrainz gap is ≥1 s (${step} ms)`);
   const mb = [0, 1, 2].map(() => u.reserveSlot("MusicBrainz", T0));
-  assert.deepEqual(mb, [0, 1000, 2000]);
+  assert.deepEqual(mb, [0, step, 2 * step]);
   const d = Array.from({ length: 22 }, () => u.reserveSlot("Discogs", T0));
   for (let i = 1; i < 22; i++) assert.ok(d[i] - d[i - 1] >= 2500);
   // 21st call must wait for the 1st to leave the 60s window

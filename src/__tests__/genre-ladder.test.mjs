@@ -22,6 +22,12 @@ const fixture = JSON.parse(
   ),
 );
 const empty = () => Response.json({ results: [], recordings: [] });
+/**
+ * 2.97 — the gate books a *padded* gap (published second + timer-wake reserve);
+ * the contract these tests check is «one start per second, in queue order», so
+ * the step comes from the gate itself instead of a hardcoded 1000.
+ */
+const STEP = api.MB_SLOT_GAP_MS;
 
 test("panel MusicBrainz recording queues on the same counter as the bar", async (t) => {
   t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 1000 });
@@ -48,17 +54,17 @@ test("panel MusicBrainz recording queues on the same counter as the bar", async 
   const firstPanel = panelRequest(panel.signal);
   await Promise.resolve();
   assert.deepEqual(calls, [[url, 1000]]);
-  t.mock.timers.tick(1000);
+  t.mock.timers.tick(STEP);
   assert.equal((await queuedBar).kind, "ok");
   assert.deepEqual(
     calls.map(([, at]) => at),
-    [1000, 2000],
+    [1000, 1000 + STEP],
   );
-  t.mock.timers.tick(1000);
+  t.mock.timers.tick(STEP);
   assert.deepEqual(await firstPanel, { id: url });
   assert.deepEqual(
     calls.map(([, at]) => at),
-    [1000, 2000, 3000],
+    [1000, 1000 + STEP, 1000 + 2 * STEP],
   );
 
   // A queued slot the caller abandons is never sent, and it does not let the
@@ -68,13 +74,13 @@ test("panel MusicBrainz recording queues on the same counter as the bar", async 
   panel.abort();
   assert.equal(await queuedPanel, undefined);
   assert.equal(calls.length, 3);
-  t.mock.timers.tick(1000);
+  t.mock.timers.tick(STEP);
   assert.equal(calls.length, 3);
-  t.mock.timers.tick(1000);
+  t.mock.timers.tick(STEP);
   assert.deepEqual(await livePanel, { id: url });
   assert.deepEqual(
     calls.map(([, at]) => at),
-    [1000, 2000, 3000, 5000],
+    [1000, 1000 + STEP, 1000 + 2 * STEP, 1000 + 4 * STEP],
   );
 });
 
@@ -82,15 +88,17 @@ test("one MusicBrainz minute budget, shared by the panel and the bar", () => {
   api.resetLookupState();
   for (let index = 0; index < 60; index++) {
     const context = index % 2 ? "panel" : undefined;
-    assert.equal(api.reserveSlot("MusicBrainz", 1000, context), index * 1000);
+    assert.equal(api.reserveSlot("MusicBrainz", 1000, context), index * STEP);
   }
   // The 61st grant inside the same minute waits for the window to slide —
-  // whichever entry point asks, the counter is the same one.
-  assert.equal(api.reserveSlot("MusicBrainz", 1000), 60000);
-  assert.equal(api.reserveSlot("MusicBrainz", 1000, "panel"), 61000);
+  // whichever entry point asks, the counter is the same one. (2.97: the wait is
+  // `60 × the booked gap` here, because the padded plan runs past the sliding
+  // minute window; the second extra grant adds one more whole gap.)
+  assert.equal(api.reserveSlot("MusicBrainz", 1000), 60 * STEP);
+  assert.equal(api.reserveSlot("MusicBrainz", 1000, "panel"), 61 * STEP);
   api.resetLookupState();
   assert.equal(api.reserveSlot("MusicBrainz", 1000), 0);
-  assert.equal(api.reserveSlot("MusicBrainz", 1000, "panel"), 1000);
+  assert.equal(api.reserveSlot("MusicBrainz", 1000, "panel"), STEP);
 });
 
 test("cancelling an in-flight bar request does not cancel the panel's same URL", async () => {
@@ -110,7 +118,9 @@ test("cancelling an in-flight bar request does not cancel the panel's same URL",
     {},
     "MusicBrainz",
   );
-  await Promise.resolve();
+  // 2.97 — the gate now awaits one extra microtask (slot, re-check, start), so
+  // let the bar's fetch really go out before the panel asks for its slot.
+  await new Promise(setImmediate);
   const neighbor = api.fetchFamilyMusicBrainz(url, {
     fetch,
     signal: panel.signal,
@@ -518,19 +528,23 @@ for (const status of [429, 503]) {
     await Promise.resolve();
     // 2.96 — the panel may not start beside the bar; its slot is the next one.
     assert.deepEqual(calls, [[barUrl, 1000]]);
+    // 2.97 — the plan carries the timer-wake reserve; the retry's own 1 s
+    // `Retry-After` pause lands before the panel's slot, so the retry still
+    // queues behind it instead of jumping ahead.
     t.mock.timers.tick(1000);
+    t.mock.timers.tick(STEP - 1000);
     assert.deepEqual(await firstPanel, { id: panelUrl });
     assert.deepEqual(calls, [
       [barUrl, 1000],
-      [panelUrl, 2000],
+      [panelUrl, 1000 + STEP],
     ]);
-    t.mock.timers.tick(1000);
+    t.mock.timers.tick(STEP);
     assert.deepEqual(await bar, { kind: "ok", json: { id: barUrl } });
     // Bar, panel, then the 429/503 retry: every start is a second apart.
     assert.deepEqual(calls, [
       [barUrl, 1000],
-      [panelUrl, 2000],
-      [barUrl, 3000],
+      [panelUrl, 1000 + STEP],
+      [barUrl, 1000 + 2 * STEP],
     ]);
   });
 }

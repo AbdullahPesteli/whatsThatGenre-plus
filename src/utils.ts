@@ -26,6 +26,12 @@ import {
   GENRE_TTL,
 } from "./sources/resilience";
 import { takeSlot, resetBudgets } from "./sources/budget";
+import {
+  noteWireComplete,
+  noteWireIncomplete,
+  noteWireSkip,
+  type WireLedger,
+} from "./sources/wire-verdict";
 import { canonicalGenreNames } from "./sources/deezer-genre-names";
 import { rankFamilyGenres } from "./sources/family-evidence";
 import {
@@ -475,12 +481,26 @@ export type LookupDeps = {
    * off, so their request budget is unchanged.
    */
   consensus?: boolean;
+  /**
+   * 2.97.1 — the ledger of this lookup's wire outcomes (see
+   * `sources/wire-verdict.ts`). Set by the entering lookup: «no genre» may
+   * only be remembered when every provider really answered, so a cancelled or
+   * failed opening must not look like a silent one (hakem 2.97 #4b).
+   */
+  wire?: WireLedger;
 };
 
 export type FetchOutcome =
   | { kind: "ok"; json: any }
   | { kind: "http"; status: number; stopVariants?: boolean }
-  | { kind: "network"; error: unknown };
+  /**
+   * 2.97.3 — `sent` says whether the provider was ever asked. Work cut inside
+   * our own rate queue (or by an already-aborted signal) never left the client,
+   * so it is not a request of this search: the referee's rule keeps a true
+   * «everybody said nothing» intact while still blocking the record for a
+   * query that DID start and never came back.
+   */
+  | { kind: "network"; error: unknown; sent?: boolean };
 
 export function parseRetryAfter(
   header: string | null | undefined,
@@ -493,8 +513,53 @@ export function parseRetryAfter(
   return Math.min(Math.max(ms, 0), MAX_RETRY_AFTER_MS);
 }
 
-/** Fetch JSON with a timeout; 429/5xx get at most ONE retry honouring Retry-After. */
+/**
+ * Fetch JSON with a timeout; 429/5xx get at most ONE retry honouring Retry-After.
+ *
+ * 2.97.1 — every outcome is also booked in `deps.wire` (when a lookup asked for
+ * a ledger): «answered, no result» and «never answered» must stay apart, or a
+ * cancelled opening becomes a 15-minute negative record (hakem 2.97 #4b).
+ */
 export async function fetchJson(
+  url: string,
+  deps: LookupDeps,
+  headers?: Record<string, string>,
+  source?: string,
+  retryRecording = false,
+  context?: "panel",
+): Promise<FetchOutcome> {
+  const outcome = await fetchJsonOnce(
+    url,
+    deps,
+    headers,
+    source,
+    retryRecording,
+    context,
+  );
+  if (deps.wire) {
+    /**
+     * 2.97.3 — REQUEST by REQUEST (hakem 2.97.2). A definite answer is a parsed
+     * body or a «no such recording» 4xx; everything else leaves this request
+     * unfinished, and one unfinished request withholds the negative record for
+     * the whole search. No host bookkeeping: a 404 from MusicBrainz does not
+     * make the next MusicBrainz request that never came back an answer.
+     */
+    const answered =
+      outcome.kind === "ok" ||
+      (outcome.kind === "http" &&
+        outcome.status !== 0 &&
+        outcome.status !== 401 &&
+        outcome.status !== 403 &&
+        outcome.status !== 429 &&
+        outcome.status < 500);
+    if (answered) noteWireComplete(deps.wire);
+    else if (outcome.kind !== "network" || outcome.sent !== false)
+      noteWireIncomplete(deps.wire);
+  }
+  return outcome;
+}
+
+async function fetchJsonOnce(
   url: string,
   deps: LookupDeps,
   headers?: Record<string, string>,
@@ -504,6 +569,13 @@ export async function fetchJson(
 ): Promise<FetchOutcome> {
   if (deps.signal) {
     const signal = deps.signal;
+    /**
+     * 2.97.3 — `sent` marks the moment the provider is actually asked. Work
+     * that dies in our own rate queue (or on an already-aborted signal) never
+     * left the client and is therefore NOT a request of this search; a request
+     * that did leave and never came back is.
+     */
+    let sent = false;
     try {
       const request = async () => {
         if (source)
@@ -514,6 +586,7 @@ export async function fetchJson(
             context,
           );
         signal.throwIfAborted();
+        sent = true;
         return abortable(deps.fetch(url, { headers, signal }), signal);
       };
       let res = await request();
@@ -532,7 +605,7 @@ export async function fetchJson(
           : { kind: "http", status: res.status };
       return { kind: "ok", json: await abortable(res.json(), signal) };
     } catch (error) {
-      return { kind: "network", error };
+      return { kind: "network", error, sent };
     }
   }
   const sleep =
@@ -554,7 +627,7 @@ export async function fetchJson(
       if (!res.ok) return { kind: "http", status: res.status };
       return { kind: "ok", json: await res.json() };
     } catch (error) {
-      return { kind: "network", error };
+      return { kind: "network", error, sent: true };
     } finally {
       clearTimeout(timer);
     }
@@ -2251,13 +2324,18 @@ export async function refreshTrackGenre(track: TrackQuery, deps: LookupDeps) {
         retry = false,
       ) => {
         for (const variant of variants) {
-          if (
-            signal.aborted ||
-            (source === "Apple Music" && appleSongRefused) ||
-            (source === "MusicBrainz" && musicBrainzBusy) ||
-            !sourceAllowed(deps.storage, source, nowOf(deps))
-          )
+          if (signal.aborted || (source === "Apple Music" && appleSongRefused))
             break;
+          if (source === "MusicBrainz" && musicBrainzBusy) break;
+          /**
+           * 2.97.1 — a source the client never asked (health breaker, settings)
+           * says nothing about the recording, so the empty answer it leaves
+           * behind must not be remembered (hakem 2.97 #4b).
+           */
+          if (!sourceAllowed(deps.storage, source, nowOf(deps))) {
+            noteWireSkip(deps.wire, source);
+            break;
+          }
           const hit = await run(
             signal,
             source,
@@ -2452,7 +2530,12 @@ export async function runCanary(
   };
 }
 
-export { reserveSlot, BUDGETS } from "./sources/budget";
+export {
+  reserveSlot,
+  BUDGETS,
+  MB_SLOT_GAP_MS,
+  MB_MIN_GAP_MS,
+} from "./sources/budget";
 export {
   recordHealth,
   sourceAllowed,
