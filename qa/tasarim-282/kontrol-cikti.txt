@@ -1,0 +1,6 @@
+gömülü veri == kaynak veri: true (270 parça)
+s1,k 1280x800: 45 kalem (18 parça, 18 sanatçı, 9 tür) — veride olmayan: 0 []
+s2,k 1280x800: 45 kalem (18 parça, 18 sanatçı, 9 tür) — veride olmayan: 0 []
+s3,k 1600x900: 52 kalem (20 parça, 20 sanatçı, 12 tür) — veride olmayan: 0 []
+s3,k 900x700: 52 kalem (20 parça, 20 sanatçı, 12 tür) — veride olmayan: 0 []
+KONTROL GEÇTİ (toplam 194 kalem)

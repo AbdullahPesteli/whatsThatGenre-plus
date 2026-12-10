@@ -1,0 +1,1320 @@
+{
+  "measuredAt": "2026-12-09T23:00:15.486Z",
+  "dest": "qa/interaction-282",
+  "failures": [],
+  "cells": {
+    "1-disari-tik": {
+      "point": {
+        "x": 24,
+        "y": 24,
+        "at": "BUTTON"
+      },
+      "before": {
+        "state": "open",
+        "pinned": "false",
+        "cut": "0",
+        "narrow": "false",
+        "flyout": {
+          "left": 104,
+          "top": 460,
+          "right": 464,
+          "bottom": 766,
+          "width": 360,
+          "height": 306
+        },
+        "cols": [
+          {
+            "kind": "artist",
+            "hidden": false,
+            "box": {
+              "left": 464.64447021484375,
+              "top": 136,
+              "right": 764.6444702148438,
+              "bottom": 766,
+              "width": 300,
+              "height": 630
+            }
+          },
+          {
+            "kind": "genre",
+            "hidden": false,
+            "box": {
+              "left": 764.6444702148438,
+              "top": 136,
+              "right": 1064.64453125,
+              "bottom": 766,
+              "width": 300.00006103515625,
+              "height": 630
+            }
+          }
+        ],
+        "total": 3,
+        "all": [
+          {
+            "kind": "track",
+            "hidden": "",
+            "folded": "true",
+            "width": 0
+          },
+          {
+            "kind": "artist",
+            "hidden": null,
+            "folded": "false",
+            "width": 300
+          },
+          {
+            "kind": "genre",
+            "hidden": null,
+            "folded": "false",
+            "width": 300
+          }
+        ],
+        "mainWidth": 896,
+        "navWidth": 72,
+        "crumbs": [
+          "All I Need (feat. Beth Hirsch)",
+          "Top Parça 1 (with SZA) - From Black Panther: The Album",
+          "Air",
+          "Reggae"
+        ],
+        "back": true,
+        "capsule": {
+          "left": 104,
+          "top": 772,
+          "right": 317.546875,
+          "bottom": 804,
+          "width": 213.546875,
+          "height": 32
+        },
+        "root": {
+          "left": 104,
+          "top": 104,
+          "right": 1065,
+          "bottom": 804,
+          "width": 961,
+          "height": 700
+        },
+        "panelChildren": 2,
+        "rows": 4,
+        "viewport": 1280,
+        "overflow": 0,
+        "errs": []
+      },
+      "after": {
+        "state": "collapsed",
+        "pinned": "false",
+        "cut": "0",
+        "narrow": null,
+        "flyout": null,
+        "cols": [],
+        "total": 0,
+        "all": [],
+        "mainWidth": 896,
+        "navWidth": 72,
+        "crumbs": [],
+        "back": false,
+        "capsule": {
+          "left": 104,
+          "top": 772,
+          "right": 339.546875,
+          "bottom": 804,
+          "width": 235.546875,
+          "height": 32
+        },
+        "root": {
+          "left": 104,
+          "top": 772,
+          "right": 339.546875,
+          "bottom": 804,
+          "width": 235.546875,
+          "height": 32
+        },
+        "panelChildren": 0,
+        "rows": 0,
+        "viewport": 1280,
+        "overflow": 0,
+        "errs": []
+      },
+      "reopened": {
+        "state": "open",
+        "pinned": "false",
+        "cut": "0",
+        "narrow": "false",
+        "flyout": {
+          "left": 104,
+          "top": 460,
+          "right": 464,
+          "bottom": 766,
+          "width": 360,
+          "height": 306
+        },
+        "cols": [
+          {
+            "kind": "artist",
+            "hidden": false,
+            "box": {
+              "left": 465,
+              "top": 136,
+              "right": 765,
+              "bottom": 766,
+              "width": 300,
+              "height": 630
+            }
+          },
+          {
+            "kind": "genre",
+            "hidden": false,
+            "box": {
+              "left": 765,
+              "top": 136,
+              "right": 1065,
+              "bottom": 766,
+              "width": 300,
+              "height": 630
+            }
+          }
+        ],
+        "total": 3,
+        "all": [
+          {
+            "kind": "track",
+            "hidden": "",
+            "folded": "true",
+            "width": 0
+          },
+          {
+            "kind": "artist",
+            "hidden": null,
+            "folded": "false",
+            "width": 300
+          },
+          {
+            "kind": "genre",
+            "hidden": null,
+            "folded": "false",
+            "width": 300
+          }
+        ],
+        "mainWidth": 896,
+        "navWidth": 72,
+        "crumbs": [
+          "All I Need (feat. Beth Hirsch)",
+          "Top Parça 1 (with SZA) - From Black Panther: The Album",
+          "Air",
+          "Reggae"
+        ],
+        "back": true,
+        "capsule": {
+          "left": 104,
+          "top": 772,
+          "right": 317.546875,
+          "bottom": 804,
+          "width": 213.546875,
+          "height": 32
+        },
+        "root": {
+          "left": 104,
+          "top": 104,
+          "right": 1065,
+          "bottom": 804,
+          "width": 961,
+          "height": 700
+        },
+        "panelChildren": 2,
+        "rows": 4,
+        "viewport": 1280,
+        "overflow": 0,
+        "errs": []
+      }
+    },
+    "2-pinli": {
+      "after": {
+        "state": "open",
+        "pinned": "true",
+        "cut": "0",
+        "narrow": "false",
+        "flyout": {
+          "left": 104,
+          "top": 460,
+          "right": 464,
+          "bottom": 766,
+          "width": 360,
+          "height": 306
+        },
+        "cols": [
+          {
+            "kind": "artist",
+            "hidden": false,
+            "box": {
+              "left": 457,
+              "top": 136,
+              "right": 757,
+              "bottom": 766,
+              "width": 300,
+              "height": 630
+            }
+          },
+          {
+            "kind": "genre",
+            "hidden": false,
+            "box": {
+              "left": 757,
+              "top": 136,
+              "right": 1057,
+              "bottom": 766,
+              "width": 300,
+              "height": 630
+            }
+          }
+        ],
+        "total": 3,
+        "all": [
+          {
+            "kind": "track",
+            "hidden": "",
+            "folded": "true",
+            "width": 0
+          },
+          {
+            "kind": "artist",
+            "hidden": null,
+            "folded": "false",
+            "width": 300
+          },
+          {
+            "kind": "genre",
+            "hidden": null,
+            "folded": "false",
+            "width": 300
+          }
+        ],
+        "mainWidth": 896,
+        "navWidth": 72,
+        "crumbs": [
+          "All I Need (feat. Beth Hirsch)",
+          "Top Parça 1 (with SZA) - From Black Panther: The Album",
+          "Air",
+          "Reggae"
+        ],
+        "back": true,
+        "capsule": {
+          "left": 104,
+          "top": 772,
+          "right": 317.546875,
+          "bottom": 804,
+          "width": 213.546875,
+          "height": 32
+        },
+        "root": {
+          "left": 104,
+          "top": 104,
+          "right": 1065,
+          "bottom": 804,
+          "width": 961,
+          "height": 700
+        },
+        "panelChildren": 2,
+        "rows": 4,
+        "viewport": 1280,
+        "overflow": 0,
+        "errs": []
+      }
+    },
+    "3-surukleme": {
+      "after": {
+        "state": "open",
+        "pinned": "false",
+        "cut": "0",
+        "narrow": "false",
+        "flyout": {
+          "left": 104,
+          "top": 460,
+          "right": 464,
+          "bottom": 766,
+          "width": 360,
+          "height": 306
+        },
+        "cols": [
+          {
+            "kind": "artist",
+            "hidden": false,
+            "box": {
+              "left": 465,
+              "top": 136,
+              "right": 765,
+              "bottom": 766,
+              "width": 300,
+              "height": 630
+            }
+          },
+          {
+            "kind": "genre",
+            "hidden": false,
+            "box": {
+              "left": 765,
+              "top": 136,
+              "right": 1065,
+              "bottom": 766,
+              "width": 300,
+              "height": 630
+            }
+          }
+        ],
+        "total": 3,
+        "all": [
+          {
+            "kind": "track",
+            "hidden": "",
+            "folded": "true",
+            "width": 0
+          },
+          {
+            "kind": "artist",
+            "hidden": null,
+            "folded": "false",
+            "width": 300
+          },
+          {
+            "kind": "genre",
+            "hidden": null,
+            "folded": "false",
+            "width": 300
+          }
+        ],
+        "mainWidth": 896,
+        "navWidth": 72,
+        "crumbs": [
+          "All I Need (feat. Beth Hirsch)",
+          "Top Parça 1 (with SZA) - From Black Panther: The Album",
+          "Air",
+          "Reggae"
+        ],
+        "back": true,
+        "capsule": {
+          "left": 104,
+          "top": 772,
+          "right": 317.546875,
+          "bottom": 804,
+          "width": 213.546875,
+          "height": 32
+        },
+        "root": {
+          "left": 104,
+          "top": 104,
+          "right": 1065,
+          "bottom": 804,
+          "width": 961,
+          "height": 700
+        },
+        "panelChildren": 2,
+        "rows": 4,
+        "viewport": 1280,
+        "overflow": 0,
+        "errs": []
+      }
+    },
+    "4-spotify-menusu": {
+      "menuGone": true,
+      "after": {
+        "state": "open",
+        "pinned": "false",
+        "cut": "0",
+        "narrow": "false",
+        "flyout": {
+          "left": 104,
+          "top": 460,
+          "right": 464,
+          "bottom": 766,
+          "width": 360,
+          "height": 306
+        },
+        "cols": [
+          {
+            "kind": "artist",
+            "hidden": false,
+            "box": {
+              "left": 465,
+              "top": 136,
+              "right": 765,
+              "bottom": 766,
+              "width": 300,
+              "height": 630
+            }
+          },
+          {
+            "kind": "genre",
+            "hidden": false,
+            "box": {
+              "left": 765,
+              "top": 136,
+              "right": 1065,
+              "bottom": 766,
+              "width": 300,
+              "height": 630
+            }
+          }
+        ],
+        "total": 3,
+        "all": [
+          {
+            "kind": "track",
+            "hidden": "",
+            "folded": "true",
+            "width": 0
+          },
+          {
+            "kind": "artist",
+            "hidden": null,
+            "folded": "false",
+            "width": 300
+          },
+          {
+            "kind": "genre",
+            "hidden": null,
+            "folded": "false",
+            "width": 300
+          }
+        ],
+        "mainWidth": 896,
+        "navWidth": 72,
+        "crumbs": [
+          "All I Need (feat. Beth Hirsch)",
+          "Top Parça 1 (with SZA) - From Black Panther: The Album",
+          "Air",
+          "Reggae"
+        ],
+        "back": true,
+        "capsule": {
+          "left": 104,
+          "top": 772,
+          "right": 317.546875,
+          "bottom": 804,
+          "width": 213.546875,
+          "height": 32
+        },
+        "root": {
+          "left": 104,
+          "top": 104,
+          "right": 1065,
+          "bottom": 804,
+          "width": 961,
+          "height": 700
+        },
+        "panelChildren": 2,
+        "rows": 4,
+        "viewport": 1280,
+        "overflow": 0,
+        "errs": []
+      }
+    },
+    "5-blur": {
+      "before": {
+        "state": "open",
+        "pinned": "false",
+        "cut": "0",
+        "narrow": "false",
+        "flyout": {
+          "left": 104,
+          "top": 460,
+          "right": 464,
+          "bottom": 766,
+          "width": 360,
+          "height": 306
+        },
+        "cols": [
+          {
+            "kind": "artist",
+            "hidden": false,
+            "box": {
+              "left": 465,
+              "top": 136,
+              "right": 765,
+              "bottom": 766,
+              "width": 300,
+              "height": 630
+            }
+          },
+          {
+            "kind": "genre",
+            "hidden": false,
+            "box": {
+              "left": 765,
+              "top": 136,
+              "right": 1065,
+              "bottom": 766,
+              "width": 300,
+              "height": 630
+            }
+          }
+        ],
+        "total": 3,
+        "all": [
+          {
+            "kind": "track",
+            "hidden": "",
+            "folded": "true",
+            "width": 0
+          },
+          {
+            "kind": "artist",
+            "hidden": null,
+            "folded": "false",
+            "width": 300
+          },
+          {
+            "kind": "genre",
+            "hidden": null,
+            "folded": "false",
+            "width": 300
+          }
+        ],
+        "mainWidth": 896,
+        "navWidth": 72,
+        "crumbs": [
+          "All I Need (feat. Beth Hirsch)",
+          "Top Parça 1 (with SZA) - From Black Panther: The Album",
+          "Air",
+          "Reggae"
+        ],
+        "back": true,
+        "capsule": {
+          "left": 104,
+          "top": 772,
+          "right": 317.546875,
+          "bottom": 804,
+          "width": 213.546875,
+          "height": 32
+        },
+        "root": {
+          "left": 104,
+          "top": 104,
+          "right": 1065,
+          "bottom": 804,
+          "width": 961,
+          "height": 700
+        },
+        "panelChildren": 2,
+        "rows": 4,
+        "viewport": 1280,
+        "overflow": 0,
+        "errs": []
+      },
+      "after": {
+        "state": "open",
+        "pinned": "false",
+        "cut": "0",
+        "narrow": "false",
+        "flyout": {
+          "left": 104,
+          "top": 460,
+          "right": 464,
+          "bottom": 766,
+          "width": 360,
+          "height": 306
+        },
+        "cols": [
+          {
+            "kind": "artist",
+            "hidden": false,
+            "box": {
+              "left": 465,
+              "top": 136,
+              "right": 765,
+              "bottom": 766,
+              "width": 300,
+              "height": 630
+            }
+          },
+          {
+            "kind": "genre",
+            "hidden": false,
+            "box": {
+              "left": 765,
+              "top": 136,
+              "right": 1065,
+              "bottom": 766,
+              "width": 300,
+              "height": 630
+            }
+          }
+        ],
+        "total": 3,
+        "all": [
+          {
+            "kind": "track",
+            "hidden": "",
+            "folded": "true",
+            "width": 0
+          },
+          {
+            "kind": "artist",
+            "hidden": null,
+            "folded": "false",
+            "width": 300
+          },
+          {
+            "kind": "genre",
+            "hidden": null,
+            "folded": "false",
+            "width": 300
+          }
+        ],
+        "mainWidth": 896,
+        "navWidth": 72,
+        "crumbs": [
+          "All I Need (feat. Beth Hirsch)",
+          "Top Parça 1 (with SZA) - From Black Panther: The Album",
+          "Air",
+          "Reggae"
+        ],
+        "back": true,
+        "capsule": {
+          "left": 104,
+          "top": 772,
+          "right": 317.546875,
+          "bottom": 804,
+          "width": 213.546875,
+          "height": 32
+        },
+        "root": {
+          "left": 104,
+          "top": 104,
+          "right": 1065,
+          "bottom": 804,
+          "width": 961,
+          "height": 700
+        },
+        "panelChildren": 2,
+        "rows": 4,
+        "viewport": 1280,
+        "overflow": 0,
+        "errs": []
+      }
+    },
+    "6-esc": {
+      "one": {
+        "state": "open",
+        "pinned": "false",
+        "cut": "0",
+        "narrow": "false",
+        "flyout": {
+          "left": 104,
+          "top": 460,
+          "right": 464,
+          "bottom": 766,
+          "width": 360,
+          "height": 306
+        },
+        "cols": [
+          {
+            "kind": "track",
+            "hidden": false,
+            "box": {
+              "left": 460.69207763671875,
+              "top": 136,
+              "right": 760.6920776367188,
+              "bottom": 766,
+              "width": 300,
+              "height": 630
+            }
+          },
+          {
+            "kind": "artist",
+            "hidden": false,
+            "box": {
+              "left": 760.6920776367188,
+              "top": 136,
+              "right": 1060.692138671875,
+              "bottom": 766,
+              "width": 300.00006103515625,
+              "height": 630
+            }
+          }
+        ],
+        "total": 2,
+        "all": [
+          {
+            "kind": "track",
+            "hidden": null,
+            "folded": "false",
+            "width": 300
+          },
+          {
+            "kind": "artist",
+            "hidden": null,
+            "folded": "false",
+            "width": 300
+          }
+        ],
+        "mainWidth": 896,
+        "navWidth": 72,
+        "crumbs": [
+          "All I Need (feat. Beth Hirsch)",
+          "Top Parça 1 (with SZA) - From Black Panther: The Album",
+          "Air"
+        ],
+        "back": true,
+        "capsule": {
+          "left": 104,
+          "top": 772,
+          "right": 317.546875,
+          "bottom": 804,
+          "width": 213.546875,
+          "height": 32
+        },
+        "root": {
+          "left": 104,
+          "top": 104,
+          "right": 1065,
+          "bottom": 804,
+          "width": 961,
+          "height": 700
+        },
+        "panelChildren": 2,
+        "rows": 4,
+        "viewport": 1280,
+        "overflow": 0,
+        "errs": []
+      },
+      "two": {
+        "state": "open",
+        "pinned": "false",
+        "cut": "0",
+        "narrow": "false",
+        "flyout": {
+          "left": 104,
+          "top": 460,
+          "right": 464,
+          "bottom": 766,
+          "width": 360,
+          "height": 306
+        },
+        "cols": [
+          {
+            "kind": "track",
+            "hidden": false,
+            "box": {
+              "left": 462.648681640625,
+              "top": 561,
+              "right": 762.648681640625,
+              "bottom": 766,
+              "width": 300,
+              "height": 205
+            }
+          }
+        ],
+        "total": 1,
+        "all": [
+          {
+            "kind": "track",
+            "hidden": null,
+            "folded": "false",
+            "width": 300
+          }
+        ],
+        "mainWidth": 896,
+        "navWidth": 72,
+        "crumbs": [
+          "All I Need (feat. Beth Hirsch)",
+          "Top Parça 1 (with SZA) - From Black Panther: The Album"
+        ],
+        "back": true,
+        "capsule": {
+          "left": 104,
+          "top": 772,
+          "right": 317.546875,
+          "bottom": 804,
+          "width": 213.546875,
+          "height": 32
+        },
+        "root": {
+          "left": 104,
+          "top": 460,
+          "right": 802.34375,
+          "bottom": 804,
+          "width": 698.34375,
+          "height": 344
+        },
+        "panelChildren": 2,
+        "rows": 4,
+        "viewport": 1280,
+        "overflow": 0,
+        "errs": []
+      },
+      "three": {
+        "state": "open",
+        "pinned": "false",
+        "cut": "0",
+        "narrow": "false",
+        "flyout": {
+          "left": 104,
+          "top": 460,
+          "right": 464,
+          "bottom": 766,
+          "width": 360,
+          "height": 306
+        },
+        "cols": [],
+        "total": 0,
+        "all": [],
+        "mainWidth": 896,
+        "navWidth": 72,
+        "crumbs": [],
+        "back": false,
+        "capsule": {
+          "left": 104,
+          "top": 772,
+          "right": 317.546875,
+          "bottom": 804,
+          "width": 213.546875,
+          "height": 32
+        },
+        "root": {
+          "left": 104,
+          "top": 460,
+          "right": 464,
+          "bottom": 804,
+          "width": 360,
+          "height": 344
+        },
+        "panelChildren": 2,
+        "rows": 4,
+        "viewport": 1280,
+        "overflow": 0,
+        "errs": []
+      },
+      "four": {
+        "state": "collapsed",
+        "pinned": "false",
+        "cut": "0",
+        "narrow": null,
+        "flyout": null,
+        "cols": [],
+        "total": 0,
+        "all": [],
+        "mainWidth": 896,
+        "navWidth": 72,
+        "crumbs": [],
+        "back": false,
+        "capsule": {
+          "left": 104,
+          "top": 772,
+          "right": 339.546875,
+          "bottom": 804,
+          "width": 235.546875,
+          "height": 32
+        },
+        "root": {
+          "left": 104,
+          "top": 772,
+          "right": 339.546875,
+          "bottom": 804,
+          "width": 235.546875,
+          "height": 32
+        },
+        "panelChildren": 0,
+        "rows": 0,
+        "viewport": 1280,
+        "overflow": 0,
+        "errs": []
+      },
+      "held": {
+        "state": "open",
+        "pinned": "false",
+        "cut": "0",
+        "narrow": "false",
+        "flyout": {
+          "left": 104,
+          "top": 460,
+          "right": 464,
+          "bottom": 766,
+          "width": 360,
+          "height": 306
+        },
+        "cols": [
+          {
+            "kind": "artist",
+            "hidden": false,
+            "box": {
+              "left": 465,
+              "top": 136,
+              "right": 765,
+              "bottom": 766,
+              "width": 300,
+              "height": 630
+            }
+          },
+          {
+            "kind": "genre",
+            "hidden": false,
+            "box": {
+              "left": 765,
+              "top": 136,
+              "right": 1065,
+              "bottom": 766,
+              "width": 300,
+              "height": 630
+            }
+          }
+        ],
+        "total": 3,
+        "all": [
+          {
+            "kind": "track",
+            "hidden": "",
+            "folded": "true",
+            "width": 0
+          },
+          {
+            "kind": "artist",
+            "hidden": null,
+            "folded": "false",
+            "width": 300
+          },
+          {
+            "kind": "genre",
+            "hidden": null,
+            "folded": "false",
+            "width": 300
+          }
+        ],
+        "mainWidth": 896,
+        "navWidth": 72,
+        "crumbs": [
+          "All I Need (feat. Beth Hirsch)",
+          "Top Parça 1 (with SZA) - From Black Panther: The Album",
+          "Air",
+          "Reggae"
+        ],
+        "back": true,
+        "capsule": {
+          "left": 104,
+          "top": 772,
+          "right": 317.546875,
+          "bottom": 804,
+          "width": 213.546875,
+          "height": 32
+        },
+        "root": {
+          "left": 104,
+          "top": 104,
+          "right": 1065,
+          "bottom": 804,
+          "width": 961,
+          "height": 700
+        },
+        "panelChildren": 2,
+        "rows": 4,
+        "viewport": 1280,
+        "overflow": 0,
+        "errs": []
+      }
+    },
+    "7-genislikler": [
+      {
+        "width": 700,
+        "surfaces": 1,
+        "cols": 1,
+        "flyout": false,
+        "narrow": "true",
+        "columnWidth": 280,
+        "overflow": 0,
+        "rootRight": 546
+      },
+      {
+        "width": 900,
+        "surfaces": 2,
+        "cols": 1,
+        "flyout": true,
+        "narrow": "false",
+        "columnWidth": 300,
+        "overflow": 0,
+        "rootRight": 884
+      },
+      {
+        "width": 1280,
+        "surfaces": 3,
+        "cols": 2,
+        "flyout": true,
+        "narrow": "false",
+        "columnWidth": 300,
+        "overflow": 0,
+        "rootRight": 1065
+      },
+      {
+        "width": 1600,
+        "surfaces": 3,
+        "cols": 2,
+        "flyout": true,
+        "narrow": "false",
+        "columnWidth": 300,
+        "overflow": 0,
+        "rootRight": 1065
+      }
+    ],
+    "8-resize": {
+      "before": {
+        "state": "open",
+        "pinned": "false",
+        "cut": "0",
+        "narrow": "false",
+        "flyout": {
+          "left": 104,
+          "top": 460,
+          "right": 464,
+          "bottom": 766,
+          "width": 360,
+          "height": 306
+        },
+        "cols": [
+          {
+            "kind": "artist",
+            "hidden": false,
+            "box": {
+              "left": 465,
+              "top": 136,
+              "right": 765,
+              "bottom": 766,
+              "width": 300,
+              "height": 630
+            }
+          },
+          {
+            "kind": "genre",
+            "hidden": false,
+            "box": {
+              "left": 765,
+              "top": 136,
+              "right": 1065,
+              "bottom": 766,
+              "width": 300,
+              "height": 630
+            }
+          }
+        ],
+        "total": 3,
+        "all": [
+          {
+            "kind": "track",
+            "hidden": "",
+            "folded": "true",
+            "width": 0
+          },
+          {
+            "kind": "artist",
+            "hidden": null,
+            "folded": "false",
+            "width": 300
+          },
+          {
+            "kind": "genre",
+            "hidden": null,
+            "folded": "false",
+            "width": 300
+          }
+        ],
+        "mainWidth": 896,
+        "navWidth": 72,
+        "crumbs": [
+          "All I Need (feat. Beth Hirsch)",
+          "Top Parça 1 (with SZA) - From Black Panther: The Album",
+          "Air",
+          "Reggae"
+        ],
+        "back": true,
+        "capsule": {
+          "left": 104,
+          "top": 772,
+          "right": 317.546875,
+          "bottom": 804,
+          "width": 213.546875,
+          "height": 32
+        },
+        "root": {
+          "left": 104,
+          "top": 104,
+          "right": 1065,
+          "bottom": 804,
+          "width": 961,
+          "height": 700
+        },
+        "panelChildren": 2,
+        "rows": 4,
+        "viewport": 1280,
+        "overflow": 0,
+        "errs": []
+      },
+      "narrow": {
+        "state": "open",
+        "pinned": "false",
+        "cut": "1",
+        "narrow": "true",
+        "flyout": null,
+        "cols": [
+          {
+            "kind": "genre",
+            "hidden": false,
+            "box": {
+              "left": 97,
+              "top": 659,
+              "right": 377,
+              "bottom": 766,
+              "width": 280,
+              "height": 107
+            }
+          }
+        ],
+        "total": 3,
+        "all": [
+          {
+            "kind": "track",
+            "hidden": "",
+            "folded": "true",
+            "width": 0
+          },
+          {
+            "kind": "artist",
+            "hidden": "",
+            "folded": "true",
+            "width": 0
+          },
+          {
+            "kind": "genre",
+            "hidden": null,
+            "folded": "false",
+            "width": 280
+          }
+        ],
+        "mainWidth": 596,
+        "navWidth": 72,
+        "crumbs": [
+          "All I Need (feat. Beth Hirsch)",
+          "Top Parça 1 (with SZA) - From Black Panther: The Album",
+          "Air",
+          "Reggae"
+        ],
+        "back": true,
+        "capsule": {
+          "left": 104,
+          "top": 772,
+          "right": 317.546875,
+          "bottom": 804,
+          "width": 213.546875,
+          "height": 32
+        },
+        "root": {
+          "left": 104,
+          "top": 627,
+          "right": 545.546875,
+          "bottom": 804,
+          "width": 441.546875,
+          "height": 177
+        },
+        "panelChildren": 2,
+        "rows": 4,
+        "viewport": 700,
+        "overflow": 0,
+        "errs": []
+      },
+      "wide": {
+        "state": "open",
+        "pinned": "false",
+        "cut": "0",
+        "narrow": "false",
+        "flyout": {
+          "left": 104,
+          "top": 460,
+          "right": 464,
+          "bottom": 766,
+          "width": 360,
+          "height": 306
+        },
+        "cols": [
+          {
+            "kind": "artist",
+            "hidden": false,
+            "box": {
+              "left": 457,
+              "top": 136,
+              "right": 757,
+              "bottom": 766,
+              "width": 300,
+              "height": 630
+            }
+          },
+          {
+            "kind": "genre",
+            "hidden": false,
+            "box": {
+              "left": 757,
+              "top": 136,
+              "right": 1057,
+              "bottom": 766,
+              "width": 300,
+              "height": 630
+            }
+          }
+        ],
+        "total": 3,
+        "all": [
+          {
+            "kind": "track",
+            "hidden": "",
+            "folded": "true",
+            "width": 0
+          },
+          {
+            "kind": "artist",
+            "hidden": null,
+            "folded": "false",
+            "width": 300
+          },
+          {
+            "kind": "genre",
+            "hidden": null,
+            "folded": "false",
+            "width": 300
+          }
+        ],
+        "mainWidth": 896,
+        "navWidth": 72,
+        "crumbs": [
+          "All I Need (feat. Beth Hirsch)",
+          "Top Parça 1 (with SZA) - From Black Panther: The Album",
+          "Air",
+          "Reggae"
+        ],
+        "back": true,
+        "capsule": {
+          "left": 104,
+          "top": 772,
+          "right": 317.546875,
+          "bottom": 804,
+          "width": 213.546875,
+          "height": 32
+        },
+        "root": {
+          "left": 104,
+          "top": 104,
+          "right": 1065,
+          "bottom": 804,
+          "width": 961,
+          "height": 700
+        },
+        "panelChildren": 2,
+        "rows": 4,
+        "viewport": 1280,
+        "overflow": 0,
+        "errs": []
+      }
+    },
+    "9-ilk-boya": {
+      "synchronous": 3.9000000059604645,
+      "frames": 71.90000000596046,
+      "children": 2,
+      "rows": 4,
+      "firstFrame": 2,
+      "firstRows": 4
+    }
+  }
+}

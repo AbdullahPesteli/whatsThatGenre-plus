@@ -1,0 +1,175 @@
+{
+  "1-flyout-yalniz": {
+    "state": "open",
+    "panel": {
+      "left": 104,
+      "top": 460,
+      "width": 360,
+      "height": 306,
+      "bottom": 766
+    },
+    "card": {
+      "left": 104,
+      "top": 460,
+      "width": 360,
+      "height": 306,
+      "bottom": 766
+    },
+    "cardTag": "wtg-shelf-open",
+    "cols": {
+      "left": 0,
+      "top": 0,
+      "width": 0,
+      "height": 0,
+      "bottom": 0
+    },
+    "columns": [],
+    "lastChild": {
+      "tag": "wtg-shelf-foot",
+      "box": {
+        "left": 117,
+        "top": 725,
+        "width": 334,
+        "height": 28,
+        "bottom": 753
+      }
+    },
+    "paddingBottom": 12,
+    "lastRow": {
+      "left": 117,
+      "top": 695,
+      "width": 334,
+      "height": 30,
+      "bottom": 725
+    },
+    "emptyBody": 1,
+    "rowToCard": 41,
+    "errs": []
+  },
+  "2-sutun-acik": {
+    "state": "open",
+    "panel": {
+      "left": 104,
+      "top": 460,
+      "width": 698.3,
+      "height": 306,
+      "bottom": 766
+    },
+    "card": {
+      "left": 104,
+      "top": 460,
+      "width": 360,
+      "height": 306,
+      "bottom": 766
+    },
+    "cardTag": "wtg-shelf-open",
+    "cols": {
+      "left": 464,
+      "top": 529,
+      "width": 338.3,
+      "height": 237,
+      "bottom": 766
+    },
+    "columns": [
+      {
+        "kind": "track",
+        "box": {
+          "left": 465,
+          "top": 561,
+          "width": 300,
+          "height": 205,
+          "bottom": 766
+        }
+      }
+    ],
+    "lastChild": {
+      "tag": "wtg-shelf-foot",
+      "box": {
+        "left": 117,
+        "top": 725,
+        "width": 334,
+        "height": 28,
+        "bottom": 753
+      }
+    },
+    "paddingBottom": 12,
+    "lastRow": {
+      "left": 117,
+      "top": 695,
+      "width": 334,
+      "height": 30,
+      "bottom": 725
+    },
+    "emptyBody": 1,
+    "rowToCard": 41,
+    "errs": []
+  },
+  "3-sanatci-sutunu": {
+    "state": "open",
+    "panel": {
+      "left": 104,
+      "top": 104,
+      "width": 961,
+      "height": 662,
+      "bottom": 766
+    },
+    "card": {
+      "left": 104,
+      "top": 460,
+      "width": 360,
+      "height": 306,
+      "bottom": 766
+    },
+    "cardTag": "wtg-shelf-open",
+    "cols": {
+      "left": 464,
+      "top": 104,
+      "width": 601,
+      "height": 662,
+      "bottom": 766
+    },
+    "columns": [
+      {
+        "kind": "track",
+        "box": {
+          "left": 465,
+          "top": 136,
+          "width": 300,
+          "height": 630,
+          "bottom": 766
+        }
+      },
+      {
+        "kind": "artist",
+        "box": {
+          "left": 765,
+          "top": 136,
+          "width": 300,
+          "height": 630,
+          "bottom": 766
+        }
+      }
+    ],
+    "lastChild": {
+      "tag": "wtg-shelf-foot",
+      "box": {
+        "left": 117,
+        "top": 725,
+        "width": 334,
+        "height": 28,
+        "bottom": 753
+      }
+    },
+    "paddingBottom": 12,
+    "lastRow": {
+      "left": 117,
+      "top": 695,
+      "width": 334,
+      "height": 30,
+      "bottom": 725
+    },
+    "emptyBody": 1,
+    "rowToCard": 41,
+    "errs": []
+  }
+}

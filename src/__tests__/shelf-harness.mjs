@@ -146,6 +146,9 @@ class Node extends EventTarget {
     // EventTarget has no tree; deliver to the ancestors the product listens on.
     for (let node = this; node; node = node.parentElement)
       node.dispatchEvent(event);
+    // 2.82: the one document-level listener (the layer stack) hears every
+    // press too, wherever the focus sat.
+    globalThis.document?.dispatchEvent?.(event);
     return event;
   }
 }
@@ -167,13 +170,38 @@ export function shelfDom(t, { shell = true, saved = {} } = {}) {
   host.append(nav, main);
   if (shell) body.append(host);
   const observers = [];
+  const resizers = [];
   const listeners = new Map();
+  // 2.82: the layer stack and the shelf's own dismissal hang their one listener
+  // on the document, not on the shelf, so the stub keeps document listeners
+  // apart from the window's and records whether each asked for capture.
+  const docked = new Map();
+  const capture = new Map();
+  const docListen = (type, fn, options = false) => {
+    const capturePhase =
+      typeof options === "boolean" ? options : Boolean(options.capture);
+    if (!docked.has(type)) docked.set(type, new Map());
+    docked.get(type).set(fn, capturePhase);
+  };
+  const docUnlisten = (type, fn) => docked.get(type)?.delete(fn);
   const globals = {
     document: {
       body,
       activeElement: null,
       createElement: (tag) => new Node(tag),
       querySelector: (selector) => body.querySelector(selector),
+      listeners: docked,
+      capture,
+      addEventListener: docListen,
+      removeEventListener: docUnlisten,
+      dispatchEvent: (event) => {
+        const heard = docked.get(event.type) ?? new Map();
+        // Capture first, then the bubble-phase listeners — the order a real
+        // document gives the page.
+        const ordered = [...heard].sort((a, b) => Number(b[1]) - Number(a[1]));
+        for (const [fn] of ordered) fn(event);
+        return true;
+      },
     },
     window: {
       addEventListener: listeners.set.bind(listeners),
@@ -189,6 +217,27 @@ export function shelfDom(t, { shell = true, saved = {} } = {}) {
         this.active = true;
       }
       disconnect() {
+        this.active = false;
+      }
+    },
+    // The overlay watches its anchors (bar, main view, library rail); the stub
+    // records which nodes it was pointed at, so a test can assert the set.
+    ResizeObserver: class {
+      constructor(callback) {
+        this.callback = callback;
+        this.targets = new Set();
+        this.active = false;
+        resizers.push(this);
+      }
+      observe(target) {
+        this.targets.add(target);
+        this.active = true;
+      }
+      unobserve(target) {
+        this.targets.delete(target);
+      }
+      disconnect() {
+        this.targets.clear();
         this.active = false;
       }
     },
@@ -215,6 +264,7 @@ export function shelfDom(t, { shell = true, saved = {} } = {}) {
     nav,
     main,
     observers,
+    resizers,
     listeners,
     closing,
     mutate: (target) =>

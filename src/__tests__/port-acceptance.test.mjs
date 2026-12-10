@@ -10,7 +10,14 @@ test("P1 green: popover contract is implemented", () => {
   assert.match(app, /chip\.className = "genre-more-chip"/);
   assert.match(app, /aria-label/);
   assert.match(app, /genre-more-popover/);
-  assert.match(app, /event.key === "Escape"/);
+  // 2.82: the popover's Escape belongs to the one layer stack (`layer-stack.ts`)
+  // — it is a layer on it, not a second key handler of its own, so a single
+  // press can never close the popover *and* the shelf behind it.
+  assert.match(app, /pushLayer\("genre-more"/);
+  assert.match(
+    readFileSync(`${root}/src/layer-stack.ts`, "utf8"),
+    /event\.key !== "Escape"/,
+  );
   assert.match(css, /\.genre-more-popover/);
 });
 test("P2 green: seeded one-liner rendered literally", () => {

@@ -1,0 +1,255 @@
+{
+  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+  "isnis": [
+    "0000000373020582"
+  ],
+  "gender-id": "36d3d30a-839d-3eda-8cb3-29be4384e4a9",
+  "area": {
+    "type": null,
+    "iso-3166-1-codes": [
+      "JP"
+    ],
+    "type-id": null,
+    "sort-name": "Japan",
+    "name": "Japan",
+    "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+    "disambiguation": ""
+  },
+  "ipis": [],
+  "gender": "Male",
+  "life-span": {
+    "begin": null,
+    "end": null,
+    "ended": false
+  },
+  "begin-area": null,
+  "relations": [
+    {
+      "type-id": "04a5b104-a4c2-4bac-99a1-7b837c37d9e4",
+      "target-type": "url",
+      "ended": false,
+      "attribute-ids": {},
+      "direction": "forward",
+      "end": null,
+      "url": {
+        "id": "9e24952f-b5a5-4aae-9d05-9cd20f9e8e5e",
+        "resource": "https://www.discogs.com/artist/282330"
+      },
+      "attribute-values": {},
+      "source-credit": "",
+      "target-credit": "",
+      "type": "discogs",
+      "attributes": [],
+      "begin": null
+    },
+    {
+      "type": "free streaming",
+      "target-credit": "",
+      "begin": null,
+      "attributes": [],
+      "ended": false,
+      "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+      "target-type": "url",
+      "url": {
+        "resource": "https://open.spotify.com/artist/6AE5XsUcbWE2XrQccVVJyd",
+        "id": "ab51384b-5445-47ac-9f90-d18fe75db06b"
+      },
+      "end": null,
+      "attribute-values": {},
+      "source-credit": "",
+      "attribute-ids": {},
+      "direction": "forward"
+    },
+    {
+      "attributes": [],
+      "begin": null,
+      "type": "last.fm",
+      "target-credit": "",
+      "end": null,
+      "url": {
+        "resource": "https://www.last.fm/music/Hiroto+Uyama",
+        "id": "1cff3f40-428e-44ca-a617-d16ec06c806a"
+      },
+      "source-credit": "",
+      "attribute-values": {},
+      "attribute-ids": {},
+      "direction": "forward",
+      "ended": false,
+      "type-id": "08db8098-c0df-4b78-82c3-c8697b4bba7f",
+      "target-type": "url"
+    },
+    {
+      "target-type": "url",
+      "type-id": "08db8098-c0df-4b78-82c3-c8697b4bba7f",
+      "ended": false,
+      "direction": "forward",
+      "attribute-ids": {},
+      "attribute-values": {},
+      "source-credit": "",
+      "url": {
+        "id": "56a95178-6ef0-43a1-988b-36b673e0adf4",
+        "resource": "https://www.last.fm/music/Uyama+Hiroto"
+      },
+      "end": null,
+      "target-credit": "",
+      "type": "last.fm",
+      "attributes": [],
+      "begin": null
+    },
+    {
+      "attribute-values": {},
+      "source-credit": "",
+      "end": null,
+      "url": {
+        "id": "eef8d715-2838-4db9-b43d-a379490a2802",
+        "resource": "https://myspace.com/uyamahiroto"
+      },
+      "direction": "forward",
+      "attribute-ids": {},
+      "ended": false,
+      "target-type": "url",
+      "type-id": "bac47923-ecde-4b59-822e-d08f0cd10156",
+      "begin": null,
+      "attributes": [],
+      "type": "myspace",
+      "target-credit": ""
+    },
+    {
+      "attributes": [],
+      "begin": null,
+      "target-credit": "",
+      "type": "social network",
+      "attribute-ids": {},
+      "direction": "forward",
+      "end": null,
+      "url": {
+        "id": "f8e2052c-61dd-4d7b-8310-688cfba6e3c6",
+        "resource": "https://twitter.com/UyamaHiroto"
+      },
+      "source-credit": "",
+      "attribute-values": {},
+      "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+      "target-type": "url",
+      "ended": false
+    },
+    {
+      "target-type": "url",
+      "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+      "ended": false,
+      "direction": "forward",
+      "attribute-ids": {},
+      "source-credit": "",
+      "attribute-values": {},
+      "end": null,
+      "url": {
+        "resource": "https://www.facebook.com/pages/Uyama-Hiroto/138373409521569",
+        "id": "b216d1e4-e817-47f6-9321-b82a83986fc7"
+      },
+      "target-credit": "",
+      "type": "social network",
+      "begin": null,
+      "attributes": []
+    },
+    {
+      "begin": null,
+      "attributes": [],
+      "target-credit": "",
+      "type": "social network",
+      "direction": "forward",
+      "attribute-ids": {},
+      "attribute-values": {},
+      "source-credit": "",
+      "url": {
+        "id": "08486ac9-a4d9-4d27-8aca-0cd010e1a878",
+        "resource": "https://www.instagram.com/uyamahiroto/"
+      },
+      "end": null,
+      "target-type": "url",
+      "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+      "ended": false
+    },
+    {
+      "target-credit": "",
+      "type": "soundcloud",
+      "attributes": [],
+      "begin": null,
+      "type-id": "89e4a949-0976-440d-bda1-5f772c1e5710",
+      "target-type": "url",
+      "ended": false,
+      "attribute-ids": {},
+      "direction": "forward",
+      "end": null,
+      "url": {
+        "id": "1087a35c-b106-4d70-b101-dd82ebae9c0f",
+        "resource": "https://soundcloud.com/uyamahiroto"
+      },
+      "source-credit": "",
+      "attribute-values": {}
+    },
+    {
+      "type": "streaming",
+      "target-credit": "",
+      "begin": null,
+      "attributes": [],
+      "ended": false,
+      "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+      "target-type": "url",
+      "end": null,
+      "url": {
+        "id": "5ee771cb-620c-43ef-862d-3b72d93e0a6e",
+        "resource": "https://tidal.com/artist/5981711"
+      },
+      "attribute-values": {},
+      "source-credit": "",
+      "attribute-ids": {},
+      "direction": "forward"
+    },
+    {
+      "url": {
+        "resource": "https://www.wikidata.org/wiki/Q591617",
+        "id": "21723a12-5552-412f-a0e6-3519da917d03"
+      },
+      "end": null,
+      "source-credit": "",
+      "attribute-values": {},
+      "attribute-ids": {},
+      "direction": "forward",
+      "ended": false,
+      "type-id": "689870a4-a1e4-4912-b17f-7b2664215698",
+      "target-type": "url",
+      "attributes": [],
+      "begin": null,
+      "type": "wikidata",
+      "target-credit": ""
+    }
+  ],
+  "end-area": null,
+  "type": "Person",
+  "disambiguation": "",
+  "genres": [
+    {
+      "name": "hip hop",
+      "id": "52faa157-6bad-4d86-a0ab-d4dec7d2513c",
+      "disambiguation": "",
+      "count": 1
+    }
+  ],
+  "sort-name": "Uyama, Hiroto",
+  "country": "JP",
+  "name": "宇山寛人",
+  "tags": [
+    {
+      "name": "alternative rap",
+      "count": 1
+    },
+    {
+      "count": 1,
+      "name": "hip hop"
+    },
+    {
+      "count": 1,
+      "name": "instrumental hip-hop"
+    }
+  ],
+  "id": "ff139930-ec21-4c01-8737-4e4c05bdd472"
+}

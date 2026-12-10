@@ -216,7 +216,14 @@ test("recorded Spotify related artist identity and artwork reach the panel ahead
       },
     ],
   );
-  assert.deepEqual(requests, ["queryArtistOverview", "queryArtistOverview"]);
+  // The related artist's overview carries a uri but no discography, so the
+  // second rung asks for the artist's own catalog once: 2.69 keeps a row even
+  // when the overview answers empty (it used to report "no neighbours").
+  assert.deepEqual(requests, [
+    "queryArtistOverview",
+    "queryArtistOverview",
+    "searchTracks",
+  ]);
 });
 
 test("Spotify related precedes Deezer and never searches for a genre as an artist", async () => {

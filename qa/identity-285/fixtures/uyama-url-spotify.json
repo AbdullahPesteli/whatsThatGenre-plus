@@ -1,0 +1,29 @@
+{
+  "resource": "https://open.spotify.com/artist/6AE5XsUcbWE2XrQccVVJyd",
+  "id": "ab51384b-5445-47ac-9f90-d18fe75db06b",
+  "relations": [
+    {
+      "target-credit": "",
+      "type": "free streaming",
+      "target-type": "artist",
+      "artist": {
+        "id": "ff139930-ec21-4c01-8737-4e4c05bdd472",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "name": "宇山寛人",
+        "type": "Person",
+        "sort-name": "Uyama, Hiroto",
+        "disambiguation": "",
+        "country": "JP"
+      },
+      "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+      "attribute-ids": {},
+      "direction": "backward",
+      "source-credit": "",
+      "end": null,
+      "attribute-values": {},
+      "begin": null,
+      "attributes": [],
+      "ended": false
+    }
+  ]
+}

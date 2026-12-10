@@ -21,12 +21,13 @@ export function installFamily(mode) {
   if (mode.startsWith('pointer-family-chips-')) {
     item.name = 'All I Need (feat. Beth Hirsch)';
     item.artists[0].name = 'Air';
-    const source = {none:'',album:'deezer-album',track:'Deezer',artist:'deezer-artist',six:'deezer-album',alternative:'deezer-album',long:'deezer-album',mixed:'deezer-album',itunes:'Apple Music',showcase:'Apple Music',wide:'deezer-album',brainz:'MusicBrainz',spotify:'album',list:'spotify-playlist'}[scenario];
+    const source = {none:'',album:'deezer-album',track:'Deezer',artist:'deezer-artist',six:'deezer-album',slow:'deezer-album',alternative:'deezer-album',long:'deezer-album',mixed:'deezer-album',itunes:'Apple Music',showcase:'Apple Music',wide:'deezer-album',brainz:'MusicBrainz',spotify:'album',list:'spotify-playlist'}[scenario];
     // "wide" is the showcase vocabulary (real artist names) with six genres, so
-    // the S3 genre column has a list to show.
+    // the S3 genre column has a list to show. "slow" is "six" with a stalled
+    // catalog: the flyout's loading body is measured while it waits.
     const genres = scenario === 'alternative' ? ['Alternative'] : scenario === 'wide'
       ? ['Dance','House','Leftfield','Disco','Techno','Garage']
-      : scenario === 'six'
+      : scenario === 'six' || scenario === 'slow'
       ? ['Reggae','Dub','Roots Reggae','Dancehall','Ska','Lovers Rock']
       : scenario === 'long'
         ? ['Progressive Psychedelic Trance','Contemporary Instrumental Post-Rock','Experimental Electronic Ambient','Melodic Progressive House','Symphonic Progressive Metal','Atmospheric Drum and Bass']
@@ -108,6 +109,9 @@ export function installFamily(mode) {
   const showcaseTracks = ['Afterglow','Night Transit','Out of Phase','Slow Orbit','First Light','Sixth','Seventh'];
   const shownName = (n) => (scenario === 'showcase' || scenario === 'wide' ? (showcaseNames[n] ?? `Related Artist ${n}`) : `Artist ${n}`);
   Spicetify.GraphQL.Request = async (def, vars, ...rest) => {
+    // The slow scenario stalls the whole catalog: the shelf's loading body is
+    // measured while the lookup is still in flight.
+    if (scenario === 'slow') await new Promise(resolve => setTimeout(resolve, 9000));
     const term = vars.searchTerm;
     const artist = (n) => ({__typename:'Artist', uri:`spotify:artist:${id(n)}`, profile:{name:shownName(n)}, visuals:{avatarImage:{sources:[cover(n)]}}});
     const result = (kind, values) => ({data:{searchV2:{[kind]:{items:values.map(data=>({data}))}}}});

@@ -22,9 +22,13 @@ export type MbRecording = {
   score: number;
   length?: number;
   artists: string[];
+  /** Artist MBIDs from the same credit — identity, not spelling. */
+  artistIds: string[];
   genres: string[];
   releases: { id: string; status?: string; title?: string }[];
 };
+
+const MBID_RE = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 /** null = schema violation (HTTP 200 but no usable `recordings` array). */
 export function parseMbSearch(json: any): MbRecording[] | null {
@@ -41,6 +45,14 @@ export function parseMbSearch(json: any): MbRecording[] | null {
         ? r["artist-credit"]
             .map((a: any) => a?.name ?? a?.artist?.name)
             .filter((n: unknown): n is string => typeof n === "string")
+        : [],
+      artistIds: Array.isArray(r["artist-credit"])
+        ? r["artist-credit"]
+            .map((a: any) => a?.artist?.id)
+            .filter(
+              (id: unknown): id is string =>
+                typeof id === "string" && MBID_RE.test(id),
+            )
         : [],
       genres: parseMbGenres(r) ?? [],
       releases: Array.isArray(r.releases)

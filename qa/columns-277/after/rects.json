@@ -1,0 +1,225 @@
+{
+  "measuredAt": "2026-12-09T21:04:00.253Z",
+  "dest": "qa/columns-277/after",
+  "failures": [],
+  "cells": {
+    "4-sanatci-sutunu": {
+      "state": "open",
+      "count": 2,
+      "kinds": [
+        "track",
+        "artist"
+      ],
+      "widths": [
+        300,
+        300
+      ],
+      "rings": [
+        "All I Need (feat. Beth Hirsch)",
+        "Top Parça 1 (with SZA) - From Black Panther: The Album",
+        "Air"
+      ],
+      "sepCount": 2,
+      "sepHidden": 2,
+      "chainText": "All I Need (feat. Beth Hirsch) › Top Parça 1 (with SZA) - From Black Panther: The Album › Air",
+      "chainAccessible": "All I Need (feat. Beth Hirsch)›Top Parça 1 (with SZA) - From Black Panther: The Album›Air",
+      "modal": 0,
+      "head": {
+        "text": "Top Parça 1 (with SZA) - From Black Panther: The Album",
+        "height": 36,
+        "lineHeight": "18px",
+        "lines": 2,
+        "clamp": "2",
+        "ellipsis": "clip",
+        "clipped": false
+      },
+      "artistRows": [
+        {
+          "name": "Top Parça 1 (with SZA) - From Black Panther: The Album",
+          "lines": 2,
+          "sub": null,
+          "rowHeight": 36,
+          "clipped": false
+        },
+        {
+          "name": "Top Parça 2 (with SZA) - From Black Panther: The Album",
+          "lines": 2,
+          "sub": null,
+          "rowHeight": 36,
+          "clipped": false
+        },
+        {
+          "name": "Top Parça 3 (with SZA) - From Black Panther: The Album",
+          "lines": 2,
+          "sub": null,
+          "rowHeight": 36,
+          "clipped": false
+        },
+        {
+          "name": "Top Parça 4 (with SZA) - From Black Panther: The Album",
+          "lines": 2,
+          "sub": null,
+          "rowHeight": 36,
+          "clipped": false
+        },
+        {
+          "name": "Top Parça 5 (with SZA) - From Black Panther: The Album",
+          "lines": 2,
+          "sub": null,
+          "rowHeight": 36,
+          "clipped": false
+        }
+      ],
+      "actions": [
+        {
+          "title": "Çal",
+          "top": 269,
+          "left": 477,
+          "width": 136,
+          "height": 28,
+          "background": "rgb(229, 72, 77)",
+          "border": "rgb(229, 72, 77)"
+        },
+        {
+          "title": "Sıraya ekle",
+          "top": 269,
+          "left": 617,
+          "width": 136,
+          "height": 28,
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(255, 255, 255, 0.12)"
+        },
+        {
+          "title": "Parça radyosu",
+          "top": 301,
+          "left": 477,
+          "width": 136,
+          "height": 28,
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(255, 255, 255, 0.12)"
+        },
+        {
+          "title": "Buradan devam et",
+          "top": 301,
+          "left": 617,
+          "width": 136,
+          "height": 28,
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(255, 255, 255, 0.12)"
+        }
+      ],
+      "play": true,
+      "played": [],
+      "colsBodyWidth": 600
+    },
+    "5-parca-eylemleri": {
+      "state": "open",
+      "count": 2,
+      "kinds": [
+        "track",
+        "artist"
+      ],
+      "widths": [
+        300,
+        300
+      ],
+      "rings": [
+        "All I Need (feat. Beth Hirsch)",
+        "Top Parça 1 (with SZA) - From Black Panther: The Album",
+        "Air"
+      ],
+      "sepCount": 2,
+      "sepHidden": 2,
+      "chainText": "All I Need (feat. Beth Hirsch) › Top Parça 1 (with SZA) - From Black Panther: The Album › Air",
+      "chainAccessible": "All I Need (feat. Beth Hirsch)›Top Parça 1 (with SZA) - From Black Panther: The Album›Air",
+      "modal": 0,
+      "head": {
+        "text": "Top Parça 1 (with SZA) - From Black Panther: The Album",
+        "height": 36,
+        "lineHeight": "18px",
+        "lines": 2,
+        "clamp": "2",
+        "ellipsis": "clip",
+        "clipped": false
+      },
+      "artistRows": [
+        {
+          "name": "Top Parça 1 (with SZA) - From Black Panther: The Album",
+          "lines": 2,
+          "sub": null,
+          "rowHeight": 36,
+          "clipped": false
+        },
+        {
+          "name": "Top Parça 2 (with SZA) - From Black Panther: The Album",
+          "lines": 2,
+          "sub": null,
+          "rowHeight": 36,
+          "clipped": false
+        },
+        {
+          "name": "Top Parça 3 (with SZA) - From Black Panther: The Album",
+          "lines": 2,
+          "sub": null,
+          "rowHeight": 36,
+          "clipped": false
+        },
+        {
+          "name": "Top Parça 4 (with SZA) - From Black Panther: The Album",
+          "lines": 2,
+          "sub": null,
+          "rowHeight": 36,
+          "clipped": false
+        },
+        {
+          "name": "Top Parça 5 (with SZA) - From Black Panther: The Album",
+          "lines": 2,
+          "sub": null,
+          "rowHeight": 36,
+          "clipped": false
+        }
+      ],
+      "actions": [
+        {
+          "title": "Çal",
+          "top": 269,
+          "left": 477,
+          "width": 136,
+          "height": 28,
+          "background": "rgb(229, 72, 77)",
+          "border": "rgb(229, 72, 77)"
+        },
+        {
+          "title": "Sıraya ekle",
+          "top": 269,
+          "left": 617,
+          "width": 136,
+          "height": 28,
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(255, 255, 255, 0.12)"
+        },
+        {
+          "title": "Parça radyosu",
+          "top": 301,
+          "left": 477,
+          "width": 136,
+          "height": 28,
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(255, 255, 255, 0.12)"
+        },
+        {
+          "title": "Buradan devam et",
+          "top": 301,
+          "left": 617,
+          "width": 136,
+          "height": 28,
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgba(255, 255, 255, 0.12)"
+        }
+      ],
+      "play": true,
+      "played": [],
+      "colsBodyWidth": 600
+    }
+  }
+}

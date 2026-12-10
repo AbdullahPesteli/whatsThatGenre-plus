@@ -40,6 +40,24 @@ const rect = (left, top, width, height) => ({
   right: left + width,
   bottom: top + height,
 });
+// A warm record must sit at the reader's current cache revision, or
+// `savedGenreInfo` deletes it and the card re-fetches. The product keeps the
+// number private, so read the one expression that states it: a future bump then
+// fails here with its own message instead of as twelve "no description" reds.
+const GENRE_INFO_SOURCE = await readFile(
+  new URL("../sources/genre-info.ts", import.meta.url),
+  "utf8",
+);
+const REVISIONS =
+  /const cacheRevision = \(lang: Lang\) => \(lang === "tr" \? (\d+) : (\d+)\)/.exec(
+    GENRE_INFO_SOURCE,
+  );
+assert.ok(
+  REVISIONS,
+  'genre-info.ts states cacheRevision as `lang === "tr" ? N : M`',
+);
+const cacheRevision = (lang) =>
+  Number(lang === "tr" ? REVISIONS[1] : REVISIONS[2]);
 
 // Only host/DOM primitives are stubbed; layout decisions and event registration
 // are the production code. Element measurements are deterministic inputs.
@@ -233,10 +251,16 @@ async function setup({
     localStorage.setItem(
       `wtg:genre:v1:${lang}:${genre.toLowerCase()}`,
       JSON.stringify({
-        revision: lang === "tr" ? 4 : 3,
+        // The warm record must sit at the reader's current cache revision, or
+        // `savedGenreInfo` deletes it and the card re-fetches (2.62, 2.72 and
+        // 2.81 each raised it). Read the pair from the source so a future bump
+        // fails this line loudly instead of silently turning every note test
+        // into "no description".
+        revision: cacheRevision(lang),
         until: Date.now() + 60_000,
         value: {
           lang,
+          definitionLang: lang,
           artists: [],
           related: [],
           attribution: [],
@@ -301,7 +325,7 @@ function explore(row, tag) {
     shelf.querySelector(".wtg-shelf-title").textContent,
     tag.textContent,
   );
-  shelf.querySelector(".wtg-shelf-explore").click();
+  shelf.querySelector(".wtg-shelf-card").click();
 }
 function open(row) {
   const chip = row.querySelector(CHIP);
@@ -369,7 +393,7 @@ test("selecting a hidden genre closes the list and opens that genre's card", asy
     shelf.querySelector(".wtg-shelf-title").textContent,
     items[0].textContent,
   );
-  shelf.querySelector(".wtg-shelf-explore").click();
+  shelf.querySelector(".wtg-shelf-card").click();
   assert.equal(modal.title, items[0].textContent);
   await cardReady(modal);
 });
@@ -457,10 +481,16 @@ for (const [genre, expected] of [
     explore(row, tag);
     const card = await cardReady(modal);
     const line = card.querySelector(LINE);
-    // The same note is the shelf's one-line description.
+    // 2.83: the flyout's line is the provenance line; the definition lives in
+    // the card alone (SPEC §6), so the shelf draws no second paragraph.
     assert.equal(
-      row.closest(".wtg-shelf").querySelector(".wtg-shelf-desc").textContent,
-      line.textContent,
+      row.closest(".wtg-shelf").querySelector(".wtg-shelf-desc"),
+      null,
+    );
+    assert.equal(
+      row.closest(".wtg-shelf").querySelector(".wtg-shelf-why").textContent,
+      "Discogs etiketi",
+      "the why line names the source once",
     );
     assert.ok(line, `missing Turkish note for ${genre}`);
     assert.equal(line.lang, "tr");

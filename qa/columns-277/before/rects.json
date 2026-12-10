@@ -1,0 +1,9 @@
+{
+  "measuredAt": "2026-12-09T21:03:52.895Z",
+  "dest": "qa/columns-277/before",
+  "failures": [
+    "4-sanatci-sutunu: the track column title clamps at 2 lines\n\n'none' !== '2'\n",
+    "5-parca-eylemleri: 2×2 grid, got 1,3\n+ actual - expected\n\n  [\n+   1,\n+   3\n-   2,\n-   2\n  ]\n"
+  ],
+  "cells": {}
+}

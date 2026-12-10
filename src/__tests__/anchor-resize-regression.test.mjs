@@ -140,6 +140,25 @@ test("without the shell the shelf is detached, never floated over the page", (t)
   assert.equal(f.shelf.root.parentElement, null);
   assert.equal(f.body.contains(f.shelf.root), false);
 });
+test("2.61 the watcher tracks the library rail and the main view, not only the bar", (t) => {
+  const f = fixture(t);
+  const rail = document.createElement("div");
+  rail.className = "Root__nav-bar";
+  f.host.append(rail);
+  // Spotify rebuilds its shell: the watcher picks the new anchors up.
+  f.mutate(f.body);
+  const resizer = f.resizers.find((r) => r.active);
+  assert.ok(resizer, "a ResizeObserver is watching the shell");
+  assert.deepEqual(
+    [...resizer.targets].map((el) => el.className).sort(),
+    ["Root__main-view", "Root__nav-bar", "Root__now-playing-bar"],
+    "the bar, the main view and the library rail are all watched",
+  );
+  // A narrower rail is the same element resizing: the observer re-anchors.
+  resizer.callback([{ target: rail }]);
+  assert.equal(f.shelf.root.parentElement, f.body);
+});
+
 test("one watcher, no shelf feedback, clean dispose and remount", (t) => {
   const f = fixture(t);
   const covers = f.covers;

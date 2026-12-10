@@ -1,0 +1,124 @@
+{
+  "query": "Hip-Hop/Rap",
+  "lang": "tr",
+  "descLang": "tr",
+  "definitionLang": "tr",
+  "fallbackNote": false,
+  "title": "Hip hop müzik",
+  "description": "Hip hop, rap eşliğinde ritmik bir müzik ve kafiyeli ifadelerle oluşturulan bir müzik tarzıdır. Hip hop kültürünün bir parçasıdır.",
+  "descSource": "wikipedia",
+  "descUrl": "https://tr.wikipedia.org/wiki/Hip_hop_m%C3%BCzik",
+  "related": [
+    {
+      "name": "Rap"
+    },
+    {
+      "name": "Pop Rap"
+    },
+    {
+      "name": "Gangster Rap"
+    },
+    {
+      "name": "Hardcore Hip Hop"
+    },
+    {
+      "name": "East Coast Hip Hop"
+    }
+  ],
+  "artists": [
+    {
+      "name": "Drake",
+      "spotifyId": "3TVXtAsR1Inumwj472S9r4",
+      "image": "https://i.scdn.co/image/ab6761610000f1784293385d324db8558179afd9"
+    },
+    {
+      "name": "Kanye West",
+      "spotifyId": "5K4W6rqBFWDnAN6FQUkS6x",
+      "image": "https://i.scdn.co/image/ab6761610000f178867008a971fae0f4d913f63a"
+    },
+    {
+      "name": "Kendrick Lamar",
+      "spotifyId": "2YZyLoL8N0Wb9xBt1NhZWg",
+      "image": "https://i.scdn.co/image/ab6761610000f178437b9e2a82505b3d93ff1022"
+    },
+    {
+      "name": "Tyler, The Creator",
+      "spotifyId": "4V8LLVI7PbaPR0K2TGSxFF",
+      "image": "https://i.scdn.co/image/ab6761610000f1788278b782cbb5a3963db88ada"
+    },
+    {
+      "name": "Metro Boomin",
+      "spotifyId": "0iEtIxbK0KxaSlF7G42ZOp",
+      "image": "https://i.scdn.co/image/ab6761610000f178df9a1555f53a20087b8c5a5c"
+    },
+    {
+      "name": "Travis Scott",
+      "spotifyId": "0Y5tJX1MQlPlqiwlOH1tJY",
+      "image": "https://i.scdn.co/image/ab6761610000f17819c2790744c792d05570bb71"
+    },
+    {
+      "name": "Mac Miller",
+      "spotifyId": "4LLpKhyESsyAXpc4laK94U",
+      "image": "https://i.scdn.co/image/ab6761610000f178ed3b89aa602145fde71a163a"
+    },
+    {
+      "name": "J. Cole",
+      "spotifyId": "6l3HvQ5sa6mXTsMTB19rO5",
+      "image": "https://i.scdn.co/image/ab6761610000f178add503b411a712e277895c8a"
+    },
+    {
+      "name": "Eminem",
+      "spotifyId": "7dGJo4pcD2V6oG8kP0tJRR",
+      "image": "https://i.scdn.co/image/ab6761610000f178a00b11c129b27a88fc72f36b"
+    },
+    {
+      "name": "Lil Uzi Vert",
+      "spotifyId": "4O15NlyKLIASxsJ0PrXPfz",
+      "image": "https://i.scdn.co/image/ab6761610000f1781234d2f516796badbdf16a89"
+    }
+  ],
+  "wikidataId": null,
+  "attribution": [
+    "Wikipedia · CC BY-SA 4.0",
+    "Musicalyst (EveryNoise)"
+  ],
+  "playlistHint": "6MXkE0uYF4XwU4VTtyrpfP",
+  "cached": false,
+  "tried": [
+    {
+      "source": "musicalyst",
+      "outcome": "miss",
+      "ms": 148
+    },
+    {
+      "source": "musicalyst",
+      "outcome": "miss",
+      "ms": 150
+    },
+    {
+      "source": "wikidata-search",
+      "outcome": "hit",
+      "ms": 307
+    },
+    {
+      "source": "musicalyst",
+      "outcome": "hit",
+      "ms": 258
+    },
+    {
+      "source": "wikidata",
+      "outcome": "hit",
+      "ms": 908
+    },
+    {
+      "source": "wikipedia",
+      "outcome": "miss",
+      "ms": 74
+    },
+    {
+      "source": "wikipedia",
+      "outcome": "hit",
+      "ms": 1009
+    }
+  ]
+}

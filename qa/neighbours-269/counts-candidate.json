@@ -1,0 +1,179 @@
+{
+  "when": "2026-12-09T16:06:09.210Z",
+  "label": "candidate",
+  "overviewMs": 2500,
+  "searchMs": 420,
+  "tracksMs": 700,
+  "rows": [
+    {
+      "label": "candidate",
+      "seed": "Nujabes – Another Reflection",
+      "deezerNames": [
+        "Uyama Hiroto",
+        "Haruka Nakamura",
+        "Force of Nature",
+        "Tsutchie",
+        "re:plus",
+        "Nitsua",
+        "Marcus D",
+        "Pase Rock"
+      ],
+      "neighbours": 6,
+      "artists": 8,
+      "albums": 4,
+      "sources": [
+        "Deezer/related"
+      ],
+      "names": [
+        "Uyama Hiroto – Top of Uyama Hiroto",
+        "Haruka Nakamura – Top of Haruka Nakamura",
+        "Force of Nature – Top of Force of Nature",
+        "Tsutchie – Top of Tsutchie",
+        "re:plus – Top of re:plus",
+        "Nitsua – Top of Nitsua"
+      ],
+      "spotifyCalls": {
+        "overview": 9,
+        "artists": 8,
+        "tracks": 6
+      },
+      "ms": 5791
+    },
+    {
+      "label": "candidate",
+      "seed": "Nujabes – Feather",
+      "deezerNames": [
+        "Uyama Hiroto",
+        "Haruka Nakamura",
+        "Force of Nature",
+        "Tsutchie",
+        "re:plus",
+        "Nitsua",
+        "Marcus D",
+        "Pase Rock"
+      ],
+      "neighbours": 6,
+      "artists": 8,
+      "albums": 4,
+      "sources": [
+        "Deezer/related"
+      ],
+      "names": [
+        "Uyama Hiroto – Top of Uyama Hiroto",
+        "Haruka Nakamura – Top of Haruka Nakamura",
+        "Force of Nature – Top of Force of Nature",
+        "Tsutchie – Top of Tsutchie",
+        "re:plus – Top of re:plus",
+        "Nitsua – Top of Nitsua"
+      ],
+      "spotifyCalls": {
+        "overview": 9,
+        "artists": 8,
+        "tracks": 6
+      },
+      "ms": 5786
+    },
+    {
+      "label": "candidate",
+      "seed": "Nujabes – Aruarian Dance",
+      "deezerNames": [
+        "Uyama Hiroto",
+        "Haruka Nakamura",
+        "Force of Nature",
+        "Tsutchie",
+        "re:plus",
+        "Nitsua",
+        "Marcus D",
+        "Pase Rock"
+      ],
+      "neighbours": 6,
+      "artists": 8,
+      "albums": 4,
+      "sources": [
+        "Deezer/related"
+      ],
+      "names": [
+        "Uyama Hiroto – Top of Uyama Hiroto",
+        "Haruka Nakamura – Top of Haruka Nakamura",
+        "Force of Nature – Top of Force of Nature",
+        "Tsutchie – Top of Tsutchie",
+        "re:plus – Top of re:plus",
+        "Nitsua – Top of Nitsua"
+      ],
+      "spotifyCalls": {
+        "overview": 9,
+        "artists": 8,
+        "tracks": 6
+      },
+      "ms": 5860
+    },
+    {
+      "label": "candidate",
+      "seed": "Uyama Hiroto – Vision Eyes",
+      "deezerNames": [
+        "Nujabes",
+        "Haruka Nakamura",
+        "Nitsua",
+        "Marcus D",
+        "re:plus",
+        "Nömak",
+        "YAKKLE",
+        "SERAPHINE NOIR"
+      ],
+      "neighbours": 6,
+      "artists": 8,
+      "albums": 4,
+      "sources": [
+        "Deezer/related"
+      ],
+      "names": [
+        "Nujabes – Top of Nujabes",
+        "Haruka Nakamura – Top of Haruka Nakamura",
+        "Nitsua – Top of Nitsua",
+        "Marcus D – Top of Marcus D",
+        "re:plus – Top of re:plus",
+        "Nömak – Top of Nömak"
+      ],
+      "spotifyCalls": {
+        "overview": 9,
+        "artists": 8,
+        "tracks": 6
+      },
+      "ms": 5897
+    },
+    {
+      "label": "candidate",
+      "seed": "Flamingo Pier – Deeper Soul",
+      "deezerNames": [
+        "Kraak & Smaak",
+        "Crazy P",
+        "Bosq",
+        "Underground System",
+        "Art Of Tones",
+        "Escort",
+        "Phenomenal Handclap Band",
+        "Breakbot"
+      ],
+      "neighbours": 6,
+      "artists": 8,
+      "albums": 4,
+      "sources": [
+        "Deezer/related"
+      ],
+      "names": [
+        "Kraak & Smaak – Top of Kraak & Smaak",
+        "Crazy P – Top of Crazy P",
+        "Bosq – Top of Bosq",
+        "Underground System – Top of Underground System",
+        "Art Of Tones – Top of Art Of Tones",
+        "Escort – Top of Escort"
+      ],
+      "spotifyCalls": {
+        "overview": 9,
+        "artists": 8,
+        "tracks": 6
+      },
+      "ms": 5758
+    }
+  ]
+}

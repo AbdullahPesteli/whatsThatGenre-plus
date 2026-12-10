@@ -1,0 +1,212 @@
+[
+  {
+    "genre": "Hip-Hop/Rap",
+    "title": "Urban contemporary",
+    "source": "wikipedia",
+    "description": "Urban contemporary, bir müzik radyo formatıdır. Terim, 1970'lerin ortalarında New Yorklu DJ Frankie Crocker tarafından ortaya atıldı. Hip hop, R&B, dubstep ve drum and bass gibi elektronik dans müziği, reggae, reggaeton,",
+    "url": "https://tr.wikipedia.org/wiki/Urban_contemporary"
+  },
+  {
+    "genre": "R&B/Soul",
+    "title": "Rhythm and blues",
+    "source": "wikipedia",
+    "description": "Rhythm and blues, frequently abbreviated as R&B or R'n'B or RnB or RandB, is a genre of popular music that originated within American communities in the 1940s. The term was originally used by record companies to describe",
+    "url": "https://en.wikipedia.org/wiki/Rhythm_and_blues"
+  },
+  {
+    "genre": "Electronic",
+    "title": "Elektronik müzik",
+    "source": "wikipedia",
+    "description": "Elektronik müzik, elektronik müzik aletleri ve teknolojik araçlar kullanılarak üretilen bir müzik türüdür. Bu müzik türünde kullanılan elektronik müzik aletleri, düşük kuvvetli sistemlerdir. Bu sistemler transistor, tüml",
+    "url": "https://tr.wikipedia.org/wiki/Elektronik_m%C3%BCzik"
+  },
+  {
+    "genre": "Dance",
+    "title": "Elektronik dans müziği",
+    "source": "wikipedia",
+    "description": "EDM olarak da bilinen Elektronik dans müziği, bir müzik kategorisidir. Elektronik ses cihazları ile sadece dans etme amaçlı üretilen müzik türlerinin toplandığı çatıdır denilebilir. Elektronik dans müzik (EDM) kategorisi",
+    "url": "https://tr.wikipedia.org/wiki/Elektronik_dans_m%C3%BCzi%C4%9Fi"
+  },
+  {
+    "genre": "Alternative",
+    "title": null,
+    "source": null,
+    "description": null,
+    "url": null
+  },
+  {
+    "genre": "Indie",
+    "title": null,
+    "source": null,
+    "description": null,
+    "url": null
+  },
+  {
+    "genre": "Pop",
+    "title": null,
+    "source": "musicalyst",
+    "description": "Pop music is a genre that is characterized by catchy melodies, upbeat rhythms, and simple lyrics. It is often associated with the mainstream and is popular among a wide range of listeners. Pop music has evolved over the ",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/pop.json"
+  },
+  {
+    "genre": "Rock",
+    "title": null,
+    "source": "musicalyst",
+    "description": "A genre of music that originated in the 1950s and is characterized by its use of electric guitars, drums, and bass. It often features powerful vocals and lyrics that reflect the rebellious spirit of youth culture.",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/rock.json"
+  },
+  {
+    "genre": "Jazz",
+    "title": null,
+    "source": "musicalyst",
+    "description": "Jazz is a genre of music that originated in the early 20th century in the United States. It is characterized by improvisation, syncopated rhythms, and a strong sense of swing. Jazz has evolved over the years and has inco",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/jazz.json"
+  },
+  {
+    "genre": "Classical",
+    "title": null,
+    "source": "musicalyst",
+    "description": "A genre of music that originated in Europe in the 18th century, characterized by a formal structure and emphasis on instrumental music. It is typically performed by orchestras and features compositions by renowned compos",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/classical.json"
+  },
+  {
+    "genre": "Reggae",
+    "title": null,
+    "source": "musicalyst",
+    "description": "Originating in Jamaica in the late 1960s, reggae is a genre of music that combines elements of ska, rocksteady, and R&B. It is characterized by its distinctive rhythm, known as the \"one drop,\" and its socially conscious ",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/reggae.json"
+  },
+  {
+    "genre": "Latin",
+    "title": null,
+    "source": "musicalyst",
+    "description": "Latin music encompasses a wide range of styles and genres that originated in Latin America, including salsa, reggaeton, bachata, and mariachi. It is characterized by lively rhythms, vibrant instrumentation, and a strong ",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/latin.json"
+  },
+  {
+    "genre": "K-Pop",
+    "title": null,
+    "source": "musicalyst",
+    "description": "K-pop is a genre of popular music from South Korea that incorporates a wide range of musical styles and elements, including electronic, hip-hop, R&B, and more. It is characterized by its upbeat, catchy melodies, colorful",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/k-pop.json"
+  },
+  {
+    "genre": "Metal",
+    "title": null,
+    "source": "musicalyst",
+    "description": "A genre of heavy and aggressive music characterized by distorted guitars, fast-paced drums, and powerful vocals. It emerged in the late 1960s and has since evolved into various subgenres, including thrash metal, death me",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/metal.json"
+  },
+  {
+    "genre": "Country",
+    "title": null,
+    "source": "musicalyst",
+    "description": "Country music is a genre of popular music that originated in the southern United States. It typically features acoustic and electric guitars, fiddles, and banjos, as well as lyrics that often focus on themes of love, hea",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/country.json"
+  },
+  {
+    "genre": "Folk",
+    "title": null,
+    "source": "musicalyst",
+    "description": "Folk music is a genre that has been around for centuries and has been passed down through generations. It is characterized by its simplicity and use of acoustic instruments such as guitars, banjos, and fiddles. The lyric",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/folk.json"
+  },
+  {
+    "genre": "Blues",
+    "title": null,
+    "source": "musicalyst",
+    "description": "A genre of music that originated in African American communities in the Deep South of the United States in the late 19th century. It is characterized by its melancholic lyrics, often about heartbreak and loss, and its di",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/blues.json"
+  },
+  {
+    "genre": "Soundtrack",
+    "title": null,
+    "source": "musicalyst",
+    "description": "A soundtrack is the collection of music and sound effects that are used in a film, video game, or television show. It is an essential part of the overall production, as it helps to create the mood and tone of the piece. ",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/soundtrack.json"
+  },
+  {
+    "genre": "Ambient",
+    "title": "Ambient müzik",
+    "source": "wikipedia",
+    "description": "Ambient, geleneksel müzik yapıları veya ritimleri üzerine koyduğu ton ve atmosferi vurgulayan bir müzik tarzı. \"Atmosferik\", \"görsel\" ve \"göze batmayan\" bir kalite uyandırmak için söylenir. Tarzın öncülerinden Brian Eno'",
+    "url": "https://tr.wikipedia.org/wiki/Ambient_m%C3%BCzik"
+  },
+  {
+    "genre": "House",
+    "title": "House müzik",
+    "source": "wikipedia",
+    "description": "House müzik, adını Frankie Knuckles’ın Chicago'da ilk mikslerini yaptığı “The Warehouse” adlı gece kulübünden alan \"House müzik\", dip baslar ve 4/4 ile elektronik müzik dinleyen kitlenin çoğunluğu tarafından benimsenen b",
+    "url": "https://tr.wikipedia.org/wiki/House_m%C3%BCzik"
+  },
+  {
+    "genre": "Techno",
+    "title": null,
+    "source": "musicalyst",
+    "description": "Techno is a genre of electronic dance music that originated in Detroit in the 1980s. This genre is characterized by its repetitive beats, synthesized melodies, and use of electronic instruments. Techno often features a f",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/techno.json"
+  },
+  {
+    "genre": "Trap",
+    "title": null,
+    "source": "musicalyst",
+    "description": "A subgenre of hip hop music that originated in the Southern United States. It is characterized by its heavy use of 808 drums, synthesizers, and dark, ominous lyrics about street life and drug culture.",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/trap.json"
+  },
+  {
+    "genre": "Lo-fi",
+    "title": null,
+    "source": "musicalyst",
+    "description": "Lo-fi is a genre of music that is characterized by its low-fidelity sound quality. It often features distorted or muffled vocals, and uses unconventional recording techniques to create a raw and unpolished sound. Lo-fi m",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/lo-fi.json"
+  },
+  {
+    "genre": "Disco",
+    "title": null,
+    "source": "musicalyst",
+    "description": "Disco is a dance-oriented music genre that emerged in the 1970s and became popular worldwide. It is characterized by its upbeat tempo, four-on-the-floor rhythm, and use of orchestral instruments such as horns and strings",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/disco.json"
+  },
+  {
+    "genre": "Funk",
+    "title": null,
+    "source": "musicalyst",
+    "description": "A genre of music that originated in African-American communities in the 1960s and 70s. It's characterized by its groovy basslines, syncopated rhythms, and soulful vocals. Funk music often features brass instruments, elec",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/funk.json"
+  },
+  {
+    "genre": "Synth-Pop",
+    "title": null,
+    "source": "musicalyst",
+    "description": "Synthpop is a genre that combines pop music with electronic synthesizers to create a catchy and upbeat sound. It often features bright and colorful melodies, electronic beats, and catchy hooks, creating a fun and danceab",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/synthpop.json"
+  },
+  {
+    "genre": "Nu-Disco",
+    "title": null,
+    "source": "musicalyst",
+    "description": "Also known as disco house, nu disco is a modern take on the classic disco sound. It incorporates elements of funk, soul, and electronic music to create a groovy, danceable sound that is perfect for the club. With its fun",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/nu-disco.json"
+  },
+  {
+    "genre": "Indie Pop",
+    "title": null,
+    "source": "musicalyst",
+    "description": "Indie Pop is a genre of music that combines the catchy melodies and hooks of pop music with the DIY ethos of indie rock. The music often features jangly guitars, synthesizers, and upbeat rhythms, and the lyrics often foc",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/indie-pop.json"
+  },
+  {
+    "genre": "Electronica",
+    "title": null,
+    "source": "musicalyst",
+    "description": "Electronica is a genre of music that utilizes electronic instruments and technology to create a wide range of sounds. It includes sub-genres like techno, house, ambient, and more. Electronica is known for its experimenta",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/electronica.json"
+  },
+  {
+    "genre": "World",
+    "title": null,
+    "source": "musicalyst",
+    "description": "This genre encompasses music from different cultures and regions around the world. It blends traditional and modern instruments, rhythms, and melodies to create a unique and diverse sound. World music can transport liste",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/world.json"
+  }
+]

@@ -1,0 +1,418 @@
+{
+  "begin-area": {
+    "sort-name": "Little Rock",
+    "id": "9150ffc9-be86-42ff-96b6-a4fee1ce2b52",
+    "type": null,
+    "name": "Little Rock",
+    "disambiguation": "",
+    "type-id": null
+  },
+  "type": "Person",
+  "end-area": null,
+  "relations": [
+    {
+      "target-credit": "",
+      "type": "allmusic",
+      "begin": null,
+      "attributes": [],
+      "type-id": "6b3e3c85-0002-4f34-aca6-80ace0d7e846",
+      "target-type": "url",
+      "ended": false,
+      "attribute-ids": {},
+      "direction": "forward",
+      "end": null,
+      "url": {
+        "id": "4f195da9-00d5-42e0-b6a4-bc5d394d4c3f",
+        "resource": "https://www.allmusic.com/artist/mn0000071587"
+      },
+      "attribute-values": {},
+      "source-credit": ""
+    },
+    {
+      "attribute-ids": {},
+      "direction": "forward",
+      "end": null,
+      "url": {
+        "resource": "https://www.discogs.com/artist/35990",
+        "id": "4df9c531-a1c5-474d-bbc3-bc08d9e438a3"
+      },
+      "source-credit": "",
+      "attribute-values": {},
+      "type-id": "04a5b104-a4c2-4bac-99a1-7b837c37d9e4",
+      "target-type": "url",
+      "ended": false,
+      "attributes": [],
+      "begin": null,
+      "target-credit": "",
+      "type": "discogs"
+    },
+    {
+      "begin": null,
+      "attributes": [],
+      "type": "free streaming",
+      "target-credit": "",
+      "attribute-values": {},
+      "source-credit": "",
+      "end": null,
+      "url": {
+        "resource": "https://open.spotify.com/artist/0O7NCxpI0C3RLwvbWBNWhO",
+        "id": "32d9b4aa-c977-4b18-851e-e7987519053b"
+      },
+      "direction": "forward",
+      "attribute-ids": {},
+      "ended": false,
+      "target-type": "url",
+      "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd"
+    },
+    {
+      "type": "free streaming",
+      "target-credit": "",
+      "begin": null,
+      "attributes": [],
+      "ended": false,
+      "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+      "target-type": "url",
+      "end": null,
+      "url": {
+        "resource": "https://www.deezer.com/artist/271507",
+        "id": "78df3a23-5b94-4f77-9080-ce0358c7e561"
+      },
+      "attribute-values": {},
+      "source-credit": "",
+      "attribute-ids": {},
+      "direction": "forward"
+    },
+    {
+      "type": "last.fm",
+      "target-credit": "",
+      "begin": null,
+      "attributes": [],
+      "ended": false,
+      "target-type": "url",
+      "type-id": "08db8098-c0df-4b78-82c3-c8697b4bba7f",
+      "attribute-values": {},
+      "source-credit": "",
+      "url": {
+        "resource": "https://www.last.fm/music/Baby+Face+Willette",
+        "id": "f7048432-4b1b-4bcb-8a30-42e810e5c5d0"
+      },
+      "end": null,
+      "direction": "forward",
+      "attribute-ids": {}
+    },
+    {
+      "url": {
+        "resource": "http://id.loc.gov/authorities/names/no98081047",
+        "id": "dacb734f-0c16-4602-8769-541203762f33"
+      },
+      "end": null,
+      "attribute-values": {},
+      "source-credit": "",
+      "attribute-ids": {},
+      "direction": "forward",
+      "ended": false,
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "target-type": "url",
+      "attributes": [],
+      "begin": null,
+      "type": "other databases",
+      "target-credit": ""
+    },
+    {
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "target-type": "url",
+      "ended": false,
+      "attribute-ids": {},
+      "direction": "forward",
+      "url": {
+        "resource": "https://catalogue.bnf.fr/ark:/12148/cb139415299",
+        "id": "a8a754eb-3101-4291-8d51-6380984e1ad9"
+      },
+      "end": null,
+      "attribute-values": {},
+      "source-credit": "",
+      "target-credit": "",
+      "type": "other databases",
+      "begin": null,
+      "attributes": []
+    },
+    {
+      "direction": "forward",
+      "attribute-ids": {},
+      "source-credit": "",
+      "attribute-values": {},
+      "end": null,
+      "url": {
+        "id": "177f9fab-7504-4d15-aaed-4496fdaf6387",
+        "resource": "https://d-nb.info/gnd/134893638"
+      },
+      "target-type": "url",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "ended": false,
+      "begin": null,
+      "attributes": [],
+      "target-credit": "",
+      "type": "other databases"
+    },
+    {
+      "ended": false,
+      "target-type": "url",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "attribute-values": {},
+      "source-credit": "",
+      "url": {
+        "resource": "http://snaccooperative.org/ark:/99166/w6zk8wnp",
+        "id": "dc63ba5e-6d97-4989-94aa-cb830682b6f6"
+      },
+      "end": null,
+      "direction": "forward",
+      "attribute-ids": {},
+      "type": "other databases",
+      "target-credit": "",
+      "attributes": [],
+      "begin": null
+    },
+    {
+      "begin": null,
+      "attributes": [],
+      "type": "other databases",
+      "target-credit": "",
+      "source-credit": "",
+      "attribute-values": {},
+      "url": {
+        "resource": "https://rateyourmusic.com/artist/baby_face_willette",
+        "id": "f6c9ebae-7fb6-40ff-bdad-a338822dc07d"
+      },
+      "end": null,
+      "direction": "forward",
+      "attribute-ids": {},
+      "ended": false,
+      "target-type": "url",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55"
+    },
+    {
+      "url": {
+        "id": "96f897dc-e9b3-4c1c-a6e7-5243dec94be0",
+        "resource": "https://www.45cat.com/78rpm/artist/baby-face-willette"
+      },
+      "end": null,
+      "attribute-values": {},
+      "source-credit": "",
+      "attribute-ids": {},
+      "direction": "forward",
+      "ended": false,
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "target-type": "url",
+      "begin": null,
+      "attributes": [],
+      "type": "other databases",
+      "target-credit": ""
+    },
+    {
+      "begin": null,
+      "attributes": [],
+      "type": "other databases",
+      "target-credit": "",
+      "source-credit": "",
+      "attribute-values": {},
+      "end": null,
+      "url": {
+        "id": "e8c587bc-f7fa-469a-bad8-56e67ba97817",
+        "resource": "https://www.45cat.com/artist/baby-face-willette"
+      },
+      "direction": "forward",
+      "attribute-ids": {},
+      "ended": false,
+      "target-type": "url",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55"
+    },
+    {
+      "end": null,
+      "url": {
+        "id": "0e792fe7-4b69-456e-85a3-5f38f3c375e7",
+        "resource": "https://www.45cat.com/vinyl/artist/baby-face-willette"
+      },
+      "attribute-values": {},
+      "source-credit": "",
+      "attribute-ids": {},
+      "direction": "forward",
+      "ended": false,
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "target-type": "url",
+      "attributes": [],
+      "begin": null,
+      "type": "other databases",
+      "target-credit": ""
+    },
+    {
+      "ended": false,
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "target-type": "url",
+      "url": {
+        "id": "8f1236cd-29b5-4f5a-accb-bb9e2a3ddc37",
+        "resource": "https://www.45cat.com/vinyl/artist/baby-face-willette2"
+      },
+      "end": null,
+      "source-credit": "",
+      "attribute-values": {},
+      "attribute-ids": {},
+      "direction": "forward",
+      "type": "other databases",
+      "target-credit": "",
+      "attributes": [],
+      "begin": null
+    },
+    {
+      "type": "other databases",
+      "target-credit": "",
+      "attributes": [],
+      "begin": null,
+      "ended": false,
+      "target-type": "url",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "source-credit": "",
+      "attribute-values": {},
+      "url": {
+        "id": "2e58b68b-7424-446b-9e4b-1e05a703b8c6",
+        "resource": "https://www.worldcat.org/identities/lccn-no98081047"
+      },
+      "end": null,
+      "direction": "forward",
+      "attribute-ids": {}
+    },
+    {
+      "attribute-values": {},
+      "source-credit": "",
+      "url": {
+        "id": "580528fb-4695-485f-8d12-6c5cf0655616",
+        "resource": "https://music.apple.com/us/artist/25190370"
+      },
+      "end": null,
+      "direction": "forward",
+      "attribute-ids": {},
+      "ended": false,
+      "target-type": "url",
+      "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+      "begin": null,
+      "attributes": [],
+      "type": "purchase for download",
+      "target-credit": ""
+    },
+    {
+      "target-credit": "",
+      "type": "streaming",
+      "attributes": [],
+      "begin": null,
+      "target-type": "url",
+      "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+      "ended": false,
+      "direction": "forward",
+      "attribute-ids": {},
+      "attribute-values": {},
+      "source-credit": "",
+      "end": null,
+      "url": {
+        "id": "580528fb-4695-485f-8d12-6c5cf0655616",
+        "resource": "https://music.apple.com/us/artist/25190370"
+      }
+    },
+    {
+      "ended": false,
+      "type-id": "e8571dcc-35d4-4e91-a577-a3382fd84460",
+      "target-type": "url",
+      "end": null,
+      "url": {
+        "id": "5ea072ae-2c57-407a-94ba-10f38281143c",
+        "resource": "http://viaf.org/viaf/37106567"
+      },
+      "source-credit": "",
+      "attribute-values": {},
+      "attribute-ids": {},
+      "direction": "forward",
+      "type": "VIAF",
+      "target-credit": "",
+      "begin": null,
+      "attributes": []
+    },
+    {
+      "ended": false,
+      "target-type": "url",
+      "type-id": "689870a4-a1e4-4912-b17f-7b2664215698",
+      "source-credit": "",
+      "attribute-values": {},
+      "end": null,
+      "url": {
+        "resource": "https://www.wikidata.org/wiki/Q797841",
+        "id": "2f2d0ff3-2e30-42ca-83cb-22cec2bbd750"
+      },
+      "direction": "forward",
+      "attribute-ids": {},
+      "type": "wikidata",
+      "target-credit": "",
+      "attributes": [],
+      "begin": null
+    }
+  ],
+  "life-span": {
+    "begin": "1933-09-11",
+    "end": "1971-04-01",
+    "ended": true
+  },
+  "gender": "Male",
+  "ipis": [],
+  "genres": [
+    {
+      "disambiguation": "",
+      "count": 1,
+      "id": "8c083468-2dce-4a31-ae77-433af3deafd3",
+      "name": "hard bop"
+    },
+    {
+      "name": "jazz",
+      "id": "a715278f-1580-409f-8078-4ffbc800e08b",
+      "disambiguation": "",
+      "count": 1
+    },
+    {
+      "id": "e70f0aa3-9531-448c-8182-7ff34e3d74f8",
+      "name": "soul jazz",
+      "disambiguation": "",
+      "count": 1
+    }
+  ],
+  "tags": [
+    {
+      "name": "hard bop",
+      "count": 1
+    },
+    {
+      "count": 1,
+      "name": "jazz"
+    },
+    {
+      "count": 1,
+      "name": "soul jazz"
+    }
+  ],
+  "name": "Baby Face Willette",
+  "id": "f364f3a2-669d-40be-bfb2-35db0b4ba590",
+  "country": "US",
+  "sort-name": "Willette, Baby Face",
+  "disambiguation": "",
+  "gender-id": "36d3d30a-839d-3eda-8cb3-29be4384e4a9",
+  "area": {
+    "type": null,
+    "iso-3166-1-codes": [
+      "US"
+    ],
+    "type-id": null,
+    "name": "United States",
+    "id": "489ce91b-6658-3307-9877-795b68554c98",
+    "sort-name": "United States",
+    "disambiguation": ""
+  },
+  "isnis": [
+    "0000000079910023"
+  ],
+  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+}

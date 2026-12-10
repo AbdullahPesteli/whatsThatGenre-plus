@@ -5,6 +5,47 @@ All notable changes to **What's That Genre? Plus** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.90.0] - 2026-12-10
+
+### Yeni
+
+- Flyout artık bir öneri zinciri: komşu satırına tıklayınca sağında parça, sanatçı ve tür sütunları açılıyor; üstteki zincir halkaları bir tık geri götürüyor ve dar pencerede en soldaki sütun katlanıyor, zincir kaybolmuyor.
+- Sütunlar sadeleşti: 280 px kart, 52 px satır, her sütunda tek birincil düğme (`Çal`, `Tür kartı →`), kalan eylemler tek `…` menüsünde; flyout başlığında kaynak ve gerçek sayım duruyor.
+- Panelden kurtulmak kolaylaştı: dışına tıklama flyout'u kapatıyor, `Esc` tek basışta tek katman indiriyor (önce açık modal, sonra sütun, sonra flyout), `Açık tut` paneli sabitliyor; kompakt kapsülden geniş panele geçiş kendiliğinden oluyor (760 px altı flyout + 1 sütun, 1060 px üstü flyout + 2 sütun).
+- Her komşu satırı neden önerildiğini söylüyor: `Aynı albüm`, `Ortak ince tür`, `Benzer sanatçı` gibi mikro etiket parçanın yanında; kanıtı olmayan satır etiketsiz kalıyor.
+- Tür tanımları Türkçe arayüzde Türkçe geliyor: tanım önce Türkçe sayfadan okunuyor, yalnızca İngilizce bulunabildiğinde yanına `EN` etiketi konuyor.
+- TÜR sütununun temsilci sanatçıları çalan parçanın ailesinden seçiliyor: geniş kovanın popüler listesi değil, parçanın komşuları ve sanatçının taşıdığı ince tür kanıtı öne geçiyor — Nujabes çalarken MF DOOM, The Alchemist, J Dilla ve Flying Lotus; Bonobo çalarken Nightmares on Wax, Maribou State, Zero 7 ve Four Tet listeleniyor.
+- Geniş sağlayıcı kovalarında (`Electronic`, `Pop`, `Rock`…) `Various Artists` gibi derleme sanatçıları temsilci olarak listelenmiyor; yerine çalan parçayla kanıtı kesişen sanatçılar geliyor.
+
+### Düzeltmeler
+
+- Komşu satırları boş yere «komşu bulunamadı» diyordu; artık parça başına en fazla bir kez soruluyor, yavaş yanıtta ısrar ediliyor, `Yeniden dene` gerçekten yeniden soruyor ve satırsız panel ikinci açılışta tekrar deniyor.
+- Türkçe arayüzde tanım İngilizce kalıyordu; Türkçe sayfa bulunamadığında kayıt bayat sayılıp siliniyor ve tanım yeniden Türkçe soruluyor.
+- «Bir müzik türü» / «a music genre» gibi hiçbir şey söylemeyen tanım cümleleri artık satıra çıkmıyor; o tür için gerçek bir tanım yoksa tanım satırı hiç çizilmiyor.
+- Sütun kapakları 640 px görsel 56 px kutuya sığmıyordu; görseller kutuya tam oturuyor, yüklenene kadar görünen harf yedeği görselin yanında kalmıyor.
+- Düğme adları kesiliyordu (`Radyo` yerine yarım kelime) ve kapsül listenin son satırını örtüyordu; düğmeler kendi genişliğini alıyor, liste son satıra kadar kaydırılabiliyor.
+- Flyout'ta satıra tıklamak sütunu siliyordu, tür adı yanlışlıkla tür kartını açıyordu; sütunları yalnız `Tür kartı →` büyütüyor, `Esc` kartı değil flyout'u kapatıyor.
+- Raf kendi çaldığı parçada kapanıyordu; rafın kendi `Çal`'ı artık paneli kapatmıyor, elle atlama kapatıyor, `Açık tut` sabitse hiç kapanmıyor.
+- Sanatçı sütununun başlığı «Geçmişinde» diyordu, oysa liste sanatçının popüler parçaları; başlık «Popüler» oldu ve komşu alt satırındaki ayraç «Moyka · Benzer sanatçı» biçiminde boşluklu yazılıyor.
+- Türkçe arayüzde `+N` çipinin ekran okuyucu etiketi İngilizceydi; artık «3 gizli tür».
+- `clear cache` kullanıcı verisini de siliyordu: yer imleri ve koleksiyon artık korunuyor.
+- MusicBrainz kimliği artık adla doğrulanıyor: kaydın kredisi başka bir sanatçıyı gösteriyorsa kimlik kabul edilmiyor.
+
+### Altyapı
+
+- Testler artık seri koşuyor; altı test dosyası aynı anda altı tarayıcı açıp birbirini düşürdüğü için yeşil kapı güvenilir hâle geldi.
+- CI, tür ve biçim kontrollerinin yanında birim testlerini de koşuyor — davranışı bozan değişiklik artık yeşil CI ile geçemiyor.
+- Canlı E2E hattı eklendi: erişilebilirlik dökümü ve kare üzerinden PASS/FAIL üreten bir hat.
+- MusicBrainz kimliği artık isimle değil kimlikle çözülüyor (sanatçı sayfası → kimlik, doğrulama, ISRC yedeği); yanlış sanatçıya bağlanan satır üretilmiyor, çözülemeyen kimlik gizleniyor.
+- Sanatçı kimliği ve MusicBrainz etiketleri 30 gün önbellekte; parça başına en fazla iki istek, ikinci açılışta sıfır istek.
+- Önbellek geçiş testleri: testler dolu bir depoyla başlıyor ve bir önceki sürümün yazdığı kaydın bugünkü satırı cevaplamadığını kanıtlıyor.
+- Temsilci seçimini üreten mantığın özeti kayıt sürümüne bağlandı: mantık değişip kayıt sürümü artmazsa test kırmızı oluyor.
+- Yeni derlemenin, eski derlemenin servis ettiği eksik temsilci listesini artık servis etmediği taban derlemeye karşı koşan bir kontrolle doğrulanıyor.
+
+### Bilinen sorunlar
+
+- Bazı parçalarda başlık türü kaynaklar arasında değişebilir (ör. iTunes'un yanlış etiketi); bir sonraki sürümde kaynak uzlaşısıyla düzeltiliyor.
+
 ## [2.60.0] - 2026-12-09
 
 - **Yayın hazırlığı:** ürün kodu değişmedi; sürüm, `README`, `CHANGELOG` ve vitrin kareleri 2.59 flyout'una göre güncellendi.

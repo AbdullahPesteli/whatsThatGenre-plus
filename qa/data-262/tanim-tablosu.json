@@ -1,0 +1,527 @@
+[
+  {
+    "genre": "Hip-Hop/Rap",
+    "title": "Hip-hop",
+    "source": "wikipedia",
+    "descLang": "en",
+    "attempt": 2,
+    "match": "yönlendirme",
+    "url": "https://en.wikipedia.org/wiki/Hip-hop",
+    "description": "Hip-hop is a genre of popular music that emerged in the early 1970s alongside an associated subculture in New York City. The musical style is a synthesis of a wide range of techniques, but rapping is frequent enough that",
+    "tried": [
+      "musicalyst:miss",
+      "musicalyst:miss",
+      "wikidata-search:hit",
+      "musicbrainz:hit",
+      "wikipedia:miss",
+      "wikipedia:miss",
+      "wikipedia:miss",
+      "wikipedia:miss",
+      "wikipedia:miss",
+      "wikipedia:miss",
+      "wikipedia:hit"
+    ],
+    "ms": 40817
+  },
+  {
+    "genre": "R&B/Soul",
+    "title": "Rhythm and blues",
+    "source": "wikipedia",
+    "descLang": "en",
+    "attempt": 1,
+    "match": "yönlendirme",
+    "url": "https://en.wikipedia.org/wiki/Rhythm_and_blues",
+    "description": "Rhythm and blues, frequently abbreviated as R&B or R'n'B or RnB or RandB, is a genre of popular music that originated within American communities in the 1940s. The term was originally used by record companies to describe",
+    "tried": [
+      "musicalyst:miss",
+      "musicalyst:miss",
+      "musicbrainz:hit",
+      "wikidata-search:hit",
+      "wikidata:hit",
+      "wikipedia:miss",
+      "wikipedia:miss",
+      "wikipedia:miss",
+      "wikipedia:miss",
+      "wikipedia:miss",
+      "wikipedia:miss",
+      "wikipedia:hit"
+    ],
+    "ms": 7464
+  },
+  {
+    "genre": "Electronic",
+    "title": "elektronik müzik",
+    "source": "wikidata",
+    "descLang": "en",
+    "attempt": 1,
+    "match": "tamam",
+    "url": "https://www.wikidata.org/wiki/Q9778",
+    "description": "music that mainly employs electronic musical instruments, digital instruments and circuitry-based music technology",
+    "tried": [
+      "musicalyst:miss",
+      "musicbrainz:hit",
+      "wikidata-search:hit",
+      "wikidata:hit",
+      "wikidata-related:error",
+      "wikipedia:error"
+    ],
+    "ms": 3952
+  },
+  {
+    "genre": "Dance",
+    "title": "Dance music",
+    "source": "wikipedia",
+    "descLang": "en",
+    "attempt": 2,
+    "match": "tamam",
+    "url": "https://en.wikipedia.org/wiki/Dance_music",
+    "description": "Dance music is music composed specifically to facilitate or accompany dancing. It can be either a whole piece or part of a larger musical arrangement. In terms of performance, the major categories are live dance music an",
+    "tried": [
+      "musicalyst:miss",
+      "wikidata-search:hit",
+      "musicbrainz:hit",
+      "wikidata:hit",
+      "wikidata-related:hit",
+      "wikipedia:hit",
+      "wikipedia:hit"
+    ],
+    "ms": 35271
+  },
+  {
+    "genre": "Alternative",
+    "title": "alternatif müzik",
+    "source": "wikidata",
+    "descLang": "tr",
+    "attempt": 1,
+    "match": "tamam",
+    "url": "https://www.wikidata.org/wiki/Q1695023",
+    "description": "müzik türü",
+    "tried": [
+      "musicalyst:miss",
+      "wikidata-search:hit",
+      "musicbrainz:hit",
+      "wikidata:hit",
+      "wikidata-related:hit"
+    ],
+    "ms": 2213
+  },
+  {
+    "genre": "Indie",
+    "title": "Indie music",
+    "source": "wikipedia",
+    "descLang": "en",
+    "attempt": 3,
+    "match": "tamam",
+    "url": "https://en.wikipedia.org/wiki/Indie_music",
+    "description": "Independent music is a broad style of music characterized by creative freedom, low budgets, and a do-it-yourself approach to music creation. It originated from the liberties afforded by independent record labels. Indie m",
+    "tried": [
+      "musicalyst:miss",
+      "wikidata-search:hit",
+      "musicbrainz:hit",
+      "wikidata:hit",
+      "wikipedia:hit",
+      "wikipedia:miss",
+      "wikipedia:miss",
+      "wikipedia:miss",
+      "wikipedia:miss",
+      "wikipedia:miss",
+      "wikipedia:hit",
+      "wikipedia:miss",
+      "wikipedia:hit"
+    ],
+    "ms": 74244
+  },
+  {
+    "genre": "Pop",
+    "title": "pop",
+    "source": "musicalyst",
+    "descLang": "en",
+    "attempt": 1,
+    "match": "tamam",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/pop.json",
+    "description": "Pop music is a genre that is characterized by catchy melodies, upbeat rhythms, and simple lyrics. It is often associated with the mainstream and is popular among a wide range of listeners. Pop music has evolved over the ",
+    "tried": [
+      "musicalyst:hit",
+      "wikidata-search:hit",
+      "wikidata:error",
+      "wikipedia:error"
+    ],
+    "ms": 2395
+  },
+  {
+    "genre": "Rock",
+    "title": "rock",
+    "source": "musicalyst",
+    "descLang": "en",
+    "attempt": 1,
+    "match": "tamam",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/rock.json",
+    "description": "A genre of music that originated in the 1950s and is characterized by its use of electric guitars, drums, and bass. It often features powerful vocals and lyrics that reflect the rebellious spirit of youth culture.",
+    "tried": [
+      "wikidata-search:error",
+      "musicalyst:hit",
+      "wikipedia:error"
+    ],
+    "ms": 2222
+  },
+  {
+    "genre": "Jazz",
+    "title": "jazz",
+    "source": "musicalyst",
+    "descLang": "en",
+    "attempt": 1,
+    "match": "tamam",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/jazz.json",
+    "description": "Jazz is a genre of music that originated in the early 20th century in the United States. It is characterized by improvisation, syncopated rhythms, and a strong sense of swing. Jazz has evolved over the years and has inco",
+    "tried": [
+      "wikidata-search:error",
+      "musicalyst:hit",
+      "wikipedia:error"
+    ],
+    "ms": 2210
+  },
+  {
+    "genre": "Classical",
+    "title": "classical",
+    "source": "musicalyst",
+    "descLang": "en",
+    "attempt": 1,
+    "match": "tamam",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/classical.json",
+    "description": "A genre of music that originated in Europe in the 18th century, characterized by a formal structure and emphasis on instrumental music. It is typically performed by orchestras and features compositions by renowned compos",
+    "tried": [
+      "wikidata-search:error",
+      "musicalyst:hit",
+      "wikipedia:error"
+    ],
+    "ms": 2193
+  },
+  {
+    "genre": "Reggae",
+    "title": "reggae",
+    "source": "musicalyst",
+    "descLang": "en",
+    "attempt": 1,
+    "match": "tamam",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/reggae.json",
+    "description": "Originating in Jamaica in the late 1960s, reggae is a genre of music that combines elements of ska, rocksteady, and R&B. It is characterized by its distinctive rhythm, known as the \"one drop,\" and its socially conscious ",
+    "tried": [
+      "wikidata-search:error",
+      "musicalyst:hit",
+      "wikipedia:error"
+    ],
+    "ms": 2206
+  },
+  {
+    "genre": "Latin",
+    "title": "latin",
+    "source": "musicalyst",
+    "descLang": "en",
+    "attempt": 1,
+    "match": "tamam",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/latin.json",
+    "description": "Latin music encompasses a wide range of styles and genres that originated in Latin America, including salsa, reggaeton, bachata, and mariachi. It is characterized by lively rhythms, vibrant instrumentation, and a strong ",
+    "tried": [
+      "wikidata-search:error",
+      "musicalyst:hit",
+      "musicbrainz:hit",
+      "wikipedia:error"
+    ],
+    "ms": 2245
+  },
+  {
+    "genre": "K-Pop",
+    "title": "k-pop",
+    "source": "musicalyst",
+    "descLang": "en",
+    "attempt": 1,
+    "match": "tamam",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/k-pop.json",
+    "description": "K-pop is a genre of popular music from South Korea that incorporates a wide range of musical styles and elements, including electronic, hip-hop, R&B, and more. It is characterized by its upbeat, catchy melodies, colorful",
+    "tried": [
+      "wikidata-search:error",
+      "musicalyst:hit",
+      "wikipedia:error"
+    ],
+    "ms": 2199
+  },
+  {
+    "genre": "Metal",
+    "title": "metal",
+    "source": "musicalyst",
+    "descLang": "en",
+    "attempt": 1,
+    "match": "tamam",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/metal.json",
+    "description": "A genre of heavy and aggressive music characterized by distorted guitars, fast-paced drums, and powerful vocals. It emerged in the late 1960s and has since evolved into various subgenres, including thrash metal, death me",
+    "tried": [
+      "wikidata-search:error",
+      "musicalyst:hit",
+      "wikipedia:error"
+    ],
+    "ms": 2226
+  },
+  {
+    "genre": "Country",
+    "title": "country",
+    "source": "musicalyst",
+    "descLang": "en",
+    "attempt": 1,
+    "match": "tamam",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/country.json",
+    "description": "Country music is a genre of popular music that originated in the southern United States. It typically features acoustic and electric guitars, fiddles, and banjos, as well as lyrics that often focus on themes of love, hea",
+    "tried": [
+      "wikidata-search:error",
+      "musicalyst:hit",
+      "wikipedia:error"
+    ],
+    "ms": 2253
+  },
+  {
+    "genre": "Folk",
+    "title": "folk",
+    "source": "musicalyst",
+    "descLang": "en",
+    "attempt": 1,
+    "match": "tamam",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/folk.json",
+    "description": "Folk music is a genre that has been around for centuries and has been passed down through generations. It is characterized by its simplicity and use of acoustic instruments such as guitars, banjos, and fiddles. The lyric",
+    "tried": [
+      "wikidata-search:error",
+      "musicalyst:hit",
+      "wikipedia:error"
+    ],
+    "ms": 2246
+  },
+  {
+    "genre": "Blues",
+    "title": "blues",
+    "source": "musicalyst",
+    "descLang": "en",
+    "attempt": 1,
+    "match": "tamam",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/blues.json",
+    "description": "A genre of music that originated in African American communities in the Deep South of the United States in the late 19th century. It is characterized by its melancholic lyrics, often about heartbreak and loss, and its di",
+    "tried": [
+      "wikidata-search:error",
+      "musicalyst:hit",
+      "wikipedia:error"
+    ],
+    "ms": 2215
+  },
+  {
+    "genre": "Soundtrack",
+    "title": "soundtrack",
+    "source": "musicalyst",
+    "descLang": "en",
+    "attempt": 1,
+    "match": "tamam",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/soundtrack.json",
+    "description": "A soundtrack is the collection of music and sound effects that are used in a film, video game, or television show. It is an essential part of the overall production, as it helps to create the mood and tone of the piece. ",
+    "tried": [
+      "wikidata-search:error",
+      "musicalyst:hit",
+      "wikipedia:error"
+    ],
+    "ms": 2183
+  },
+  {
+    "genre": "Ambient",
+    "title": "ambient",
+    "source": "musicalyst",
+    "descLang": "en",
+    "attempt": 1,
+    "match": "tamam",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/ambient.json",
+    "description": "This genre is all about creating a mood and atmosphere through sound. It's characterized by its use of electronic instruments, drones, and textures to create a sense of space and timelessness. Ambient music is often used",
+    "tried": [
+      "wikidata-search:error",
+      "musicalyst:hit",
+      "wikipedia:error"
+    ],
+    "ms": 2227
+  },
+  {
+    "genre": "House",
+    "title": "house",
+    "source": "musicalyst",
+    "descLang": "en",
+    "attempt": 1,
+    "match": "tamam",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/house.json",
+    "description": "House is a genre of electronic dance music that originated in Chicago in the 1980s. It is characterized by its repetitive 4/4 beat, synthesized melodies, and use of samples and loops. House music is often associated with",
+    "tried": [
+      "wikidata-search:error",
+      "musicalyst:hit",
+      "wikipedia:error"
+    ],
+    "ms": 2228
+  },
+  {
+    "genre": "Techno",
+    "title": "techno",
+    "source": "musicalyst",
+    "descLang": "en",
+    "attempt": 1,
+    "match": "tamam",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/techno.json",
+    "description": "Techno is a genre of electronic dance music that originated in Detroit in the 1980s. This genre is characterized by its repetitive beats, synthesized melodies, and use of electronic instruments. Techno often features a f",
+    "tried": [
+      "wikidata-search:error",
+      "musicalyst:hit",
+      "wikipedia:error"
+    ],
+    "ms": 2222
+  },
+  {
+    "genre": "Trap",
+    "title": "trap",
+    "source": "musicalyst",
+    "descLang": "en",
+    "attempt": 1,
+    "match": "tamam",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/trap.json",
+    "description": "A subgenre of hip hop music that originated in the Southern United States. It is characterized by its heavy use of 808 drums, synthesizers, and dark, ominous lyrics about street life and drug culture.",
+    "tried": [
+      "wikidata-search:error",
+      "musicalyst:hit",
+      "wikipedia:error"
+    ],
+    "ms": 2205
+  },
+  {
+    "genre": "Lo-fi",
+    "title": "lo-fi",
+    "source": "musicalyst",
+    "descLang": "en",
+    "attempt": 1,
+    "match": "tamam",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/lo-fi.json",
+    "description": "Lo-fi is a genre of music that is characterized by its low-fidelity sound quality. It often features distorted or muffled vocals, and uses unconventional recording techniques to create a raw and unpolished sound. Lo-fi m",
+    "tried": [
+      "wikidata-search:error",
+      "musicalyst:hit",
+      "wikipedia:error"
+    ],
+    "ms": 2257
+  },
+  {
+    "genre": "Disco",
+    "title": "disco",
+    "source": "musicalyst",
+    "descLang": "en",
+    "attempt": 1,
+    "match": "tamam",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/disco.json",
+    "description": "Disco is a dance-oriented music genre that emerged in the 1970s and became popular worldwide. It is characterized by its upbeat tempo, four-on-the-floor rhythm, and use of orchestral instruments such as horns and strings",
+    "tried": [
+      "musicalyst:hit",
+      "wikidata-search:hit",
+      "wikidata:error"
+    ],
+    "ms": 2096
+  },
+  {
+    "genre": "Funk",
+    "title": "Funk",
+    "source": "wikipedia",
+    "descLang": "tr",
+    "attempt": 1,
+    "match": "tamam",
+    "url": "https://tr.wikipedia.org/wiki/Funk",
+    "description": "Funk, groove kavramının üzerine kurulu bir müzik türüdür. Tek başına bir müzik türü değildir, belirli türlere ayrılmıştır. Özellikle 70'lerin sonunun funk müzikalitesi disco/pop/boogie izlenimi verir. İlk olarak Afrika k",
+    "tried": [
+      "musicalyst:hit",
+      "wikidata-search:hit",
+      "wikipedia:hit"
+    ],
+    "ms": 621
+  },
+  {
+    "genre": "Synth-Pop",
+    "title": "synth-pop",
+    "source": "musicalyst",
+    "descLang": "tr",
+    "attempt": 1,
+    "match": "tamam",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/synthpop.json",
+    "description": "synth müziğine popüler müzikten öğeler eklenerek yaratılan müzik türü\nSynthpop is a genre that combines pop music with electronic synthesizers to create a catchy and upbeat sound. It often features bright and colorful me",
+    "tried": [
+      "musicalyst:miss",
+      "wikidata-search:hit",
+      "musicalyst:hit",
+      "wikidata:hit",
+      "wikipedia:hit",
+      "wikidata-related:hit",
+      "wikipedia:error"
+    ],
+    "ms": 2572
+  },
+  {
+    "genre": "Nu-Disco",
+    "title": "Nu-disko",
+    "source": "musicalyst",
+    "descLang": "en",
+    "attempt": 1,
+    "match": "tamam",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/nu-disco.json",
+    "description": "Also known as disco house, nu disco is a modern take on the classic disco sound. It incorporates elements of funk, soul, and electronic music to create a groovy, danceable sound that is perfect for the club. With its fun",
+    "tried": [
+      "musicalyst:hit",
+      "wikidata-search:hit",
+      "wikidata:hit",
+      "wikipedia:hit",
+      "wikidata-related:error",
+      "wikipedia:error"
+    ],
+    "ms": 2240
+  },
+  {
+    "genre": "Indie Pop",
+    "title": "indie-pop",
+    "source": "musicalyst",
+    "descLang": "en",
+    "attempt": 1,
+    "match": "tamam",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/indie-pop.json",
+    "description": "Indie Pop is a genre of music that combines the catchy melodies and hooks of pop music with the DIY ethos of indie rock. The music often features jangly guitars, synthesizers, and upbeat rhythms, and the lyrics often foc",
+    "tried": [
+      "wikidata-search:error",
+      "musicalyst:hit",
+      "wikipedia:error"
+    ],
+    "ms": 2243
+  },
+  {
+    "genre": "Electronica",
+    "title": "electronica",
+    "source": "musicalyst",
+    "descLang": "en",
+    "attempt": 1,
+    "match": "tamam",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/electronica.json",
+    "description": "Electronica is a genre of music that utilizes electronic instruments and technology to create a wide range of sounds. It includes sub-genres like techno, house, ambient, and more. Electronica is known for its experimenta",
+    "tried": [
+      "wikidata-search:error",
+      "musicalyst:hit",
+      "wikipedia:error"
+    ],
+    "ms": 2207
+  },
+  {
+    "genre": "World",
+    "title": "world",
+    "source": "musicalyst",
+    "descLang": "en",
+    "attempt": 1,
+    "match": "tamam",
+    "url": "https://lucasoe.github.io/spicetify-genres/api/world.json",
+    "description": "This genre encompasses music from different cultures and regions around the world. It blends traditional and modern instruments, rhythms, and melodies to create a unique and diverse sound. World music can transport liste",
+    "tried": [
+      "wikidata-search:error",
+      "musicalyst:hit",
+      "wikipedia:error"
+    ],
+    "ms": 2211
+  }
+]

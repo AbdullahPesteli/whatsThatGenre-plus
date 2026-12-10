@@ -1,0 +1,362 @@
+{
+  "summary": {
+    "base": "dfd9ec66086c949671949f106b5e230a17612cf0",
+    "beforeTr": 6,
+    "afterTr": 7,
+    "beforeErrored": [
+      "Rock",
+      "Classical",
+      "Disco",
+      "Indie Pop"
+    ],
+    "afterErrored": [
+      "Alternative",
+      "Pop",
+      "Rock",
+      "Blues",
+      "Disco",
+      "Funk",
+      "Indie Pop"
+    ]
+  },
+  "rows": [
+    {
+      "genre": "Dance",
+      "before": {
+        "shownLang": "tr",
+        "definitionLang": null,
+        "source": "wikipedia",
+        "title": "Dans müziği",
+        "url": "https://tr.wikipedia.org/wiki/Dans_m%C3%BCzi%C4%9Fi",
+        "description": "Dans müziği, dans etmeye olanak sağlamak ya da dansa eşlik etmek için bestelenen bir müzik türü.",
+        "errored": false,
+        "tried": [
+          "musicalyst:miss:54",
+          "wikidata-search:hit:280",
+          "musicbrainz:hit:1235",
+          "wikidata:hit:1313",
+          "wikipedia:hit:80",
+          "wikidata-related:hit:696"
+        ]
+      },
+      "after": {
+        "shownLang": "tr",
+        "definitionLang": "tr",
+        "source": "wikipedia",
+        "title": "Dans müziği",
+        "url": "https://tr.wikipedia.org/wiki/Dans_m%C3%BCzi%C4%9Fi",
+        "description": "Dans müziği, dans etmeye olanak sağlamak ya da dansa eşlik etmek için bestelenen bir müzik türü.",
+        "errored": false,
+        "tried": [
+          "musicalyst:miss:579",
+          "wikidata-search:hit:686",
+          "musicbrainz:hit:458",
+          "wikidata:hit:1182",
+          "wikidata-related:hit:453",
+          "wikipedia:hit:1095"
+        ]
+      }
+    },
+    {
+      "genre": "Alternative",
+      "before": {
+        "shownLang": "tr",
+        "definitionLang": null,
+        "source": "wikidata",
+        "title": "alternatif müzik",
+        "url": "https://www.wikidata.org/wiki/Q1695023",
+        "description": "müzik türü",
+        "errored": false,
+        "tried": [
+          "musicalyst:miss:245",
+          "wikidata-search:hit:424",
+          "musicbrainz:hit:328",
+          "wikidata:hit:1052",
+          "wikidata-related:hit:787"
+        ]
+      },
+      "after": {
+        "shownLang": "tr",
+        "definitionLang": "tr",
+        "source": "wikidata",
+        "title": "alternatif müzik",
+        "url": "https://www.wikidata.org/wiki/Q1695023",
+        "description": "müzik türü",
+        "errored": true,
+        "tried": [
+          "musicalyst:miss:259",
+          "musicbrainz:hit:108",
+          "wikidata-search:hit:593",
+          "wikidata:hit:1238",
+          "wikipedia:hit:224",
+          "wikidata-related:error:334",
+          "wikipedia:miss:892",
+          "wikipedia:error:885"
+        ]
+      }
+    },
+    {
+      "genre": "Pop",
+      "before": {
+        "shownLang": "tr",
+        "definitionLang": null,
+        "source": "wikipedia",
+        "title": "Pop müzik",
+        "url": "https://tr.wikipedia.org/wiki/Pop_m%C3%BCzik",
+        "description": "Pop müzik, 1950'lerin ortalarında ABD ve İngiltere'de ortaya çıkmış bir popüler müzik türüdür. “Popüler müzik” ile “pop müzik” terimleri sıklıkla birbirinin yerine kullanılmasına rağmen, “popüler müzi",
+        "errored": false,
+        "tried": [
+          "musicalyst:hit:253",
+          "wikidata-search:hit:623",
+          "wikidata:hit:1092",
+          "wikipedia:hit:272",
+          "wikidata-related:hit:488"
+        ]
+      },
+      "after": {
+        "shownLang": "tr",
+        "definitionLang": "tr",
+        "source": "wikipedia",
+        "title": "Pop müzik",
+        "url": "https://tr.wikipedia.org/wiki/Pop_m%C3%BCzik",
+        "description": "Pop müzik, 1950'lerin ortalarında ABD ve İngiltere'de ortaya çıkmış bir popüler müzik türüdür. “Popüler müzik” ile “pop müzik” terimleri sıklıkla birbirinin yerine kullanılmasına rağmen, “popüler müzi",
+        "errored": true,
+        "tried": [
+          "musicalyst:hit:199",
+          "wikidata-search:error:359",
+          "wikipedia:hit:255"
+        ]
+      }
+    },
+    {
+      "genre": "Rock",
+      "before": {
+        "shownLang": "en",
+        "definitionLang": null,
+        "source": "musicalyst",
+        "title": null,
+        "url": "https://lucasoe.github.io/spicetify-genres/api/rock.json",
+        "description": "A genre of music that originated in the 1950s and is characterized by its use of electric guitars, drums, and bass. It often features powerful vocals and lyrics that reflect the rebellious spirit of y",
+        "errored": true,
+        "tried": [
+          "musicalyst:hit:174",
+          "wikidata-search:error:347",
+          "wikipedia:error:1830"
+        ]
+      },
+      "after": {
+        "shownLang": "en",
+        "definitionLang": "en",
+        "source": "musicalyst",
+        "title": null,
+        "url": "https://lucasoe.github.io/spicetify-genres/api/rock.json",
+        "description": "A genre of music that originated in the 1950s and is characterized by its use of electric guitars, drums, and bass. It often features powerful vocals and lyrics that reflect the rebellious spirit of y",
+        "errored": true,
+        "tried": [
+          "musicalyst:hit:292",
+          "wikidata-search:error:2294"
+        ]
+      }
+    },
+    {
+      "genre": "Classical",
+      "before": {
+        "shownLang": "en",
+        "definitionLang": null,
+        "source": "musicalyst",
+        "title": null,
+        "url": "https://lucasoe.github.io/spicetify-genres/api/classical.json",
+        "description": "A genre of music that originated in Europe in the 18th century, characterized by a formal structure and emphasis on instrumental music. It is typically performed by orchestras and features composition",
+        "errored": true,
+        "tried": [
+          "musicalyst:hit:286",
+          "wikidata-search:error:535",
+          "wikipedia:error:1758"
+        ]
+      },
+      "after": {
+        "shownLang": "tr",
+        "definitionLang": "tr",
+        "source": "wikipedia",
+        "title": "Klasik müzik",
+        "url": "https://tr.wikipedia.org/wiki/Klasik_m%C3%BCzik",
+        "description": "Klasik müzik veya klasik Batı müziği, kökeni Antik Yunan müzik kültürüne dayandırılan, daha sonra Batı Roma İmparatorluğu'nun çöküşüyle başlayan Orta Çağ ve Gotik dönemde çok sesliliğin gelişimiyle be",
+        "errored": false,
+        "tried": [
+          "musicalyst:hit:360",
+          "wikidata-search:hit:523",
+          "wikidata:hit:1150",
+          "wikipedia:hit:308",
+          "wikidata-related:hit:674"
+        ]
+      }
+    },
+    {
+      "genre": "Blues",
+      "before": {
+        "shownLang": "tr",
+        "definitionLang": null,
+        "source": "wikipedia",
+        "title": "Blues",
+        "url": "https://tr.wikipedia.org/wiki/Blues",
+        "description": "Blues, 400 yıllık geçmişi olan ve temeli Afrika'ya dayanan bir müzik türüdür. Blues terimi Batı Afrika kültüründe cenaze ve yas törenlerinde ''acının ifadesi'' olarak kullanılan \"çivit rengi\" üzerinde",
+        "errored": false,
+        "tried": [
+          "wikidata-search:hit:678",
+          "musicalyst:hit:785",
+          "wikipedia:hit:472"
+        ]
+      },
+      "after": {
+        "shownLang": "en",
+        "definitionLang": "en",
+        "source": "musicalyst",
+        "title": null,
+        "url": "https://lucasoe.github.io/spicetify-genres/api/blues.json",
+        "description": "A genre of music that originated in African American communities in the Deep South of the United States in the late 19th century. It is characterized by its melancholic lyrics, often about heartbreak ",
+        "errored": true,
+        "tried": [
+          "musicalyst:hit:291",
+          "wikidata-search:error:482",
+          "wikipedia:error:1814"
+        ]
+      }
+    },
+    {
+      "genre": "Disco",
+      "before": {
+        "shownLang": "en",
+        "definitionLang": null,
+        "source": "musicalyst",
+        "title": null,
+        "url": "https://lucasoe.github.io/spicetify-genres/api/disco.json",
+        "description": "Disco is a dance-oriented music genre that emerged in the 1970s and became popular worldwide. It is characterized by its upbeat tempo, four-on-the-floor rhythm, and use of orchestral instruments such ",
+        "errored": true,
+        "tried": [
+          "musicalyst:hit:147",
+          "wikidata-search:error:321",
+          "wikipedia:error:1827"
+        ]
+      },
+      "after": {
+        "shownLang": "tr",
+        "definitionLang": "tr",
+        "source": "wikipedia",
+        "title": "Disko",
+        "url": "https://tr.wikipedia.org/wiki/Disko",
+        "description": "Disko, dans müziğinin bir tarzıdır. Funk, soul, pop ve salsa ögeleri içerir.",
+        "errored": true,
+        "tried": [
+          "musicalyst:hit:257",
+          "wikidata-search:hit:606",
+          "wikidata:hit:995",
+          "wikipedia:hit:325",
+          "wikidata-related:error:660"
+        ]
+      }
+    },
+    {
+      "genre": "Funk",
+      "before": {
+        "shownLang": "tr",
+        "definitionLang": null,
+        "source": "wikipedia",
+        "title": "Funk",
+        "url": "https://tr.wikipedia.org/wiki/Funk",
+        "description": "Funk, groove kavramının üzerine kurulu bir müzik türüdür. Tek başına bir müzik türü değildir, belirli türlere ayrılmıştır. Özellikle 70'lerin sonunun funk müzikalitesi disco/pop/boogie izlenimi verir.",
+        "errored": false,
+        "tried": [
+          "musicalyst:hit:233",
+          "wikidata-search:hit:696",
+          "wikidata:hit:1060",
+          "wikipedia:hit:229",
+          "wikidata-related:hit:457"
+        ]
+      },
+      "after": {
+        "shownLang": "en",
+        "definitionLang": "en",
+        "source": "musicalyst",
+        "title": null,
+        "url": "https://lucasoe.github.io/spicetify-genres/api/funk.json",
+        "description": "A genre of music that originated in African-American communities in the 1960s and 70s. It's characterized by its groovy basslines, syncopated rhythms, and soulful vocals. Funk music often features bra",
+        "errored": true,
+        "tried": [
+          "musicalyst:hit:242",
+          "wikidata-search:error:478",
+          "wikipedia:error:1760"
+        ]
+      }
+    },
+    {
+      "genre": "Synth-Pop",
+      "before": {
+        "shownLang": "tr",
+        "definitionLang": null,
+        "source": "wikipedia",
+        "title": "Synthpop",
+        "url": "https://tr.wikipedia.org/wiki/Synthpop",
+        "description": "Synthpop, 1970'lerin sonlarında ön plana çıkan new wave müziğinin bir alt türüdür.",
+        "errored": false,
+        "tried": [
+          "musicalyst:miss:111",
+          "musicalyst:hit:253",
+          "wikidata-search:hit:406",
+          "wikidata:hit:843",
+          "wikipedia:hit:78",
+          "wikidata-related:hit:984"
+        ]
+      },
+      "after": {
+        "shownLang": "tr",
+        "definitionLang": "tr",
+        "source": "wikipedia",
+        "title": "Synthpop",
+        "url": "https://tr.wikipedia.org/wiki/Synthpop",
+        "description": "Synthpop, 1970'lerin sonlarında ön plana çıkan new wave müziğinin bir alt türüdür.",
+        "errored": false,
+        "tried": [
+          "musicalyst:miss:153",
+          "musicalyst:hit:148",
+          "wikidata-search:hit:461",
+          "wikidata:hit:862",
+          "wikipedia:hit:282",
+          "wikidata-related:hit:934"
+        ]
+      }
+    },
+    {
+      "genre": "Indie Pop",
+      "before": {
+        "shownLang": "en",
+        "definitionLang": null,
+        "source": "musicalyst",
+        "title": null,
+        "url": "https://lucasoe.github.io/spicetify-genres/api/indie-pop.json",
+        "description": "Indie Pop is a genre of music that combines the catchy melodies and hooks of pop music with the DIY ethos of indie rock. The music often features jangly guitars, synthesizers, and upbeat rhythms, and ",
+        "errored": true,
+        "tried": [
+          "musicalyst:hit:276",
+          "wikidata-search:error:437",
+          "wikipedia:error:1847"
+        ]
+      },
+      "after": {
+        "shownLang": "tr",
+        "definitionLang": "tr",
+        "source": "wikipedia",
+        "title": "Bağımsız pop",
+        "url": "https://tr.wikipedia.org/wiki/Ba%C4%9F%C4%B1ms%C4%B1z_pop",
+        "description": "Bağımsız pop ya da indie pop, ana akım pop müziğin tarz ve tonuna karşı olarak gitar pop ile öz yeterlilik etiğini birleştiren müzik türü ve altkültür. 1970'lerin sonunda Birleşik Krallık kökenli post",
+        "errored": true,
+        "tried": [
+          "musicalyst:hit:241",
+          "wikidata-search:hit:614",
+          "wikidata:hit:704",
+          "wikipedia:hit:265",
+          "wikidata-related:error:937"
+        ]
+      }
+    }
+  ]
+}

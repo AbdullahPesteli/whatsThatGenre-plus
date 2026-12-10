@@ -1,0 +1,123 @@
+{
+  "end-area": {
+    "name": "Palm Beach Gardens",
+    "type": null,
+    "id": "c7d1a519-4b44-4896-85fb-71ba2b2c19fd",
+    "type-id": null,
+    "sort-name": "Palm Beach Gardens",
+    "disambiguation": ""
+  },
+  "id": "84efc38e-82d4-4101-9510-6f4adfc7542b",
+  "tags": [],
+  "sort-name": "Roosevelt",
+  "genres": [],
+  "disambiguation": "Florida emo band active from 1994 to 1995",
+  "area": {
+    "sort-name": "United States",
+    "iso-3166-1-codes": [
+      "US"
+    ],
+    "disambiguation": "",
+    "name": "United States",
+    "type-id": null,
+    "id": "489ce91b-6658-3307-9877-795b68554c98",
+    "type": null
+  },
+  "gender-id": null,
+  "begin-area": {
+    "sort-name": "Palm Beach Gardens",
+    "disambiguation": "",
+    "name": "Palm Beach Gardens",
+    "id": "c7d1a519-4b44-4896-85fb-71ba2b2c19fd",
+    "type-id": null,
+    "type": null
+  },
+  "relations": [
+    {
+      "target-credit": "",
+      "source-credit": "",
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "attribute-ids": {},
+      "attribute-values": {},
+      "url": {
+        "id": "2c35bfc4-b7d7-4e77-9fa2-27a078ef274a",
+        "resource": "https://www.discogs.com/artist/680054"
+      },
+      "type-id": "04a5b104-a4c2-4bac-99a1-7b837c37d9e4",
+      "attributes": [],
+      "type": "discogs",
+      "target-type": "url",
+      "begin": null
+    },
+    {
+      "end": null,
+      "ended": false,
+      "attribute-ids": {},
+      "attribute-values": {},
+      "url": {
+        "id": "cf518688-2181-4588-8f49-b4fedcb320be",
+        "resource": "http://www.abridgedpause.com/platformroosevelt"
+      },
+      "type-id": "1f171391-1f98-4f45-b191-038ec3b12395",
+      "type": "interview",
+      "attributes": [],
+      "target-type": "url",
+      "begin": null,
+      "direction": "forward",
+      "source-credit": "",
+      "target-credit": ""
+    },
+    {
+      "attribute-values": {},
+      "attribute-ids": {},
+      "ended": false,
+      "end": null,
+      "begin": null,
+      "target-type": "url",
+      "attributes": [],
+      "type": "other databases",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "url": {
+        "resource": "https://rateyourmusic.com/artist/roosevelt",
+        "id": "eacd4323-2371-499a-95da-5d62781fcba5"
+      },
+      "direction": "forward",
+      "target-credit": "",
+      "source-credit": ""
+    },
+    {
+      "target-credit": "",
+      "source-credit": "",
+      "direction": "forward",
+      "type-id": "bf5d0d5e-27a1-4e94-9df7-3cdc67b3b207",
+      "url": {
+        "id": "5b825717-8cd0-4e93-a7c2-3c05df946b72",
+        "resource": "https://www.setlist.fm/setlists/roosevelt-5bd16320.html"
+      },
+      "type": "setlistfm",
+      "attributes": [],
+      "target-type": "url",
+      "begin": null,
+      "end": null,
+      "ended": false,
+      "attribute-ids": {},
+      "attribute-values": {}
+    }
+  ],
+  "ipis": [],
+  "name": "Roosevelt",
+  "gender": null,
+  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+  "type": "Group",
+  "life-span": {
+    "begin": "1994-10",
+    "end": "1995-09",
+    "ended": true
+  },
+  "country": "US",
+  "isnis": [
+    "0000000469880288"
+  ]
+}

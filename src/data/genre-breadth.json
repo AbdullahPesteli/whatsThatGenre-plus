@@ -1,0 +1,13 @@
+{
+  "olcum": "TÜR sütunu kova sayfasının generic oranı (QA/DNA-282 olcum.json, 30 seed)",
+  "genericTanimi": "Deezer nb_fan >= 500000 VEYA ListenBrainz site-geneli all-time ilk 1000",
+  "tarih": "2026-12-10",
+  "kaynak": "qa/dna-284/olcum.mjs --kova",
+  "rows": [
+    { "slug": "downtempo", "genericOran": 0.3, "seed": 12 },
+    { "slug": "house", "genericOran": 0.3, "seed": 5 },
+    { "slug": "hip-hop", "genericOran": 1.0, "seed": 2 },
+    { "slug": "indie-pop", "genericOran": 0.1, "seed": 6 },
+    { "slug": "nu-disco", "genericOran": 0.0, "seed": 5 }
+  ]
+}

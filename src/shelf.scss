@@ -1,19 +1,33 @@
 // The shelf is a bottom-anchored overlay, Windows-Start style: a compact
 // capsule (S1) sits on the playback bar, the flyout (S2) opens upward from it
-// and grows to the right (S3). Nothing is pushed; the page keeps its layout.
+// and the chain's columns (S3) stand to its right.
+//
+// 2.83 (qa/tasarim-282/SPEC.md): one reading path — genre name (20/24), why line
+// (12/16), «Yakınlar», 52 px neighbour rows, one primary action per surface and
+// one `…` menu. Tokens: panel #1c1c1c, panel-2 #242424, line rgba(255,255,255,.08),
+// hover .06 / selected .10, t1 .92 / t2 .62 / t3 .40, accent #E5484D (Play and
+// the selected row's rail only). Spacing is 4/8/12/16/24 only.
 .wtg-shelf {
   position: fixed;
-  left: 16px;
+  left: 16px; // rewritten to the main view's left edge + 16 on every paint
   bottom: 88px; // rewritten from the bar's own top edge on every paint
   z-index: 12;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  // The panel row sits 8 px above the capsule: two objects, one dock.
   gap: 8px;
   width: max-content;
   max-width: calc(100vw - 32px);
   color: #fff;
-  font-family: var(--encore-body-font-stack, system-ui), sans-serif;
+  font-family: var(
+    --encore-body-font-stack,
+    -apple-system,
+    BlinkMacSystemFont,
+    "SF Pro Text",
+    "Helvetica Neue",
+    system-ui
+  );
   -webkit-app-region: no-drag;
 
   *,
@@ -41,26 +55,28 @@
   }
 }
 
-// S1 — capsule: genre pill · Komşular · source · caret.
+// S1 — capsule: the genre's name and a thin arrow. Nothing else: the source
+// word moved into the flyout's why line (SPEC §6).
 .wtg-shelf-bar {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   height: 32px;
-  padding: 0 8px;
+  padding: 0 12px 0 16px;
   width: max-content;
   max-width: 240px;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
-  background: #141414;
+  border-radius: 16px;
+  background: #1c1c1c;
 
   .main-trackInfo-genres {
     display: flex;
     align-items: center;
-    gap: 10px;
     flex: 0 1 auto;
     min-width: 0;
     overflow: hidden;
+    // One genre, plain text — the chip machinery still feeds the first tag.
+    gap: 0;
   }
 
   .wtg-row-controls {
@@ -71,122 +87,49 @@
     min-width: 0;
   }
 
-  // The capsule carries one genre; the +N counter belongs to the old strip.
-  .genre-more-chip {
-    display: none;
-  }
-
-  // Tier 1 — filled genre pill.
   .genre-tag {
     flex: none;
-    height: 20px;
-    max-width: 88px;
+    height: auto;
+    max-width: 176px;
     overflow: hidden;
     text-overflow: ellipsis;
     display: block;
-    padding: 0 6px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.1);
-    color: rgba(255, 255, 255, 0.96);
-    font-size: 12px;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 14px;
     line-height: 20px;
     font-weight: 600;
     white-space: nowrap;
     text-decoration: none;
   }
 
-  // +N overflow chip.
-  .genre-more-chip {
-    flex: none;
-    height: 20px;
-    padding: 0 8px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 999px;
-    color: rgba(255, 255, 255, 0.88);
-    font-size: 12px;
-    line-height: 18px;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  // Tier 2 — bordered Komşular pill; the dot is its separator.
-  .wtg-family-all {
-    position: relative;
-    flex: none;
-    height: 20px;
-    display: inline-flex;
-    align-items: center;
-    margin-left: 8px;
-    padding: 0 6px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 999px;
-    color: rgba(255, 255, 255, 0.88);
-    font-size: 12px;
-    line-height: 20px;
-    font-weight: 500;
-    white-space: nowrap;
-
-    &:hover {
-      color: #fff;
-    }
-
-    // 8 px margin + 6 px bar gap: the 3 px dot keeps 8 px on both sides.
-    &::before {
-      content: "";
-      position: absolute;
-      left: -7px;
-      top: 50%;
-      translate: 0 -50%;
-      width: 3px;
-      height: 3px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.25);
-      pointer-events: none;
-    }
-  }
-
-  // Tier 3 — provider micro.
+  // The capsule carries one genre: the rest, the +N counter, the neighbour chip
+  // and the provider word are not drawn (their jobs live in the flyout).
+  .genre-tag ~ .genre-tag,
+  .genre-more-chip,
+  .wtg-family-all,
   .genre-source-badge {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    flex: none;
-    font-size: 10px;
-    line-height: 16px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    color: rgba(255, 255, 255, 0.5);
-  }
-
-  .wtg-source-provider {
-    display: grid;
-    place-items: center;
-    width: 16px;
-    height: 16px;
-    line-height: 12px;
-    letter-spacing: 0;
-    text-transform: none;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 4px;
+    display: none;
   }
 }
 
+// A 24 px icon target: pin (`Açık tut`) and the `…` menu.
 .wtg-shelf-ib {
   flex: none;
-  width: 18px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
+  position: relative;
   padding: 0;
-  border-radius: 4px;
+  border-radius: 8px;
   display: inline-grid;
   place-items: center;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.4);
 
   &:hover,
   &[aria-pressed="true"] {
-    color: #fff;
+    color: rgba(255, 255, 255, 0.92);
   }
 
   &[aria-pressed="true"] {
@@ -194,19 +137,19 @@
   }
 }
 
-.wtg-shelf-micro {
-  font-size: 10px;
-  line-height: 16px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.5);
-}
+// The capsule's arrow keeps the 18 px slot and reaches 24 × 24 through a
+// transparent pad, so the hit area grows without moving the row.
+.wtg-shelf-bar .wtg-shelf-toggle {
+  width: 18px;
 
-.wtg-shelf-du,
-.wtg-shelf-n,
-.wtg-shelf-c {
-  font-variant-numeric: tabular-nums;
+  &::after {
+    content: "";
+    position: absolute;
+    top: -4px;
+    right: -3px;
+    bottom: 0;
+    left: -3px;
+  }
 }
 
 // Panel shell: the empty panel costs no space, so S1 is the capsule alone.
@@ -219,168 +162,185 @@
   }
 }
 
-// S2 — compact flyout, 360 × 292.
+// S2/S3 — the flyout. 340 px, its height is its own content.
 .wtg-shelf-open {
-  width: 360px;
-  min-height: 292px;
-  padding: 12px;
+  position: relative;
+  width: 340px;
   display: flex;
   flex-direction: column;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
-  background: #141414;
-}
-
-.wtg-shelf-deep {
-  width: 560px;
-  height: 292px;
-  padding: 12px;
-  display: grid;
-  grid-template-columns: 176px minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  background: #141414;
-
-  > .wtg-shelf-head {
-    grid-column: 1 / -1;
-  }
+  background: #1c1c1c;
 }
 
 .wtg-shelf-head {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 6px;
-  height: 22px;
-  margin-bottom: 4px;
+  gap: 8px;
+  padding: 16px 16px 0;
 }
 
 .wtg-shelf-title {
   flex: 1;
   min-width: 0;
-  font-size: 17px;
-  line-height: 22px;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.96);
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.92);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.wtg-shelf-desc {
+// The why line: «Deezer etiketi · geçmişinde 116 parça» — one line under the
+// title, never a second stack of facts.
+.wtg-shelf-why {
   flex: none;
-  margin: 0;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
+  margin: 4px 16px 0;
   font-size: 12px;
   line-height: 16px;
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.62);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.wtg-shelf-rule {
+// «Yakınlar» — 11/16, sentence case.
+.wtg-shelf-lbl {
   flex: none;
-  height: 1px;
-  margin: 10px 0;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.wtg-shelf-acts {
-  flex: none;
-  display: flex;
-  gap: 8px;
-}
-
-.wtg-shelf-btn {
-  flex: 1 1 0;
-  min-width: 0;
-  height: 30px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 0 8px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
-  color: rgba(255, 255, 255, 0.88);
-  font-size: 12px;
+  font-size: 11px;
   line-height: 16px;
-  font-weight: 600;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.wtg-shelf-head + .wtg-shelf-lbl,
+.wtg-shelf-open > .wtg-shelf-lbl {
+  padding: 8px 16px 4px;
+}
+
+.wtg-shelf-menuwrap {
+  position: relative;
+  flex: none;
+}
+
+.wtg-shelf-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 2;
+  min-width: 176px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background: #242424;
+}
+
+.wtg-shelf-mi {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
   white-space: nowrap;
 
-  .wtg-shelf-lbl {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  &:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  &[aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: default;
   }
 }
 
-.wtg-shelf-explore .wtg-shelf-go,
-.wtg-shelf-more .wtg-shelf-go,
-.wtg-shelf-explore .wtg-shelf-icon,
-.wtg-shelf-more .wtg-shelf-icon {
-  color: rgba(255, 255, 255, 0.6);
-}
-
-// Neighbor rows: 28 px cover, name, artist, tabular duration.
-.wtg-shelf-nbrs,
-.wtg-shelf-nl {
+// Neighbour rows: 40 px cover, 14/20 name, 12/16 «artist · evidence» — 52 px.
+.wtg-shelf-nbrs {
   flex: none;
   min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 0;
-}
-
-.wtg-shelf-nl {
-  flex: 1 1 auto;
-  overflow-y: auto;
+  padding: 0 8px;
 }
 
 .wtg-shelf-row {
   position: relative;
   flex: none;
   width: 100%;
-  height: 30px;
-  padding: 0 4px 0 0;
+  height: 52px;
+  padding: 4px 8px;
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto;
+  grid-template-columns: 40px minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
-  border-radius: 4px;
+  gap: 12px;
+  border-radius: 8px;
   text-align: left;
 
-  &[aria-selected="true"] {
-    background: rgba(255, 255, 255, 0.05);
+  &:hover {
+    background: rgba(255, 255, 255, 0.06);
   }
 
-  &[aria-current="true"]::before {
+  &[aria-selected="true"] {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  // The selected row's 2 px accent rail: where the flow stepped into a column.
+  &[aria-selected="true"]::before {
     content: "";
     position: absolute;
-    left: -4px;
-    top: 4px;
-    bottom: 4px;
+    left: 0;
+    top: 16px;
+    bottom: 16px;
     width: 2px;
-    border-radius: 2px;
+    border-radius: 1px;
     background: #e5484d;
   }
+
+  &[aria-current="true"]::after {
+    content: "";
+    position: absolute;
+    right: 8px;
+    top: 24px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #e5484d;
+  }
+}
+
+.wtg-shelf-covslot {
+  position: relative;
+  display: block;
+  width: 40px;
+  height: 40px;
 }
 
 .wtg-shelf-cov {
   position: relative;
   overflow: hidden;
-  width: 28px;
-  height: 28px;
+  width: 40px;
+  height: 40px;
   border-radius: 4px;
   display: grid;
   place-items: center;
-  background: #2a2a2a;
+  background: #242424;
   font-size: 10px;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.85);
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.4);
 
   img {
     position: absolute;
@@ -391,165 +351,196 @@
   }
 }
 
+// The row's own Play, revealed over the cover on hover/focus: the body opens
+// the column, only this starts playback (2.77).
+.wtg-shelf-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  opacity: 0;
+  cursor: pointer;
+
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.wtg-shelf-row:hover .wtg-shelf-play,
+.wtg-shelf-row:focus-visible .wtg-shelf-play,
+.wtg-shelf-play:focus-visible {
+  opacity: 1;
+}
+
 .wtg-shelf-tx {
   min-width: 0;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
 
   b,
   span {
+    max-width: 100%;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   b {
-    font-size: 13px;
-    line-height: 16px;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.96);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.92);
   }
 
   span {
-    font-size: 11px;
-    line-height: 14px;
-    color: rgba(255, 255, 255, 0.55);
+    font-size: 12px;
+    line-height: 16px;
+    color: rgba(255, 255, 255, 0.62);
   }
 }
 
-.wtg-shelf-row .wtg-shelf-du {
-  font-size: 11px;
-  line-height: 16px;
-  color: rgba(255, 255, 255, 0.5);
+.wtg-shelf-sub {
+  display: flex;
+  align-items: baseline;
+  // 2.86: the separator's own spaces are trimmed at the edges of a flex item,
+  // so the gap carries the space — «Moyka · Benzer sanatçı», never «Moyka·…».
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
 }
 
-// The flyout footer: "Tümünü aç →" pinned to the bottom edge.
+.wtg-shelf-tx .wtg-shelf-by {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.wtg-shelf-tx .wtg-shelf-dot {
+  flex: none;
+}
+
+// The evidence keeps the label, never the source name (2.83, Jack 4).
+.wtg-shelf-tx .wtg-shelf-reason {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.62);
+  text-transform: none;
+}
+
+// The flyout footer: «Tür kartı →» bottom right, the one secondary link.
 .wtg-shelf-foot {
   flex: none;
-  margin-top: auto;
-  padding-top: 4px;
   display: flex;
+  justify-content: flex-end;
+  padding: 12px 16px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.wtg-shelf-more {
+.wtg-shelf-card {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 16px;
-  font-size: 11px;
+  gap: 4px;
+  height: 24px;
+  font-size: 12px;
   line-height: 16px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.62);
+
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  &:hover {
+    color: rgba(255, 255, 255, 0.92);
+  }
+}
+
+// Loading body: rows of the size the real rows will be, so the panel keeps one
+// height while the lookup runs. Static blocks, no motion.
+.wtg-shelf-skel {
+  flex: none;
+}
+
+.wtg-shelf-sk {
+  pointer-events: none;
+}
+
+.wtg-shelf-sk-c {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.wtg-shelf-sk-l,
+.wtg-shelf-sk-s {
+  display: block;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.wtg-shelf-sk-l {
+  width: 152px;
+  height: 8px;
+  margin-bottom: 4px;
+}
+
+.wtg-shelf-sk-s {
+  width: 96px;
+  height: 6px;
+}
+
+// No neighbors: one line and one real retry, never an empty box.
+.wtg-shelf-none {
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+  margin: 0 16px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.wtg-shelf-retry {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 
   &:hover {
     color: #fff;
   }
 }
 
-// S3 columns.
-.wtg-shelf-col {
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.wtg-shelf-genres {
-  padding-right: 8px;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.wtg-shelf-detail {
-  padding-left: 12px;
-}
-
-.wtg-shelf-col-h {
-  flex: none;
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 6px;
-}
-
-.wtg-shelf-gl {
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-}
-
-.wtg-shelf-g {
-  position: relative;
-  flex: none;
-  width: 100%;
-  height: 26px;
-  padding: 0 8px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border-radius: 4px;
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.6);
-  text-align: left;
-
-  &[aria-selected="true"] {
-    background: rgba(255, 255, 255, 0.06);
-    color: #fff;
-
-    // 2 px accent rail on the selected genre.
-    &::before {
-      content: "";
-      position: absolute;
-      left: -8px;
-      top: 0;
-      bottom: 0;
-      width: 2px;
-      border-radius: 2px;
-      background: #e5484d;
-    }
-  }
-}
-
-.wtg-shelf-g-name {
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.wtg-shelf-ck {
-  flex: none;
-  width: 12px;
-  color: #fff;
-  visibility: hidden;
-
-  [aria-selected="true"] > & {
-    visibility: visible;
-  }
-}
-
-.wtg-shelf-c {
-  flex: none;
-  margin-left: auto;
-  font-size: 11px;
-  line-height: 16px;
-  font-weight: 400;
-  color: rgba(255, 255, 255, 0.5);
-}
-
 // One accent: the hover edge and the keyboard ring. No white outline.
 .wtg-shelf
   :is(
     .genre-tag,
-    .genre-more-chip,
-    .wtg-family-all,
     .wtg-shelf-ib,
-    .wtg-shelf-btn,
     .wtg-shelf-row,
-    .wtg-shelf-g,
-    .wtg-shelf-more
+    .wtg-shelf-mi,
+    .wtg-shelf-card
   ):hover {
+  outline: 1px solid #e5484d;
+  outline-offset: -1px;
+}
+
+.wtg-shelf
+  :is(.wtg-shelf-retry, .wtg-shelf-card):not([aria-disabled="true"]):hover {
   outline: 1px solid #e5484d;
   outline-offset: -1px;
 }
@@ -569,18 +560,24 @@
 }
 
 // Rows inside a scrolling list keep the ring within the list's clip.
-.wtg-shelf :is(.wtg-shelf-row, .wtg-shelf-g):focus-visible {
+.wtg-shelf :is(.wtg-shelf-row, .wtg-shelf-mi):focus-visible {
   outline-offset: -2px;
 }
 
-// 800 px: the wide flyout folds to a single column, its detail hidden.
-@media (width < 900px) {
-  .wtg-shelf-deep {
-    width: 360px;
-    grid-template-columns: minmax(0, 1fr);
-  }
+// 2.68 — the capsule is an overlay, so it pushes nothing: the page has to
+// reserve the strip it covers. 32 px capsule + 8 px seat + 8 px of air = 48 px
+// of scrollable room under the last row, so the row can be scrolled clear of
+// the capsule instead of living under it. The flyout is a temporary layer, so
+// the reserve exists only while the shelf is collapsed.
+.Root__main-view .main-view-container__scroll-node {
+  padding-bottom: 48px;
+}
 
-  .wtg-shelf-detail {
-    display: none;
-  }
+body:has(.wtg-shelf[data-state="open"])
+  .Root__main-view
+  .main-view-container__scroll-node,
+body:has(.wtg-shelf[data-state="deep"])
+  .Root__main-view
+  .main-view-container__scroll-node {
+  padding-bottom: 0;
 }

@@ -1,0 +1,29 @@
+{
+  "resource": "https://www.deezer.com/artist/54728",
+  "relations": [
+    {
+      "target-credit": "",
+      "source-credit": "",
+      "direction": "backward",
+      "artist": {
+        "disambiguation": "",
+        "country": "US",
+        "sort-name": "Sykes, Roosevelt",
+        "type": "Person",
+        "id": "99ab25d6-7c8e-4f0a-b168-44e0db6860c1",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "name": "Roosevelt Sykes"
+      },
+      "begin": null,
+      "target-type": "artist",
+      "type": "free streaming",
+      "attributes": [],
+      "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+      "attribute-values": {},
+      "attribute-ids": {},
+      "ended": false,
+      "end": null
+    }
+  ],
+  "id": "d70b7612-e96d-4e48-a676-652c06903e83"
+}

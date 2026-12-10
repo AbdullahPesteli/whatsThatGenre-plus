@@ -30,6 +30,17 @@ jobs:
       - name: Design lint
         run: npm run design-lint
 
+      # Unit tests (525 cases at 2.90.0). They are the only gate that reads
+      # product behaviour, so a behaviour-breaking PR must go red here.
+      # qa/discovery-headless.mjs launches headless Chrome itself and writes
+      # its throwaway profiles under .scratch/ (created recursively, so a clean
+      # checkout is fine); the runner image ships Chrome at /usr/bin/google-chrome,
+      # while the script's default path is the macOS bundle location.
+      - name: Unit tests
+        run: npm test
+        env:
+          CHROME: /usr/bin/google-chrome
+
   dist-sync:
     name: dist/ in sync with source
     runs-on: ubuntu-latest

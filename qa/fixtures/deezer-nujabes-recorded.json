@@ -1,0 +1,61 @@
+{
+  "provenance": "api.deezer.com recorded 2026-12-09; /search/artist?q=Nujabes and /artist/1978/related?limit=8 (Nujabes), unmodified",
+  "search": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": 1978,
+          "name": "Nujabes"
+        },
+        {
+          "id": 6762547,
+          "name": "Uyama Hiroto"
+        },
+        {
+          "id": 1445736,
+          "name": "re:plus"
+        }
+      ]
+    }
+  },
+  "related": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "id": 6762547,
+          "name": "Uyama Hiroto"
+        },
+        {
+          "id": 1254319,
+          "name": "Haruka Nakamura"
+        },
+        {
+          "id": 1977,
+          "name": "Force of Nature"
+        },
+        {
+          "id": 2233,
+          "name": "Tsutchie"
+        },
+        {
+          "id": 1445736,
+          "name": "re:plus"
+        },
+        {
+          "id": 6244082,
+          "name": "Nitsua"
+        },
+        {
+          "id": 1122025,
+          "name": "Marcus D"
+        },
+        {
+          "id": 73113,
+          "name": "Pase Rock"
+        }
+      ]
+    }
+  }
+}

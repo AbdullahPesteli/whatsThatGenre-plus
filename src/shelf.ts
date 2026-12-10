@@ -4,6 +4,20 @@ import {
   type KV,
   type Lang,
 } from "./settings/store";
+import {
+  beginPlay,
+  resolvePlay,
+  type PlayIntent,
+} from "./sources/shelf-signals";
+import {
+  COLUMN_WIDTH,
+  DEEP_WIDTH,
+  FLYOUT_WIDTH,
+  NARROW_WIDTH,
+  createColumns,
+  type ColumnsSource,
+} from "./flyout-columns";
+import { hostLayerOpen, popLayer, pushLayer, topLayerId } from "./layer-stack";
 
 export type ShelfState = "collapsed" | "open" | "deep";
 const LEVELS: ShelfState[] = ["collapsed", "open", "deep"];
@@ -11,65 +25,92 @@ const LEVELS: ShelfState[] = ["collapsed", "open", "deep"];
 const HOST = ".Root__top-container";
 // The playback bar is the anchor: the flyout opens upward from its top edge.
 const BAR = '.Root__now-playing-bar, [data-testid="now-playing-bar"], footer';
+// The flyout is anchored to the main view, never to the window: the library
+// column (and its collapsed 72 px rail) is not ours to cover.
+const MAIN = ".Root__main-view";
+const LIBRARY = ".Root__nav-bar";
 // Gap between the anchored overlay and the playback bar, and between the
 // capsule and the flyout above it. px.
 export const SHELF_DROP = 8;
 export const SHELF_INSET = 16;
-// Layers that own Escape above the shelf: the modal shell (Spotify's
-// `generic-modal`, or any dialog) first, then the +N popover. While one of
-// them is open the shelf must not react, or a single press closes both.
-const ABOVE = [
-  "generic-modal",
-  ".generic-modal",
-  "[role=dialog]",
-  "[aria-modal=true]",
-  ".genre-more-popover",
-];
-const layerAbove = () =>
-  typeof document !== "undefined" &&
-  ABOVE.some((selector) => document.querySelector(selector) !== null);
+// 2.83: the flyout sits above the capsule with the 8 px panel gap.
+export const SHELF_GAP = 8;
+// A pending neighbor lookup draws three rows, so the body never collapses and
+// the panel does not jump when the rows arrive.
+export const SKELETON_ROWS = 3;
+/**
+ * 2.82: a press is a click only when it releases on the same spot. Anything
+ * further than this is a drag — a scrollbar, a marquee, a swipe — and a drag
+ * never dismisses the flyout.
+ */
+export const POINTER_SLOP = 6;
 
 export type ShelfGenre = {
   name: string;
   label: string;
   note?: string;
+  /**
+   * The language of `note`, when the host knows it (2.72's `definitionLang`).
+   * A Turkish interface that has to draw an English definition says so with a
+   * small «EN» tag; without this field nothing is claimed.
+   */
+  definitionLang?: Lang;
   source?: string;
   count?: number;
   explore(): void;
 };
+/** A late definition: its text and, when known, the language it is written in. */
+export type ShelfNote = { text: string; definitionLang?: Lang };
 export type ShelfTrack = {
   uri: string;
   name: string;
   artist?: string;
+  /** The artist's Spotify id, so a row can open the artist's column. */
+  artistId?: string;
   image?: string;
   duration?: number;
+  /** Short "why this track" label the row's own evidence supports. */
+  reason?: string;
 };
 export type ShelfModel = {
   lang: Lang;
   track: string;
+  /** The playing track's own name: S3's list is that track's, so it says so. */
+  trackName?: string;
   genres: ShelfGenre[];
   cover(image: string | undefined, fallback: string, css: string): HTMLElement;
-  describe?(genre: string): Promise<string | undefined>;
-  neighbors?(): Promise<ShelfTrack[]>;
+  describe?(genre: string): Promise<string | ShelfNote | undefined>;
+  /**
+   * The neighbor lookup. `again` is a real retry: the host forgets a previous
+   * empty verdict and asks the catalog again.
+   */
+  neighbors?(again?: boolean): Promise<ShelfTrack[]>;
+  /** Fields the 2.62 data card adds; drawn only when the host supplies them. */
+  loading?: boolean;
+  partial?: boolean;
   radio?(): void;
   playing?(): string | undefined;
   play?(uri: string): void;
+  /**
+   * 2.74: the flyout's child columns. One connection object, built by the host
+   * from the sources it already has — the shelf never fetches on its own.
+   */
+  columns?: ColumnsSource;
 };
 
-// Neighbour rows: four in the compact flyout, five in the wide one — both from
-// the same catalog lookup, never invented.
-export const OPEN_ROWS = 4;
+// Neighbour rows: five in the flyout — the design's «5 komşu yeter» (SPEC §6).
+export const OPEN_ROWS = 5;
 export const DEEP_ROWS = 5;
 
 const TEXT = {
   en: {
     open: "Open shelf",
-    close: "Close one level",
+    close: "Close",
     pin: "Keep open",
     source: "Source",
-    radio: "Radio",
+    radio: "Track radio",
     neighbors: "Neighbors",
-    explore: "Explore",
+    explore: "Genre card",
     nearest: "Nearest neighbors",
     genres: "Genres",
     observed: "Observed tracks in memory",
@@ -77,15 +118,29 @@ const TEXT = {
     play: "Play",
     queue: "Add to queue",
     all: "Open all",
+    pending: "Loading neighbors…",
+    missing: "No neighbors for this track",
+    retry: "Try again",
+    explored: "Explored genre",
+    nowPlaying: "now playing",
+    nearTrack: "Near this track",
+    listByTrack: "list follows the playing track",
+    why: "why",
+    english: "English definition",
+    near: "Nearby",
+    more: "More",
+    sourceTag: "tag",
+    inHistory: "{n} tracks in its history",
+    artistGenre: "Artist genre",
   },
   tr: {
     open: "Rafı aç",
-    close: "Bir kademe kapat",
+    close: "Kapat",
     pin: "Açık tut",
     source: "Kaynak",
-    radio: "Radyo",
+    radio: "Parça radyosu",
     neighbors: "Komşular",
-    explore: "Keşfet",
+    explore: "Tür kartı",
     nearest: "En yakın komşular",
     genres: "Türler",
     observed: "Hafızada gözlenen parça sayısı",
@@ -93,8 +148,22 @@ const TEXT = {
     play: "Çal",
     queue: "Sıraya ekle",
     all: "Tümünü aç",
+    pending: "Komşular yükleniyor…",
+    missing: "Bu parça için komşu bulunamadı",
+    retry: "Yeniden dene",
+    explored: "Keşfedilen tür",
+    nowPlaying: "şimdi çalan",
+    nearTrack: "Bu parçaya yakın",
+    listByTrack: "liste çalan parçaya göre",
+    why: "neden",
+    english: "İngilizce tanım",
+    near: "Yakınlar",
+    more: "Daha fazla",
+    sourceTag: "etiketi",
+    inHistory: "geçmişinde {n} parça",
+    artistGenre: "Sanatçı türü",
   },
-};
+} as const;
 
 const line = (path: string, size = 14) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
@@ -110,8 +179,22 @@ const ICON = {
     '<circle cx="5" cy="8" r="3"/><circle cx="11" cy="8" r="3"/>',
   ),
   arrow: line('<path d="M3 8h10M9 4l4 4-4 4"/>'),
+  play: '<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3l8 5-8 5z"/></svg>',
   check: line('<path d="M3 8.5l3.5 3.5L13 4"/>', 12),
+  more: line(
+    '<circle cx="3.2" cy="8" r="1.1" fill="currentColor"/><circle cx="8" cy="8" r="1.1" fill="currentColor"/><circle cx="12.8" cy="8" r="1.1" fill="currentColor"/>',
+    16,
+  ),
 };
+/**
+ * 2.83 — the row keeps the evidence, never the source name: «Benzer sanatçı ·
+ * Spotify» draws as «Benzer sanatçı». One rule, one place, so every row (and a
+ * future one) shortens the same way.
+ */
+export function shortReason(reason: string | undefined): string | undefined {
+  const cut = reason?.split(" · ")[0]?.trim();
+  return cut ? cut : undefined;
+}
 
 /** The saved level survives a reload; a pinned shelf never comes back closed. */
 export function readShelf(storage: KV | undefined) {
@@ -144,6 +227,28 @@ function barBox(): { top: number } | undefined {
   return rect && rect.height > 0 ? rect : undefined;
 }
 
+/** Viewport rect of Spotify's main view, or undefined when it is not drawn. */
+function mainBox(): { left: number; width: number } | undefined {
+  const node =
+    typeof document === "undefined"
+      ? null
+      : (document.querySelector(MAIN) as HTMLElement | null);
+  const rect = node?.getBoundingClientRect?.();
+  return rect && rect.width > 0 ? rect : undefined;
+}
+
+/**
+ * Left edge of the overlay: the main view's own left edge plus the 16 px
+ * inset. The library column sits to its left, so collapsed (72 px) and
+ * expanded (280 px) rails both stay uncovered. Without a main view the
+ * overlay keeps the plain window inset.
+ */
+export function shelfLeft(main: { left: number; width: number } | undefined) {
+  return main && main.width > 0
+    ? Math.round(main.left) + SHELF_INSET
+    : SHELF_INSET;
+}
+
 /**
  * Bottom offset of the anchored overlay: the bar's top edge minus the drop.
  * Falls back to a 72 px bar when the host draws no playback bar.
@@ -157,7 +262,20 @@ export function shelfBottom(
     : 72 + SHELF_DROP * 2;
 }
 
-export function createShelf(storage: () => KV | undefined) {
+/**
+ * How long a neighbour lookup may stay «loading» before the shelf stops
+ * claiming to wait. Past this the answer is treated as unanswered — the same
+ * honest state an error produces — so a dead promise can never leave the panel
+ * on a skeleton with no way out (and `loading` stuck true blocks every later
+ * load()).
+ */
+export const SHELF_STALL_MS = 15_000;
+
+export function createShelf(
+  storage: () => KV | undefined,
+  options: { stallMs?: number } = {},
+) {
+  const stallMs = options.stallMs ?? SHELF_STALL_MS;
   const el = (tag: string, css: string, text?: string) => {
     const node = document.createElement(tag);
     node.className = css;
@@ -193,11 +311,67 @@ export function createShelf(storage: () => KV | undefined) {
   let neighbors: ShelfTrack[] | undefined;
   let fresh = false;
   let loading = false;
-  let startedAt = 0;
+  // Set while the next lookup is a user-asked retry.
+  let retrying = false;
+  // The shelf's own Play, recorded with 2.62's `playIntent` (expected URI +
+  // operation id). `setModel` is the single place that reads it.
+  let playIntent: PlayIntent | undefined;
   let wanted = false;
-  const notes = new Map<string, string>();
-  const asked = new Set<string>();
   let keys = new Map<string, HTMLElement>();
+  // 2.74: the child columns beside the flyout. The chain lives in the panel, so
+  // the shelf owns the one mount point and everything else stays in
+  // `flyout-columns`; the host supplies the data through `model.columns`.
+  //
+  // 2.77: the column's own `Çal` is the shelf's request too. Recording the URI
+  // here (2.62's `playIntent`) is what lets the coming seed change keep the
+  // chain instead of wiping the column the click just opened.
+  /**
+   * 2.82 — the chain stands on the window's own budget. The flyout node is
+   * kept so a narrow window can take it out of the row while a column stands,
+   * and a standing column joins the one Escape stack above the flyout.
+   */
+  let flyoutNode: HTMLElement | undefined;
+  let viewWidth = 0;
+  const applyChain = (count: number) => {
+    const cut = count > 0 && viewWidth > 0 && viewWidth < NARROW_WIDTH;
+    if (flyoutNode) flyoutNode.hidden = cut;
+    root.dataset.cut = cut ? "1" : "0";
+    if (count > 0) pushLayer("columns", () => void cols.closeOne());
+    else popLayer("columns");
+  };
+  /**
+   * 2.83 — the one genre switch. The artist column's «Türler» chip closes the
+   * loop through it (SPEC §1): the flyout turns to that genre, the loop ends.
+   * A chip the seed track does not carry still opens its column — it never
+   * blanks the flyout, and it never invents a heading.
+   */
+  const pickGenre = (name: string, label?: string) => {
+    const key = name.trim().toLowerCase();
+    const entry =
+      model?.genres.find((item) => item.name === name) ??
+      model?.genres.find((item) => item.name.trim().toLowerCase() === key);
+    if (!entry) {
+      cols.openGenre({ name, label: label ?? name });
+      return;
+    }
+    genre = entry.name;
+    set(state === "collapsed" ? "open" : state);
+    cols.openGenre({ name: entry.name, label: entry.label });
+  };
+  const cols = createColumns(() => {
+    const source = model?.columns;
+    if (!source) return undefined;
+    return {
+      ...source,
+      onGenre: (entry) => pickGenre(entry.name, entry.label),
+      play: source.play
+        ? (uri: string) => {
+            playIntent = beginPlay(uri);
+            source.play?.(uri);
+          }
+        : undefined,
+    };
+  }, applyChain);
 
   const save = () => {
     try {
@@ -205,42 +379,154 @@ export function createShelf(storage: () => KV | undefined) {
       storage()?.setItem(SHELF_PIN_KEY, pinned ? "1" : "0");
     } catch {} // The level still applies for this session.
   };
-  const canDeep = () =>
-    Boolean(model?.neighbors) && !(fresh && !neighbors?.length);
+  /** The neighbor lookup settled — with rows or without. */
+  const ready = () => fresh && !loading && !model?.loading;
+  const rowsOf = () => neighbors ?? [];
+  const hasRows = () => rowsOf().length > 0;
+  /** The S2 neighbor slot needs real rows; until they exist it stays inert. */
+  const canDeep = () => hasRows();
+  /**
+   * The deep level is reachable while the lookup runs (the capsule's Komşular
+   * chip opens S3 straight away, with the skeleton), but never once the answer
+   * came back empty.
+   */
+  /**
+   * The deep level no longer depends on neighbours (2.74): the genre list and
+   * the child columns are useful on their own, so a track whose neighbours are
+   * missing still opens S3 — where the neighbour slot says «bulunamadı» and the
+   * genre list keeps working. Only a shelf with no genres at all stays at S2.
+   */
+  const canExpand = () => Boolean(model && model.genres.length > 0);
+  const canLoad = () => Boolean(model?.neighbors);
   const set = (next: ShelfState, focusToggle = false) => {
-    state = next === "deep" && !canDeep() ? "open" : next;
+    // A new opening is a new question: an earlier «no neighbours» answer must
+    // not keep it from asking. `fresh` used to survive the reopen, so the second
+    // opening never called the host again and the panel repeated the old verdict
+    // — the live «0 neighbours, 0 requests» case.
+    if (
+      state === "collapsed" &&
+      next !== "collapsed" &&
+      ready() &&
+      !hasRows()
+    ) {
+      fresh = false;
+      neighbors = undefined;
+    }
+    state = next === "deep" && !canExpand() ? "open" : next;
     if (state === "collapsed") pinned = false;
     save();
     paint();
     if (focusToggle) toggle.focus();
   };
 
-  /** Anchor the overlay to the bar's top edge; grow upward from there. */
+  /** Anchor the overlay to the bar's top edge and the main view's left edge. */
   const position = () => {
     const viewport =
       typeof window === "undefined"
         ? 0
         : ((window as unknown as { innerHeight?: number }).innerHeight ?? 0);
+    const width =
+      typeof window === "undefined"
+        ? 0
+        : ((window as unknown as { innerWidth?: number }).innerWidth ?? 0);
     const bar = barBox();
+    const main = mainBox();
     root.dataset.dock = bar ? "bar" : "fallback";
+    const left = shelfLeft(main);
+    const room = width ? Math.max(240, width - left - SHELF_INSET) : 0;
+    // 2.82: the surface budget is the WINDOW's width — what the user drags —
+    // and the room the panel actually has is what keeps it from overflowing
+    // (a 280 px library rail shrinks the room, not the budget). Measured
+    // before any style is written, so a host that hides the overlay still
+    // folds its chain to the right number of columns.
+    viewWidth = Math.round(width || main?.width || 0);
+    // The chain folds itself to fit: three columns need 960 px of room, two
+    // need 660, and a narrower window still keeps the chain intact.
+    cols.setWidths({
+      available: room,
+      flyout: state === "deep" ? DEEP_WIDTH : FLYOUT_WIDTH,
+      width: viewWidth,
+    });
+    // A resize re-decides whether the flyout yields its place to a column.
+    applyChain(cols.count());
     const style = (root as unknown as HTMLElement).style;
-    if (style) style.bottom = `${shelfBottom(bar, viewport)}px`;
+    if (!style) return;
+    style.bottom = `${shelfBottom(bar, viewport)}px`;
+    style.left = `${left}px`;
+    // Never overflow the window on a narrow main view.
+    if (width) style.maxWidth = `${room}px`;
+  };
+
+  let stall: ReturnType<typeof setTimeout> | undefined;
+  const stopStall = () => {
+    if (stall === undefined) return;
+    clearTimeout(stall);
+    stall = undefined;
   };
 
   function load() {
     const current = model;
-    if (!current?.neighbors || fresh || loading) return;
-    loading = true;
-    void current.neighbors().then((rows) => {
-      if (model?.track !== current.track) return;
+    const forced = retrying;
+    if (!current || loading || (fresh && !forced)) return;
+    retrying = false;
+    if (current.loading) return;
+    const run = current.neighbors;
+    if (!run) {
+      // No neighbor capability at all: settled, empty, nothing to retry.
       loading = false;
       fresh = true;
-      neighbors = rows;
-      // No neighbors for this track: show the open level, keep the saved one.
-      if (!rows.length && state === "deep") state = "open";
+      neighbors = [];
+      return;
+    }
+    loading = true;
+    fresh = false;
+    if (forced) neighbors = undefined;
+    // An answer that never lands must not leave `loading` true: the panel would
+    // sit on a skeleton with no way out and every later load() would return on
+    // the flag. Past the stall window the lookup counts as unanswered — the
+    // state an error already produces, with a working retry.
+    stopStall();
+    stall = setTimeout(() => {
+      stall = undefined;
+      if (model?.track !== current.track || !loading) return;
+      loading = false;
+      fresh = true;
+      neighbors = neighbors ?? [];
       paint();
-    });
+    }, stallMs);
+    (stall as unknown as { unref?: () => void }).unref?.();
+    void run(forced)
+      .then((rows) => {
+        if (model?.track !== current.track) return;
+        stopStall();
+        loading = false;
+        fresh = true;
+        neighbors = Array.isArray(rows) ? rows : [];
+        paint();
+      })
+      .catch(() => {
+        if (model?.track !== current.track) return;
+        stopStall();
+        loading = false;
+        fresh = true;
+        neighbors = [];
+        // 2.74: an empty or failed neighbour answer no longer demotes S3 — the
+        // genre list and the child columns work without rows; the neighbour
+        // slot says «bulunamadı» in place.
+        paint();
+      });
   }
+
+  /** A real retry: forget the empty verdict and ask the catalog again. */
+  const retry = () => {
+    if (!model) return;
+    stopStall();
+    fresh = false;
+    loading = false;
+    neighbors = undefined;
+    retrying = true;
+    paint();
+  };
 
   function listbox(
     css: string,
@@ -274,206 +560,258 @@ export function createShelf(storage: () => KV | undefined) {
     return list;
   }
 
-  /** A neighbor row: 28 px cover, name, artist, duration — only real fields. */
+  /**
+   * A neighbor row's Play is the shelf's own request: remember the exact URI
+   * with 2.62's `playIntent` before handing it to the host, so the coming
+   * track change can be attributed instead of guessed.
+   */
+  const playNeighbor = (uri: string) => {
+    playIntent = beginPlay(uri);
+    model?.play?.(uri);
+  };
+
+  /**
+   * A neighbor row: 40 px cover, 14/20 name, one 12/16 line «artist · evidence»
+   * — 2.83's 52 px row. The duration column is gone: it zigzagged the eye from
+   * the name to the far right edge and back seven times (`GOZ-IZI.md`).
+   */
   function trackRow(track: ShelfTrack, selected: boolean, pick: () => void) {
+    const t = TEXT[model?.lang ?? "en"];
     const item = button("wtg-shelf-row");
     item.title = track.name;
     item.setAttribute("aria-selected", String(selected));
     if (model!.playing?.() === track.uri)
       item.setAttribute("aria-current", "true");
+    const parts = [track.name];
+    if (track.artist) parts.push(track.artist);
+    if (track.reason) parts.push(`${t.why}: ${track.reason}`);
+    item.setAttribute("aria-label", parts.join(" — "));
     const text = el("span", "wtg-shelf-tx");
     text.append(el("b", "", track.name));
-    if (track.artist) text.append(el("span", "", track.artist));
-    item.append(
+    const sub = el("span", "wtg-shelf-sub");
+    if (track.artist) sub.append(el("span", "wtg-shelf-by", track.artist));
+    // 2.83: the evidence, shortened — the source name lives in the why line.
+    const why = shortReason(track.reason);
+    if (why) {
+      if (sub.children.length) sub.append(el("span", "wtg-shelf-dot", " · "));
+      sub.append(el("span", "wtg-shelf-reason", why));
+    }
+    if (sub.children.length) text.append(sub);
+    const slot = el("span", "wtg-shelf-covslot");
+    slot.append(
       model!.cover(
         track.image,
         Array.from(track.name)[0] ?? "",
         "wtg-shelf-cov",
       ),
-      text,
     );
-    if (track.duration !== undefined)
-      item.append(el("span", "wtg-shelf-du", clock(track.duration)));
+    if (model!.play) {
+      const play = el("span", "wtg-shelf-play");
+      play.title = `${t.play}: ${track.name}`;
+      play.setAttribute("aria-hidden", "true");
+      play.innerHTML = ICON.play;
+      play.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        playNeighbor(track.uri);
+      });
+      slot.append(play);
+    }
+    item.append(slot, text);
     item.addEventListener("click", pick);
     keys.set(`n:${track.uri}`, item);
     return item;
   }
 
-  /** "Tümünü aç →" — the genre card this flyout summarizes. */
-  function foot(selected: ShelfGenre) {
-    const t = TEXT[model?.lang ?? "en"];
-    const strip = el("div", "wtg-shelf-foot");
-    const more = button("wtg-shelf-more");
-    more.append(el("span", "wtg-shelf-lbl", t.all), glyph(ICON.arrow));
-    more.title = t.all;
-    more.setAttribute("aria-label", `${t.all}: ${selected.label}`);
-    more.addEventListener("click", selected.explore);
-    strip.append(more);
-    keys.set("more", more);
-    return strip;
-  }
-
   const rule = () => el("div", "wtg-shelf-rule");
-  const head = (label: string, count?: string) => {
-    const node = el("div", "wtg-shelf-col-h wtg-shelf-micro");
-    node.append(el("span", "", label));
-    if (count) node.append(el("span", "wtg-shelf-n", count));
-    return node;
-  };
-  /** The flyout header: genre name on the left, keep-open and close on the right. */
-  const titleRow = (label: string) => {
+  /** The flyout's one section label — 11/16, sentence case, never all-caps. */
+  const label = (text: string) => el("div", "wtg-shelf-lbl", text);
+  /** The flyout header: the genre name; paint() adds the pin and the `…` menu. */
+  const titleRow = (text: string) => {
     const node = el("div", "wtg-shelf-head");
-    const title = el("div", "wtg-shelf-title", label);
-    title.title = label;
+    const title = el("div", "wtg-shelf-title", text);
+    title.title = text;
     node.append(title);
     return node;
   };
 
-  function action(
-    key: string,
-    css: string,
-    icon: string,
-    label: string,
-    run: () => void,
-    iconLast = false,
+  /**
+   * Three fixed rows while the lookup runs: the body keeps one height until
+   * the real rows arrive, so the panel never breathes.
+   */
+  function skeleton(
+    t: (typeof TEXT)["en"] | (typeof TEXT)["tr"],
+    count = SKELETON_ROWS,
+    css = "wtg-shelf-nbrs wtg-shelf-skel",
   ) {
-    const item = button(`wtg-shelf-btn ${css}`);
-    const parts = [glyph(icon), el("span", "wtg-shelf-lbl", label)];
-    item.append(...(iconLast ? parts.reverse() : parts));
-    item.title = label;
-    item.addEventListener("click", run);
-    keys.set(key, item);
-    return item;
-  }
-
-  /** 2 lines of real description, fetched once per genre. */
-  function describe(
-    current: ShelfModel,
-    selected: ShelfGenre,
-    into: HTMLElement,
-  ) {
-    const note = selected.note ?? notes.get(selected.name);
-    if (note) {
-      const desc = el("div", "wtg-shelf-desc", note);
-      desc.title = note;
-      into.append(desc);
-      return;
+    const list = el("div", css);
+    list.setAttribute("aria-busy", "true");
+    list.setAttribute("role", "list");
+    list.setAttribute("aria-label", t.neighbors);
+    for (let index = 0; index < count; index++) {
+      const row = el("div", "wtg-shelf-row wtg-shelf-sk");
+      row.setAttribute("aria-hidden", "true");
+      const text = el("span", "wtg-shelf-tx");
+      text.append(el("i", "wtg-shelf-sk-l"), el("i", "wtg-shelf-sk-s"));
+      row.append(el("span", "wtg-shelf-cov wtg-shelf-sk-c"), text);
+      list.append(row);
     }
-    if (!current.describe || asked.has(selected.name)) return;
-    asked.add(selected.name);
-    void current.describe(selected.name).then((text) => {
-      if (!text) return;
-      notes.set(selected.name, text);
-      paint();
-    });
+    return list;
   }
 
-  /** S2 — compact flyout above the capsule. */
-  function openPanel(current: ShelfModel, selected: ShelfGenre) {
-    const t = TEXT[current.lang];
-    const wrap = el("div", "wtg-shelf-open");
-    wrap.append(titleRow(selected.label));
-    describe(current, selected, wrap);
-    wrap.append(rule());
-    const acts = el("div", "wtg-shelf-acts");
-    if (current.radio)
-      acts.append(action("radio", "", ICON.radio, t.radio, current.radio));
-    if (canDeep())
-      acts.append(
-        action("deep", "", ICON.neighbors, t.neighbors, () => set("deep")),
-      );
-    acts.append(
-      action(
-        "explore",
-        "wtg-shelf-explore",
-        ICON.arrow,
-        t.explore,
-        selected.explore,
-        true,
-      ),
-    );
-    wrap.append(acts, rule());
-    if (canDeep()) {
-      const rows = (neighbors ?? []).slice(0, OPEN_ROWS);
-      const list = listbox(
-        "wtg-shelf-nbrs",
-        t.nearest,
-        rows.map((track) =>
+  /** The one line a track with no neighbors gets — with a real retry. */
+  function missingRow(t: (typeof TEXT)["en"] | (typeof TEXT)["tr"]) {
+    const box = el("div", "wtg-shelf-none");
+    box.append(el("span", "wtg-shelf-none-tx", `${t.missing} · `));
+    if (!canLoad()) return box;
+    const again = button("wtg-shelf-retry");
+    again.append(el("span", "", t.retry));
+    again.title = t.retry;
+    again.setAttribute("aria-label", `${t.retry}: ${t.missing}`);
+    again.addEventListener("click", retry);
+    keys.set("retry", again);
+    box.append(again);
+    return box;
+  }
+
+  /** Rows, a fixed skeleton, or one honest line — never an empty box. */
+  function neighborBody(
+    t: (typeof TEXT)["en"] | (typeof TEXT)["tr"],
+    count: number,
+    css = "wtg-shelf-nbrs",
+  ) {
+    if (!ready()) return skeleton(t);
+    if (!hasRows()) return missingRow(t);
+    return listbox(
+      css,
+      t.nearest,
+      rowsOf()
+        .slice(0, count)
+        .map((track) =>
           trackRow(track, false, () => {
             picked = 0;
-            current.play?.(track.uri);
+            // 2.77: the body opens the column; playing is the ▶ and the
+            // column's own `Çal`. Never both from one click.
+            cols.openTrack(track);
           }),
         ),
-        0,
-      );
-      if (!fresh) list.setAttribute("aria-busy", "true");
-      wrap.append(list);
+      0,
+    );
+  }
+
+  /**
+   * 2.83 — the why line: where the genre comes from, and how many tracks of it
+   * the plugin has actually recorded for this artist. `count` is the artist's
+   * observed-recording tally (`artistGenreObservations` in `app.tsx` — one rule,
+   * one place); without it the line stops at the source, never an invented N.
+   */
+  function whyLine(selected: ShelfGenre) {
+    const lang = model?.lang ?? "en";
+    const t = TEXT[lang];
+    const provider = selected.source?.split("·").pop()?.trim();
+    const head = provider ? `${provider} ${t.sourceTag}` : t.artistGenre;
+    if (selected.count === undefined) return el("div", "wtg-shelf-why", head);
+    const n = new Intl.NumberFormat(lang).format(selected.count);
+    return el(
+      "div",
+      "wtg-shelf-why",
+      `${head} · ${t.inHistory.replace("{n}", n)}`,
+    );
+  }
+
+  /**
+   * 2.83 — one secondary menu per surface (`…`). Its items are the actions 2.82
+   * drew as separate buttons (radio, neighbours), still labelled and still doing
+   * the same job: nothing was removed, only folded away.
+   */
+  function moreMenu(current: ShelfModel) {
+    const t = TEXT[current.lang];
+    const wrap = el("div", "wtg-shelf-menuwrap");
+    const trigger = button("wtg-shelf-ib wtg-shelf-mm");
+    trigger.innerHTML = ICON.more;
+    trigger.title = t.more;
+    trigger.setAttribute("aria-label", t.more);
+    trigger.setAttribute("aria-haspopup", "menu");
+    trigger.setAttribute("aria-expanded", "false");
+    const menu = el("div", "wtg-shelf-menu");
+    menu.setAttribute("role", "menu");
+    menu.setAttribute("aria-label", t.more);
+    menu.hidden = true;
+    let release: (() => void) | undefined;
+    const close = () => {
+      if (menu.hidden) return;
+      menu.hidden = true;
+      trigger.setAttribute("aria-expanded", "false");
+      release?.();
+      release = undefined;
+    };
+    const item = (key: string, text: string, run: () => void) => {
+      const node = button("wtg-shelf-mi");
+      node.append(el("span", "wtg-shelf-lbl", text));
+      node.title = text;
+      node.setAttribute("role", "menuitem");
+      node.addEventListener("click", (event) => {
+        (event as MouseEvent).stopPropagation?.();
+        close();
+        run();
+      });
+      keys.set(key, node);
+      menu.append(node);
+      return node;
+    };
+    if (current.radio) item("radio", t.radio, current.radio);
+    // «Komşular» keeps its 2.82 meaning — the neighbour list — and now acts on
+    // it: the flyout grows to S3 and the nearest neighbour's column opens.
+    const near = item("deep", t.neighbors, () => {
+      const first = rowsOf()[0];
+      set("deep");
+      if (first) cols.openTrack(first);
+    });
+    if (!canDeep()) {
+      near.setAttribute("aria-disabled", "true");
+      near.title = ready() ? `${t.neighbors}: ${t.missing}` : t.pending;
     }
-    wrap.append(foot(selected));
+    trigger.addEventListener("click", (event) => {
+      (event as MouseEvent).stopPropagation?.();
+      if (!menu.hidden) return close();
+      menu.hidden = false;
+      trigger.setAttribute("aria-expanded", "true");
+      release = pushLayer("shelf-menu", close);
+      (menu.children[0] as HTMLElement | undefined)?.focus?.();
+    });
+    wrap.append(trigger, menu);
+    keys.set("more", trigger);
     return wrap;
   }
 
-  /** S3 — the same flyout grown to the right: genres left, neighbors right. */
-  function deepPanel(current: ShelfModel) {
+  /** «Tür kartı →», bottom right: the flyout's one secondary link. */
+  function cardLink(selected: ShelfGenre) {
+    const t = TEXT[model?.lang ?? "en"];
+    const strip = el("div", "wtg-shelf-foot");
+    const card = button("wtg-shelf-card");
+    card.append(el("span", "wtg-shelf-lbl", t.explore), glyph(ICON.arrow));
+    card.title = t.explore;
+    card.setAttribute("aria-label", `${t.explore}: ${selected.label}`);
+    card.addEventListener("click", () => selected.explore());
+    keys.set("explore", card);
+    strip.append(card);
+    return strip;
+  }
+
+  /**
+   * S2/S3 — one flyout, one reading path: genre name (20/24) → why line (12/16)
+   * → «Yakınlar» → neighbour rows (52 px) → «Tür kartı →» bottom right. The
+   * genre list and the three-button strip of 2.82 are gone (SPEC §6); the chain
+   * lives above the columns, never inside the flyout (Jack 1).
+   */
+  function flyout(current: ShelfModel, selected: ShelfGenre) {
     const t = TEXT[current.lang];
-    const wrap = el("div", "wtg-shelf-deep");
-    const at = Math.max(
-      current.genres.findIndex(({ name }) => name === genre),
-      0,
-    );
-    const selected = current.genres[at];
-    wrap.append(titleRow(selected?.label ?? ""));
-    const left = el("div", "wtg-shelf-col wtg-shelf-genres");
-    const options = current.genres.map((entry) => {
-      const item = button("wtg-shelf-g");
-      item.title = entry.label;
-      item.setAttribute("aria-selected", String(entry.name === selected?.name));
-      item.append(
-        glyph(ICON.check, "wtg-shelf-ck"),
-        el("span", "wtg-shelf-g-name", entry.label),
-      );
-      if (entry.count !== undefined) {
-        const count = el(
-          "span",
-          "wtg-shelf-c",
-          new Intl.NumberFormat(current.lang).format(entry.count),
-        );
-        count.title = t.observed;
-        item.append(count);
-      }
-      item.addEventListener("click", () => {
-        genre = entry.name;
-        paint();
-      });
-      keys.set(`g:${entry.name}`, item);
-      return item;
-    });
-    left.append(
-      head(t.genres, String(options.length)),
-      listbox("wtg-shelf-gl", t.genres, options, at),
-    );
-    const right = el("div", "wtg-shelf-col wtg-shelf-detail");
-    if (selected) {
-      describe(current, selected, right);
-      right.append(rule());
-    }
-    const rows = (neighbors ?? []).slice(0, DEEP_ROWS);
-    picked = Math.min(picked, Math.max(rows.length - 1, 0));
-    const list = listbox(
-      "wtg-shelf-nl",
-      t.neighbors,
-      rows.map((track, index) =>
-        trackRow(track, index === picked, () => {
-          picked = index;
-          current.play?.(track.uri);
-        }),
-      ),
-      picked,
-    );
-    if (!fresh) list.setAttribute("aria-busy", "true");
-    right.append(list);
-    if (selected) right.append(foot(selected));
-    wrap.append(left, right);
+    const wrap = el("div", "wtg-shelf-open");
+    const head = titleRow(selected.label);
+    head.append(moreMenu(current));
+    wrap.append(head, whyLine(selected), label(t.near));
+    wrap.append(neighborBody(t, state === "deep" ? DEEP_ROWS : OPEN_ROWS));
+    wrap.append(cardLink(selected));
     return wrap;
   }
 
@@ -481,6 +819,19 @@ export function createShelf(storage: () => KV | undefined) {
     const t = TEXT[model?.lang ?? "en"];
     root.dataset.state = state;
     root.dataset.pinned = String(pinned);
+    // 2.82: the flyout is one layer on the single Escape stack. The columns
+    // stack their own layer above it (`applyChain`), so one press steps back
+    // through the chain, the next folds the flyout — never both at once.
+    if (state === "collapsed") {
+      popLayer("shelf");
+      popLayer("columns");
+    } else
+      pushLayer("shelf", () => {
+        // The chain's own layer is above; this is only reached with no
+        // column standing.
+        if (cols.closeOne()) return;
+        set(closeOne(state), true);
+      });
     const label = state === "collapsed" ? t.open : t.close;
     toggle.setAttribute("aria-expanded", String(state !== "collapsed"));
     toggle.setAttribute("aria-label", label);
@@ -500,29 +851,33 @@ export function createShelf(storage: () => KV | undefined) {
       panel.replaceChildren();
       pin.remove();
       capsule.append(toggle);
+      flyoutNode = undefined;
       position();
       return;
     }
     load();
-    const node =
-      state === "open" ? openPanel(model, selected) : deepPanel(model);
-    panel.replaceChildren(node);
+    const node = flyout(model, selected);
+    // The chain sits beside the flyout, inside the same panel. A repaint must
+    // not steal focus from a column, so the active element is restored after
+    // the flyout node is rebuilt.
+    const active = doc?.activeElement as HTMLElement | null | undefined;
+    const inside = active && cols.root.contains(active) ? active : undefined;
+    flyoutNode = node as HTMLElement;
+    panel.replaceChildren(node, cols.root);
+    // 2.82: the surface row is re-decided on every paint — a narrow window
+    // hides the flyout while a column stands, and the column's layer is kept.
+    applyChain(cols.count());
+    // The first ring is the playing track itself — never a genre guess.
+    cols.setReference(model.trackName?.trim() ?? "");
+    if (inside) inside.focus?.({ preventScroll: true });
+    // 2.83: the header keeps the capsule's job (`Açık tut`) and one `…` menu;
+    // the close caret now lives in the capsule only.
     const top = node.querySelector(".wtg-shelf-head") as HTMLElement | null;
-    if (top) top.append(pin, toggle);
+    if (top) top.insertBefore(pin, top.children[1] ?? null);
     position();
     if (focused) keys.get(focused)?.focus();
   }
 
-  root.addEventListener("keydown", (event) => {
-    if ((event as KeyboardEvent).key !== "Escape" || state === "collapsed")
-      return;
-    // A modal or the +N popover owns Escape while it is open (modal > popover
-    // > shelf); the shelf keeps its level and lets the event through.
-    if (layerAbove()) return;
-    event.preventDefault();
-    event.stopPropagation();
-    set(closeOne(state), true);
-  });
   toggle.addEventListener("click", () =>
     set(state === "collapsed" ? "open" : closeOne(state), true),
   );
@@ -535,21 +890,69 @@ export function createShelf(storage: () => KV | undefined) {
   });
   // A click outside the flyout closes it; the capsule is part of the overlay.
   const doc = typeof document === "undefined" ? undefined : document;
-  const outside = (event: Event) => {
-    if (state === "collapsed") return;
-    const target = event.target as Node | null;
+  /**
+   * 2.82 — a press outside the overlay dismisses it: the surfaces fold to the
+   * capsule and the chain stays, so the same track's next open brings the same
+   * chain back. A press that moves is a drag (scrollbar, selection, swipe) and
+   * never dismisses; `Açık tut` disables it; and while Spotify's own menu or
+   * modal is drawn the press belongs to its backdrop, not to us.
+   *
+   * Escape is NOT here: every layer listens through `layer-stack`, which keeps
+   * the release on an old focus bug out of the picture.
+   */
+  const OWN_LAYERS = new Set(["shelf", "columns"]);
+  let press: { x: number; y: number; id: number } | undefined;
+  const pressDown = (event: Event) => {
+    press = undefined;
+    if (state === "collapsed" || pinned) return;
+    const pointer = event as PointerEvent;
+    // A right or middle press opens a host menu; it is not a dismissal.
+    if (typeof pointer.button === "number" && pointer.button > 0) return;
+    const target = pointer.target as Node | null;
     if (target && root.contains(target)) return;
-    if (layerAbove()) return;
+    // Decided at the press, not at the release: Spotify's own menu closes
+    // itself on this very press, and by the release it is already gone — the
+    // flyout must not read that as an empty stage. Our own popover, cover
+    // menu and card are on the stack, so the top layer is not ours: they take
+    // the press and the flyout stays.
+    if (hostLayerOpen()) return;
+    const top = topLayerId();
+    if (top && !OWN_LAYERS.has(top)) return;
+    press = {
+      x: pointer.clientX ?? 0,
+      y: pointer.clientY ?? 0,
+      id: pointer.pointerId ?? 0,
+    };
+  };
+  const pressUp = (event: Event) => {
+    const held = press;
+    press = undefined;
+    if (!held || state === "collapsed" || pinned) return;
+    const pointer = event as PointerEvent;
+    if ((pointer.pointerId ?? 0) !== held.id) return;
+    const moved = Math.max(
+      Math.abs((pointer.clientX ?? 0) - held.x),
+      Math.abs((pointer.clientY ?? 0) - held.y),
+    );
+    if (moved >= POINTER_SLOP) return;
+    const target = pointer.target as Node | null;
+    if (target && root.contains(target)) return;
     state = "collapsed";
-    pinned = false;
     save();
     paint();
   };
-  if (typeof doc?.addEventListener === "function")
-    doc.addEventListener("pointerdown", outside);
+  const CAPTURE = { capture: true };
+  if (typeof doc?.addEventListener === "function") {
+    // Capture: a Spotify handler that swallows the press lower in the tree
+    // must not be able to hide it (2.82's live «stuck panel» defect).
+    doc.addEventListener("pointerdown", pressDown, CAPTURE);
+    doc.addEventListener("pointerup", pressUp, CAPTURE);
+  }
   paint();
-  const detachOutside = () =>
-    doc?.removeEventListener?.("pointerdown", outside);
+  const detachOutside = () => {
+    doc?.removeEventListener?.("pointerdown", pressDown, CAPTURE);
+    doc?.removeEventListener?.("pointerup", pressUp, CAPTURE);
+  };
 
   const place = () => {
     const host = wanted ? document.querySelector(HOST) : null;
@@ -577,32 +980,39 @@ export function createShelf(storage: () => KV | undefined) {
     },
     setModel(next: ShelfModel) {
       if (model?.track !== next.track) {
-        // An unpinned shelf closes for a new track. A track started from the
-        // shelf keeps the level and the list it was picked from.
-        // Only a change that follows the shelf's own Play counts as its own.
-        const stay = Date.now() - startedAt < 5000;
-        startedAt = 0;
-        if (model && !pinned && !stay) {
+        // The one decision the shelf makes about a track change: did it ask
+        // for exactly this URI (2.62's `playIntent`: expected URI + operation
+        // id, inside the window)? Only that is the shelf's own Play — the
+        // level and the flyout stay. Anything else (a manual skip, another
+        // device, a late answer) is not ours: an unpinned shelf closes, a
+        // pinned one never does. The dead `startedAt` guess is gone.
+        const own = resolvePlay(playIntent, next.track).verdict === "own";
+        playIntent = undefined;
+        // 2.77: a seed change the shelf itself asked for keeps the chain — the
+        // column its click opened must survive the play it started. Only a
+        // change made elsewhere (another device, a manual skip) invalidates the
+        // rings, which described the old track.
+        if (!own) cols.reset();
+        if (model && !pinned && !own) {
           state = "collapsed";
           save();
         }
-        if (!stay) {
-          picked = 0;
-          neighbors = undefined;
-          fresh = false;
-        }
+        // Either way the previous seed's rows no longer describe the new
+        // track: the body is a skeleton until the new neighbors arrive.
+        picked = 0;
+        neighbors = undefined;
+        fresh = false;
         loading = false;
+        retrying = false;
+        stopStall();
       }
       model = next;
       if (!next.genres.some(({ name }) => name === genre))
         genre = next.genres[0]?.name ?? "";
-      // A track without neighbors shows the open level; the saved one stays.
-      if (state === "deep" && !canDeep()) state = "open";
       paint();
     },
     select(name: string) {
-      genre = name;
-      set(state === "collapsed" ? "open" : state);
+      pickGenre(name);
     },
     deep: () => set("deep"),
   };
@@ -617,17 +1027,28 @@ export function watchShelf(
   layout: () => void,
 ) {
   // The dock can change height without a window resize (Spotify's own bar
-  // toggles); the overlay keeps its 8 px drop by watching the bar itself.
-  let watched: Element | undefined;
+  // toggles); the overlay keeps its 8 px drop by watching the bar itself. The
+  // main view is watched too: its left edge is the overlay's anchor, so a
+  // library rail that collapses from 280 px to 72 px moves the flyout with it.
+  let watched = new Set<Element>();
   let resizer: ResizeObserver | undefined;
+  const anchors = () =>
+    [BAR, MAIN, LIBRARY]
+      .map((selector) => document.querySelector(selector))
+      .filter((node): node is Element => node !== null);
   const track = () => {
     if (typeof ResizeObserver !== "function") return;
-    const bar = document.querySelector(BAR);
-    if (!bar || bar === watched) return;
+    const nodes = anchors();
+    if (!nodes.length) return;
+    if (
+      nodes.length === watched.size &&
+      nodes.every((node) => watched.has(node))
+    )
+      return;
     resizer ??= new ResizeObserver(() => shelf.place());
-    if (watched) resizer.unobserve(watched);
-    watched = bar;
-    resizer.observe(bar);
+    for (const node of watched) resizer.unobserve(node);
+    watched = new Set(nodes);
+    for (const node of watched) resizer.observe(node);
   };
   const mutations = new MutationObserver((records) => {
     if (records.some(({ target }) => !shelf.root.contains(target))) {
@@ -648,7 +1069,7 @@ export function watchShelf(
   return () => {
     mutations.disconnect();
     resizer?.disconnect();
-    watched = undefined;
+    watched = new Set();
     window.removeEventListener("resize", resize);
     shelf.root.remove();
   };

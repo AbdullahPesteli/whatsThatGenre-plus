@@ -1,0 +1,443 @@
+{
+  "measuredAt": "2026-12-09T21:43:52.033Z",
+  "dest": "qa/columns-278/sonra",
+  "failures": [],
+  "cells": {
+    "1-parca-kapagi": {
+      "state": "open",
+      "kinds": [
+        "track"
+      ],
+      "arts": [
+        {
+          "kind": "cover",
+          "className": "wtg-col-cover wtg-col-art",
+          "box": {
+            "left": 471.6,
+            "top": 544,
+            "width": 64,
+            "height": 64
+          },
+          "boxRadius": "4px",
+          "boxOverflow": "hidden",
+          "img": {
+            "width": 64,
+            "height": 64,
+            "offsetX": 0,
+            "offsetY": 0,
+            "natural": {
+              "width": 640,
+              "height": 640
+            },
+            "complete": true,
+            "objectFit": "cover",
+            "display": "block",
+            "position": "absolute",
+            "src": "https://i.scdn.co/image/ab67616d00001e02355720160e2782a3eb32a69bdbbc4602eb623522"
+          },
+          "letter": null,
+          "text": ""
+        }
+      ],
+      "errs": []
+    },
+    "2-sanatci-avatari": {
+      "state": "open",
+      "kinds": [
+        "track",
+        "artist"
+      ],
+      "arts": [
+        {
+          "kind": "cover",
+          "className": "wtg-col-cover wtg-col-art",
+          "box": {
+            "left": 477,
+            "top": 188,
+            "width": 64,
+            "height": 64
+          },
+          "boxRadius": "4px",
+          "boxOverflow": "hidden",
+          "img": {
+            "width": 64,
+            "height": 64,
+            "offsetX": 0,
+            "offsetY": 0,
+            "natural": {
+              "width": 640,
+              "height": 640
+            },
+            "complete": true,
+            "objectFit": "cover",
+            "display": "block",
+            "position": "absolute",
+            "src": "https://i.scdn.co/image/ab67616d00001e02355720160e2782a3eb32a69bdbbc4602eb623522"
+          },
+          "letter": null,
+          "text": ""
+        },
+        {
+          "kind": "avatar-lg",
+          "className": "wtg-col-avatar wtg-col-avatar-lg wtg-col-art",
+          "box": {
+            "left": 778,
+            "top": 170,
+            "width": 56,
+            "height": 56
+          },
+          "boxRadius": "999px",
+          "boxOverflow": "hidden",
+          "img": {
+            "width": 56,
+            "height": 56,
+            "offsetX": 0,
+            "offsetY": 0,
+            "natural": {
+              "width": 640,
+              "height": 640
+            },
+            "complete": true,
+            "objectFit": "cover",
+            "display": "block",
+            "position": "absolute",
+            "src": "https://i.scdn.co/image/ab6761610000f1783d9a1d69629c4c4a860c187c810a8b375a992791"
+          },
+          "letter": null,
+          "text": ""
+        },
+        {
+          "kind": "avatar",
+          "className": "wtg-col-avatar wtg-col-art",
+          "box": {
+            "left": 782,
+            "top": 585,
+            "width": 28,
+            "height": 28
+          },
+          "boxRadius": "999px",
+          "boxOverflow": "hidden",
+          "img": {
+            "width": 28,
+            "height": 28,
+            "offsetX": 0,
+            "offsetY": 0,
+            "natural": {
+              "width": 640,
+              "height": 640
+            },
+            "complete": true,
+            "objectFit": "cover",
+            "display": "block",
+            "position": "absolute",
+            "src": "https://i.scdn.co/image/ab6761610000f1780a9165f698e38243f1260f7b19ea5ea26df2f902"
+          },
+          "letter": null,
+          "text": ""
+        },
+        {
+          "kind": "avatar",
+          "className": "wtg-col-avatar wtg-col-art",
+          "box": {
+            "left": 782,
+            "top": 617,
+            "width": 28,
+            "height": 28
+          },
+          "boxRadius": "999px",
+          "boxOverflow": "hidden",
+          "img": {
+            "width": 28,
+            "height": 28,
+            "offsetX": 0,
+            "offsetY": 0,
+            "natural": {
+              "width": 640,
+              "height": 640
+            },
+            "complete": true,
+            "objectFit": "cover",
+            "display": "block",
+            "position": "absolute",
+            "src": "https://i.scdn.co/image/ab6761610000f178456cef458f7ca99e7f3f03b80832daab930e3b35"
+          },
+          "letter": null,
+          "text": ""
+        },
+        {
+          "kind": "avatar",
+          "className": "wtg-col-avatar wtg-col-art",
+          "box": {
+            "left": 782,
+            "top": 649,
+            "width": 28,
+            "height": 28
+          },
+          "boxRadius": "999px",
+          "boxOverflow": "hidden",
+          "img": {
+            "width": 28,
+            "height": 28,
+            "offsetX": 0,
+            "offsetY": 0,
+            "natural": {
+              "width": 640,
+              "height": 640
+            },
+            "complete": true,
+            "objectFit": "cover",
+            "display": "block",
+            "position": "absolute",
+            "src": "https://i.scdn.co/image/ab6761610000f178995518c828f602d954467b9943f491d8d201970c"
+          },
+          "letter": null,
+          "text": ""
+        },
+        {
+          "kind": "avatar",
+          "className": "wtg-col-avatar wtg-col-art",
+          "box": {
+            "left": 782,
+            "top": 681,
+            "width": 28,
+            "height": 28
+          },
+          "boxRadius": "999px",
+          "boxOverflow": "hidden",
+          "img": {
+            "width": 28,
+            "height": 28,
+            "offsetX": 0,
+            "offsetY": 0,
+            "natural": {
+              "width": 640,
+              "height": 640
+            },
+            "complete": true,
+            "objectFit": "cover",
+            "display": "block",
+            "position": "absolute",
+            "src": "https://i.scdn.co/image/ab6761610000f1785dc0fa7f15ca55ec3985428612c7b8f181682367"
+          },
+          "letter": null,
+          "text": ""
+        }
+      ],
+      "errs": []
+    },
+    "3-parca-kapagi-album": {
+      "state": "open",
+      "kinds": [
+        "track",
+        "artist",
+        "track"
+      ],
+      "arts": [
+        {
+          "kind": "cover",
+          "className": "wtg-col-cover wtg-col-art",
+          "box": {
+            "left": 0,
+            "top": 0,
+            "width": 0,
+            "height": 0
+          },
+          "boxRadius": "4px",
+          "boxOverflow": "hidden",
+          "img": {
+            "width": 0,
+            "height": 0,
+            "offsetX": 0,
+            "offsetY": 0,
+            "natural": {
+              "width": 640,
+              "height": 640
+            },
+            "complete": true,
+            "objectFit": "cover",
+            "display": "block",
+            "position": "absolute",
+            "src": "https://i.scdn.co/image/ab67616d00001e02355720160e2782a3eb32a69bdbbc4602eb623522"
+          },
+          "letter": null,
+          "text": ""
+        },
+        {
+          "kind": "avatar-lg",
+          "className": "wtg-col-avatar wtg-col-avatar-lg wtg-col-art",
+          "box": {
+            "left": 470,
+            "top": 170,
+            "width": 56,
+            "height": 56
+          },
+          "boxRadius": "999px",
+          "boxOverflow": "hidden",
+          "img": {
+            "width": 56,
+            "height": 56,
+            "offsetX": 0,
+            "offsetY": 0,
+            "natural": {
+              "width": 640,
+              "height": 640
+            },
+            "complete": true,
+            "objectFit": "cover",
+            "display": "block",
+            "position": "absolute",
+            "src": "https://i.scdn.co/image/ab6761610000f1783d9a1d69629c4c4a860c187c810a8b375a992791"
+          },
+          "letter": null,
+          "text": ""
+        },
+        {
+          "kind": "avatar",
+          "className": "wtg-col-avatar wtg-col-art",
+          "box": {
+            "left": 474,
+            "top": 585,
+            "width": 28,
+            "height": 28
+          },
+          "boxRadius": "999px",
+          "boxOverflow": "hidden",
+          "img": {
+            "width": 28,
+            "height": 28,
+            "offsetX": 0,
+            "offsetY": 0,
+            "natural": {
+              "width": 640,
+              "height": 640
+            },
+            "complete": true,
+            "objectFit": "cover",
+            "display": "block",
+            "position": "absolute",
+            "src": "https://i.scdn.co/image/ab6761610000f1780a9165f698e38243f1260f7b19ea5ea26df2f902"
+          },
+          "letter": null,
+          "text": ""
+        },
+        {
+          "kind": "avatar",
+          "className": "wtg-col-avatar wtg-col-art",
+          "box": {
+            "left": 474,
+            "top": 617,
+            "width": 28,
+            "height": 28
+          },
+          "boxRadius": "999px",
+          "boxOverflow": "hidden",
+          "img": {
+            "width": 28,
+            "height": 28,
+            "offsetX": 0,
+            "offsetY": 0,
+            "natural": {
+              "width": 640,
+              "height": 640
+            },
+            "complete": true,
+            "objectFit": "cover",
+            "display": "block",
+            "position": "absolute",
+            "src": "https://i.scdn.co/image/ab6761610000f178456cef458f7ca99e7f3f03b80832daab930e3b35"
+          },
+          "letter": null,
+          "text": ""
+        },
+        {
+          "kind": "avatar",
+          "className": "wtg-col-avatar wtg-col-art",
+          "box": {
+            "left": 474,
+            "top": 649,
+            "width": 28,
+            "height": 28
+          },
+          "boxRadius": "999px",
+          "boxOverflow": "hidden",
+          "img": {
+            "width": 28,
+            "height": 28,
+            "offsetX": 0,
+            "offsetY": 0,
+            "natural": {
+              "width": 640,
+              "height": 640
+            },
+            "complete": true,
+            "objectFit": "cover",
+            "display": "block",
+            "position": "absolute",
+            "src": "https://i.scdn.co/image/ab6761610000f178995518c828f602d954467b9943f491d8d201970c"
+          },
+          "letter": null,
+          "text": ""
+        },
+        {
+          "kind": "avatar",
+          "className": "wtg-col-avatar wtg-col-art",
+          "box": {
+            "left": 474,
+            "top": 681,
+            "width": 28,
+            "height": 28
+          },
+          "boxRadius": "999px",
+          "boxOverflow": "hidden",
+          "img": {
+            "width": 28,
+            "height": 28,
+            "offsetX": 0,
+            "offsetY": 0,
+            "natural": {
+              "width": 640,
+              "height": 640
+            },
+            "complete": true,
+            "objectFit": "cover",
+            "display": "block",
+            "position": "absolute",
+            "src": "https://i.scdn.co/image/ab6761610000f1785dc0fa7f15ca55ec3985428612c7b8f181682367"
+          },
+          "letter": null,
+          "text": ""
+        },
+        {
+          "kind": "cover",
+          "className": "wtg-col-cover wtg-col-art",
+          "box": {
+            "left": 770,
+            "top": 188,
+            "width": 64,
+            "height": 64
+          },
+          "boxRadius": "4px",
+          "boxOverflow": "hidden",
+          "img": {
+            "width": 64,
+            "height": 64,
+            "offsetX": 0,
+            "offsetY": 0,
+            "natural": {
+              "width": 640,
+              "height": 640
+            },
+            "complete": true,
+            "objectFit": "cover",
+            "display": "block",
+            "position": "absolute",
+            "src": "https://i.scdn.co/image/ab67616d00001e0205888db267f70f37e0ecf397ac0376b67f73e086"
+          },
+          "letter": null,
+          "text": ""
+        }
+      ],
+      "errs": []
+    }
+  }
+}

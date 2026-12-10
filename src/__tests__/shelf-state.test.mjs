@@ -47,6 +47,7 @@ for (const level of ["open", "deep", "collapsed"]) {
   test(`shelf state: ${level} is written and restored by the next mount`, async (t) => {
     const f = mount(t, { extra: withNeighbors });
     f.shelf.select("House");
+    await flush();
     if (level === "deep") f.shelf.deep();
     if (level === "collapsed") f.shelf.root.find("wtg-shelf-toggle").click();
     await flush();
@@ -160,6 +161,103 @@ test("shelf state: a new track closes an unpinned shelf and leaves a pinned one 
   assert.equal(f.shelf.root.find("wtg-shelf-title").textContent, "Ska");
 });
 
+test("2.67 F02: a neighbor played from the shelf keeps the flyout open on the new skeleton", async (t) => {
+  const rows = tracks(6);
+  const played = [];
+  let answer = rows;
+  const f = mount(t, {
+    extra: {
+      neighbors: async () => answer,
+      play: (uri) => played.push(uri),
+    },
+  });
+  await flush();
+  f.shelf.select("House");
+  await flush();
+  const root = f.shelf.root;
+  const realRows = () =>
+    root.all("wtg-shelf-row").filter((r) => !r.has("wtg-shelf-sk"));
+  assert.equal(f.at(), "open");
+  assert.deepEqual(
+    realRows().map((r) => r.title),
+    ["Neighbor 1", "Neighbor 2", "Neighbor 3", "Neighbor 4", "Neighbor 5"],
+  );
+  // 2.77: the row body opens the track's column and never plays; the ▶ over
+  // the cover is the row's own play affordance.
+  realRows()[1].click();
+  assert.deepEqual(played, []);
+  realRows()[1].find("wtg-shelf-play").click();
+  assert.deepEqual(played, [rows[1].uri]);
+  // The host now reports the track the shelf asked for: not a manual skip, so
+  // the flyout stays open and keeps its saved level.
+  answer = tracks(6).map((row, index) => ({
+    ...row,
+    name: `Next ${index + 1}`,
+  }));
+  f.shelf.setModel(
+    shelfModel(rows[1].uri, ["House"], {
+      neighbors: async () => answer,
+      play: (uri) => played.push(uri),
+    }),
+  );
+  assert.deepEqual([f.at(), f.store.get(KEY)], ["open", "open"]);
+  // The previous seed's rows no longer describe this track: the body is a
+  // skeleton until the new neighbors arrive.
+  assert.deepEqual(realRows(), []);
+  assert.equal(root.all("wtg-shelf-sk").length > 0, true, "skeleton rows");
+  await flush();
+  assert.deepEqual(
+    realRows().map((r) => r.title),
+    ["Next 1", "Next 2", "Next 3", "Next 4", "Next 5"],
+  );
+  assert.equal(root.all("wtg-shelf-sk").length, 0);
+});
+
+test("2.67 F02: a manual skip closes an unpinned shelf, and so does a shelf play of another URI", async (t) => {
+  const rows = tracks(6);
+  const played = [];
+  const f = mount(t, {
+    extra: {
+      neighbors: async () => rows,
+      play: (uri) => played.push(uri),
+    },
+  });
+  await flush();
+  f.shelf.select("House");
+  await flush();
+  assert.equal(f.at(), "open");
+  // No shelf play at all: a skip in the host is never the shelf's own.
+  f.shelf.setModel(
+    shelfModel("spotify:track:za", ["House"], {
+      ...withNeighbors,
+      play: (uri) => played.push(uri),
+    }),
+  );
+  assert.deepEqual([f.at(), f.store.get(KEY)], ["collapsed", "collapsed"]);
+  // The shelf asks for one URI and the host reports another: still a manual
+  // skip — the intent matches on the URI, not on a clock.
+  f.shelf.select("House");
+  await flush();
+  f.shelf.root.all("wtg-shelf-row")[0].find("wtg-shelf-play").click();
+  assert.deepEqual(played, [rows[0].uri]);
+  f.shelf.setModel(shelfModel("spotify:track:zb", ["House"]));
+  assert.deepEqual([f.at(), f.store.get(KEY)], ["collapsed", "collapsed"]);
+});
+
+test("2.67 F02: a pinned shelf never closes, not even after a manual skip", async (t) => {
+  const f = mount(t, { extra: withNeighbors });
+  await flush();
+  f.shelf.select("House");
+  await flush();
+  const pin = f.shelf.root.find("wtg-shelf-pin");
+  pin.click();
+  assert.equal(pin.getAttribute("aria-pressed"), "true");
+  f.shelf.setModel(shelfModel("spotify:track:zc", ["House"], withNeighbors));
+  assert.deepEqual([f.at(), f.store.get(KEY)], ["open", "open"]);
+  // The list is the new track's: nothing from the previous seed survives.
+  assert.deepEqual(f.shelf.root.all("wtg-shelf-sk").length > 0, true);
+});
+
 test("shelf state: repainting the same track keeps the level and the picked genre", (t) => {
   const f = mount(t);
   f.shelf.select("Dub");
@@ -180,7 +278,6 @@ test("shelf flyout: collapsed is the capsule alone, no flyout is drawn", (t) => 
   );
   assert.equal(root.find("wtg-shelf-pin"), undefined);
   assert.equal(root.find("wtg-shelf-open"), undefined);
-  assert.equal(root.find("wtg-shelf-deep"), undefined);
 });
 
 test("shelf data: S2 draws only what the model carries", async (t) => {
@@ -190,34 +287,41 @@ test("shelf data: S2 draws only what the model carries", async (t) => {
   const root = f.shelf.root;
   assert.equal(root.find("wtg-shelf-title").textContent, "House");
   for (const absent of [
-    "wtg-shelf-desc",
-    "wtg-shelf-src",
     "wtg-shelf-nbrs",
     "wtg-shelf-row",
-    "wtg-shelf-deep",
+    "wtg-shelf-sk",
+    "wtg-shelf-acts",
+    "wtg-shelf-desc",
   ])
     assert.equal(root.find(absent), undefined, absent);
-  // No radio, no neighbors: the one action left is the genre card.
-  assert.deepEqual(
-    root.all("wtg-shelf-btn").map((b) => b.title),
-    ["Keşfet"],
+  // No neighbor capability at all: one honest line, no retry to offer.
+  assert.equal(
+    root.find("wtg-shelf-none").textContent,
+    "Bu parça için komşu bulunamadı · ",
   );
-  // "Tümünü aç →" is the same genre card, from the footer.
-  assert.equal(root.find("wtg-shelf-more").title, "Tümünü aç");
-  root.find("wtg-shelf-more").click();
+  assert.equal(root.find("wtg-shelf-retry"), undefined);
+  // 2.83: one `…` menu; with no radio the only item is the (disabled) neighbour
+  // entry — still labelled, never a dead click.
+  assert.deepEqual(
+    root
+      .all("wtg-shelf-mi")
+      .map((b) => [b.title, b.getAttribute("aria-disabled")]),
+    [["Komşular: Bu parça için komşu bulunamadı", "true"]],
+  );
+  // «Tür kartı →» is the flyout's one secondary link and it opens the card.
+  assert.equal(root.find("wtg-shelf-card").title, "Tür kartı");
+  root.find("wtg-shelf-card").click();
   assert.deepEqual(f.model.explored, ["House"]);
-  root.find("wtg-shelf-explore").click();
-  assert.deepEqual(f.model.explored, ["House", "House"]);
 });
 
-test("shelf data: note, three actions and exactly four neighbor rows", async (t) => {
+test("shelf data: the why line, one `…` menu and exactly five neighbor rows", async (t) => {
   const plays = [];
   const f = mount(t, {
     genres: [
       {
         name: "House",
         note: "Four-on-the-floor.",
-        source: "Discogs",
+        source: "Albüm · Deezer",
         count: 4,
       },
     ],
@@ -230,44 +334,46 @@ test("shelf data: note, three actions and exactly four neighbor rows", async (t)
   f.shelf.select("House");
   await flush();
   const root = f.shelf.root;
-  assert.equal(root.find("wtg-shelf-desc").textContent, "Four-on-the-floor.");
+  // 2.83: where the genre comes from and how many of it are really recorded.
+  assert.equal(
+    root.find("wtg-shelf-why").textContent,
+    "Deezer etiketi · geçmişinde 4 parça",
+  );
   assert.deepEqual(
-    root.all("wtg-shelf-btn").map((b) => b.title),
-    ["Radyo", "Komşular", "Keşfet"],
+    root.all("wtg-shelf-mi").map((b) => b.title),
+    ["Parça radyosu", "Komşular"],
   );
   assert.deepEqual(
     root.all("wtg-shelf-row").map((r) => r.title),
-    ["Neighbor 1", "Neighbor 2", "Neighbor 3", "Neighbor 4"],
+    ["Neighbor 1", "Neighbor 2", "Neighbor 3", "Neighbor 4", "Neighbor 5"],
   );
-  root.all("wtg-shelf-btn")[0].click();
+  root.all("wtg-shelf-mi")[0].click();
   assert.deepEqual(plays, ["radio"]);
-  // A neighbor row plays the track it names.
+  // 2.77: the row body opens the column; its own ▶ is the play affordance.
   root.all("wtg-shelf-row")[1].click();
+  assert.deepEqual(plays, ["radio"]);
+  root.all("wtg-shelf-row")[1].find("wtg-shelf-play").click();
   assert.deepEqual(plays, ["radio", tracks(6)[1].uri]);
 });
 
-test("shelf data: a late description is drawn once, a missing one never", async (t) => {
-  let asked = 0;
-  const describe = async (name) => (
-    asked++,
-    name === "House" ? "Chicago, 1980s." : undefined
-  );
-  const f = mount(t, { extra: { describe } });
-  f.shelf.select("House");
-  await flush();
+test("2.83: the why line names the source, and a count only when one was counted", async (t) => {
+  const why = (genre) => {
+    const f = mount(t, { genres: [genre] });
+    f.shelf.select(genre.name);
+    return f.shelf.root.find("wtg-shelf-why").textContent;
+  };
+  // No count from the host → the line stops at the source. Never an invented N.
+  assert.equal(why({ name: "House", source: "Deezer" }), "Deezer etiketi");
+  // The provider word is the last segment of a compound source label.
   assert.equal(
-    f.shelf.root.find("wtg-shelf-desc").textContent,
-    "Chicago, 1980s.",
+    why({ name: "House", source: "Kaynak · Albüm · Deezer", count: 116 }),
+    "Deezer etiketi · geçmişinde 116 parça",
   );
-  f.shelf.select("Dub");
-  await flush();
-  assert.equal(f.shelf.root.find("wtg-shelf-desc"), undefined);
-  f.shelf.select("House");
-  f.shelf.select("Dub");
-  assert.equal(asked, 2, "one lookup per genre");
+  // No source at all → the line says the genre came from the artist.
+  assert.equal(why({ name: "House" }), "Sanatçı türü");
 });
 
-test("shelf data: S3 lists five neighbors; counts and duration appear only with data", async (t) => {
+test("shelf data: S3 draws five neighbors; a row without an artist keeps one line", async (t) => {
   const played = [];
   const rows = tracks(8).slice(0, 6);
   delete rows[1].duration;
@@ -279,59 +385,45 @@ test("shelf data: S3 lists five neighbors; counts and duration appear only with 
       play: (uri) => played.push(uri),
     },
   });
+  await flush();
   f.shelf.deep();
   await flush();
   const root = f.shelf.root;
   assert.equal(f.at(), "deep");
-  assert.deepEqual(
-    root
-      .all("wtg-shelf-g")
-      .map((g) => [
-        g.find("wtg-shelf-g-name").textContent,
-        g.find("wtg-shelf-c")?.textContent,
-      ]),
-    [
-      ["House", "12"],
-      ["Dub", undefined],
-    ],
-  );
+  // 2.83: the flyout has no genre list — the genre switch lives in the artist
+  // column's «Türler» chips, and the row count is the design's five.
+  assert.equal(root.all("wtg-shelf-g").length, 0);
   assert.equal(root.all("wtg-shelf-row").length, 5);
-  // S3's right column is the flyout title plus the neighbor list, no second head.
-  assert.deepEqual(
-    root.all("wtg-shelf-col-h").map((h) => h.textContent),
-    ["Türler2"],
-  );
-  // The row without an artist and a duration draws neither line.
+  // No duration column at all (the 7-zigzag eye path).
+  assert.equal(root.find("wtg-shelf-du"), undefined);
+  // The row without an artist draws one line, not an empty one.
   assert.equal(
     root.all("wtg-shelf-row")[1].find("wtg-shelf-tx").children.length,
     1,
   );
-  assert.equal(root.all("wtg-shelf-row")[1].find("wtg-shelf-du"), undefined);
-  root.all("wtg-shelf-row")[1].click();
+  root.all("wtg-shelf-row")[1].find("wtg-shelf-play").click();
   assert.deepEqual(played, [rows[1].uri]);
-  // Choosing another genre keeps the flyout at the deep level.
-  root.all("wtg-shelf-g")[1].click();
-  assert.equal(f.at(), "deep");
-  assert.equal(
-    root.all("wtg-shelf-g")[1].getAttribute("aria-selected"),
-    "true",
-  );
 });
 
-test("shelf data: no neighbors → no deep level, the saved level is kept", async (t) => {
+test("2.74/2.83: no neighbors still opens S3 — the slot explains itself", async (t) => {
   const f = mount(t, {
     saved: { [KEY]: "deep" },
     extra: { neighbors: async () => [] },
   });
   await flush();
-  assert.equal(f.at(), "open");
+  assert.equal(f.at(), "deep");
   assert.equal(f.store.get(KEY), "deep");
+  // The neighbour body is one honest line with a real retry — never a void.
   assert.equal(
-    f.shelf.root.all("wtg-shelf-btn").some((b) => b.title === "Komşular"),
-    false,
+    f.shelf.root.find("wtg-shelf-none").textContent,
+    "Bu parça için komşu bulunamadı · Yeniden dene",
   );
-  f.shelf.deep();
-  assert.equal(f.at(), "open");
+  assert.ok(f.shelf.root.find("wtg-shelf-retry"), "the retry stays live");
+  // The menu keeps saying why the neighbour item cannot run.
+  assert.equal(
+    f.shelf.root.find("wtg-shelf-mi").getAttribute("aria-disabled"),
+    "true",
+  );
 });
 
 test("shelf data: the playing neighbor carries the accent mark, others do not", async (t) => {
@@ -340,6 +432,7 @@ test("shelf data: the playing neighbor carries the accent mark, others do not", 
   const f = mount(t, {
     extra: { neighbors: async () => rows, playing: () => playing },
   });
+  await flush();
   f.shelf.deep();
   await flush();
   const marks = () =>
@@ -352,24 +445,113 @@ test("shelf data: the playing neighbor carries the accent mark, others do not", 
   assert.deepEqual(marks(), [null, null, null, null, null]);
 });
 
-test("shelf keyboard: each list is one Tab stop and arrows wrap inside it", async (t) => {
-  const f = mount(t, { genres: ["House", "Dub", "Ska"], extra: withNeighbors });
+test("2.83: the flyout heads with its genre, and a genre switch changes no rows", async (t) => {
+  const calls = [];
+  const rows = tracks(6);
+  const f = mount(t, {
+    genres: ["Reggae", "Dub"],
+    extra: {
+      trackName: "All I Need (feat. Beth Hirsch)",
+      neighbors: async () => {
+        calls.push(1);
+        return rows;
+      },
+    },
+  });
+  await flush();
   f.shelf.deep();
   await flush();
-  const genres = f.shelf.root.all("wtg-shelf-g");
+  const root = f.shelf.root;
+  const heading = () => root.find("wtg-shelf-title").textContent;
+  const listed = () => root.all("wtg-shelf-row").map((row) => row.title);
+  assert.equal(f.at(), "deep");
+  // The flyout's one heading is the genre it is showing.
+  assert.equal(heading(), "Reggae");
+  assert.equal(root.find("wtg-shelf-seed"), undefined);
+  const before = listed();
+  assert.equal(before.length, 5);
+  assert.deepEqual(calls.length, 1);
+  // The genre switch (the artist chip's path) keeps the rows and asks nothing.
+  f.shelf.select("Dub");
+  assert.equal(f.at(), "deep");
+  assert.equal(heading(), "Dub");
+  assert.deepEqual(listed(), before, "the rows do not follow the genre");
+  assert.equal(calls.length, 1, "a genre click is never a network request");
+  // No genre radio appears here: the only radio is the track's own.
   assert.deepEqual(
-    genres.map((g) => g.tabIndex),
-    [0, -1, -1],
+    root.all("wtg-shelf-mi").map((b) => b.title),
+    ["Komşular"],
+    "no radio capability in this model → no radio item",
   );
-  genres[0].focus();
-  assert.equal(genres[0].press("ArrowUp").defaultPrevented, true);
-  assert.equal(document.activeElement, genres[2]);
+});
+
+test("2.66 F01: the radio keeps 2.61's name — never a genre radio", async (t) => {
+  const fired = [];
+  const f = mount(t, {
+    genres: ["Reggae", "Dub"],
+    extra: {
+      trackName: "All I Need",
+      neighbors: async () => tracks(4),
+      radio: () => fired.push("radio"),
+    },
+  });
+  f.shelf.select("Dub");
+  await flush();
+  const root = f.shelf.root;
+  // The flyout heads with the genre it is showing…
+  assert.equal(root.find("wtg-shelf-title").textContent, "Dub");
+  // …and the radio is the track's, from the one `…` menu.
   assert.deepEqual(
-    genres.map((g) => g.tabIndex),
-    [-1, -1, 0],
+    root.all("wtg-shelf-mi").map((b) => b.title),
+    ["Parça radyosu", "Komşular"],
   );
-  genres[2].press("ArrowDown");
-  assert.equal(document.activeElement, genres[0]);
+  root.all("wtg-shelf-mi")[0].click();
+  assert.deepEqual(fired, ["radio"]);
+  assert.doesNotMatch(root.textContent, /Tür radyosu|Radyo(?!su)/u);
+});
+
+test("2.83: without a track name the chain starts at the column", async (t) => {
+  const f = mount(t, { extra: { neighbors: async () => tracks(4) } });
+  await flush();
+  f.shelf.deep();
+  await flush();
+  const root = f.shelf.root;
+  assert.equal(
+    root.find("wtg-shelf-title").textContent,
+    "House",
+    "the flyout heads with the genre, not an invented track name",
+  );
+  root.all("wtg-shelf-row")[0].click();
+  assert.deepEqual(
+    root.all("wtg-crumb").map((el) => el.textContent),
+    ["Neighbor 1"],
+    "no playing track → the chain starts at the column itself",
+  );
+});
+
+test("shelf keyboard: the row list is one Tab stop and arrows wrap inside it", async (t) => {
+  const f = mount(t, {
+    genres: ["House", "Dub", "Ska"],
+    extra: withNeighbors,
+  });
+  await flush();
+  f.shelf.deep();
+  await flush();
+  const rows = f.shelf.root.all("wtg-shelf-row");
+  assert.equal(rows.length, 5);
+  assert.deepEqual(
+    rows.map((r) => r.tabIndex),
+    [0, -1, -1, -1, -1],
+  );
+  rows[0].focus();
+  assert.equal(rows[0].press("ArrowUp").defaultPrevented, true);
+  assert.equal(document.activeElement, rows[4]);
+  assert.deepEqual(
+    rows.map((r) => r.tabIndex),
+    [-1, -1, -1, -1, 0],
+  );
+  rows[4].press("ArrowDown");
+  assert.equal(document.activeElement, rows[0]);
 });
 
 test("shelf: without genres the overlay leaves the page; with genres it is a body overlay", (t) => {
@@ -424,3 +606,52 @@ test(
     await verifyShelf({ cases: "data" });
   },
 );
+
+test("2.77: a play the shelf asked for keeps the chain; a foreign change resets it", async (t) => {
+  const rows = tracks(6);
+  const played = [];
+  const columns = {
+    lang: "tr",
+    cover: () =>
+      Object.assign(document.createElement("div"), {
+        className: "wtg-col-cover",
+      }),
+    play: (uri) => played.push(uri),
+  };
+  const f = mount(t, { extra: { ...withNeighbors, columns } });
+  f.shelf.setModel(
+    shelfModel("spotify:track:a", ["House"], { ...withNeighbors, columns }),
+  );
+  // Open the flyout; the row click below is the only way a column appears.
+  f.shelf.root.find("wtg-shelf-toggle").click();
+  await flush();
+  const root = f.shelf.root;
+  // The row opens the column (no play), the column's `Çal` plays.
+  assert.deepEqual(played, []);
+  root.all("wtg-shelf-row")[0].click();
+  assert.deepEqual(played, []);
+  assert.equal(root.all("wtg-col").length, 1, "the column is in the chain");
+  root.all("wtg-col-btn")[0].click();
+  assert.deepEqual(played, [rows[0].uri]);
+  // The host reports the URI the shelf asked for: the chain survives.
+  f.shelf.setModel(
+    shelfModel(rows[0].uri, ["House"], { ...withNeighbors, columns }),
+  );
+  assert.equal(
+    root.all("wtg-col").length,
+    1,
+    "the column the click opened survives its own play",
+  );
+  // A change the shelf did not ask for still invalidates the rings.
+  f.shelf.setModel(
+    shelfModel("spotify:track:elsewhere", ["House"], {
+      ...withNeighbors,
+      columns,
+    }),
+  );
+  assert.equal(
+    root.all("wtg-col").length,
+    0,
+    "a foreign skip resets the chain",
+  );
+});

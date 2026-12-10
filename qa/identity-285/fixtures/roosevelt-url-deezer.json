@@ -1,0 +1,29 @@
+{
+  "relations": [
+    {
+      "attribute-ids": {},
+      "type": "free streaming",
+      "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+      "artist": {
+        "country": "DE",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "sort-name": "Roosevelt",
+        "name": "Roosevelt",
+        "id": "84825fb6-c98c-4b43-a184-c7f70619f355",
+        "type": "Person",
+        "disambiguation": "German producer & DJ from Cologne"
+      },
+      "begin": null,
+      "ended": false,
+      "direction": "backward",
+      "end": null,
+      "target-type": "artist",
+      "source-credit": "",
+      "attributes": [],
+      "target-credit": "",
+      "attribute-values": {}
+    }
+  ],
+  "id": "2645a10f-2fb4-4902-b015-e0e847f29cb6",
+  "resource": "https://www.deezer.com/artist/85901"
+}

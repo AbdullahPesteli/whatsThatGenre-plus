@@ -1,0 +1,227 @@
+{
+  "end-area": {
+    "name": "Saratoga Springs",
+    "type": null,
+    "id": "bcc3aa42-d9cf-40e6-86e9-527162ae4b12",
+    "type-id": null,
+    "sort-name": "Saratoga Springs",
+    "disambiguation": ""
+  },
+  "id": "dfa3b60c-8f43-4564-8c54-bad636b57928",
+  "sort-name": "Wakefield, Frank",
+  "tags": [
+    {
+      "name": "bluegrass",
+      "count": 1
+    }
+  ],
+  "genres": [
+    {
+      "name": "bluegrass",
+      "count": 1,
+      "id": "a1a7b40d-f6e6-48c1-a5fc-b15af73d7381",
+      "disambiguation": ""
+    }
+  ],
+  "gender-id": "36d3d30a-839d-3eda-8cb3-29be4384e4a9",
+  "area": {
+    "type": null,
+    "id": "489ce91b-6658-3307-9877-795b68554c98",
+    "type-id": null,
+    "name": "United States",
+    "disambiguation": "",
+    "iso-3166-1-codes": [
+      "US"
+    ],
+    "sort-name": "United States"
+  },
+  "disambiguation": "",
+  "begin-area": {
+    "disambiguation": "",
+    "sort-name": "Harriman",
+    "type-id": null,
+    "id": "e0401b4e-fecb-4bcc-ab7c-79b910187b16",
+    "type": null,
+    "name": "Harriman"
+  },
+  "gender": "Male",
+  "ipis": [
+    "00032391308"
+  ],
+  "name": "Frank Wakefield",
+  "relations": [
+    {
+      "attributes": [],
+      "type": "allmusic",
+      "type-id": "6b3e3c85-0002-4f34-aca6-80ace0d7e846",
+      "url": {
+        "id": "e0c3e48d-0942-4797-a3ba-72d5c1136113",
+        "resource": "https://www.allmusic.com/artist/mn0000167254"
+      },
+      "begin": null,
+      "target-type": "url",
+      "ended": false,
+      "end": null,
+      "attribute-values": {},
+      "attribute-ids": {},
+      "direction": "forward",
+      "source-credit": "",
+      "target-credit": ""
+    },
+    {
+      "ended": false,
+      "end": null,
+      "attribute-values": {},
+      "attribute-ids": {},
+      "attributes": [],
+      "type": "discogs",
+      "url": {
+        "resource": "https://www.discogs.com/artist/883097",
+        "id": "87d8f7b5-cd04-453d-b8e2-d25a32bb2531"
+      },
+      "type-id": "04a5b104-a4c2-4bac-99a1-7b837c37d9e4",
+      "begin": null,
+      "target-type": "url",
+      "source-credit": "",
+      "target-credit": "",
+      "direction": "forward"
+    },
+    {
+      "begin": null,
+      "target-type": "url",
+      "type": "free streaming",
+      "attributes": [],
+      "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+      "url": {
+        "id": "5b1fa2ac-3040-4e80-b57f-1c2c4236f5be",
+        "resource": "https://open.spotify.com/artist/1590Qf87nVqX9u76toINNN"
+      },
+      "attribute-values": {},
+      "attribute-ids": {},
+      "ended": false,
+      "end": null,
+      "source-credit": "",
+      "target-credit": "",
+      "direction": "forward"
+    },
+    {
+      "target-credit": "",
+      "source-credit": "",
+      "direction": "forward",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "url": {
+        "id": "c17af9e5-ef12-4bce-8faf-684e94c4b036",
+        "resource": "http://id.loc.gov/authorities/names/n87834553"
+      },
+      "attributes": [],
+      "type": "other databases",
+      "target-type": "url",
+      "begin": null,
+      "end": null,
+      "ended": false,
+      "attribute-ids": {},
+      "attribute-values": {}
+    },
+    {
+      "ended": false,
+      "end": null,
+      "attribute-values": {},
+      "attribute-ids": {},
+      "type": "other databases",
+      "attributes": [],
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "url": {
+        "id": "75e88448-d119-43d6-a093-dabcb2d0882a",
+        "resource": "http://snaccooperative.org/ark:/99166/w65f1nrz"
+      },
+      "begin": null,
+      "target-type": "url",
+      "direction": "forward",
+      "target-credit": "",
+      "source-credit": ""
+    },
+    {
+      "direction": "forward",
+      "target-credit": "",
+      "source-credit": "",
+      "ended": false,
+      "end": null,
+      "attribute-values": {},
+      "attribute-ids": {},
+      "type": "other databases",
+      "attributes": [],
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "url": {
+        "resource": "https://www.worldcat.org/identities/lccn-n87834553/",
+        "id": "f6e36a18-00d3-4821-9a82-683063bc1d86"
+      },
+      "begin": null,
+      "target-type": "url"
+    },
+    {
+      "attribute-values": {},
+      "attribute-ids": {},
+      "ended": false,
+      "end": null,
+      "begin": null,
+      "target-type": "url",
+      "type": "songkick",
+      "attributes": [],
+      "url": {
+        "resource": "https://www.songkick.com/artists/254226",
+        "id": "67481e0e-da59-41b4-84ed-c42e6809fe46"
+      },
+      "type-id": "aac9c4bc-a5b9-30b8-9839-e3ac314c6e58",
+      "direction": "forward",
+      "source-credit": "",
+      "target-credit": ""
+    },
+    {
+      "direction": "forward",
+      "target-credit": "",
+      "source-credit": "",
+      "begin": null,
+      "target-type": "url",
+      "type": "VIAF",
+      "attributes": [],
+      "type-id": "e8571dcc-35d4-4e91-a577-a3382fd84460",
+      "url": {
+        "resource": "http://viaf.org/viaf/6455364",
+        "id": "51772ebb-ebe4-4adb-a2b0-3dbecdecad67"
+      },
+      "attribute-values": {},
+      "attribute-ids": {},
+      "ended": false,
+      "end": null
+    },
+    {
+      "type-id": "689870a4-a1e4-4912-b17f-7b2664215698",
+      "url": {
+        "resource": "https://www.wikidata.org/wiki/Q5490190",
+        "id": "68f43cea-cfdd-4307-83eb-8ce6c272edc8"
+      },
+      "type": "wikidata",
+      "attributes": [],
+      "target-type": "url",
+      "begin": null,
+      "end": null,
+      "ended": false,
+      "attribute-ids": {},
+      "attribute-values": {},
+      "target-credit": "",
+      "source-credit": "",
+      "direction": "forward"
+    }
+  ],
+  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+  "type": "Person",
+  "life-span": {
+    "begin": "1934-06-26",
+    "end": "2024-04-26",
+    "ended": true
+  },
+  "country": "US",
+  "isnis": [
+    "0000000039853175"
+  ]
+}

@@ -155,8 +155,13 @@ export async function testShowcase({ send, evaluate, poll, load, dest }) {
   const deepCrop = { x: 0, y: Math.round(deep.flyout.top - 24), width: 760, height: 456, scale: 1 };
   const deepBytes = await shot('03-flyout-wide.png', deepCrop);
 
-  // 04: "Tümünü aç" opens the genre card built from the same fixture data.
+  // 04: the genre column's «Tür kartı →» opens the card built from the same
+  // fixture data (2.77: the footer's «Tümünü aç» grows a column, not a modal).
   await evaluate(`document.querySelector('.wtg-shelf-more').click()`);
+  await poll(() => evaluate(`!!document.querySelector('.wtg-col[data-kind="genre"]')`), 8000);
+  assert.equal(await evaluate(`document.querySelectorAll('generic-modal').length`), 0, '04: no modal from the footer');
+  await poll(() => evaluate(`[...document.querySelectorAll('.wtg-col-btn')].some((b) => b.title === 'Tür kartı')`), 8000);
+  await evaluate(`[...document.querySelectorAll('.wtg-col-btn')].find((b) => b.title === 'Tür kartı').click()`);
   await poll(() => evaluate(`Boolean(document.querySelector('generic-modal .wtg-info-card'))`), 8000);
   await poll(() => evaluate(`(() => {
     const card = document.querySelector('generic-modal .wtg-info-card');

@@ -1,0 +1,976 @@
+{
+  "ipis": [
+    "00600680582"
+  ],
+  "life-span": {
+    "end": null,
+    "ended": false,
+    "begin": "1990-09-29"
+  },
+  "begin-area": {
+    "type-id": null,
+    "sort-name": "Viersen",
+    "type": null,
+    "disambiguation": "",
+    "id": "c55e35e9-99a2-4888-b0cc-4713abcaef37",
+    "name": "Viersen"
+  },
+  "sort-name": "Roosevelt",
+  "name": "Roosevelt",
+  "tags": [
+    {
+      "count": 1,
+      "name": "synth-pop"
+    }
+  ],
+  "country": "DE",
+  "id": "84825fb6-c98c-4b43-a184-c7f70619f355",
+  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+  "gender-id": "36d3d30a-839d-3eda-8cb3-29be4384e4a9",
+  "relations": [
+    {
+      "type-id": "6b3e3c85-0002-4f34-aca6-80ace0d7e846",
+      "target-credit": "",
+      "ended": false,
+      "direction": "forward",
+      "url": {
+        "resource": "https://www.allmusic.com/artist/mn0002994098",
+        "id": "7bf4e3f9-ac39-414e-94db-324950382380"
+      },
+      "attribute-values": {},
+      "attribute-ids": {},
+      "end": null,
+      "target-type": "url",
+      "attributes": [],
+      "type": "allmusic",
+      "source-credit": "",
+      "begin": null
+    },
+    {
+      "begin": null,
+      "source-credit": "",
+      "type": "bandcamp",
+      "attributes": [],
+      "target-type": "url",
+      "end": null,
+      "attribute-ids": {},
+      "attribute-values": {},
+      "url": {
+        "resource": "https://iamroosevelt.bandcamp.com/",
+        "id": "f4457c05-92b2-4277-a92c-98df36fea4ec"
+      },
+      "direction": "forward",
+      "ended": false,
+      "target-credit": "",
+      "type-id": "c550166e-0548-4a18-b1d4-e2ae423a3e88"
+    },
+    {
+      "attributes": [],
+      "attribute-ids": {},
+      "target-type": "url",
+      "end": null,
+      "begin": null,
+      "type": "bandsintown",
+      "source-credit": "",
+      "target-credit": "",
+      "type-id": "ea45ed3d-2d5e-456e-8c32-94b6f51426e2",
+      "url": {
+        "id": "251bbef3-483c-45a0-b9e3-f2d495cc0bdc",
+        "resource": "https://www.bandsintown.com/a/406294"
+      },
+      "attribute-values": {},
+      "ended": false,
+      "direction": "forward"
+    },
+    {
+      "attributes": [],
+      "target-type": "url",
+      "end": null,
+      "attribute-ids": {},
+      "begin": null,
+      "source-credit": "Marius Lauber",
+      "type": "discogs",
+      "target-credit": "",
+      "type-id": "04a5b104-a4c2-4bac-99a1-7b837c37d9e4",
+      "attribute-values": {},
+      "url": {
+        "resource": "https://www.discogs.com/artist/2929753",
+        "id": "cfe49416-017b-4e21-9005-3955f4eb8ea7"
+      },
+      "direction": "forward",
+      "ended": false
+    },
+    {
+      "target-credit": "",
+      "type-id": "04a5b104-a4c2-4bac-99a1-7b837c37d9e4",
+      "attribute-values": {},
+      "url": {
+        "resource": "https://www.discogs.com/artist/2929769",
+        "id": "e4f6ff4c-3a59-4538-9779-10f786624aa8"
+      },
+      "direction": "forward",
+      "ended": false,
+      "attributes": [],
+      "end": null,
+      "target-type": "url",
+      "attribute-ids": {},
+      "begin": null,
+      "source-credit": "",
+      "type": "discogs"
+    },
+    {
+      "attribute-values": {},
+      "url": {
+        "id": "835fd071-c5ee-49ff-8e71-c62c2d31a291",
+        "resource": "https://open.spotify.com/artist/4AQrqVz6BYwy29iMxcGtx7"
+      },
+      "direction": "forward",
+      "ended": false,
+      "target-credit": "",
+      "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+      "begin": null,
+      "source-credit": "",
+      "type": "free streaming",
+      "attributes": [],
+      "target-type": "url",
+      "end": null,
+      "attribute-ids": {}
+    },
+    {
+      "attribute-ids": {},
+      "end": null,
+      "target-type": "url",
+      "attributes": [],
+      "type": "free streaming",
+      "source-credit": "",
+      "begin": null,
+      "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+      "target-credit": "",
+      "ended": false,
+      "direction": "forward",
+      "url": {
+        "resource": "https://www.deezer.com/artist/279831131",
+        "id": "6ff852f9-6e99-4ace-997a-24095062ad8a"
+      },
+      "attribute-values": {}
+    },
+    {
+      "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+      "target-credit": "",
+      "ended": false,
+      "direction": "forward",
+      "url": {
+        "id": "2645a10f-2fb4-4902-b015-e0e847f29cb6",
+        "resource": "https://www.deezer.com/artist/85901"
+      },
+      "attribute-values": {},
+      "attribute-ids": {},
+      "target-type": "url",
+      "end": null,
+      "attributes": [],
+      "type": "free streaming",
+      "source-credit": "",
+      "begin": null
+    },
+    {
+      "ended": false,
+      "direction": "forward",
+      "url": {
+        "resource": "https://www.imdb.com/name/nm9377562/",
+        "id": "f16b4fda-cfe8-420b-af08-9f585b4ed185"
+      },
+      "attribute-values": {},
+      "type-id": "94c8b0cc-4477-4106-932c-da60e63de61c",
+      "target-credit": "",
+      "type": "IMDb",
+      "source-credit": "",
+      "begin": null,
+      "attribute-ids": {},
+      "end": null,
+      "target-type": "url",
+      "attributes": []
+    },
+    {
+      "target-credit": "",
+      "type-id": "08db8098-c0df-4b78-82c3-c8697b4bba7f",
+      "attribute-values": {},
+      "url": {
+        "resource": "https://www.last.fm/music/Roosevelt",
+        "id": "abecfdbb-19a5-4712-b763-43442531e8db"
+      },
+      "direction": "forward",
+      "ended": false,
+      "attributes": [],
+      "end": null,
+      "target-type": "url",
+      "attribute-ids": {},
+      "begin": null,
+      "source-credit": "",
+      "type": "last.fm"
+    },
+    {
+      "url": {
+        "resource": "https://genius.com/artists/Roosevelt",
+        "id": "333576c2-0659-4575-8915-ebd7e1919248"
+      },
+      "attribute-values": {},
+      "ended": false,
+      "direction": "forward",
+      "target-credit": "",
+      "type-id": "e4d73442-3762-45a8-905c-401da65544ed",
+      "begin": null,
+      "type": "lyrics",
+      "source-credit": "",
+      "attributes": [],
+      "attribute-ids": {},
+      "end": null,
+      "target-type": "url"
+    },
+    {
+      "target-credit": "",
+      "type-id": "e4d73442-3762-45a8-905c-401da65544ed",
+      "attribute-values": {},
+      "url": {
+        "id": "2ff592b4-f036-4eeb-863f-a06116eaf9a0",
+        "resource": "https://www.musixmatch.com/artist/Roosevelt-2"
+      },
+      "direction": "forward",
+      "ended": false,
+      "attributes": [],
+      "target-type": "url",
+      "end": null,
+      "attribute-ids": {},
+      "begin": null,
+      "source-credit": "",
+      "type": "lyrics"
+    },
+    {
+      "target-credit": "",
+      "type-id": "fe33d22f-c3b0-4d68-bd53-a856badf2b15",
+      "url": {
+        "id": "476c4a35-e374-4a06-863e-0a0d893a7180",
+        "resource": "http://www.iamroosevelt.com/"
+      },
+      "attribute-values": {},
+      "ended": false,
+      "direction": "forward",
+      "attributes": [],
+      "attribute-ids": {},
+      "target-type": "url",
+      "end": null,
+      "begin": null,
+      "type": "official homepage",
+      "source-credit": ""
+    },
+    {
+      "attribute-values": {},
+      "url": {
+        "resource": "https://d-nb.info/gnd/1120415691",
+        "id": "5c6a93aa-75d2-421f-a6fe-9f6bd63b3bd2"
+      },
+      "direction": "forward",
+      "ended": false,
+      "target-credit": "",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "begin": null,
+      "source-credit": "",
+      "type": "other databases",
+      "attributes": [],
+      "target-type": "url",
+      "end": null,
+      "attribute-ids": {}
+    },
+    {
+      "ended": false,
+      "direction": "forward",
+      "url": {
+        "resource": "https://imvdb.com/n/roosevelt",
+        "id": "526a48cd-029f-44b7-a002-ed170495099f"
+      },
+      "attribute-values": {},
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "target-credit": "",
+      "type": "other databases",
+      "source-credit": "",
+      "begin": null,
+      "attribute-ids": {},
+      "end": null,
+      "target-type": "url",
+      "attributes": []
+    },
+    {
+      "url": {
+        "id": "4ba81327-7567-421d-b06c-1f5fbad3fb99",
+        "resource": "https://ra.co/dj/roosevelt"
+      },
+      "attribute-values": {},
+      "ended": false,
+      "direction": "forward",
+      "target-credit": "",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "begin": null,
+      "type": "other databases",
+      "source-credit": "",
+      "attributes": [],
+      "attribute-ids": {},
+      "target-type": "url",
+      "end": null
+    },
+    {
+      "source-credit": "",
+      "type": "other databases",
+      "begin": null,
+      "end": null,
+      "target-type": "url",
+      "attribute-ids": {},
+      "attributes": [],
+      "direction": "forward",
+      "ended": false,
+      "attribute-values": {},
+      "url": {
+        "resource": "https://rateyourmusic.com/artist/roosevelt-1",
+        "id": "48b8ce70-66b9-4d6f-acb3-78898fc21b07"
+      },
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "target-credit": ""
+    },
+    {
+      "attributes": [],
+      "end": null,
+      "target-type": "url",
+      "attribute-ids": {},
+      "begin": null,
+      "source-credit": "",
+      "type": "other databases",
+      "target-credit": "",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "attribute-values": {},
+      "url": {
+        "id": "ddaa96d2-8297-4cfb-8d50-31bcdd9ebd33",
+        "resource": "https://www.musik-sammler.de/artist/roosevelt-2/"
+      },
+      "direction": "forward",
+      "ended": false
+    },
+    {
+      "target-credit": "",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "url": {
+        "resource": "https://www.whosampled.com/Roosevelt/",
+        "id": "b382cce7-c659-4a0c-8d53-2daae2f15f53"
+      },
+      "attribute-values": {},
+      "ended": false,
+      "direction": "forward",
+      "attributes": [],
+      "attribute-ids": {},
+      "end": null,
+      "target-type": "url",
+      "begin": null,
+      "type": "other databases",
+      "source-credit": ""
+    },
+    {
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "target-credit": "",
+      "direction": "forward",
+      "ended": false,
+      "attribute-values": {},
+      "url": {
+        "resource": "https://www.worldcat.org/identities/viaf-1515148122890495200001/",
+        "id": "843d613d-e002-49a7-9908-9fed368899ed"
+      },
+      "end": null,
+      "target-type": "url",
+      "attribute-ids": {},
+      "attributes": [],
+      "source-credit": "",
+      "type": "other databases",
+      "begin": null
+    },
+    {
+      "begin": null,
+      "type": "other databases",
+      "source-credit": "",
+      "attributes": [],
+      "attribute-ids": {},
+      "target-type": "url",
+      "end": null,
+      "url": {
+        "resource": "http://www.maniadb.com/artist/172450",
+        "id": "234f4418-f06d-437f-8425-6cf28dafd0af"
+      },
+      "attribute-values": {},
+      "ended": false,
+      "direction": "forward",
+      "target-credit": "",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55"
+    },
+    {
+      "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+      "target-credit": "",
+      "ended": true,
+      "direction": "forward",
+      "url": {
+        "id": "810ae695-915f-4cb0-b5ce-731caabe52ae",
+        "resource": "https://play.google.com/store/music/artist?id=A72oewxwotjkzqaceor7zjh732y"
+      },
+      "attribute-values": {},
+      "attribute-ids": {},
+      "end": "2020-10-12",
+      "target-type": "url",
+      "attributes": [],
+      "type": "purchase for download",
+      "source-credit": "",
+      "begin": null
+    },
+    {
+      "ended": false,
+      "direction": "forward",
+      "url": {
+        "resource": "https://itunes.apple.com/us/artist/id135143726",
+        "id": "10c32fae-0094-47de-a93c-10bce98de375"
+      },
+      "attribute-values": {},
+      "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+      "target-credit": "",
+      "type": "purchase for download",
+      "source-credit": "",
+      "begin": null,
+      "attribute-ids": {},
+      "end": null,
+      "target-type": "url",
+      "attributes": []
+    },
+    {
+      "type": "purchase for download",
+      "source-credit": "",
+      "begin": null,
+      "attribute-ids": {},
+      "target-type": "url",
+      "end": null,
+      "attributes": [],
+      "ended": false,
+      "direction": "forward",
+      "url": {
+        "id": "6a6142b2-7bf5-4c12-9156-32fa076395fa",
+        "resource": "https://music.apple.com/de/artist/135143726"
+      },
+      "attribute-values": {},
+      "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+      "target-credit": ""
+    },
+    {
+      "attribute-ids": {},
+      "end": null,
+      "target-type": "url",
+      "attributes": [],
+      "type": "purchase for download",
+      "source-credit": "",
+      "begin": null,
+      "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+      "target-credit": "",
+      "ended": false,
+      "direction": "forward",
+      "url": {
+        "resource": "https://music.apple.com/us/artist/135143726",
+        "id": "e80aa8e4-4422-44fd-9db3-68521ec2eaf6"
+      },
+      "attribute-values": {}
+    },
+    {
+      "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+      "target-credit": "",
+      "direction": "forward",
+      "ended": false,
+      "attribute-values": {},
+      "url": {
+        "id": "1ec33dd4-1145-458b-9e59-100a42d86e80",
+        "resource": "https://open.qobuz.com/artist/297616"
+      },
+      "end": null,
+      "target-type": "url",
+      "attribute-ids": {},
+      "attributes": [],
+      "source-credit": "",
+      "type": "purchase for download",
+      "begin": null
+    },
+    {
+      "end": null,
+      "target-type": "url",
+      "attribute-ids": {},
+      "attributes": [],
+      "source-credit": "",
+      "type": "purchase for download",
+      "begin": null,
+      "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+      "target-credit": "",
+      "direction": "forward",
+      "ended": false,
+      "attribute-values": {},
+      "url": {
+        "resource": "https://us.7digital.com/artist/roosevelt",
+        "id": "c5ebd97c-9ef9-4564-bc9d-90ffa07f6edb"
+      }
+    },
+    {
+      "attributes": [],
+      "end": null,
+      "target-type": "url",
+      "attribute-ids": {},
+      "begin": null,
+      "source-credit": "",
+      "type": "purchase for download",
+      "target-credit": "",
+      "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+      "attribute-values": {},
+      "url": {
+        "resource": "https://www.beatport.com/artist/roosevelt/203540",
+        "id": "cb9a7833-06e1-4ae4-94e6-6e1ef11c8577"
+      },
+      "direction": "forward",
+      "ended": false
+    },
+    {
+      "target-type": "url",
+      "end": null,
+      "attribute-ids": {},
+      "attributes": [],
+      "source-credit": "",
+      "type": "purchase for download",
+      "begin": null,
+      "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+      "target-credit": "",
+      "direction": "forward",
+      "ended": false,
+      "attribute-values": {},
+      "url": {
+        "id": "408025f0-59e3-4e8c-9836-eaa2c4f36df8",
+        "resource": "https://www.junodownload.com/artists/Roosevelt/releases/"
+      }
+    },
+    {
+      "target-credit": "",
+      "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+      "attribute-values": {},
+      "url": {
+        "id": "511b901c-1ea3-4acd-ba6e-99199f862158",
+        "resource": "https://www.qobuz.com/gb-en/interpreter/roosevelt/download-streaming-albums"
+      },
+      "direction": "forward",
+      "ended": false,
+      "attributes": [],
+      "end": null,
+      "target-type": "url",
+      "attribute-ids": {},
+      "begin": null,
+      "source-credit": "",
+      "type": "purchase for download"
+    },
+    {
+      "attribute-values": {},
+      "url": {
+        "id": "a8623a80-19ab-43af-94e4-8ea1c34cef2e",
+        "resource": "https://www.amazon.com/-/e/B01IO6YI72"
+      },
+      "direction": "forward",
+      "ended": false,
+      "target-credit": "",
+      "type-id": "611b1862-67af-4253-a64f-34adba305d1d",
+      "begin": null,
+      "source-credit": "",
+      "type": "purchase for mail-order",
+      "attributes": [],
+      "target-type": "url",
+      "end": null,
+      "attribute-ids": {}
+    },
+    {
+      "begin": null,
+      "source-credit": "",
+      "type": "secondhandsongs",
+      "attributes": [],
+      "end": null,
+      "target-type": "url",
+      "attribute-ids": {},
+      "attribute-values": {},
+      "url": {
+        "resource": "https://secondhandsongs.com/artist/185218",
+        "id": "19e297a3-0c69-4293-8c3a-99cd63a948b6"
+      },
+      "direction": "forward",
+      "ended": false,
+      "target-credit": "",
+      "type-id": "79c5b84d-a206-4f4c-9832-78c028c312c3"
+    },
+    {
+      "type": "setlistfm",
+      "source-credit": "",
+      "begin": null,
+      "attribute-ids": {},
+      "target-type": "url",
+      "end": null,
+      "attributes": [],
+      "ended": false,
+      "direction": "forward",
+      "url": {
+        "resource": "https://www.setlist.fm/setlists/roosevelt-bd161ce.html",
+        "id": "2da46789-386d-4280-90a8-6f1a7e17cf03"
+      },
+      "attribute-values": {},
+      "type-id": "bf5d0d5e-27a1-4e94-9df7-3cdc67b3b207",
+      "target-credit": ""
+    },
+    {
+      "attribute-values": {},
+      "url": {
+        "id": "e2e6ef90-5290-4b1b-8299-dec482ff2181",
+        "resource": "https://twitter.com/iamroosevelt__"
+      },
+      "direction": "forward",
+      "ended": false,
+      "target-credit": "",
+      "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+      "begin": null,
+      "source-credit": "",
+      "type": "social network",
+      "attributes": [],
+      "end": null,
+      "target-type": "url",
+      "attribute-ids": {}
+    },
+    {
+      "attribute-ids": {},
+      "target-type": "url",
+      "end": null,
+      "attributes": [],
+      "type": "social network",
+      "source-credit": "",
+      "begin": null,
+      "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+      "target-credit": "",
+      "ended": false,
+      "direction": "forward",
+      "url": {
+        "resource": "https://www.facebook.com/iamroosevelt",
+        "id": "c0a599a1-8a41-4a02-b200-69e26e03c5c0"
+      },
+      "attribute-values": {}
+    },
+    {
+      "attribute-ids": {},
+      "target-type": "url",
+      "end": null,
+      "attributes": [],
+      "type": "social network",
+      "source-credit": "",
+      "begin": null,
+      "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+      "target-credit": "",
+      "ended": false,
+      "direction": "forward",
+      "url": {
+        "resource": "https://www.instagram.com/roosevelt_music/",
+        "id": "16fb5c37-1006-4d10-b2f5-ca98acb0a66b"
+      },
+      "attribute-values": {}
+    },
+    {
+      "attributes": [],
+      "attribute-ids": {},
+      "target-type": "url",
+      "end": null,
+      "begin": null,
+      "type": "songkick",
+      "source-credit": "",
+      "target-credit": "",
+      "type-id": "aac9c4bc-a5b9-30b8-9839-e3ac314c6e58",
+      "url": {
+        "resource": "https://www.songkick.com/artists/480134",
+        "id": "8b072861-163b-45ef-911d-32080f8a5ba2"
+      },
+      "attribute-values": {},
+      "ended": false,
+      "direction": "forward"
+    },
+    {
+      "begin": null,
+      "type": "soundcloud",
+      "source-credit": "",
+      "attributes": [],
+      "attribute-ids": {},
+      "end": null,
+      "target-type": "url",
+      "url": {
+        "resource": "https://soundcloud.com/iamroosevelt",
+        "id": "a95f5f77-f9d6-4f41-afd6-82702c7cbd55"
+      },
+      "attribute-values": {},
+      "ended": false,
+      "direction": "forward",
+      "target-credit": "",
+      "type-id": "89e4a949-0976-440d-bda1-5f772c1e5710"
+    },
+    {
+      "attributes": [],
+      "target-type": "url",
+      "end": "2022-06-08",
+      "attribute-ids": {},
+      "begin": null,
+      "source-credit": "",
+      "type": "streaming",
+      "target-credit": "",
+      "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+      "attribute-values": {},
+      "url": {
+        "resource": "https://us.napster.com/artist/roosevelt",
+        "id": "25bae11c-ff52-4a51-b60c-9ac1585be94b"
+      },
+      "direction": "forward",
+      "ended": true
+    },
+    {
+      "url": {
+        "id": "b1f7880f-31c3-4c5b-8c27-8df644e8482a",
+        "resource": "https://music.amazon.com/artists/B000RSDZW0"
+      },
+      "attribute-values": {},
+      "ended": false,
+      "direction": "forward",
+      "target-credit": "",
+      "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+      "begin": null,
+      "type": "streaming",
+      "source-credit": "",
+      "attributes": [],
+      "attribute-ids": {},
+      "target-type": "url",
+      "end": null
+    },
+    {
+      "url": {
+        "resource": "https://music.apple.com/de/artist/135143726",
+        "id": "6a6142b2-7bf5-4c12-9156-32fa076395fa"
+      },
+      "attribute-values": {},
+      "ended": false,
+      "direction": "forward",
+      "target-credit": "",
+      "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+      "begin": null,
+      "type": "streaming",
+      "source-credit": "",
+      "attributes": [],
+      "attribute-ids": {},
+      "target-type": "url",
+      "end": null
+    },
+    {
+      "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+      "target-credit": "",
+      "ended": false,
+      "direction": "forward",
+      "url": {
+        "id": "e80aa8e4-4422-44fd-9db3-68521ec2eaf6",
+        "resource": "https://music.apple.com/us/artist/135143726"
+      },
+      "attribute-values": {},
+      "attribute-ids": {},
+      "target-type": "url",
+      "end": null,
+      "attributes": [],
+      "type": "streaming",
+      "source-credit": "",
+      "begin": null
+    },
+    {
+      "begin": null,
+      "type": "streaming",
+      "source-credit": "",
+      "attributes": [],
+      "attribute-ids": {},
+      "end": null,
+      "target-type": "url",
+      "url": {
+        "resource": "https://open.qobuz.com/artist/297616",
+        "id": "1ec33dd4-1145-458b-9e59-100a42d86e80"
+      },
+      "attribute-values": {},
+      "ended": false,
+      "direction": "forward",
+      "target-credit": "",
+      "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161"
+    },
+    {
+      "target-credit": "",
+      "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+      "url": {
+        "id": "7863d9f6-04a2-4bd9-9e64-be22307c02a4",
+        "resource": "https://tidal.com/artist/13449645"
+      },
+      "attribute-values": {},
+      "ended": false,
+      "direction": "forward",
+      "attributes": [],
+      "attribute-ids": {},
+      "target-type": "url",
+      "end": null,
+      "begin": null,
+      "type": "streaming",
+      "source-credit": ""
+    },
+    {
+      "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+      "target-credit": "",
+      "direction": "forward",
+      "ended": false,
+      "attribute-values": {},
+      "url": {
+        "resource": "https://tidal.com/artist/4014873",
+        "id": "840776a0-801e-4323-84fa-224602294d09"
+      },
+      "target-type": "url",
+      "end": null,
+      "attribute-ids": {},
+      "attributes": [],
+      "source-credit": "",
+      "type": "streaming",
+      "begin": null
+    },
+    {
+      "attributes": [],
+      "target-type": "url",
+      "end": null,
+      "attribute-ids": {},
+      "begin": null,
+      "source-credit": "",
+      "type": "streaming",
+      "target-credit": "",
+      "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+      "attribute-values": {},
+      "url": {
+        "id": "511b901c-1ea3-4acd-ba6e-99199f862158",
+        "resource": "https://www.qobuz.com/gb-en/interpreter/roosevelt/download-streaming-albums"
+      },
+      "direction": "forward",
+      "ended": false
+    },
+    {
+      "target-credit": "",
+      "type-id": "e8571dcc-35d4-4e91-a577-a3382fd84460",
+      "attribute-values": {},
+      "url": {
+        "id": "fc4c8c18-ed5f-4316-9b9d-7cba84299906",
+        "resource": "http://viaf.org/viaf/1515148122890495200001"
+      },
+      "direction": "forward",
+      "ended": false,
+      "attributes": [],
+      "target-type": "url",
+      "end": null,
+      "attribute-ids": {},
+      "begin": null,
+      "source-credit": "",
+      "type": "VIAF"
+    },
+    {
+      "begin": null,
+      "type": "wikidata",
+      "source-credit": "",
+      "attributes": [],
+      "attribute-ids": {},
+      "end": null,
+      "target-type": "url",
+      "url": {
+        "id": "93d3fe2b-829f-4716-a732-ebb832d1100a",
+        "resource": "https://www.wikidata.org/wiki/Q24005342"
+      },
+      "attribute-values": {},
+      "ended": false,
+      "direction": "forward",
+      "target-credit": "",
+      "type-id": "689870a4-a1e4-4912-b17f-7b2664215698"
+    },
+    {
+      "target-credit": "",
+      "type-id": "6a540e5b-58c6-4192-b6ba-dbc71ec8fcf0",
+      "attribute-values": {},
+      "url": {
+        "resource": "https://www.youtube.com/channel/UCqqY6fzyLY3OmdjYRe2eJAg",
+        "id": "dea88b39-88ff-4fb4-860f-746e9a233053"
+      },
+      "direction": "forward",
+      "ended": false,
+      "attributes": [],
+      "end": null,
+      "target-type": "url",
+      "attribute-ids": {},
+      "begin": null,
+      "source-credit": "",
+      "type": "youtube"
+    },
+    {
+      "begin": null,
+      "source-credit": "",
+      "type": "youtube",
+      "attributes": [],
+      "end": null,
+      "target-type": "url",
+      "attribute-ids": {},
+      "attribute-values": {},
+      "url": {
+        "resource": "https://www.youtube.com/Iamrooseveltmusic",
+        "id": "1aa818aa-1ebc-4f6c-86b5-b23ed1484862"
+      },
+      "direction": "forward",
+      "ended": false,
+      "target-credit": "",
+      "type-id": "6a540e5b-58c6-4192-b6ba-dbc71ec8fcf0"
+    },
+    {
+      "end": null,
+      "target-type": "url",
+      "attribute-ids": {},
+      "attributes": [],
+      "source-credit": "",
+      "type": "youtube music",
+      "begin": null,
+      "type-id": "631712a0-7525-42ba-b7a3-605aa7a238c4",
+      "target-credit": "",
+      "direction": "forward",
+      "ended": false,
+      "attribute-values": {},
+      "url": {
+        "resource": "https://music.youtube.com/channel/UC7jTDrwBF4FNMX_zzaIC5mQ",
+        "id": "860087a5-b3ed-40f1-a355-a456c9319cd4"
+      }
+    }
+  ],
+  "area": {
+    "name": "Germany",
+    "type-id": null,
+    "id": "85752fda-13c4-31a3-bee5-0e5cb1f51dad",
+    "iso-3166-1-codes": [
+      "DE"
+    ],
+    "type": null,
+    "sort-name": "Germany",
+    "disambiguation": ""
+  },
+  "disambiguation": "German producer & DJ from Cologne",
+  "type": "Person",
+  "genres": [
+    {
+      "count": 1,
+      "name": "synth-pop",
+      "id": "988e91a3-3341-416d-b7f8-7dbef6848dac",
+      "disambiguation": ""
+    }
+  ],
+  "isnis": [
+    "0000000407315291"
+  ],
+  "gender": "Male",
+  "end-area": null
+}

@@ -1,0 +1,1278 @@
+[
+  {
+    "scenario": "a",
+    "sidebar": 280,
+    "state": "open",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "panel": {
+      "left": 312,
+      "top": 460,
+      "right": 672,
+      "bottom": 804,
+      "width": 360,
+      "height": 344
+    },
+    "capsule": {
+      "left": 312,
+      "top": 772,
+      "right": 525.546875,
+      "bottom": 804,
+      "width": 213.546875,
+      "height": 32
+    },
+    "flyout": {
+      "left": 312,
+      "top": 460,
+      "right": 672,
+      "bottom": 766,
+      "width": 360,
+      "height": 306
+    },
+    "main": {
+      "left": 296,
+      "top": 72,
+      "right": 984,
+      "bottom": 812,
+      "width": 688,
+      "height": 740
+    },
+    "nav": {
+      "left": 8,
+      "top": 72,
+      "right": 288,
+      "bottom": 812,
+      "width": 280,
+      "height": 740
+    },
+    "bar": {
+      "left": 0,
+      "top": 812,
+      "right": 1280,
+      "bottom": 900,
+      "width": 1280,
+      "height": 88
+    },
+    "libraryOverlap": 0,
+    "mainOffset": 16,
+    "capsuleGap": 6,
+    "barGap": 46,
+    "empty": 0,
+    "tail": 0,
+    "actions": [
+      {
+        "title": "Parça radyosu",
+        "label": "Parça radyosu",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "title": "Komşular",
+        "label": "Komşular",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "title": "Tür kartı",
+        "label": "Tür kartı",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      }
+    ],
+    "controls": [
+      {
+        "name": "wtg-shelf-ib",
+        "title": "Açık tut",
+        "width": 24,
+        "height": 24,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-ib",
+        "title": "Kapat",
+        "width": 24,
+        "height": 24,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-btn",
+        "title": "Parça radyosu",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-btn",
+        "title": "Komşular",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-btn",
+        "title": "Tür kartı",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-row",
+        "title": "Track 9.2",
+        "width": 334,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-row",
+        "title": "Track 12.1",
+        "width": 334,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-row",
+        "title": "Track 11.1",
+        "width": 334,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-row",
+        "title": "Track 13.1",
+        "width": 334,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-more",
+        "title": "Tümünü aç",
+        "width": 79,
+        "height": 24,
+        "disabled": null
+      }
+    ],
+    "smallControls": [],
+    "rows": {
+      "open": 4,
+      "deep": 0
+    },
+    "rowHeights": [
+      30,
+      30,
+      30,
+      30
+    ],
+    "skeleton": [],
+    "missing": null,
+    "retry": false,
+    "seed": null,
+    "title": "Reggae",
+    "desc": {
+      "text": "Vurgusu zayif zamanlara dusen ritmi ve belirgin bas hattiyla taninan Jamaika kokenli tur",
+      "title": "Vurgusu zayif zamanlara dusen ritmi ve belirgin bas hattiyla taninan Jamaika kokenli tur",
+      "clamp": "2",
+      "fontSize": "12px"
+    },
+    "radio": true,
+    "more": "Tümünü aç",
+    "surface": {
+      "border": [
+        "1px",
+        "rgba(255, 255, 255, 0.14)"
+      ],
+      "fill": "rgb(20, 20, 20)",
+      "shadow": "none"
+    },
+    "scrim": 0
+  },
+  {
+    "scenario": "a",
+    "sidebar": 72,
+    "state": "open",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "panel": {
+      "left": 104,
+      "top": 460,
+      "right": 464,
+      "bottom": 804,
+      "width": 360,
+      "height": 344
+    },
+    "capsule": {
+      "left": 104,
+      "top": 772,
+      "right": 317.546875,
+      "bottom": 804,
+      "width": 213.546875,
+      "height": 32
+    },
+    "flyout": {
+      "left": 104,
+      "top": 460,
+      "right": 464,
+      "bottom": 766,
+      "width": 360,
+      "height": 306
+    },
+    "main": {
+      "left": 88,
+      "top": 72,
+      "right": 984,
+      "bottom": 812,
+      "width": 896,
+      "height": 740
+    },
+    "nav": {
+      "left": 8,
+      "top": 72,
+      "right": 80,
+      "bottom": 812,
+      "width": 72,
+      "height": 740
+    },
+    "bar": {
+      "left": 0,
+      "top": 812,
+      "right": 1280,
+      "bottom": 900,
+      "width": 1280,
+      "height": 88
+    },
+    "libraryOverlap": 0,
+    "mainOffset": 16,
+    "capsuleGap": 6,
+    "barGap": 46,
+    "empty": 0,
+    "tail": 0,
+    "actions": [
+      {
+        "title": "Parça radyosu",
+        "label": "Parça radyosu",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "title": "Komşular",
+        "label": "Komşular",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "title": "Tür kartı",
+        "label": "Tür kartı",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      }
+    ],
+    "controls": [
+      {
+        "name": "wtg-shelf-ib",
+        "title": "Açık tut",
+        "width": 24,
+        "height": 24,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-ib",
+        "title": "Kapat",
+        "width": 24,
+        "height": 24,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-btn",
+        "title": "Parça radyosu",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-btn",
+        "title": "Komşular",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-btn",
+        "title": "Tür kartı",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-row",
+        "title": "Track 9.2",
+        "width": 334,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-row",
+        "title": "Track 12.1",
+        "width": 334,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-row",
+        "title": "Track 11.1",
+        "width": 334,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-row",
+        "title": "Track 13.1",
+        "width": 334,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-more",
+        "title": "Tümünü aç",
+        "width": 79,
+        "height": 24,
+        "disabled": null
+      }
+    ],
+    "smallControls": [],
+    "rows": {
+      "open": 4,
+      "deep": 0
+    },
+    "rowHeights": [
+      30,
+      30,
+      30,
+      30
+    ],
+    "skeleton": [],
+    "missing": null,
+    "retry": false,
+    "seed": null,
+    "title": "Reggae",
+    "desc": {
+      "text": "Vurgusu zayif zamanlara dusen ritmi ve belirgin bas hattiyla taninan Jamaika kokenli tur",
+      "title": "Vurgusu zayif zamanlara dusen ritmi ve belirgin bas hattiyla taninan Jamaika kokenli tur",
+      "clamp": "2",
+      "fontSize": "12px"
+    },
+    "radio": true,
+    "more": "Tümünü aç",
+    "surface": {
+      "border": [
+        "1px",
+        "rgba(255, 255, 255, 0.14)"
+      ],
+      "fill": "rgb(20, 20, 20)",
+      "shadow": "none"
+    },
+    "scrim": 0
+  },
+  {
+    "scenario": "b",
+    "sidebar": 280,
+    "state": "open",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "panel": {
+      "left": 312,
+      "top": 490,
+      "right": 672,
+      "bottom": 804,
+      "width": 360,
+      "height": 314
+    },
+    "capsule": {
+      "left": 312,
+      "top": 772,
+      "right": 527.015625,
+      "bottom": 804,
+      "width": 215.015625,
+      "height": 32
+    },
+    "flyout": {
+      "left": 312,
+      "top": 490,
+      "right": 672,
+      "bottom": 766,
+      "width": 360,
+      "height": 276
+    },
+    "main": {
+      "left": 296,
+      "top": 72,
+      "right": 984,
+      "bottom": 812,
+      "width": 688,
+      "height": 740
+    },
+    "nav": {
+      "left": 8,
+      "top": 72,
+      "right": 288,
+      "bottom": 812,
+      "width": 280,
+      "height": 740
+    },
+    "bar": {
+      "left": 0,
+      "top": 812,
+      "right": 1280,
+      "bottom": 900,
+      "width": 1280,
+      "height": 88
+    },
+    "libraryOverlap": 0,
+    "mainOffset": 16,
+    "capsuleGap": 6,
+    "barGap": 46,
+    "empty": 0,
+    "tail": 0,
+    "actions": [
+      {
+        "title": "Parça radyosu",
+        "label": "Parça radyosu",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "title": "Komşular yükleniyor…",
+        "label": "Komşular",
+        "width": 106,
+        "height": 30,
+        "disabled": "true"
+      },
+      {
+        "title": "Tür kartı",
+        "label": "Tür kartı",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      }
+    ],
+    "controls": [
+      {
+        "name": "wtg-shelf-ib",
+        "title": "Açık tut",
+        "width": 24,
+        "height": 24,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-ib",
+        "title": "Kapat",
+        "width": 24,
+        "height": 24,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-btn",
+        "title": "Parça radyosu",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-btn",
+        "title": "Komşular yükleniyor…",
+        "width": 106,
+        "height": 30,
+        "disabled": "true"
+      },
+      {
+        "name": "wtg-shelf-btn",
+        "title": "Tür kartı",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-more",
+        "title": "Tümünü aç",
+        "width": 79,
+        "height": 24,
+        "disabled": null
+      }
+    ],
+    "smallControls": [],
+    "rows": {
+      "open": 0,
+      "deep": 0
+    },
+    "rowHeights": [
+      30,
+      30,
+      30
+    ],
+    "skeleton": [
+      30,
+      30,
+      30
+    ],
+    "missing": null,
+    "retry": false,
+    "seed": null,
+    "title": "House",
+    "desc": {
+      "text": "Duz dort vurusluk davul makinesiyle Chicago kulüplerinde dogan dans muzigi",
+      "title": "Duz dort vurusluk davul makinesiyle Chicago kulüplerinde dogan dans muzigi",
+      "clamp": "2",
+      "fontSize": "12px"
+    },
+    "radio": true,
+    "more": "Tümünü aç",
+    "surface": {
+      "border": [
+        "1px",
+        "rgba(255, 255, 255, 0.14)"
+      ],
+      "fill": "rgb(20, 20, 20)",
+      "shadow": "none"
+    },
+    "scrim": 0
+  },
+  {
+    "scenario": "b",
+    "sidebar": 72,
+    "state": "open",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "panel": {
+      "left": 104,
+      "top": 490,
+      "right": 464,
+      "bottom": 804,
+      "width": 360,
+      "height": 314
+    },
+    "capsule": {
+      "left": 104,
+      "top": 772,
+      "right": 319.015625,
+      "bottom": 804,
+      "width": 215.015625,
+      "height": 32
+    },
+    "flyout": {
+      "left": 104,
+      "top": 490,
+      "right": 464,
+      "bottom": 766,
+      "width": 360,
+      "height": 276
+    },
+    "main": {
+      "left": 88,
+      "top": 72,
+      "right": 984,
+      "bottom": 812,
+      "width": 896,
+      "height": 740
+    },
+    "nav": {
+      "left": 8,
+      "top": 72,
+      "right": 80,
+      "bottom": 812,
+      "width": 72,
+      "height": 740
+    },
+    "bar": {
+      "left": 0,
+      "top": 812,
+      "right": 1280,
+      "bottom": 900,
+      "width": 1280,
+      "height": 88
+    },
+    "libraryOverlap": 0,
+    "mainOffset": 16,
+    "capsuleGap": 6,
+    "barGap": 46,
+    "empty": 0,
+    "tail": 0,
+    "actions": [
+      {
+        "title": "Parça radyosu",
+        "label": "Parça radyosu",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "title": "Komşular yükleniyor…",
+        "label": "Komşular",
+        "width": 106,
+        "height": 30,
+        "disabled": "true"
+      },
+      {
+        "title": "Tür kartı",
+        "label": "Tür kartı",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      }
+    ],
+    "controls": [
+      {
+        "name": "wtg-shelf-ib",
+        "title": "Açık tut",
+        "width": 24,
+        "height": 24,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-ib",
+        "title": "Kapat",
+        "width": 24,
+        "height": 24,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-btn",
+        "title": "Parça radyosu",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-btn",
+        "title": "Komşular yükleniyor…",
+        "width": 106,
+        "height": 30,
+        "disabled": "true"
+      },
+      {
+        "name": "wtg-shelf-btn",
+        "title": "Tür kartı",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-more",
+        "title": "Tümünü aç",
+        "width": 79,
+        "height": 24,
+        "disabled": null
+      }
+    ],
+    "smallControls": [],
+    "rows": {
+      "open": 0,
+      "deep": 0
+    },
+    "rowHeights": [
+      30,
+      30,
+      30
+    ],
+    "skeleton": [
+      30,
+      30,
+      30
+    ],
+    "missing": null,
+    "retry": false,
+    "seed": null,
+    "title": "House",
+    "desc": {
+      "text": "Duz dort vurusluk davul makinesiyle Chicago kulüplerinde dogan dans muzigi",
+      "title": "Duz dort vurusluk davul makinesiyle Chicago kulüplerinde dogan dans muzigi",
+      "clamp": "2",
+      "fontSize": "12px"
+    },
+    "radio": true,
+    "more": "Tümünü aç",
+    "surface": {
+      "border": [
+        "1px",
+        "rgba(255, 255, 255, 0.14)"
+      ],
+      "fill": "rgb(20, 20, 20)",
+      "shadow": "none"
+    },
+    "scrim": 0
+  },
+  {
+    "scenario": "c",
+    "sidebar": 280,
+    "state": "open",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "panel": {
+      "left": 312,
+      "top": 556,
+      "right": 672,
+      "bottom": 804,
+      "width": 360,
+      "height": 248
+    },
+    "capsule": {
+      "left": 312,
+      "top": 772,
+      "right": 443.09375,
+      "bottom": 804,
+      "width": 131.09375,
+      "height": 32
+    },
+    "flyout": {
+      "left": 312,
+      "top": 556,
+      "right": 672,
+      "bottom": 766,
+      "width": 360,
+      "height": 210
+    },
+    "main": {
+      "left": 296,
+      "top": 72,
+      "right": 984,
+      "bottom": 812,
+      "width": 688,
+      "height": 740
+    },
+    "nav": {
+      "left": 8,
+      "top": 72,
+      "right": 288,
+      "bottom": 812,
+      "width": 280,
+      "height": 740
+    },
+    "bar": {
+      "left": 0,
+      "top": 812,
+      "right": 1280,
+      "bottom": 900,
+      "width": 1280,
+      "height": 88
+    },
+    "libraryOverlap": 0,
+    "mainOffset": 16,
+    "capsuleGap": 6,
+    "barGap": 46,
+    "empty": 0,
+    "tail": 0,
+    "actions": [
+      {
+        "title": "Parça radyosu",
+        "label": "Parça radyosu",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "title": "Komşular: Bu parça için komşu bulunamadı",
+        "label": "Komşular",
+        "width": 106,
+        "height": 30,
+        "disabled": "true"
+      },
+      {
+        "title": "Tür kartı",
+        "label": "Tür kartı",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      }
+    ],
+    "controls": [
+      {
+        "name": "wtg-shelf-ib",
+        "title": "Açık tut",
+        "width": 24,
+        "height": 24,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-ib",
+        "title": "Kapat",
+        "width": 24,
+        "height": 24,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-btn",
+        "title": "Parça radyosu",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-btn",
+        "title": "Komşular: Bu parça için komşu bulunamadı",
+        "width": 106,
+        "height": 30,
+        "disabled": "true"
+      },
+      {
+        "name": "wtg-shelf-btn",
+        "title": "Tür kartı",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-retry",
+        "title": "Yeniden dene",
+        "width": 79,
+        "height": 24,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-more",
+        "title": "Tümünü aç",
+        "width": 79,
+        "height": 24,
+        "disabled": null
+      }
+    ],
+    "smallControls": [],
+    "rows": {
+      "open": 0,
+      "deep": 0
+    },
+    "rowHeights": [],
+    "skeleton": [],
+    "missing": "Bu parça için komşu bulunamadı · Yeniden dene",
+    "retry": true,
+    "seed": null,
+    "title": "House",
+    "desc": {
+      "text": "Duz dort vurusluk davul makinesiyle Chicago kulüplerinde dogan dans muzigi",
+      "title": "Duz dort vurusluk davul makinesiyle Chicago kulüplerinde dogan dans muzigi",
+      "clamp": "2",
+      "fontSize": "12px"
+    },
+    "radio": true,
+    "more": "Tümünü aç",
+    "surface": {
+      "border": [
+        "1px",
+        "rgba(255, 255, 255, 0.14)"
+      ],
+      "fill": "rgb(20, 20, 20)",
+      "shadow": "none"
+    },
+    "scrim": 0
+  },
+  {
+    "scenario": "c",
+    "sidebar": 72,
+    "state": "open",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "panel": {
+      "left": 104,
+      "top": 556,
+      "right": 464,
+      "bottom": 804,
+      "width": 360,
+      "height": 248
+    },
+    "capsule": {
+      "left": 104,
+      "top": 772,
+      "right": 235.09375,
+      "bottom": 804,
+      "width": 131.09375,
+      "height": 32
+    },
+    "flyout": {
+      "left": 104,
+      "top": 556,
+      "right": 464,
+      "bottom": 766,
+      "width": 360,
+      "height": 210
+    },
+    "main": {
+      "left": 88,
+      "top": 72,
+      "right": 984,
+      "bottom": 812,
+      "width": 896,
+      "height": 740
+    },
+    "nav": {
+      "left": 8,
+      "top": 72,
+      "right": 80,
+      "bottom": 812,
+      "width": 72,
+      "height": 740
+    },
+    "bar": {
+      "left": 0,
+      "top": 812,
+      "right": 1280,
+      "bottom": 900,
+      "width": 1280,
+      "height": 88
+    },
+    "libraryOverlap": 0,
+    "mainOffset": 16,
+    "capsuleGap": 6,
+    "barGap": 46,
+    "empty": 0,
+    "tail": 0,
+    "actions": [
+      {
+        "title": "Parça radyosu",
+        "label": "Parça radyosu",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "title": "Komşular: Bu parça için komşu bulunamadı",
+        "label": "Komşular",
+        "width": 106,
+        "height": 30,
+        "disabled": "true"
+      },
+      {
+        "title": "Tür kartı",
+        "label": "Tür kartı",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      }
+    ],
+    "controls": [
+      {
+        "name": "wtg-shelf-ib",
+        "title": "Açık tut",
+        "width": 24,
+        "height": 24,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-ib",
+        "title": "Kapat",
+        "width": 24,
+        "height": 24,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-btn",
+        "title": "Parça radyosu",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-btn",
+        "title": "Komşular: Bu parça için komşu bulunamadı",
+        "width": 106,
+        "height": 30,
+        "disabled": "true"
+      },
+      {
+        "name": "wtg-shelf-btn",
+        "title": "Tür kartı",
+        "width": 106,
+        "height": 30,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-retry",
+        "title": "Yeniden dene",
+        "width": 79,
+        "height": 24,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-more",
+        "title": "Tümünü aç",
+        "width": 79,
+        "height": 24,
+        "disabled": null
+      }
+    ],
+    "smallControls": [],
+    "rows": {
+      "open": 0,
+      "deep": 0
+    },
+    "rowHeights": [],
+    "skeleton": [],
+    "missing": "Bu parça için komşu bulunamadı · Yeniden dene",
+    "retry": true,
+    "seed": null,
+    "title": "House",
+    "desc": {
+      "text": "Duz dort vurusluk davul makinesiyle Chicago kulüplerinde dogan dans muzigi",
+      "title": "Duz dort vurusluk davul makinesiyle Chicago kulüplerinde dogan dans muzigi",
+      "clamp": "2",
+      "fontSize": "12px"
+    },
+    "radio": true,
+    "more": "Tümünü aç",
+    "surface": {
+      "border": [
+        "1px",
+        "rgba(255, 255, 255, 0.14)"
+      ],
+      "fill": "rgb(20, 20, 20)",
+      "shadow": "none"
+    },
+    "scrim": 0
+  },
+  {
+    "scenario": "d",
+    "sidebar": 280,
+    "state": "deep",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "panel": {
+      "left": 312,
+      "top": 493,
+      "right": 872,
+      "bottom": 804,
+      "width": 560,
+      "height": 311
+    },
+    "capsule": {
+      "left": 312,
+      "top": 772,
+      "right": 525.546875,
+      "bottom": 804,
+      "width": 213.546875,
+      "height": 32
+    },
+    "flyout": {
+      "left": 312,
+      "top": 493,
+      "right": 872,
+      "bottom": 766,
+      "width": 560,
+      "height": 273
+    },
+    "main": {
+      "left": 296,
+      "top": 72,
+      "right": 984,
+      "bottom": 812,
+      "width": 688,
+      "height": 740
+    },
+    "nav": {
+      "left": 8,
+      "top": 72,
+      "right": 288,
+      "bottom": 812,
+      "width": 280,
+      "height": 740
+    },
+    "bar": {
+      "left": 0,
+      "top": 812,
+      "right": 1280,
+      "bottom": 900,
+      "width": 1280,
+      "height": 88
+    },
+    "libraryOverlap": 0,
+    "mainOffset": 16,
+    "capsuleGap": 6,
+    "barGap": 46,
+    "empty": 0,
+    "tail": 0,
+    "actions": [],
+    "controls": [
+      {
+        "name": "wtg-shelf-ib",
+        "title": "Açık tut",
+        "width": 24,
+        "height": 24,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-ib",
+        "title": "Kapat",
+        "width": 24,
+        "height": 24,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-more",
+        "title": "Tümünü aç",
+        "width": 79,
+        "height": 24,
+        "disabled": null
+      }
+    ],
+    "smallControls": [],
+    "rows": {
+      "open": 0,
+      "deep": 5
+    },
+    "rowHeights": [
+      30,
+      30,
+      30,
+      30,
+      30
+    ],
+    "skeleton": [],
+    "missing": null,
+    "retry": false,
+    "seed": "Keşfedilen tür · şimdi çalan: Reggae",
+    "title": "Dub",
+    "desc": null,
+    "radio": false,
+    "more": "Tümünü aç",
+    "surface": {
+      "border": [
+        "1px",
+        "rgba(255, 255, 255, 0.14)"
+      ],
+      "fill": "rgb(20, 20, 20)",
+      "shadow": "none"
+    },
+    "scrim": 0
+  },
+  {
+    "scenario": "d",
+    "sidebar": 72,
+    "state": "deep",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "panel": {
+      "left": 104,
+      "top": 493,
+      "right": 664,
+      "bottom": 804,
+      "width": 560,
+      "height": 311
+    },
+    "capsule": {
+      "left": 104,
+      "top": 772,
+      "right": 317.546875,
+      "bottom": 804,
+      "width": 213.546875,
+      "height": 32
+    },
+    "flyout": {
+      "left": 104,
+      "top": 493,
+      "right": 664,
+      "bottom": 766,
+      "width": 560,
+      "height": 273
+    },
+    "main": {
+      "left": 88,
+      "top": 72,
+      "right": 984,
+      "bottom": 812,
+      "width": 896,
+      "height": 740
+    },
+    "nav": {
+      "left": 8,
+      "top": 72,
+      "right": 80,
+      "bottom": 812,
+      "width": 72,
+      "height": 740
+    },
+    "bar": {
+      "left": 0,
+      "top": 812,
+      "right": 1280,
+      "bottom": 900,
+      "width": 1280,
+      "height": 88
+    },
+    "libraryOverlap": 0,
+    "mainOffset": 16,
+    "capsuleGap": 6,
+    "barGap": 46,
+    "empty": 0,
+    "tail": 0,
+    "actions": [],
+    "controls": [
+      {
+        "name": "wtg-shelf-ib",
+        "title": "Açık tut",
+        "width": 24,
+        "height": 24,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-ib",
+        "title": "Kapat",
+        "width": 24,
+        "height": 24,
+        "disabled": null
+      },
+      {
+        "name": "wtg-shelf-more",
+        "title": "Tümünü aç",
+        "width": 79,
+        "height": 24,
+        "disabled": null
+      }
+    ],
+    "smallControls": [],
+    "rows": {
+      "open": 0,
+      "deep": 5
+    },
+    "rowHeights": [
+      30,
+      30,
+      30,
+      30,
+      30
+    ],
+    "skeleton": [],
+    "missing": null,
+    "retry": false,
+    "seed": "Keşfedilen tür · şimdi çalan: Reggae",
+    "title": "Dub",
+    "desc": null,
+    "radio": false,
+    "more": "Tümünü aç",
+    "surface": {
+      "border": [
+        "1px",
+        "rgba(255, 255, 255, 0.14)"
+      ],
+      "fill": "rgb(20, 20, 20)",
+      "shadow": "none"
+    },
+    "scrim": 0
+  }
+]

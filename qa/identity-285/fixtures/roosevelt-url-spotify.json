@@ -1,0 +1,29 @@
+{
+  "relations": [
+    {
+      "begin": null,
+      "artist": {
+        "name": "Roosevelt",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "id": "84825fb6-c98c-4b43-a184-c7f70619f355",
+        "country": "DE",
+        "type": "Person",
+        "disambiguation": "German producer & DJ from Cologne",
+        "sort-name": "Roosevelt"
+      },
+      "type": "free streaming",
+      "source-credit": "",
+      "attributes": [],
+      "attribute-ids": {},
+      "end": null,
+      "target-type": "artist",
+      "attribute-values": {},
+      "ended": false,
+      "direction": "backward",
+      "target-credit": "",
+      "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd"
+    }
+  ],
+  "resource": "https://open.spotify.com/artist/4AQrqVz6BYwy29iMxcGtx7",
+  "id": "835fd071-c5ee-49ff-8e71-c62c2d31a291"
+}

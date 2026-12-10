@@ -1,0 +1,654 @@
+{
+ "olcum": "uyum: manşet (literal) vs ürün katlaması",
+ "tarih": "2026-12-10T01:59:42.478Z",
+ "cikti": {
+  "etiketli": {
+   "toplam": {
+    "tabanLiteral": 0.64,
+    "yeniLiteral": 0.71,
+    "tabanKatli": 0.64,
+    "yeniKatli": 0.71
+   },
+   "grupBazinda": {
+    "downtempo": {
+     "seed": 6,
+     "tabanLiteral": 0.683,
+     "yeniLiteral": 0.883,
+     "tabanKatli": 0.683,
+     "yeniKatli": 0.883
+    },
+    "nu-disco": {
+     "seed": 6,
+     "tabanLiteral": 0.367,
+     "yeniLiteral": 0.367,
+     "tabanKatli": 0.367,
+     "yeniKatli": 0.367
+    },
+    "jazz-hop": {
+     "seed": 6,
+     "tabanLiteral": 0.667,
+     "yeniLiteral": 0.8,
+     "tabanKatli": 0.667,
+     "yeniKatli": 0.8
+    },
+    "indie": {
+     "seed": 5,
+     "tabanLiteral": 0.76,
+     "yeniLiteral": 0.76,
+     "tabanKatli": 0.76,
+     "yeniKatli": 0.76
+    },
+    "house": {
+     "seed": 5,
+     "tabanLiteral": 0.68,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.68,
+     "yeniKatli": 0.7
+    },
+    "hip-hop": {
+     "seed": 2,
+     "tabanLiteral": 0.85,
+     "yeniLiteral": 0.85,
+     "tabanKatli": 0.85,
+     "yeniKatli": 0.85
+    }
+   },
+   "satirlar": [
+    {
+     "no": 1,
+     "grup": "downtempo",
+     "kaynak": "neighbours",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.8,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.8
+    },
+    {
+     "no": 2,
+     "grup": "downtempo",
+     "kaynak": "neighbours",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 1,
+     "tabanKatli": 0.7,
+     "yeniKatli": 1
+    },
+    {
+     "no": 3,
+     "grup": "downtempo",
+     "kaynak": "neighbours",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.8,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.8
+    },
+    {
+     "no": 4,
+     "grup": "downtempo",
+     "kaynak": "neighbours",
+     "tabanLiteral": 0.6,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.6,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 5,
+     "grup": "downtempo",
+     "kaynak": "neighbours",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 1,
+     "tabanKatli": 0.7,
+     "yeniKatli": 1
+    },
+    {
+     "no": 6,
+     "grup": "downtempo",
+     "kaynak": "neighbours",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 1,
+     "tabanKatli": 0.7,
+     "yeniKatli": 1
+    },
+    {
+     "no": 7,
+     "grup": "nu-disco",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.4,
+     "yeniLiteral": 0.4,
+     "tabanKatli": 0.4,
+     "yeniKatli": 0.4
+    },
+    {
+     "no": 8,
+     "grup": "nu-disco",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 9,
+     "grup": "nu-disco",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.4,
+     "yeniLiteral": 0.4,
+     "tabanKatli": 0.4,
+     "yeniKatli": 0.4
+    },
+    {
+     "no": 10,
+     "grup": "nu-disco",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.4,
+     "yeniLiteral": 0.4,
+     "tabanKatli": 0.4,
+     "yeniKatli": 0.4
+    },
+    {
+     "no": 11,
+     "grup": "nu-disco",
+     "kaynak": "bucket",
+     "tabanLiteral": 0,
+     "yeniLiteral": 0,
+     "tabanKatli": 0,
+     "yeniKatli": 0
+    },
+    {
+     "no": 12,
+     "grup": "nu-disco",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.3,
+     "yeniLiteral": 0.3,
+     "tabanKatli": 0.3,
+     "yeniKatli": 0.3
+    },
+    {
+     "no": 13,
+     "grup": "jazz-hop",
+     "kaynak": "neighbours",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.6,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.6
+    },
+    {
+     "no": 14,
+     "grup": "jazz-hop",
+     "kaynak": "neighbours",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.8,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.8
+    },
+    {
+     "no": 15,
+     "grup": "jazz-hop",
+     "kaynak": "neighbours",
+     "tabanLiteral": 0.6,
+     "yeniLiteral": 0.8,
+     "tabanKatli": 0.6,
+     "yeniKatli": 0.8
+    },
+    {
+     "no": 16,
+     "grup": "jazz-hop",
+     "kaynak": "neighbours",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.8,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.8
+    },
+    {
+     "no": 17,
+     "grup": "jazz-hop",
+     "kaynak": "neighbours",
+     "tabanLiteral": 0.6,
+     "yeniLiteral": 0.8,
+     "tabanKatli": 0.6,
+     "yeniKatli": 0.8
+    },
+    {
+     "no": 18,
+     "grup": "jazz-hop",
+     "kaynak": "neighbours",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 1,
+     "tabanKatli": 0.7,
+     "yeniKatli": 1
+    },
+    {
+     "no": 19,
+     "grup": "indie",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 20,
+     "grup": "indie",
+     "kaynak": "bucket",
+     "tabanLiteral": 1,
+     "yeniLiteral": 1,
+     "tabanKatli": 1,
+     "yeniKatli": 1
+    },
+    {
+     "no": 21,
+     "grup": "indie",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 22,
+     "grup": "indie",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 23,
+     "grup": "indie",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 24,
+     "grup": "house",
+     "kaynak": "neighbours",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 25,
+     "grup": "house",
+     "kaynak": "neighbours",
+     "tabanLiteral": 0.6,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.6,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 26,
+     "grup": "house",
+     "kaynak": "neighbours",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 27,
+     "grup": "house",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 28,
+     "grup": "house",
+     "kaynak": "neighbours",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 29,
+     "grup": "hip-hop",
+     "kaynak": "fine",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 30,
+     "grup": "hip-hop",
+     "kaynak": "fine",
+     "tabanLiteral": 1,
+     "yeniLiteral": 1,
+     "tabanKatli": 1,
+     "yeniKatli": 1
+    }
+   ]
+  },
+  "isim": {
+   "toplam": {
+    "tabanLiteral": 0.64,
+    "yeniLiteral": 0.64,
+    "tabanKatli": 0.64,
+    "yeniKatli": 0.64
+   },
+   "grupBazinda": {
+    "downtempo": {
+     "seed": 6,
+     "tabanLiteral": 0.683,
+     "yeniLiteral": 0.683,
+     "tabanKatli": 0.683,
+     "yeniKatli": 0.683
+    },
+    "nu-disco": {
+     "seed": 6,
+     "tabanLiteral": 0.367,
+     "yeniLiteral": 0.367,
+     "tabanKatli": 0.367,
+     "yeniKatli": 0.367
+    },
+    "jazz-hop": {
+     "seed": 6,
+     "tabanLiteral": 0.667,
+     "yeniLiteral": 0.667,
+     "tabanKatli": 0.667,
+     "yeniKatli": 0.667
+    },
+    "indie": {
+     "seed": 5,
+     "tabanLiteral": 0.76,
+     "yeniLiteral": 0.76,
+     "tabanKatli": 0.76,
+     "yeniKatli": 0.76
+    },
+    "house": {
+     "seed": 5,
+     "tabanLiteral": 0.68,
+     "yeniLiteral": 0.68,
+     "tabanKatli": 0.68,
+     "yeniKatli": 0.68
+    },
+    "hip-hop": {
+     "seed": 2,
+     "tabanLiteral": 0.85,
+     "yeniLiteral": 0.85,
+     "tabanKatli": 0.85,
+     "yeniKatli": 0.85
+    }
+   },
+   "satirlar": [
+    {
+     "no": 1,
+     "grup": "downtempo",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 2,
+     "grup": "downtempo",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 3,
+     "grup": "downtempo",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 4,
+     "grup": "downtempo",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.6,
+     "yeniLiteral": 0.6,
+     "tabanKatli": 0.6,
+     "yeniKatli": 0.6
+    },
+    {
+     "no": 5,
+     "grup": "downtempo",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 6,
+     "grup": "downtempo",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 7,
+     "grup": "nu-disco",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.4,
+     "yeniLiteral": 0.4,
+     "tabanKatli": 0.4,
+     "yeniKatli": 0.4
+    },
+    {
+     "no": 8,
+     "grup": "nu-disco",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 9,
+     "grup": "nu-disco",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.4,
+     "yeniLiteral": 0.4,
+     "tabanKatli": 0.4,
+     "yeniKatli": 0.4
+    },
+    {
+     "no": 10,
+     "grup": "nu-disco",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.4,
+     "yeniLiteral": 0.4,
+     "tabanKatli": 0.4,
+     "yeniKatli": 0.4
+    },
+    {
+     "no": 11,
+     "grup": "nu-disco",
+     "kaynak": "bucket",
+     "tabanLiteral": 0,
+     "yeniLiteral": 0,
+     "tabanKatli": 0,
+     "yeniKatli": 0
+    },
+    {
+     "no": 12,
+     "grup": "nu-disco",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.3,
+     "yeniLiteral": 0.3,
+     "tabanKatli": 0.3,
+     "yeniKatli": 0.3
+    },
+    {
+     "no": 13,
+     "grup": "jazz-hop",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 14,
+     "grup": "jazz-hop",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 15,
+     "grup": "jazz-hop",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.6,
+     "yeniLiteral": 0.6,
+     "tabanKatli": 0.6,
+     "yeniKatli": 0.6
+    },
+    {
+     "no": 16,
+     "grup": "jazz-hop",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 17,
+     "grup": "jazz-hop",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.6,
+     "yeniLiteral": 0.6,
+     "tabanKatli": 0.6,
+     "yeniKatli": 0.6
+    },
+    {
+     "no": 18,
+     "grup": "jazz-hop",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 19,
+     "grup": "indie",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 20,
+     "grup": "indie",
+     "kaynak": "bucket",
+     "tabanLiteral": 1,
+     "yeniLiteral": 1,
+     "tabanKatli": 1,
+     "yeniKatli": 1
+    },
+    {
+     "no": 21,
+     "grup": "indie",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 22,
+     "grup": "indie",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 23,
+     "grup": "indie",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 24,
+     "grup": "house",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 25,
+     "grup": "house",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.6,
+     "yeniLiteral": 0.6,
+     "tabanKatli": 0.6,
+     "yeniKatli": 0.6
+    },
+    {
+     "no": 26,
+     "grup": "house",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 27,
+     "grup": "house",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 28,
+     "grup": "house",
+     "kaynak": "bucket",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 29,
+     "grup": "hip-hop",
+     "kaynak": "fine",
+     "tabanLiteral": 0.7,
+     "yeniLiteral": 0.7,
+     "tabanKatli": 0.7,
+     "yeniKatli": 0.7
+    },
+    {
+     "no": 30,
+     "grup": "hip-hop",
+     "kaynak": "fine",
+     "tabanLiteral": 1,
+     "yeniLiteral": 1,
+     "tabanKatli": 1,
+     "yeniKatli": 1
+    }
+   ]
+  }
+ }
+}

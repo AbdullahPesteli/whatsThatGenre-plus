@@ -1,0 +1,68 @@
+{
+  "measuredAt": "2026-12-09T18:57:27.653Z",
+  "expected": {
+    "flyout": 360,
+    "columns": 300,
+    "tolerance": 2,
+    "barGap": 8
+  },
+  "cells": [
+    {
+      "width": 1100,
+      "flyout": 360,
+      "columns": [
+        300,
+        300
+      ],
+      "libraryOverlap": 0,
+      "barGap": 8,
+      "capsuleGap": 6,
+      "rightOverflow": -35,
+      "visible": 2,
+      "chain": [
+        "All I Need (feat. Beth Hirsch)",
+        "Top Parça 1",
+        "Air",
+        "Benzer Sanatçı 11"
+      ]
+    },
+    {
+      "width": 1280,
+      "flyout": 360,
+      "columns": [
+        300,
+        300
+      ],
+      "libraryOverlap": 0,
+      "barGap": 8,
+      "capsuleGap": 6,
+      "rightOverflow": -215,
+      "visible": 2,
+      "chain": [
+        "All I Need (feat. Beth Hirsch)",
+        "Top Parça 1",
+        "Air",
+        "Benzer Sanatçı 11"
+      ]
+    },
+    {
+      "width": 1440,
+      "flyout": 360,
+      "columns": [
+        300,
+        300
+      ],
+      "libraryOverlap": 0,
+      "barGap": 8,
+      "capsuleGap": 6,
+      "rightOverflow": -375,
+      "visible": 2,
+      "chain": [
+        "All I Need (feat. Beth Hirsch)",
+        "Top Parça 1",
+        "Air",
+        "Benzer Sanatçı 11"
+      ]
+    }
+  ]
+}

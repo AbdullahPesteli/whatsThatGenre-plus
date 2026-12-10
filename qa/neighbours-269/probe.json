@@ -1,0 +1,938 @@
+{
+  "when": "2026-12-09T15:52:15.133Z",
+  "report": [
+    {
+      "seed": {
+        "title": "Another Reflection",
+        "artist": "Nujabes",
+        "album": "Kei Nishikori meets Nujabes",
+        "what": "live evidence track"
+      },
+      "fact": {
+        "status": 200,
+        "album": "Kei Nishikori meets Nujabes",
+        "durationMs": 224000,
+        "artistId": 1978,
+        "trackId": 2791884772
+      },
+      "track": {
+        "title": "Another Reflection",
+        "artist": "Nujabes",
+        "album": "Kei Nishikori meets Nujabes",
+        "durationMs": 224000
+      },
+      "steps": {
+        "deezer": {
+          "names": [
+            "Uyama Hiroto",
+            "Haruka Nakamura",
+            "Force of Nature",
+            "Tsutchie",
+            "re:plus",
+            "Nitsua",
+            "Marcus D",
+            "Pase Rock"
+          ],
+          "requests": [
+            "https://api.deezer.com/search/artist?q=Nujabes -> 200",
+            "https://api.deezer.com/artist/1978/related?limit=8 -> 200"
+          ]
+        },
+        "mbRecording": {
+          "found": true,
+          "id": "197c1023-ab1d-4c18-acbf-e7e57be6d50b",
+          "title": "Another Reflection",
+          "score": 100,
+          "releases": [
+            {
+              "title": "Kei Nishikori Meets Nujabes",
+              "status": "Official",
+              "id": "f79ec02b-0810-4a74-9bef-e5ac027f89bc"
+            },
+            {
+              "title": "An Introduction: The Best of Nujabes",
+              "status": "Bootleg",
+              "id": "b9ae749f-fcb0-4c30-bdb6-4ecb67d45027"
+            },
+            {
+              "title": "From Earth to Heaven (Tribute to a Music Lover)",
+              "status": "Official",
+              "id": "c8d03ade-9a46-4e09-8c57-5533175b5430"
+            },
+            {
+              "title": "Reflection Eternal / Another Reflection",
+              "status": "Official",
+              "id": "ebb0e3d9-f17f-45a9-82c1-1b27ac151d15"
+            },
+            {
+              "title": "Free Soul Nujabes: Second Collection",
+              "status": "Official",
+              "id": "1fc443b5-3854-4ad2-a645-d98bac60de56"
+            },
+            {
+              "title": "Hydeout Productions: 2nd Collection",
+              "status": "Official",
+              "id": "159d6c9e-f7b4-4d6e-b910-c06508f36d34"
+            },
+            {
+              "title": "Hydeout Productions: 2nd Collection",
+              "status": "Official",
+              "id": "4695eb48-98bd-411f-8dd1-f0290a106cd2"
+            },
+            {
+              "title": "Kei Nishikori meets Nujabes",
+              "status": "Official",
+              "id": "10480003-51b1-4487-ab73-1cbed33bddf5"
+            },
+            {
+              "title": "Hydeout Productions: 2nd Collection",
+              "status": "Official",
+              "id": "1468cd1c-2163-3753-89a4-f98d9125ac11"
+            }
+          ],
+          "requests": [
+            "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Another%20Reflection%22%20AND%20artist%3A%22Nujabes%22&fmt=json&limit=25 -> 200"
+          ]
+        },
+        "catalog": {
+          "neighborhood": [
+            {
+              "name": "Spiritual State",
+              "artist": "Nujabes",
+              "reason": "album"
+            },
+            {
+              "name": "Luv(sic), Part 2",
+              "artist": "Nujabes",
+              "reason": "album"
+            },
+            {
+              "name": "The Final View",
+              "artist": "Nujabes",
+              "reason": "album"
+            },
+            {
+              "name": "A Day by Atmosphere Supreme",
+              "artist": "Nujabes",
+              "reason": "album"
+            },
+            {
+              "name": "Luv(sic), Part 4",
+              "artist": "Nujabes",
+              "reason": "album"
+            },
+            {
+              "name": "Beat Laments the World",
+              "artist": "Nujabes",
+              "reason": "album"
+            },
+            {
+              "name": "City Lights",
+              "artist": "Nujabes",
+              "reason": "album"
+            },
+            {
+              "name": "Luv(sic)",
+              "artist": "Nujabes",
+              "reason": "album"
+            },
+            {
+              "name": "Horizon",
+              "artist": "Nujabes",
+              "reason": "album"
+            },
+            {
+              "name": "Luv (sic.), Part 3",
+              "artist": "Nujabes",
+              "reason": "album"
+            },
+            {
+              "name": "Feather",
+              "artist": "Nujabes",
+              "reason": "album"
+            },
+            {
+              "name": "Searching For You",
+              "artist": "Matt Cab",
+              "reason": "album"
+            },
+            {
+              "name": "Spiral",
+              "artist": "Nujabes",
+              "reason": "album"
+            }
+          ],
+          "genres": [],
+          "requests": [
+            "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Another%20Reflection%22%20AND%20artist%3A%22Nujabes%22&fmt=json&limit=25 -> 200",
+            "https://musicbrainz.org/ws/2/recording/197c1023-ab1d-4c18-acbf-e7e57be6d50b?inc=genres+tags&fmt=json -> 503",
+            "https://musicbrainz.org/ws/2/release/f79ec02b-0810-4a74-9bef-e5ac027f89bc?inc=recordings+labels+artist-credits&fmt=json -> 200"
+          ]
+        },
+        "family": {
+          "tracks": 0,
+          "artists": 0,
+          "albums": 0,
+          "requests": [
+            "https://api.deezer.com/search/artist?q=Nujabes -> 200",
+            "https://api.deezer.com/artist/1978/related?limit=8 -> 200",
+            "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Another%20Reflection%22%20AND%20artist%3A%22Nujabes%22&fmt=json&limit=25 -> 200",
+            "https://musicbrainz.org/ws/2/recording/197c1023-ab1d-4c18-acbf-e7e57be6d50b?inc=genres+tags&fmt=json -> 200",
+            "https://musicbrainz.org/ws/2/release/f79ec02b-0810-4a74-9bef-e5ac027f89bc?inc=recordings+labels+artist-credits&fmt=json -> 200",
+            "https://musicbrainz.org/ws/2/artist?query=tag%3A%22alternative+hip+hop%22&fmt=json&limit=8 -> 200",
+            "https://musicbrainz.org/ws/2/artist?query=tag%3A%22hip+hop%22&fmt=json&limit=8 -> 200"
+          ]
+        }
+      },
+      "ms": 9247
+    },
+    {
+      "seed": {
+        "title": "Feather",
+        "artist": "Nujabes",
+        "album": "Modal Soul",
+        "what": "album"
+      },
+      "fact": {
+        "status": 200,
+        "album": "Modal Soul",
+        "durationMs": 175000,
+        "artistId": 1978,
+        "trackId": 2791873032
+      },
+      "track": {
+        "title": "Feather",
+        "artist": "Nujabes",
+        "album": "Modal Soul",
+        "durationMs": 175000
+      },
+      "steps": {
+        "deezer": {
+          "names": [
+            "Uyama Hiroto",
+            "Haruka Nakamura",
+            "Force of Nature",
+            "Tsutchie",
+            "re:plus",
+            "Nitsua",
+            "Marcus D",
+            "Pase Rock"
+          ],
+          "requests": [
+            "https://api.deezer.com/search/artist?q=Nujabes -> 200",
+            "https://api.deezer.com/artist/1978/related?limit=8 -> 200"
+          ]
+        },
+        "mbRecording": {
+          "found": false,
+          "id": null,
+          "title": null,
+          "score": null,
+          "releases": [],
+          "requests": [
+            "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Feather%22%20AND%20artist%3A%22Nujabes%22&fmt=json&limit=25 -> 200"
+          ]
+        },
+        "catalog": {
+          "neighborhood": [],
+          "genres": [],
+          "requests": [
+            "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Feather%22%20AND%20artist%3A%22Nujabes%22&fmt=json&limit=25 -> 200"
+          ]
+        },
+        "family": {
+          "tracks": 0,
+          "artists": 0,
+          "albums": 0,
+          "requests": [
+            "https://api.deezer.com/search/artist?q=Nujabes -> 200",
+            "https://api.deezer.com/artist/1978/related?limit=8 -> 200",
+            "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Feather%22%20AND%20artist%3A%22Nujabes%22&fmt=json&limit=25 -> 200"
+          ]
+        }
+      },
+      "ms": 1725
+    },
+    {
+      "seed": {
+        "title": "Aruarian Dance",
+        "artist": "Nujabes",
+        "album": "Departure",
+        "what": "compilation"
+      },
+      "fact": {
+        "status": 200,
+        "album": "samurai champloo music record departure",
+        "durationMs": 250000,
+        "artistId": 1978,
+        "trackId": 2593430632
+      },
+      "track": {
+        "title": "Aruarian Dance",
+        "artist": "Nujabes",
+        "album": "samurai champloo music record departure",
+        "durationMs": 250000
+      },
+      "steps": {
+        "deezer": {
+          "names": [
+            "Uyama Hiroto",
+            "Haruka Nakamura",
+            "Force of Nature",
+            "Tsutchie",
+            "re:plus",
+            "Nitsua",
+            "Marcus D",
+            "Pase Rock"
+          ],
+          "requests": [
+            "https://api.deezer.com/search/artist?q=Nujabes -> 200",
+            "https://api.deezer.com/artist/1978/related?limit=8 -> 200"
+          ]
+        },
+        "mbRecording": {
+          "found": true,
+          "id": "64d17001-7580-49e2-84a6-b2498afe3ddb",
+          "title": "aruarian dance",
+          "score": 100,
+          "releases": [
+            {
+              "title": "samurai champloo music record departure",
+              "status": "Official",
+              "id": "1f3ff8ca-88d4-412d-8e2b-3a266eaefc86"
+            },
+            {
+              "title": "departure",
+              "status": "Bootleg",
+              "id": "265a384e-0315-4920-99a3-b8828037d1d4"
+            },
+            {
+              "title": "Departure: Samurai Champloo Soundtrack",
+              "status": "Bootleg",
+              "id": "8479da5f-b6bb-46dc-ab2c-3e64a4ab5d88"
+            },
+            {
+              "title": "samurai champloo music record departure",
+              "status": "Withdrawn",
+              "id": "c51878db-0542-4d09-81b5-4a597aa581f9"
+            },
+            {
+              "title": "samurai champloo music record departure",
+              "status": "Official",
+              "id": "8e5770b0-5db1-4876-9610-161e7e7a9b73"
+            },
+            {
+              "title": "samurai champloo music record: departure",
+              "status": "Official",
+              "id": "0a04fd4c-49d4-4816-bfee-c4fd2de7341e"
+            },
+            {
+              "title": "samurai champloo music record: departure",
+              "status": "Official",
+              "id": "ba876950-bc09-4324-a80a-57f638c677a7"
+            },
+            {
+              "title": "An Introduction: The Best of Nujabes",
+              "status": "Bootleg",
+              "id": "b9ae749f-fcb0-4c30-bdb6-4ecb67d45027"
+            },
+            {
+              "title": "Modal Scores",
+              "status": "Bootleg",
+              "id": "9fc7d407-0792-41e7-b156-70a766bc1c1b"
+            },
+            {
+              "title": "Samurai Champloo Music Record: Departure",
+              "status": "Pseudo-Release",
+              "id": "a7d9147b-cd3e-4093-aae6-8f88896e2a5b"
+            },
+            {
+              "title": "samurai champloo music record: departure",
+              "status": "Official",
+              "id": "5e5aa4d5-b65b-465e-85f1-d2c5b46f3bf5"
+            },
+            {
+              "title": "samurai champloo music record: departure",
+              "status": "Pseudo-Release",
+              "id": "fd3cbb0e-7932-4fc6-b970-a83f1572449a"
+            },
+            {
+              "title": "samurai champloo music record: departure",
+              "status": "Official",
+              "id": "f933c534-5c4e-41d6-b2b9-c8ce36bc9ed7"
+            }
+          ],
+          "requests": [
+            "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Aruarian%20Dance%22%20AND%20artist%3A%22Nujabes%22&fmt=json&limit=25 -> 200"
+          ]
+        },
+        "catalog": {
+          "neighborhood": [
+            {
+              "name": "battlecry",
+              "artist": "Nujabes",
+              "reason": "album"
+            },
+            {
+              "name": "the space between two world",
+              "artist": "Nujabes",
+              "reason": "album"
+            },
+            {
+              "name": "kujaku",
+              "artist": "Nujabes",
+              "reason": "album"
+            },
+            {
+              "name": "mystline",
+              "artist": "Nujabes",
+              "reason": "album"
+            },
+            {
+              "name": "1st samurai",
+              "artist": "Nujabes",
+              "reason": "album"
+            },
+            {
+              "name": "ole",
+              "artist": "Fat Jon the Ample Soul Physician",
+              "reason": "album"
+            },
+            {
+              "name": "624 part2",
+              "artist": "Fat Jon the Ample Soul Physician",
+              "reason": "album"
+            },
+            {
+              "name": "genome",
+              "artist": "Fat Jon the Ample Soul Physician",
+              "reason": "album"
+            },
+            {
+              "name": "no way back",
+              "artist": "Fat Jon the Ample Soul Physician",
+              "reason": "album"
+            },
+            {
+              "name": "funkin",
+              "artist": "Fat Jon the Ample Soul Physician",
+              "reason": "album"
+            },
+            {
+              "name": "stay",
+              "artist": "Fat Jon the Ample Soul Physician",
+              "reason": "album"
+            },
+            {
+              "name": "chambers",
+              "artist": "Fat Jon the Ample Soul Physician",
+              "reason": "album"
+            },
+            {
+              "name": "ask",
+              "artist": "Fat Jon the Ample Soul Physician",
+              "reason": "album"
+            }
+          ],
+          "genres": [
+            {
+              "name": "chillout",
+              "source": "MusicBrainz"
+            },
+            {
+              "name": "electronic",
+              "source": "MusicBrainz"
+            },
+            {
+              "name": "hip hop",
+              "source": "MusicBrainz"
+            },
+            {
+              "name": "instrumental",
+              "source": "MusicBrainz"
+            }
+          ],
+          "requests": [
+            "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Aruarian%20Dance%22%20AND%20artist%3A%22Nujabes%22&fmt=json&limit=25 -> 200",
+            "https://musicbrainz.org/ws/2/recording/64d17001-7580-49e2-84a6-b2498afe3ddb?inc=genres+tags&fmt=json -> 200",
+            "https://musicbrainz.org/ws/2/release/1f3ff8ca-88d4-412d-8e2b-3a266eaefc86?inc=recordings+labels+artist-credits&fmt=json -> 200"
+          ]
+        },
+        "family": {
+          "tracks": 0,
+          "artists": 0,
+          "albums": 0,
+          "requests": [
+            "https://api.deezer.com/search/artist?q=Nujabes -> 200",
+            "https://api.deezer.com/artist/1978/related?limit=8 -> 200",
+            "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Aruarian%20Dance%22%20AND%20artist%3A%22Nujabes%22&fmt=json&limit=25 -> 503"
+          ]
+        }
+      },
+      "ms": 3798
+    },
+    {
+      "seed": {
+        "title": "Vision Eyes",
+        "artist": "Uyama Hiroto",
+        "album": "A Son of the Sun",
+        "what": "collab-heavy"
+      },
+      "fact": {
+        "status": 200,
+        "album": "a son of the sun",
+        "durationMs": 243000,
+        "artistId": 6762547,
+        "trackId": 2791883662
+      },
+      "track": {
+        "title": "Vision Eyes",
+        "artist": "Uyama Hiroto",
+        "album": "a son of the sun",
+        "durationMs": 243000
+      },
+      "steps": {
+        "deezer": {
+          "names": [
+            "Nujabes",
+            "Haruka Nakamura",
+            "Nitsua",
+            "Marcus D",
+            "re:plus",
+            "Nömak",
+            "YAKKLE",
+            "SERAPHINE NOIR"
+          ],
+          "requests": [
+            "https://api.deezer.com/search/artist?q=Uyama+Hiroto -> 200",
+            "https://api.deezer.com/search?q=Vision+Eyes+Uyama+Hiroto -> 200",
+            "https://api.deezer.com/artist/6762547/related?limit=8 -> 200"
+          ]
+        },
+        "mbRecording": {
+          "found": true,
+          "id": "2bf7156c-6a77-4b90-a7c3-fe4d29947c90",
+          "title": "Vision Eyes",
+          "score": 100,
+          "releases": [
+            {
+              "title": "A Son of the Sun",
+              "status": "Official",
+              "id": "a4b6ea8b-295d-45b8-a054-4ff647e1f766"
+            }
+          ],
+          "requests": [
+            "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Vision%20Eyes%22%20AND%20artist%3A%22Uyama%20Hiroto%22&fmt=json&limit=25 -> 200"
+          ]
+        },
+        "catalog": {
+          "neighborhood": [
+            {
+              "name": "81summer",
+              "artist": "宇山寛人",
+              "reason": "album"
+            },
+            {
+              "name": "Climbed Mountain",
+              "artist": "宇山寛人",
+              "reason": "album"
+            },
+            {
+              "name": "One Dream",
+              "artist": "宇山寛人",
+              "reason": "album"
+            },
+            {
+              "name": "Nightwood",
+              "artist": "宇山寛人",
+              "reason": "album"
+            },
+            {
+              "name": "Waltz for Life Will Born",
+              "artist": "宇山寛人",
+              "reason": "album"
+            },
+            {
+              "name": "Ribbon in the Sea",
+              "artist": "宇山寛人",
+              "reason": "album"
+            },
+            {
+              "name": "Port51 (interlude)",
+              "artist": "宇山寛人",
+              "reason": "album"
+            },
+            {
+              "name": "Carbon Rose",
+              "artist": "宇山寛人",
+              "reason": "album"
+            },
+            {
+              "name": "Fly Love Song",
+              "artist": "宇山寛人",
+              "reason": "album"
+            },
+            {
+              "name": "Last Transit (interlude)",
+              "artist": "宇山寛人",
+              "reason": "album"
+            },
+            {
+              "name": "Stratus",
+              "artist": "宇山寛人",
+              "reason": "album"
+            },
+            {
+              "name": "Walk in the Sunset",
+              "artist": "宇山寛人",
+              "reason": "album"
+            },
+            {
+              "name": "Color of Jade",
+              "artist": "宇山寛人",
+              "reason": "album"
+            }
+          ],
+          "genres": [
+            {
+              "name": "downtempo",
+              "source": "MusicBrainz"
+            },
+            {
+              "name": "electronic",
+              "source": "MusicBrainz"
+            },
+            {
+              "name": "hip hop",
+              "source": "MusicBrainz"
+            },
+            {
+              "name": "jazz",
+              "source": "MusicBrainz"
+            },
+            {
+              "name": "jazz rap",
+              "source": "MusicBrainz"
+            }
+          ],
+          "requests": [
+            "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Vision%20Eyes%22%20AND%20artist%3A%22Uyama%20Hiroto%22&fmt=json&limit=25 -> 200",
+            "https://musicbrainz.org/ws/2/recording/2bf7156c-6a77-4b90-a7c3-fe4d29947c90?inc=genres+tags&fmt=json -> 200",
+            "https://musicbrainz.org/ws/2/release/a4b6ea8b-295d-45b8-a054-4ff647e1f766?inc=recordings+labels+artist-credits&fmt=json -> 200"
+          ]
+        },
+        "family": {
+          "tracks": 0,
+          "artists": 0,
+          "albums": 0,
+          "requests": [
+            "https://api.deezer.com/search/artist?q=Uyama+Hiroto -> 200",
+            "https://api.deezer.com/search?q=Vision+Eyes+Uyama+Hiroto -> 200",
+            "https://api.deezer.com/artist/6762547/related?limit=8 -> 200",
+            "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Vision%20Eyes%22%20AND%20artist%3A%22Uyama%20Hiroto%22&fmt=json&limit=25 -> 200",
+            "https://musicbrainz.org/ws/2/recording/2bf7156c-6a77-4b90-a7c3-fe4d29947c90?inc=genres+tags&fmt=json -> 200",
+            "https://musicbrainz.org/ws/2/release/a4b6ea8b-295d-45b8-a054-4ff647e1f766?inc=recordings+labels+artist-credits&fmt=json -> 200",
+            "https://musicbrainz.org/ws/2/artist?query=tag%3A%22downtempo%22&fmt=json&limit=8 -> 200",
+            "https://musicbrainz.org/ws/2/artist?query=tag%3A%22electronic%22&fmt=json&limit=8 -> 200"
+          ]
+        }
+      },
+      "ms": 8309
+    },
+    {
+      "seed": {
+        "title": "Deeper Soul",
+        "artist": "Flamingo Pier",
+        "album": "Flamingo Pier",
+        "what": "small artist"
+      },
+      "fact": {
+        "status": 200,
+        "album": "Flamingo Pier",
+        "durationMs": 278000,
+        "artistId": 8707206,
+        "trackId": 1667845062
+      },
+      "track": {
+        "title": "Deeper Soul",
+        "artist": "Flamingo Pier",
+        "album": "Flamingo Pier",
+        "durationMs": 278000
+      },
+      "steps": {
+        "deezer": {
+          "names": [
+            "Kraak & Smaak",
+            "Crazy P",
+            "Bosq",
+            "Underground System",
+            "Art Of Tones",
+            "Escort",
+            "Phenomenal Handclap Band",
+            "Breakbot"
+          ],
+          "requests": [
+            "https://api.deezer.com/search/artist?q=Flamingo+Pier -> 200",
+            "https://api.deezer.com/artist/8707206/related?limit=8 -> 200"
+          ]
+        },
+        "mbRecording": {
+          "found": true,
+          "id": "739d9a9f-7cc5-4791-9aac-e6a35b70309e",
+          "title": "Deeper Soul",
+          "score": 100,
+          "releases": [
+            {
+              "title": "Flamingo Pier",
+              "status": "Official",
+              "id": "d2f346d4-cecf-4ff5-84ab-1e9bb0f2155b"
+            }
+          ],
+          "requests": [
+            "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Deeper%20Soul%22%20AND%20artist%3A%22Flamingo%20Pier%22&fmt=json&limit=25 -> 200"
+          ]
+        },
+        "catalog": {
+          "neighborhood": [
+            {
+              "name": "Eternal",
+              "artist": "Flamingo Pier",
+              "reason": "album"
+            },
+            {
+              "name": "Last Call",
+              "artist": "Flamingo Pier",
+              "reason": "album"
+            },
+            {
+              "name": "Honey",
+              "artist": "Flamingo Pier",
+              "reason": "album"
+            },
+            {
+              "name": "Lost But I'm Leading",
+              "artist": "Flamingo Pier",
+              "reason": "album"
+            },
+            {
+              "name": "Make You Wonder",
+              "artist": "Flamingo Pier",
+              "reason": "album"
+            },
+            {
+              "name": "Cosmic Sunset",
+              "artist": "Flamingo Pier",
+              "reason": "album"
+            },
+            {
+              "name": "Eternal (Radio Edit)",
+              "artist": "Flamingo Pier",
+              "reason": "album"
+            },
+            {
+              "name": "Last Call (Radio Edit)",
+              "artist": "Flamingo Pier",
+              "reason": "album"
+            }
+          ],
+          "genres": [],
+          "requests": [
+            "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Deeper%20Soul%22%20AND%20artist%3A%22Flamingo%20Pier%22&fmt=json&limit=25 -> 200",
+            "https://musicbrainz.org/ws/2/recording/739d9a9f-7cc5-4791-9aac-e6a35b70309e?inc=genres+tags&fmt=json -> 503",
+            "https://musicbrainz.org/ws/2/release/d2f346d4-cecf-4ff5-84ab-1e9bb0f2155b?inc=recordings+labels+artist-credits&fmt=json -> 200"
+          ]
+        },
+        "family": {
+          "tracks": 0,
+          "artists": 0,
+          "albums": 0,
+          "requests": [
+            "https://api.deezer.com/search/artist?q=Flamingo+Pier -> 200",
+            "https://api.deezer.com/artist/8707206/related?limit=8 -> 200",
+            "https://musicbrainz.org/ws/2/recording?query=recording%3A%22Deeper%20Soul%22%20AND%20artist%3A%22Flamingo%20Pier%22&fmt=json&limit=25 -> 200",
+            "https://musicbrainz.org/ws/2/recording/739d9a9f-7cc5-4791-9aac-e6a35b70309e?inc=genres+tags&fmt=json -> 200",
+            "https://musicbrainz.org/ws/2/release/d2f346d4-cecf-4ff5-84ab-1e9bb0f2155b?inc=recordings+labels+artist-credits&fmt=json -> 503"
+          ]
+        }
+      },
+      "ms": 6251
+    }
+  ],
+  "definitions": [
+    {
+      "name": "Hip-Hop/Rap",
+      "ms": 5008,
+      "title": null,
+      "descSource": null,
+      "descUrl": null,
+      "hasDescription": false,
+      "description": "",
+      "tried": [
+        {
+          "source": "musicalyst",
+          "outcome": "miss",
+          "ms": 215
+        },
+        {
+          "source": "musicalyst",
+          "outcome": "miss",
+          "ms": 95
+        },
+        {
+          "source": "musicbrainz",
+          "outcome": "hit",
+          "ms": 211
+        },
+        {
+          "source": "wikidata-search",
+          "outcome": "hit",
+          "ms": 595
+        },
+        {
+          "source": "wikidata",
+          "outcome": "hit",
+          "ms": 706
+        },
+        {
+          "source": "wikipedia",
+          "outcome": "miss",
+          "ms": 1653
+        },
+        {
+          "source": "wikipedia",
+          "outcome": "miss",
+          "ms": 798
+        },
+        {
+          "source": "wikipedia",
+          "outcome": "miss",
+          "ms": 664
+        },
+        {
+          "source": "wikipedia",
+          "outcome": "error",
+          "ms": 590
+        }
+      ],
+      "requests": [
+        "https://lucasoe.github.io/spicetify-genres/api/hip-hop-rap.json -> 404 (208ms)",
+        "https://lucasoe.github.io/spicetify-genres/api/hiphoprap.json -> 404 (54ms)",
+        "https://musicbrainz.org/ws/2/artist?query=tag%3A%22Hip-Hop%2FRap%22&fmt=json&limit=10 -> 200 (210ms)",
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbsearchentities&search=Hip-Hop%2FRap&language=en&type=item&limit=6 -> 200 (592ms)",
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbgetentities&ids=Q2529400&props=labels|descriptions|claims|sitelinks&languages=en|tr&sitefilter=enwiki|trwiki -> 200 (297ms)",
+        "https://tr.wikipedia.org/api/rest_v1/page/summary/Hip-Hop%2FRap -> 404 (1653ms)",
+        "https://tr.wikipedia.org/api/rest_v1/page/summary/Hip-Hop%2FRap_(m%C3%BCzik) -> 404 (798ms)",
+        "https://tr.wikipedia.org/api/rest_v1/page/summary/Hip-Hop%2FRap_(music_genre) -> 404 (462ms)",
+        "https://tr.wikipedia.org/api/rest_v1/page/summary/Hip-Hop%2FRap_(genre) -> ERR (50ms)"
+      ]
+    },
+    {
+      "name": "Hip-hop",
+      "ms": 2217,
+      "title": "Hip hop müzik",
+      "descSource": "wikipedia",
+      "descUrl": "https://tr.wikipedia.org/wiki/Hip_hop_m%C3%BCzik",
+      "hasDescription": true,
+      "description": "Hip hop, rap eşliğinde ritmik bir müzik ve kafiyeli ifadelerle oluşturulan bir müzik tarzıdır. Hip hop kültürünün bir parçasıdır.",
+      "tried": [
+        {
+          "source": "wikidata-search",
+          "outcome": "hit",
+          "ms": 291
+        },
+        {
+          "source": "musicalyst",
+          "outcome": "hit",
+          "ms": 329
+        },
+        {
+          "source": "wikidata",
+          "outcome": "hit",
+          "ms": 1301
+        },
+        {
+          "source": "wikipedia",
+          "outcome": "hit",
+          "ms": 210
+        },
+        {
+          "source": "wikidata-related",
+          "outcome": "hit",
+          "ms": 623
+        }
+      ],
+      "requests": [
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbsearchentities&search=Hip-hop&language=en&type=item&limit=6 -> 200 (290ms)",
+        "https://lucasoe.github.io/spicetify-genres/api/hip-hop.json -> 200 (327ms)",
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbgetentities&ids=Q11401|Q1132127|Q2529400|Q90582162|Q877693|Q641875&props=labels|descriptions|claims|sitelinks&languages=en|tr&sitefilter=enwiki|trwiki -> 200 (499ms)",
+        "https://tr.wikipedia.org/api/rest_v1/page/summary/Hip_hop_m%C3%BCzik -> 200 (210ms)",
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbgetentities&ids=Q373342&props=labels&languages=en|tr -> 200 (211ms)"
+      ]
+    },
+    {
+      "name": "Lo-Fi",
+      "ms": 2207,
+      "title": null,
+      "descSource": "musicalyst",
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/lo-fi.json",
+      "hasDescription": true,
+      "description": "Lo-fi is a genre of music that is characterized by its low-fidelity sound quality. It often features distorted or muffled vocals, and uses unconventional recording techniques to create a raw and unpol",
+      "tried": [
+        {
+          "source": "musicalyst",
+          "outcome": "hit",
+          "ms": 205
+        },
+        {
+          "source": "wikidata-search",
+          "outcome": "error",
+          "ms": 1162
+        },
+        {
+          "source": "wikipedia",
+          "outcome": "error",
+          "ms": 1045
+        }
+      ],
+      "requests": [
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbsearchentities&search=Lo-Fi&language=en&type=item&limit=6 -> 429 (167ms)",
+        "https://lucasoe.github.io/spicetify-genres/api/lo-fi.json -> 200 (203ms)",
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbsearchentities&search=Lo-Fi&language=en&type=item&limit=6 -> 429 (160ms)",
+        "https://tr.wikipedia.org/api/rest_v1/page/summary/Lo-Fi -> 429 (208ms)",
+        "https://tr.wikipedia.org/api/rest_v1/page/summary/Lo-Fi -> ERR (33ms)"
+      ]
+    },
+    {
+      "name": "Trip-Hop",
+      "ms": 2237,
+      "title": null,
+      "descSource": "musicalyst",
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/trip-hop.json",
+      "hasDescription": true,
+      "description": "A subgenre of electronic music that emerged in the 1990s. It combines elements of hip hop, jazz, and soul with downtempo beats, atmospheric textures, and haunting vocals. The music is often dark, mood",
+      "tried": [
+        {
+          "source": "musicalyst",
+          "outcome": "hit",
+          "ms": 233
+        },
+        {
+          "source": "wikidata-search",
+          "outcome": "error",
+          "ms": 1266
+        },
+        {
+          "source": "wikipedia",
+          "outcome": "error",
+          "ms": 971
+        }
+      ],
+      "requests": [
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbsearchentities&search=Trip-Hop&language=en&type=item&limit=6 -> 429 (215ms)",
+        "https://lucasoe.github.io/spicetify-genres/api/trip-hop.json -> 200 (227ms)",
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbsearchentities&search=Trip-Hop&language=en&type=item&limit=6 -> 429 (249ms)",
+        "https://tr.wikipedia.org/api/rest_v1/page/summary/Trip-Hop -> 429 (348ms)"
+      ]
+    }
+  ]
+}

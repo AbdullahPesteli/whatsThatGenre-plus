@@ -1,0 +1,10 @@
+{
+  "measuredAt": "2026-12-09T21:43:36.648Z",
+  "dest": "qa/columns-278/once",
+  "failures": [
+    "1-parca-kapagi: img width 640 vs box 64",
+    "2-sanatci-avatari: img 640×640 vs box 56×56",
+    "3-parca-kapagi-album: the album cover asked for https://i.scdn.co/image/ab67616d0000b27305888db267f70f37e0ecf397ac0376b67f73e086\n\nfalse !== true\n"
+  ],
+  "cells": {}
+}

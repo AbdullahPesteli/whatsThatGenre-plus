@@ -1,0 +1,784 @@
+{
+  "disambiguation": "",
+  "country": "US",
+  "sort-name": "Keb’ Mo’",
+  "tags": [
+    {
+      "name": "acoustic blues",
+      "count": 1
+    },
+    {
+      "count": 2,
+      "name": "blues"
+    },
+    {
+      "name": "classic pop and rock",
+      "count": 1
+    },
+    {
+      "name": "delta blues",
+      "count": 1
+    }
+  ],
+  "name": "Keb’ Mo’",
+  "id": "280ddd36-ac7d-4446-8689-a548d6f3458e",
+  "genres": [
+    {
+      "id": "37f85b9c-c3fc-4b5a-8545-51aeb78c8786",
+      "name": "acoustic blues",
+      "disambiguation": "",
+      "count": 1
+    },
+    {
+      "count": 2,
+      "disambiguation": "",
+      "id": "fe12b346-a10e-450f-bf81-fa20894b5ea2",
+      "name": "blues"
+    },
+    {
+      "count": 1,
+      "disambiguation": "",
+      "id": "b0702eb4-2951-4e1f-bbcd-dd9b0ec63c7c",
+      "name": "delta blues"
+    }
+  ],
+  "gender": "Male",
+  "ipis": [
+    "00072303408"
+  ],
+  "life-span": {
+    "begin": "1951-10-03",
+    "end": null,
+    "ended": false
+  },
+  "relations": [
+    {
+      "attributes": [],
+      "begin": null,
+      "type": "allmusic",
+      "target-credit": "",
+      "source-credit": "",
+      "attribute-values": {},
+      "end": null,
+      "url": {
+        "id": "3e6984a9-e6aa-44ed-a41d-351f0513eecf",
+        "resource": "https://www.allmusic.com/artist/mn0000370703"
+      },
+      "direction": "forward",
+      "attribute-ids": {},
+      "ended": false,
+      "target-type": "url",
+      "type-id": "6b3e3c85-0002-4f34-aca6-80ace0d7e846"
+    },
+    {
+      "url": {
+        "id": "bd458959-56f6-49d7-8818-8d278ea4f5d6",
+        "resource": "https://www.discogs.com/artist/544265"
+      },
+      "end": null,
+      "source-credit": "Kevin Moore",
+      "attribute-values": {},
+      "attribute-ids": {},
+      "direction": "forward",
+      "ended": false,
+      "type-id": "04a5b104-a4c2-4bac-99a1-7b837c37d9e4",
+      "target-type": "url",
+      "attributes": [],
+      "begin": null,
+      "type": "discogs",
+      "target-credit": ""
+    },
+    {
+      "type-id": "04a5b104-a4c2-4bac-99a1-7b837c37d9e4",
+      "target-type": "url",
+      "ended": false,
+      "attribute-ids": {},
+      "direction": "forward",
+      "url": {
+        "id": "b0e95fac-ed67-4705-beb1-5d181ffd8a35",
+        "resource": "https://www.discogs.com/artist/569276"
+      },
+      "end": null,
+      "attribute-values": {},
+      "source-credit": "",
+      "target-credit": "",
+      "type": "discogs",
+      "begin": null,
+      "attributes": []
+    },
+    {
+      "direction": "forward",
+      "attribute-ids": {},
+      "source-credit": "",
+      "attribute-values": {},
+      "end": null,
+      "url": {
+        "resource": "https://open.spotify.com/artist/6iDaoPZVgxrTkndDCisX8F",
+        "id": "d6f84a6a-3c54-42f4-9efd-470d1c619973"
+      },
+      "target-type": "url",
+      "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+      "ended": false,
+      "attributes": [],
+      "begin": null,
+      "target-credit": "",
+      "type": "free streaming"
+    },
+    {
+      "target-credit": "",
+      "type": "free streaming",
+      "begin": null,
+      "attributes": [],
+      "target-type": "url",
+      "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+      "ended": false,
+      "direction": "forward",
+      "attribute-ids": {},
+      "attribute-values": {},
+      "source-credit": "",
+      "end": null,
+      "url": {
+        "resource": "https://www.deezer.com/artist/262334291",
+        "id": "eb2cf9cc-c02d-4d70-ba3f-fbb71020b9dd"
+      }
+    },
+    {
+      "target-type": "url",
+      "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+      "ended": false,
+      "direction": "forward",
+      "attribute-ids": {},
+      "source-credit": "",
+      "attribute-values": {},
+      "end": null,
+      "url": {
+        "id": "71ebf368-131c-4807-8c72-335bdfce4e66",
+        "resource": "https://www.deezer.com/artist/69959"
+      },
+      "target-credit": "",
+      "type": "free streaming",
+      "begin": null,
+      "attributes": []
+    },
+    {
+      "attributes": [],
+      "begin": null,
+      "type": "IMDb",
+      "target-credit": "",
+      "source-credit": "",
+      "attribute-values": {},
+      "end": null,
+      "url": {
+        "id": "4c885ff0-542e-4ba6-a349-23d7c5bda82b",
+        "resource": "https://www.imdb.com/name/nm1003850/"
+      },
+      "direction": "forward",
+      "attribute-ids": {},
+      "ended": false,
+      "target-type": "url",
+      "type-id": "94c8b0cc-4477-4106-932c-da60e63de61c"
+    },
+    {
+      "type": "last.fm",
+      "target-credit": "",
+      "begin": null,
+      "attributes": [],
+      "ended": false,
+      "type-id": "08db8098-c0df-4b78-82c3-c8697b4bba7f",
+      "target-type": "url",
+      "end": null,
+      "url": {
+        "id": "32bd08f1-6505-4881-b4ab-632269087826",
+        "resource": "https://www.last.fm/music/Keb'+Mo'"
+      },
+      "source-credit": "",
+      "attribute-values": {},
+      "attribute-ids": {},
+      "direction": "forward"
+    },
+    {
+      "target-credit": "",
+      "type": "lyrics",
+      "begin": null,
+      "attributes": [],
+      "type-id": "e4d73442-3762-45a8-905c-401da65544ed",
+      "target-type": "url",
+      "ended": false,
+      "attribute-ids": {},
+      "direction": "forward",
+      "url": {
+        "resource": "https://genius.com/artists/Keb-mo",
+        "id": "768d60ae-291f-4789-8395-ac8c580f3a60"
+      },
+      "end": null,
+      "attribute-values": {},
+      "source-credit": ""
+    },
+    {
+      "url": {
+        "id": "9bce88d4-4822-45df-b802-58036f2585fb",
+        "resource": "https://myspace.com/kebmo"
+      },
+      "end": null,
+      "source-credit": "",
+      "attribute-values": {},
+      "attribute-ids": {},
+      "direction": "forward",
+      "ended": false,
+      "type-id": "bac47923-ecde-4b59-822e-d08f0cd10156",
+      "target-type": "url",
+      "attributes": [],
+      "begin": null,
+      "type": "myspace",
+      "target-credit": ""
+    },
+    {
+      "type": "official homepage",
+      "target-credit": "",
+      "begin": null,
+      "attributes": [],
+      "ended": false,
+      "target-type": "url",
+      "type-id": "fe33d22f-c3b0-4d68-bd53-a856badf2b15",
+      "attribute-values": {},
+      "source-credit": "",
+      "end": null,
+      "url": {
+        "id": "b584dfca-bfb2-40e6-b150-596f09979ee4",
+        "resource": "https://kebmo.com/"
+      },
+      "direction": "forward",
+      "attribute-ids": {}
+    },
+    {
+      "type": "other databases",
+      "target-credit": "",
+      "attributes": [],
+      "begin": null,
+      "ended": false,
+      "target-type": "url",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "attribute-values": {},
+      "source-credit": "",
+      "url": {
+        "id": "6c8782a8-1a7e-43db-bd5a-a851ab238df6",
+        "resource": "http://id.loc.gov/authorities/names/n92105988"
+      },
+      "end": null,
+      "direction": "forward",
+      "attribute-ids": {}
+    },
+    {
+      "end": null,
+      "url": {
+        "id": "cd414389-ba08-4b1b-9c02-87af23136cc2",
+        "resource": "http://musicmoz.org/Bands_and_Artists/K/Keb'_Mo'/"
+      },
+      "attribute-values": {},
+      "source-credit": "",
+      "attribute-ids": {},
+      "direction": "forward",
+      "ended": false,
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "target-type": "url",
+      "begin": null,
+      "attributes": [],
+      "type": "other databases",
+      "target-credit": ""
+    },
+    {
+      "type": "other databases",
+      "target-credit": "",
+      "begin": null,
+      "attributes": [],
+      "ended": false,
+      "target-type": "url",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "attribute-values": {},
+      "source-credit": "",
+      "url": {
+        "resource": "https://catalogue.bnf.fr/ark:/12148/cb139710433",
+        "id": "8601982b-78d8-44a4-aa0d-ac5ae238f979"
+      },
+      "end": null,
+      "direction": "forward",
+      "attribute-ids": {}
+    },
+    {
+      "target-credit": "",
+      "type": "other databases",
+      "begin": null,
+      "attributes": [],
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "target-type": "url",
+      "ended": false,
+      "attribute-ids": {},
+      "direction": "forward",
+      "end": null,
+      "url": {
+        "id": "e56cc9fb-867d-4edf-a39f-3556b6804107",
+        "resource": "https://d-nb.info/gnd/134919432"
+      },
+      "source-credit": "",
+      "attribute-values": {}
+    },
+    {
+      "ended": false,
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "target-type": "url",
+      "end": null,
+      "url": {
+        "id": "9d3992cb-9a91-4439-a7c9-2432adad7185",
+        "resource": "http://snaccooperative.org/ark:/99166/w6x21m0q"
+      },
+      "attribute-values": {},
+      "source-credit": "",
+      "attribute-ids": {},
+      "direction": "forward",
+      "type": "other databases",
+      "target-credit": "",
+      "begin": null,
+      "attributes": []
+    },
+    {
+      "begin": null,
+      "attributes": [],
+      "target-credit": "",
+      "type": "other databases",
+      "direction": "forward",
+      "attribute-ids": {},
+      "source-credit": "",
+      "attribute-values": {},
+      "end": null,
+      "url": {
+        "id": "d94abe18-4765-4641-b47a-a0d511b7917e",
+        "resource": "https://rateyourmusic.com/artist/keb_mo"
+      },
+      "target-type": "url",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "ended": false
+    },
+    {
+      "direction": "forward",
+      "attribute-ids": {},
+      "source-credit": "",
+      "attribute-values": {},
+      "end": null,
+      "url": {
+        "resource": "https://www.ibdb.com/person.php?id=406394",
+        "id": "23b9f39b-6f09-43fd-ad1c-ce43ebb87a7d"
+      },
+      "target-type": "url",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "ended": false,
+      "begin": null,
+      "attributes": [],
+      "target-credit": "",
+      "type": "other databases"
+    },
+    {
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "target-type": "url",
+      "ended": false,
+      "attribute-ids": {},
+      "direction": "forward",
+      "end": null,
+      "url": {
+        "id": "caaebf75-4eda-49f0-b9e7-711e1d3e8143",
+        "resource": "https://www.musik-sammler.de/artist/keb-mo/"
+      },
+      "attribute-values": {},
+      "source-credit": "",
+      "target-credit": "",
+      "type": "other databases",
+      "attributes": [],
+      "begin": null
+    },
+    {
+      "attributes": [],
+      "begin": null,
+      "target-credit": "",
+      "type": "other databases",
+      "direction": "forward",
+      "attribute-ids": {},
+      "source-credit": "",
+      "attribute-values": {},
+      "end": null,
+      "url": {
+        "resource": "https://www.worldcat.org/identities/containsVIAFID/84232100",
+        "id": "cb7560fe-faa7-4011-a49f-2f1adb26be03"
+      },
+      "target-type": "url",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "ended": false
+    },
+    {
+      "type": "purchase for download",
+      "target-credit": "",
+      "attributes": [],
+      "begin": null,
+      "ended": true,
+      "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+      "target-type": "url",
+      "end": "2020-10-12",
+      "url": {
+        "resource": "https://play.google.com/store/music/artist?id=Asjyuojwbyy5icvcigp4r4yonim",
+        "id": "0237a807-2485-4688-9299-85cb4e239df7"
+      },
+      "attribute-values": {},
+      "source-credit": "",
+      "attribute-ids": {},
+      "direction": "forward"
+    },
+    {
+      "attributes": [],
+      "begin": null,
+      "type": "purchase for download",
+      "target-credit": "",
+      "end": null,
+      "url": {
+        "resource": "https://itunes.apple.com/us/artist/id483315",
+        "id": "6ae70599-0600-40d3-a813-c7db86394a23"
+      },
+      "attribute-values": {},
+      "source-credit": "",
+      "attribute-ids": {},
+      "direction": "forward",
+      "ended": false,
+      "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+      "target-type": "url"
+    },
+    {
+      "type": "purchase for download",
+      "target-credit": "",
+      "begin": null,
+      "attributes": [],
+      "ended": false,
+      "target-type": "url",
+      "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+      "attribute-values": {},
+      "source-credit": "",
+      "url": {
+        "id": "75f143d9-a751-4f4d-a83c-a9f9ec2ae1ba",
+        "resource": "https://www.qobuz.com/us-en/interpreter/keb-mo/42313"
+      },
+      "end": null,
+      "direction": "forward",
+      "attribute-ids": {}
+    },
+    {
+      "attribute-ids": {},
+      "direction": "forward",
+      "url": {
+        "resource": "https://secondhandsongs.com/artist/9378",
+        "id": "fcb813f5-5699-4d8d-8100-9f33607b3f6a"
+      },
+      "end": null,
+      "source-credit": "",
+      "attribute-values": {},
+      "type-id": "79c5b84d-a206-4f4c-9832-78c028c312c3",
+      "target-type": "url",
+      "ended": false,
+      "attributes": [],
+      "begin": null,
+      "target-credit": "",
+      "type": "secondhandsongs"
+    },
+    {
+      "ended": true,
+      "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+      "target-type": "url",
+      "end": "2019-04",
+      "url": {
+        "id": "8fd02036-5c1a-4dde-a318-50f0abaf57a5",
+        "resource": "https://plus.google.com/107337230691463068903"
+      },
+      "source-credit": "",
+      "attribute-values": {},
+      "attribute-ids": {},
+      "direction": "forward",
+      "type": "social network",
+      "target-credit": "",
+      "attributes": [],
+      "begin": null
+    },
+    {
+      "attributes": [],
+      "begin": null,
+      "target-credit": "",
+      "type": "social network",
+      "attribute-ids": {},
+      "direction": "forward",
+      "end": null,
+      "url": {
+        "id": "dfc6e268-ca89-4a9d-b3a4-6dc7b8a2dc8a",
+        "resource": "https://twitter.com/kebmomusic"
+      },
+      "attribute-values": {},
+      "source-credit": "",
+      "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+      "target-type": "url",
+      "ended": false
+    },
+    {
+      "url": {
+        "id": "19cf9b73-967e-4648-b29f-0cfb8aa3f2d8",
+        "resource": "https://www.facebook.com/kebmo"
+      },
+      "end": null,
+      "attribute-values": {},
+      "source-credit": "",
+      "attribute-ids": {},
+      "direction": "forward",
+      "ended": false,
+      "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+      "target-type": "url",
+      "begin": null,
+      "attributes": [],
+      "type": "social network",
+      "target-credit": ""
+    },
+    {
+      "end": null,
+      "url": {
+        "resource": "https://www.instagram.com/kebmomusic/",
+        "id": "cd4dfec3-8047-4f18-92f0-1d09db6845ee"
+      },
+      "attribute-values": {},
+      "source-credit": "",
+      "attribute-ids": {},
+      "direction": "forward",
+      "ended": false,
+      "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+      "target-type": "url",
+      "attributes": [],
+      "begin": null,
+      "type": "social network",
+      "target-credit": ""
+    },
+    {
+      "attributes": [],
+      "begin": null,
+      "target-credit": "",
+      "type": "songkick",
+      "attribute-ids": {},
+      "direction": "forward",
+      "url": {
+        "id": "b276cb6a-d732-4384-b624-69c153c10d63",
+        "resource": "https://www.songkick.com/artists/157227"
+      },
+      "end": null,
+      "source-credit": "",
+      "attribute-values": {},
+      "type-id": "aac9c4bc-a5b9-30b8-9839-e3ac314c6e58",
+      "target-type": "url",
+      "ended": false
+    },
+    {
+      "target-credit": "",
+      "type": "soundcloud",
+      "begin": null,
+      "attributes": [],
+      "type-id": "89e4a949-0976-440d-bda1-5f772c1e5710",
+      "target-type": "url",
+      "ended": false,
+      "attribute-ids": {},
+      "direction": "forward",
+      "url": {
+        "id": "638ab4ad-fd5d-49c3-b1a5-c7b2bec063e6",
+        "resource": "https://soundcloud.com/keb-mo"
+      },
+      "end": null,
+      "attribute-values": {},
+      "source-credit": ""
+    },
+    {
+      "ended": true,
+      "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+      "target-type": "url",
+      "url": {
+        "resource": "https://us.napster.com/artist/keb-mo",
+        "id": "3430cd1a-2faf-4b60-9dc7-61117523e6fb"
+      },
+      "end": "2022-06-08",
+      "attribute-values": {},
+      "source-credit": "",
+      "attribute-ids": {},
+      "direction": "forward",
+      "type": "streaming",
+      "target-credit": "",
+      "attributes": [],
+      "begin": null
+    },
+    {
+      "attribute-values": {},
+      "source-credit": "",
+      "end": null,
+      "url": {
+        "id": "ee98e780-ea2b-45fb-b1d8-f84b61da4475",
+        "resource": "https://music.amazon.com/artists/B000QJPQRM"
+      },
+      "direction": "forward",
+      "attribute-ids": {},
+      "ended": false,
+      "target-type": "url",
+      "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+      "attributes": [],
+      "begin": null,
+      "type": "streaming",
+      "target-credit": ""
+    },
+    {
+      "target-type": "url",
+      "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+      "ended": false,
+      "direction": "forward",
+      "attribute-ids": {},
+      "source-credit": "",
+      "attribute-values": {},
+      "end": null,
+      "url": {
+        "resource": "https://music.amazon.com/artists/B000SZIDVA",
+        "id": "fcf30406-dc0d-410b-848c-6df6bb48a3ab"
+      },
+      "target-credit": "",
+      "type": "streaming",
+      "begin": null,
+      "attributes": []
+    },
+    {
+      "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+      "target-type": "url",
+      "ended": false,
+      "attribute-ids": {},
+      "direction": "forward",
+      "url": {
+        "id": "a2d86bf5-0dd1-4738-954e-11354b6e0377",
+        "resource": "https://music.amazon.com/artists/B00GZP7NEK"
+      },
+      "end": null,
+      "attribute-values": {},
+      "source-credit": "",
+      "target-credit": "",
+      "type": "streaming",
+      "begin": null,
+      "attributes": []
+    },
+    {
+      "attribute-ids": {},
+      "direction": "forward",
+      "end": null,
+      "url": {
+        "id": "0d896f4c-cbab-4c7c-8929-462ab275901d",
+        "resource": "https://music.apple.com/us/artist/483315"
+      },
+      "source-credit": "",
+      "attribute-values": {},
+      "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+      "target-type": "url",
+      "ended": false,
+      "begin": null,
+      "attributes": [],
+      "target-credit": "",
+      "type": "streaming"
+    },
+    {
+      "target-credit": "",
+      "type": "streaming",
+      "attributes": [],
+      "begin": null,
+      "target-type": "url",
+      "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+      "ended": false,
+      "direction": "forward",
+      "attribute-ids": {},
+      "attribute-values": {},
+      "source-credit": "",
+      "end": null,
+      "url": {
+        "resource": "https://tidal.com/artist/6661",
+        "id": "87a199d3-6962-4c5f-81fe-b273430d164d"
+      }
+    },
+    {
+      "ended": false,
+      "type-id": "e8571dcc-35d4-4e91-a577-a3382fd84460",
+      "target-type": "url",
+      "url": {
+        "id": "adf4cca0-703b-43e4-8af0-499070d8ad9c",
+        "resource": "http://viaf.org/viaf/84232100"
+      },
+      "end": null,
+      "attribute-values": {},
+      "source-credit": "",
+      "attribute-ids": {},
+      "direction": "forward",
+      "type": "VIAF",
+      "target-credit": "",
+      "attributes": [],
+      "begin": null
+    },
+    {
+      "target-type": "url",
+      "type-id": "689870a4-a1e4-4912-b17f-7b2664215698",
+      "ended": false,
+      "direction": "forward",
+      "attribute-ids": {},
+      "source-credit": "",
+      "attribute-values": {},
+      "url": {
+        "id": "c40d8661-ea53-4bba-8369-520be64d9099",
+        "resource": "https://www.wikidata.org/wiki/Q1347072"
+      },
+      "end": null,
+      "target-credit": "",
+      "type": "wikidata",
+      "attributes": [],
+      "begin": null
+    },
+    {
+      "source-credit": "",
+      "attribute-values": {},
+      "end": null,
+      "url": {
+        "id": "d6d1bb20-d026-46b0-9cba-e7ef444d0fa3",
+        "resource": "https://www.youtube.com/channel/UCl9AgUauofjFUHMlOKd_K6Q"
+      },
+      "direction": "forward",
+      "attribute-ids": {},
+      "ended": false,
+      "target-type": "url",
+      "type-id": "6a540e5b-58c6-4192-b6ba-dbc71ec8fcf0",
+      "begin": null,
+      "attributes": [],
+      "type": "youtube",
+      "target-credit": ""
+    }
+  ],
+  "end-area": null,
+  "type": "Person",
+  "begin-area": {
+    "sort-name": "Los Angeles",
+    "type": null,
+    "id": "1f40c6e1-47ba-4e35-996f-fe6ee5840e62",
+    "name": "Los Angeles",
+    "disambiguation": "",
+    "type-id": null
+  },
+  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+  "isnis": [
+    "0000000080054500"
+  ],
+  "area": {
+    "disambiguation": "",
+    "sort-name": "United States",
+    "id": "489ce91b-6658-3307-9877-795b68554c98",
+    "name": "United States",
+    "type-id": null,
+    "type": null,
+    "iso-3166-1-codes": [
+      "US"
+    ]
+  },
+  "gender-id": "36d3d30a-839d-3eda-8cb3-29be4384e4a9"
+}

@@ -1,10 +1,12 @@
 import { readArtistPanel, type PanelArtist } from "./artist-panel";
+import { readFamilyCache, writeFamilyCache } from "./family-cache";
 import {
   artistRows,
   searchGenre,
   type DiscoveryGraphQL,
 } from "./genre-discovery";
 import {
+  artistNeighbourTrack,
   familyStage,
   readFamilyCatalog,
   resolveFamilyRecording,
@@ -22,6 +24,7 @@ import {
   type LookupDeps,
   type TrackQuery,
 } from "../utils";
+import { neighborDebugStep, stageRows } from "./neighbor-debug";
 
 type Overview = NonNullable<Awaited<ReturnType<typeof readArtistPanel>>>;
 export type TrackFamily = {
@@ -38,6 +41,31 @@ export type FamilySeed = {
   albumUri?: string;
 };
 
+/**
+ * Stage budgets. These are ceilings on a live client, not the headless case:
+ * a cold `queryArtistOverview` for a compilation artist answered in 2.5–2.6 s
+ * on the live Spotify client, and Spotify's track search in 2.2–2.6 s. The
+ * previous ceilings (2100 / 1600 ms) sat *below* both, so every candidate was
+ * in hand while every row source timed out — the panel wrote «no neighbours»
+ * for a track that has six. A budget only has to beat the live latency; the
+ * panel is loading until the answer lands, which is the honest state.
+ */
+export const SEED_OVERVIEW_BUDGET_MS = 4200;
+export const BRIDGE_NAME_BUDGET_MS = 3000;
+export const SPARE_TRACK_BUDGET_MS = 3600;
+
+export type FamilyOptions = {
+  /** `Yeniden dene`: ignore the cached verdict, ask the catalog again. */
+  force?: boolean;
+};
+
+/**
+ * The neighbour answer, with the stages it went through published on
+ * `window.__wtgNeighborDebug`. Every step is recorded even when a budget cuts
+ * it: `rows: 0, err: undefined` is an empty answer, `err` is a failure, and a
+ * missing step is a branch that never ran — the three cases the live panel
+ * could not tell apart (2.71).
+ */
 export async function readTrackFamily(
   api: DiscoveryGraphQL | undefined,
   evidence: GenreEvidence[],
@@ -45,14 +73,71 @@ export async function readTrackFamily(
   locale: string,
   lifetime: AbortSignal,
   deps?: LookupDeps,
+  options?: FamilyOptions,
 ): Promise<TrackFamily | undefined> {
-  const stage = <T>(ms: number, work: (signal: AbortSignal) => Promise<T>) =>
-    familyStage(lifetime, ms, work);
+  const started = Date.now();
+  try {
+    const family = await readTrackFamilyStages(
+      api,
+      evidence,
+      seed,
+      locale,
+      lifetime,
+      deps,
+      options,
+    );
+    neighborDebugStep("family", Date.now() - started, stageRows(family));
+    return family;
+  } catch (error) {
+    neighborDebugStep(
+      "family",
+      Date.now() - started,
+      0,
+      String((error as { message?: string })?.message ?? error),
+    );
+    throw error;
+  }
+}
+
+async function readTrackFamilyStages(
+  api: DiscoveryGraphQL | undefined,
+  evidence: GenreEvidence[],
+  seed: FamilySeed,
+  locale: string,
+  lifetime: AbortSignal,
+  deps?: LookupDeps,
+  options?: FamilyOptions,
+): Promise<TrackFamily | undefined> {
+  if (!options?.force) {
+    const hit = readFamilyCache(deps?.storage, seed.track.uri, evidence);
+    if (hit) return hit;
+  }
+  const stage = <T>(
+    name: string,
+    ms: number,
+    work: (signal: AbortSignal) => Promise<T>,
+  ) => {
+    const at = Date.now();
+    const pending = familyStage(lifetime, ms, work);
+    // A late answer still describes a stage that ran: the record is the
+    // timeline, not a claim about the panel.
+    void pending.then(
+      (value) => neighborDebugStep(name, Date.now() - at, stageRows(value)),
+      (error) =>
+        neighborDebugStep(
+          name,
+          Date.now() - at,
+          0,
+          String((error as { message?: string })?.message ?? error),
+        ),
+    );
+    return pending;
+  };
   const overviews = new Map<string, Promise<Overview | undefined>>();
   const overview = (artist: PanelArtist) => {
     let pending = overviews.get(artist.spotifyId);
     if (!pending) {
-      pending = stage(2100, (signal) =>
+      pending = stage("overview", SEED_OVERVIEW_BUDGET_MS, (signal) =>
         readArtistPanel(api, artist, locale, signal),
       );
       overviews.set(artist.spotifyId, pending);
@@ -74,22 +159,26 @@ export async function readTrackFamily(
       const key = normalizeText(name);
       if (key && !unique.has(key) && !seedNames.has(key)) unique.set(key, name);
     }
+    // One search per name, each with its own small budget: a single slow or
+    // ambiguous name must not take the other names' answers down with it.
     const rows = await Promise.all(
-      [...unique].slice(0, 8).map(async ([key, name]) => {
-        try {
-          const candidates = artistRows(
-            await searchGenre(api, "artists", name, signal),
-            (value) => normalizeText(value) === key,
-          );
-          return !signal.aborted &&
-            candidates.length === 1 &&
-            !seed.artistIds.has(candidates[0].spotifyId)
-            ? candidates[0]
-            : undefined;
-        } catch {
-          return undefined;
-        }
-      }),
+      [...unique].slice(0, 8).map(([key, name]) =>
+        stage("bridge", BRIDGE_NAME_BUDGET_MS, async (signal) => {
+          try {
+            const candidates = artistRows(
+              await searchGenre(api, "artists", name, signal),
+              (value) => normalizeText(value) === key,
+            );
+            return !signal.aborted &&
+              candidates.length === 1 &&
+              !seed.artistIds.has(candidates[0].spotifyId)
+              ? candidates[0]
+              : undefined;
+          } catch {
+            return undefined;
+          }
+        }),
+      ),
     );
     return rows.flatMap((row) => (row ? [row] : []));
   };
@@ -128,7 +217,7 @@ export async function readTrackFamily(
   let attribution: FamilyAttribution = { reason: "related", source: "Spotify" };
   if (!candidates.length && deps) {
     candidates =
-      (await stage(2400, async (signal) =>
+      (await stage("deezer-related", 6000, async (signal) =>
         bridge(
           await deezerRelatedNames(
             seed.artist?.name ??
@@ -150,7 +239,9 @@ export async function readTrackFamily(
   const releases = catalog?.neighborhood.then((rows) =>
     Promise.all(
       rows.map((row) =>
-        stage(1700, (signal) => resolveFamilyRecording(api, row, signal)),
+        stage("recording", 1700, (signal) =>
+          resolveFamilyRecording(api, row, signal),
+        ),
       ),
     ),
   );
@@ -175,7 +266,7 @@ export async function readTrackFamily(
       const tag = style.name.replace(/["\\]/g, "\\$&");
       const term = normalizeText(style.name);
       candidates =
-        (await stage(1700, async (signal) => {
+        (await stage("musicbrainz", 1700, async (signal) => {
           const result = await fetchFamilyMusicBrainz(
             `https://musicbrainz.org/ws/2/artist?${new URLSearchParams({ query: `tag:"${tag}"`, fmt: "json", limit: "8" })}`,
             { ...deps, signal },
@@ -209,6 +300,32 @@ export async function readTrackFamily(
   if (lifetime.aborted || (!candidates.length && !resolved.length)) return;
   const style = await expand(candidates, attribution);
   if (lifetime.aborted) return;
+  // Rows so far come only from the per-artist overview, the heaviest query in
+  // the chain. When it does not answer, the artists are still known: one track
+  // search each keeps the nearest neighbours real instead of reporting none.
+  let spare: NonNullable<Awaited<ReturnType<typeof artistNeighbourTrack>>>[] =
+    [];
+  if (!style.tracks.length && candidates.length && api) {
+    spare = (
+      await Promise.all(
+        candidates.slice(0, 6).map((artist) =>
+          stage("spare-track", SPARE_TRACK_BUDGET_MS, (signal) =>
+            artistNeighbourTrack(
+              api,
+              artist,
+              attribution as {
+                reason: "related" | "fine" | "broad";
+                source: string;
+              },
+              signal,
+              seed.track.uri,
+            ),
+          ),
+        ),
+      )
+    ).flatMap((row) => (row ? [row] : []));
+    if (lifetime.aborted) return;
+  }
   const closeTracks = (seedOverview?.tracks ?? []).map((track) => ({
     ...track,
     artistId: seed.artist!.spotifyId,
@@ -219,14 +336,17 @@ export async function readTrackFamily(
   const trackRows = [
     ...closeTracks,
     ...resolved.map((row) => row.track),
+    ...spare.map((row) => row.track),
     ...style.tracks,
   ];
   const artistRowsOut = [
     ...resolved.map((row) => row.artist),
+    ...spare.map((row) => row.artist),
     ...style.artists,
   ];
   const albumRows = [
     ...resolved.flatMap((row) => (row.album ? [row.album] : [])),
+    ...spare.flatMap((row) => (row.album ? [row.album] : [])),
     ...style.albums,
   ];
   const usedArtists = new Set<string>();
@@ -245,5 +365,7 @@ export async function readTrackFamily(
     .filter((row) => row.uri !== seed.albumUri)
     .slice(0, 4);
   if (!tracks.length && !artists.length && !albums.length) return;
-  return { genres, tracks, artists, albums };
+  const family = { genres, tracks, artists, albums };
+  writeFamilyCache(deps?.storage, seed.track.uri, evidence, family);
+  return family;
 }

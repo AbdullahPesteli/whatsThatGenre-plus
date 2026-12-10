@@ -1,0 +1,179 @@
+{
+ "olcum": "ayna ince tür slug'ıyla sorulduğunda",
+ "tarih": "2026-12-09T23:54:25.186Z",
+ "aciklama": "Ürün bugün kova slug'ını soruyor (hip-hop). Burada MusicBrainz ince etiketlerinden türetilen slug deneniyor.",
+ "satirlar": [
+  {
+   "sanatci": "Nujabes",
+   "denenenInce": [
+    "instrumental hip hop",
+    "instrumental",
+    "alternative hip hop",
+    "jazz fusion"
+   ],
+   "durum": "ölçüldü",
+   "slug": "instrumental-hip-hop",
+   "top10": [
+    "MF DOOM",
+    "The Alchemist",
+    "Nujabes",
+    "J Dilla",
+    "Flying Lotus",
+    "Knxwledge",
+    "Bonobo",
+    "DJ Shadow",
+    "Clams Casino",
+    "Madlib"
+   ],
+   "komşuSayisi": 10,
+   "olculenSayi": 10,
+   "genericSayi": 0,
+   "genericOran": 0,
+   "uyum": {
+    "jaccard": 0.1,
+    "kapsama": 1,
+    "sanatciUyumu": 1,
+    "ortakTurler": [
+     "hip hop",
+     "instrumental hip hop",
+     "downtempo",
+     "trip hop",
+     "jazz rap"
+    ],
+    "olculenSanatci": 9
+   },
+   "genericTemsilciler": []
+  },
+  {
+   "sanatci": "Uyama Hiroto",
+   "denenenInce": [],
+   "durum": "ayna sayfası yok"
+  },
+  {
+   "sanatci": "Jay-Z",
+   "denenenInce": [
+    "pop rap",
+    "east coast hip hop",
+    "grammy winner",
+    "boom bap"
+   ],
+   "durum": "ölçüldü",
+   "slug": "pop-rap",
+   "top10": [
+    "Drake",
+    "Mac Miller",
+    "Kid Cudi",
+    "Tory Lanez",
+    "Don Toliver",
+    "JAY-Z",
+    "Lil Durk",
+    "Jack Harlow",
+    "Lil Wayne",
+    "Chris Brown"
+   ],
+   "komşuSayisi": 10,
+   "olculenSayi": 10,
+   "genericSayi": 9,
+   "genericOran": 0.9,
+   "uyum": {
+    "jaccard": 0.039,
+    "kapsama": 0.5,
+    "sanatciUyumu": 0.222,
+    "ortakTurler": [
+     "hardcore hip hop",
+     "boom bap"
+    ],
+    "olculenSanatci": 9
+   },
+   "genericTemsilciler": [
+    "Drake (24163126)",
+    "Mac Miller (1296323)",
+    "Kid Cudi (1389897)",
+    "Tory Lanez (775803)",
+    "Don Toliver (522898)",
+    "JAY-Z (3588721)",
+    "Lil Durk (644345)",
+    "Lil Wayne (5854259)",
+    "Chris Brown (9100962)"
+   ]
+  },
+  {
+   "sanatci": "Bonobo",
+   "denenenInce": [
+    "downtempo",
+    "trip hop",
+    "nu jazz",
+    "chillout"
+   ],
+   "durum": "ölçüldü",
+   "slug": "downtempo",
+   "top10": [
+    "Flume",
+    "Nujabes",
+    "Massive Attack",
+    "The xx",
+    "Moby",
+    "Air",
+    "Bonobo",
+    "I Monster",
+    "DJ Shadow",
+    "Little Dragon"
+   ],
+   "komşuSayisi": 10,
+   "olculenSayi": 10,
+   "genericSayi": 3,
+   "genericOran": 0.3,
+   "uyum": {
+    "jaccard": 0.011,
+    "kapsama": 0.25,
+    "sanatciUyumu": 0.9,
+    "ortakTurler": [
+     "downtempo"
+    ],
+    "olculenSanatci": 10
+   },
+   "genericTemsilciler": [
+    "Massive Attack (1203009)",
+    "The xx (1107402)",
+    "Moby (1043035)"
+   ]
+  },
+  {
+   "sanatci": "Roosevelt",
+   "denenenInce": [
+    "piano blues",
+    "boogie-woogie",
+    "new orleans blues"
+   ],
+   "durum": "ölçüldü",
+   "slug": "piano-blues",
+   "top10": [
+    "Ray Charles",
+    "Fats Domino",
+    "Dr. John",
+    "Professor Longhair",
+    "Eddie Boyd",
+    "Willie \"The Lion\" Smith",
+    "Champion Jack Dupree",
+    "Otis Spann",
+    "James Booker",
+    "Mojo Blues Band"
+   ],
+   "komşuSayisi": 10,
+   "olculenSayi": 10,
+   "genericSayi": 2,
+   "genericOran": 0.2,
+   "uyum": {
+    "jaccard": 0,
+    "kapsama": 0,
+    "sanatciUyumu": 0,
+    "ortakTurler": [],
+    "olculenSanatci": 10
+   },
+   "genericTemsilciler": [
+    "Ray Charles (2938785)",
+    "Champion Jack Dupree (1463641)"
+   ]
+  }
+ ]
+}

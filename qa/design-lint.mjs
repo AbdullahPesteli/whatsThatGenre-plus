@@ -31,6 +31,8 @@ const allowedSpacing = [
   // 2.59 flyout: the card's density table asks for 6 px vertical gaps, a
   // 10 px section gap and a 10 px group gap on the capsule's row.
   ...[
+    // 2.61: the flyout sits on the capsule — one object, 6 px, not two panels.
+    [".wtg-shelf", "gap", "6px", "Kapsül ile flyout arasındaki 6 px birleşim ölçüsü."],
     [".wtg-shelf-bar > .main-trackInfo-genres", "gap", "10px", "Komşular ile kaynak mikro arasındaki 10 px grup ölçüsü."],
     [".wtg-shelf-head", "gap", "6px", "Başlık satırının 6 px dikey boşluğu."],
     [".wtg-shelf-rule", "margin", "10px 0", "Bölümler arası 10 px ayraç boşluğu."],

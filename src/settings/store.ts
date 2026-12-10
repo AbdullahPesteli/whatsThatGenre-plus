@@ -11,8 +11,34 @@ export const SHELF_PIN_KEY = "wtg:shelf-pin";
 /** Preferences under the cache prefix; "clear cache" must not reset them. */
 const KEPT_KEYS = [FAMILY_LABEL_KEY, SHELF_STATE_KEY, SHELF_PIN_KEY];
 export const MANUAL_KEY = "whatsthatgenre:manual";
+/** User-owned data lives here; "clear cache" must never delete it. */
+export const USER_DATA_PREFIX = "wtg:user:";
+/** Collections share the "wtg:" namespace but are user data, not cache. */
+export const COLLECTION_PREFIX = "wtg:collection:";
+/** Every prefix that marks a key as user data, never cache. */
+export const USER_DATA_PREFIXES = [USER_DATA_PREFIX, COLLECTION_PREFIX];
 /** Only keys with these prefixes are touched by "clear cache". */
 export const WTG_CACHE_PREFIXES = ["wtg:", "hermesGenre:"];
+
+/**
+ * Family (track-neighbour) result cache. The key carries its version, so a
+ * verdict written by an older release can never be read by this one: the
+ * version is the only way to invalidate a cached "no neighbours" answer whose
+ * reason no longer exists.
+ */
+export const FAMILY_CACHE_PREFIX = "wtg:family";
+export const FAMILY_CACHE_VERSION = 3;
+/** A real answer is reused for six hours; the only thing stored is a result. */
+export const FAMILY_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+/** Empty answers are never stored (see `writeFamilyCache`). */
+export function familyCacheKey(trackUri: string, evidenceKey = ""): string {
+  return `${FAMILY_CACHE_PREFIX}:v${FAMILY_CACHE_VERSION}:${evidenceKey ? `${evidenceKey}:` : ""}${trackUri}`;
+}
+
+/** True when the key belongs to the user, so "clear cache" must leave it alone. */
+export function isUserDataKey(key: string): boolean {
+  return USER_DATA_PREFIXES.some((p) => key.startsWith(p));
+}
 
 export const SOURCE_IDS = ["discogs", "musicbrainz", "itunes"] as const;
 export type SourceId = (typeof SOURCE_IDS)[number];
@@ -198,7 +224,7 @@ export function removeManualGenre(
 
 /* ---------------- cache clear ---------------- */
 
-/** Remove only wtg-prefixed cache keys. Never touches other keys and never calls storage.clear(). */
+/** Remove only wtg-prefixed cache keys. User data and preferences survive; storage.clear() is never called. */
 export function clearWtgCache(storage: KV | undefined): number {
   if (!storage) return 0;
   const doomed: string[] = [];
@@ -209,6 +235,7 @@ export function clearWtgCache(storage: KV | undefined): number {
       if (
         k &&
         !KEPT_KEYS.includes(k) &&
+        !isUserDataKey(k) &&
         WTG_CACHE_PREFIXES.some((p) => k.startsWith(p))
       )
         doomed.push(k);
@@ -329,6 +356,10 @@ const TR: Record<string, string> = {
   "Pause track": "Parçayı duraklat",
   "Could not play track": "Parça çalınamadı",
   "+{count} more": "+{count} daha",
+  // 2.86: the «+N» chip's aria-label. Turkish does not inflect after a number,
+  // so the singular and the plural share one form.
+  "{count} hidden genre": "{count} gizli tür",
+  "{count} hidden genres": "{count} gizli tür",
   "Show less": "Daha az",
   "Open artist profile": "Sanatçı profilini aç",
   "Loading similar artists…": "Benzer sanatçılar yükleniyor…",

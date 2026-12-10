@@ -7,16 +7,18 @@ Spotify'da dinlediğin parçanın tür ailesini, komşu sanatçılarını ve ça
 
 [Kurulum](#kurulum) · [Ekran görüntüleri](#ekran-görüntüleri) · [Sürüm notları](./CHANGELOG.md) · [English](#english)
 
-Sürüm **2.60.0** — oynatma çubuğunun üstünde, altta kompakt bir flyout: kapsül (≤240 px), 360 px açık panel, 560 px geniş panel. Ayrıntılar [CHANGELOG](./CHANGELOG.md).
+Sürüm **2.90.0** — komşu satırına tıklayınca flyout sağa doğru parça, sanatçı ve tür sütunlarıyla açılıyor; üstteki öneri zinciri bir tık geri götürüyor. Ayrıntılar [CHANGELOG](./CHANGELOG.md).
 
 ## Ne yapar?
 
-- Oynatma çubuğunun hemen üstünde kompakt bir flyout durur: **S1 kapsül** (≤240 px) dolu tür hapını, `Komşular` hapını ve kaynak mikrosunu taşır; sığmayan türler `+N` çipindedir.
-- Kapsül ya da tür hapı **S2 flyout**'u (360 px) yukarı açar: başlık, iki satır tanım, üç eylem (Radyo · Komşular · Keşfet), dört komşu satırı ve `Tümünü aç →`. Flyout sayfayı itmez; dışına tıklama ya da `Esc` kapatır, `Esc` katman katman iner (önce açık modal, sonra flyout), `⌖` açık tutar.
-- `Komşular` aynı flyout'u sağa **S3** (560 px) boyutuna büyütür: solda TÜRLER listesi (seçili tür kırmızı şeritli), sağda tanım ve beş komşu satırı. 900 px altında tek kolona iner.
-- `Tümünü aç` tür kartını açar: tür tanımı, sanatçı ızgarası, topluluk listeleri ve keşif bağlantıları, veri bulunduğunda burada görünür.
-- Sanatçı yan panelinde öne çıkan parçaları ve benzer sanatçıları bulursun; `←` ile önceki sanatçıya dönersin.
-- **Parçanın komşuları:** En yakın parçalar flyout'un `Komşular` satırlarında (S2'de dört, S3'te beş); benzer sanatçı ve albümlerle tam panel kapak menüsündeki `Parçanın ailesi` seçeneğinde; aynı sağ tık menüsünde `Radyo başlat` da var.
+- Oynatma çubuğunun üstünde kompakt bir flyout durur: çalan parçanın tür hapı, komşu sayısı ve kaynak mikrosunu taşır; sığmayan türler `+N` çipindedir.
+- Flyout'ta çalan parçanın **Yakınlar** satırları vardır; her satır neden önerildiğini söyler (`Aynı albüm`, `Ortak ince tür`, `Benzer sanatçı`).
+- Bir komşu satırına tıklayınca sağına **Parça**, sonra **Sanatçı** ve **Tür** sütunları açılır; üstteki öneri zinciri (`Kerala › Cirrus › Bonobo`) bir tık geri götürür, dar pencerede en soldaki sütun katlanır ama zincir kaybolmaz.
+- Her sütunda tek birincil düğme vardır — parçada `Çal`, türde `Tür kartı →`; kalan eylemler tek `…` menüsünde.
+- Panelden çıkmak kolay: dışına tıklama kapatır, `Esc` her basışta tek katman indirir (önce açık modal, sonra sütun, sonra flyout), `Açık tut` paneli sabitler.
+- **Tür** sütunu türün tanımını, o türün temsilci sanatçılarını ve ilgili türleri gösterir. Temsilciler çalan parçanın ailesinden seçilir: Nujabes çalarken MF DOOM, The Alchemist, J Dilla ve Flying Lotus; Bonobo çalarken Nightmares on Wax, Maribou State, Zero 7 ve Four Tet. `Various Artists` gibi derleme sanatçıları temsilci olarak listelenmez.
+- Türkçe arayüzde tür tanımları Türkçe gelir; yalnız İngilizcesi bulunabildiğinde yanına `EN` etiketi konur.
+- Sanatçı sütununda sanatçının **Popüler** parçaları, türleri ve benzer sanatçıları bulunur; Türkçe arayüzde `+N` çipinin ekran okuyucu etiketi de Türkçedir («3 gizli tür»).
 - Tür araması önce kayıtlı sonucu gösterir; gerektiğinde iTunes, Deezer, MusicBrainz ve Discogs'a başvurur. Yerel sözlük, eşleşen parçalar için yedektir.
 - Arayüz Türkçe ve İngilizce: Spotify Türkçeyse otomatik olarak Türkçe açılır, diğer dillerde İngilizce kullanır. Ayarlardan dili seçebilirsin.
 
@@ -27,7 +29,7 @@ Sürüm **2.60.0** — oynatma çubuğunun üstünde, altta kompakt bir flyout: 
 
 ### Manuel kurulum
 
-Bu README **2.60.0** özelliklerini anlatır. İndirmeden önce [son yayımlanan sürümü](https://github.com/AbdullahPesteli/whatsThatGenre-plus/releases/latest) kontrol et; oradaki sürüm daha eskiyse bazı özellikler henüz yoktur.
+Bu README **2.90.0** özelliklerini anlatır. İndirmeden önce [son yayımlanan sürümü](https://github.com/AbdullahPesteli/whatsThatGenre-plus/releases/latest) kontrol et; oradaki sürüm daha eskiyse bazı özellikler henüz yoktur.
 
 Yayından `whatsThatGenre-plus.js` dosyasını indir. Bu sürüme ait dosya depoda [`dist/whatsThatGenre-plus.js`](./dist/whatsThatGenre-plus.js) yolundadır. `spicetify config-dir` ile açılan dizinin `Extensions/` klasörüne kopyala. Varsayılan yol macOS/Linux'ta `~/.config/spicetify/Extensions/`, Windows'ta `%APPDATA%\spicetify\Extensions\`.
 
@@ -38,7 +40,17 @@ spicetify apply
 
 ## Ekran görüntüleri
 
-Kareler ürünün kendi `dist/whatsThatGenre-plus.js` derlemesinden, 1280 px genişlikte ve 2× ölçekte başsız Chromium ile alındı; üçü 2.60.0'ın altta duran kompakt flyout'unu, biri flyout'un `Tümünü aç` bağından açılan tür kartını gösterir.
+### Canlı uygulamadan
+
+Spotify'ın içinde, kurulu eklentinin gerçek verisiyle alınan kareler (kişisel kitaplık ve çalma listeleri kırpıldı). İkisi de 2.90 kurulumundan: soldaki kare Bonobo «Electronic» zincirini (Yakınlar + Parça + Sanatçı sütunları), sağdaki kare Nujabes'in tür sütununu (tanım, temsilci sanatçılar, ilgili türler) gösteriyor.
+
+| Flyout + parça + sanatçı sütunu, üstte öneri zinciri | Tür sütunu: tanım, temsilci sanatçılar, ilgili türler |
+| --- | --- |
+| ![Flyout'un sağında açılan parça ve sanatçı sütunları, üstte öneri zinciri](./docs/screens/flyout-columns.png) | ![Tür sütunu: tanım, temsilci sanatçılar ve ilgili türler](./docs/screens/genre-column.png) |
+
+### Derleme kareleri (2.60.0)
+
+Aşağıdaki dört kare 2.60.0 derlemesinden; flyout'un bugünkü hâli için yukarıdaki iki kareye bak. Kareler ürünün kendi `dist/whatsThatGenre-plus.js` derlemesinden, 1280 px genişlikte ve 2× ölçekte başsız Chromium ile alındı; üçü 2.60.0'ın altta duran kompakt flyout'unu, biri flyout'un `Tümünü aç` bağından açılan tür kartını gösterir.
 
 | Kapsül, oynatma çubuğunun üstünde | S2 flyout: tanım, üç eylem, dört komşu |
 | --- | --- |
@@ -60,9 +72,9 @@ Metin en az **10 px** olmalı; **10–11 px** metin için kontrast en az **7:1**
 
 ## English
 
-What's That Genre? Plus is a Spicetify extension for Spotify desktop. A compact capsule sits just above the playback bar: the genre pill, a `Neighbours` pill, the provider micro and a caret. The caret (or a genre chip) opens a 360 px flyout upward — title, a two-line definition, three actions (Radio, Neighbours, Explore), four real neighbour rows and `Open all →`; `Neighbours` grows the same flyout right to 560 px with the genre list beside the definition and five neighbour rows. The flyout is an overlay: it never pushes or covers the playback bar, an outside click or `Esc` closes it, and `Esc` still closes layers one at a time (modal first, then the flyout). Below 900 px the wide flyout folds to one column. Browse top tracks and related artists in the artist panel, or open the full family panel from the cover menu. The cover menu can also start track radio. The interface supports Turkish and English.
+What's That Genre? Plus is a Spicetify extension for Spotify desktop. A compact flyout sits just above the playback bar with the playing track's genre pill, neighbour count and provider micro; overflow genres fold into a `+N` chip. The flyout lists the track's `Nearby` rows, each saying why it was suggested (same album, shared sub-genre, similar artist). Clicking a row opens a track column to the right, then artist and genre columns; the suggestion chain above (`Kerala › Cirrus › Bonobo`) steps one ring back per click, and a narrow window folds the leftmost column while the chain stays intact. Each column has a single primary action — `Play` on a track, `Genre card →` on a genre — and everything else lives in one `…` menu. An outside click dismisses the panel, `Esc` drops one layer per press (modal, then column, then flyout) and `Keep open` pins it. The genre column shows the definition, representative artists drawn from the playing track's family (Nujabes: MF DOOM, The Alchemist, J Dilla, Flying Lotus; Bonobo: Nightmares on Wax, Maribou State, Zero 7, Four Tet) and related genres; compilation artists such as Various Artists are never listed. In Turkish the definitions come in Turkish, tagged `EN` only when Turkish cannot be found. The interface supports Turkish and English.
 
-For installation, search the [Marketplace](https://github.com/spicetify/marketplace), or put `whatsThatGenre-plus.js` in Spicetify's `Extensions/` directory and follow the [manual steps](#manuel-kurulum). This README covers 2.60.0; check the [latest published release](https://github.com/AbdullahPesteli/whatsThatGenre-plus/releases/latest) before downloading. Genre lookup can come up empty; the measured results (59/60 and 17/20) are for two selected samples, not the full catalogue.
+For installation, search the [Marketplace](https://github.com/spicetify/marketplace), or put `whatsThatGenre-plus.js` in Spicetify's `Extensions/` directory and follow the [manual steps](#manuel-kurulum). This README covers 2.90.0; check the [latest published release](https://github.com/AbdullahPesteli/whatsThatGenre-plus/releases/latest) before downloading. Genre lookup can come up empty; the measured results (59/60 and 17/20) are for two selected samples, not the full catalogue.
 
 ## Credits
 

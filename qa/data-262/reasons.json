@@ -1,0 +1,140 @@
+{
+  "version": "2.62.0",
+  "generatedAt": "2026-12-09T14:26:35.373Z",
+  "fixtureSize": 20,
+  "mapping": "src/sources/family-evidence.ts :: familyReasonLabel (tr) — a row gets the label its own reason+source supports, otherwise null",
+  "unknown": 2,
+  "distribution": {
+    "unknown": 2,
+    "Benzer sanatçı · Spotify": 6,
+    "Benzer sanatçı · Deezer": 3,
+    "Ortak ince tür · MB": 3,
+    "Geniş tür eşleşmesi": 2,
+    "Aynı albüm": 2,
+    "Aynı plak şirketi": 2
+  },
+  "rows": [
+    {
+      "uri": "spotify:track:0000000000000000000001",
+      "reason": "seed",
+      "source": "Spotify",
+      "label": null,
+      "note": "seed artist's own track"
+    },
+    {
+      "uri": "spotify:track:0000000000000000000002",
+      "reason": "related",
+      "source": "Spotify",
+      "label": "Benzer sanatçı · Spotify"
+    },
+    {
+      "uri": "spotify:track:0000000000000000000003",
+      "reason": "related",
+      "source": "Spotify",
+      "label": "Benzer sanatçı · Spotify"
+    },
+    {
+      "uri": "spotify:track:0000000000000000000004",
+      "reason": "related",
+      "source": "Spotify",
+      "label": "Benzer sanatçı · Spotify"
+    },
+    {
+      "uri": "spotify:track:0000000000000000000005",
+      "reason": "related",
+      "source": "Spotify",
+      "label": "Benzer sanatçı · Spotify"
+    },
+    {
+      "uri": "spotify:track:0000000000000000000006",
+      "reason": "related",
+      "source": "Spotify",
+      "label": "Benzer sanatçı · Spotify"
+    },
+    {
+      "uri": "spotify:track:0000000000000000000007",
+      "reason": "related",
+      "source": "Spotify",
+      "label": "Benzer sanatçı · Spotify"
+    },
+    {
+      "uri": "spotify:track:0000000000000000000008",
+      "reason": "related",
+      "source": "Deezer",
+      "label": "Benzer sanatçı · Deezer"
+    },
+    {
+      "uri": "spotify:track:0000000000000000000009",
+      "reason": "related",
+      "source": "Deezer",
+      "label": "Benzer sanatçı · Deezer"
+    },
+    {
+      "uri": "spotify:track:0000000000000000000010",
+      "reason": "related",
+      "source": "Deezer",
+      "label": "Benzer sanatçı · Deezer"
+    },
+    {
+      "uri": "spotify:track:0000000000000000000011",
+      "reason": "fine",
+      "source": "MusicBrainz",
+      "label": "Ortak ince tür · MB"
+    },
+    {
+      "uri": "spotify:track:0000000000000000000012",
+      "reason": "fine",
+      "source": "MusicBrainz",
+      "label": "Ortak ince tür · MB"
+    },
+    {
+      "uri": "spotify:track:0000000000000000000013",
+      "reason": "fine",
+      "source": "MusicBrainz",
+      "label": "Ortak ince tür · MB"
+    },
+    {
+      "uri": "spotify:track:0000000000000000000014",
+      "reason": "broad",
+      "source": "MusicBrainz",
+      "label": "Geniş tür eşleşmesi"
+    },
+    {
+      "uri": "spotify:track:0000000000000000000015",
+      "reason": "broad",
+      "source": "MusicBrainz",
+      "label": "Geniş tür eşleşmesi"
+    },
+    {
+      "uri": "spotify:track:0000000000000000000016",
+      "reason": "album",
+      "source": "MusicBrainz",
+      "label": "Aynı albüm"
+    },
+    {
+      "uri": "spotify:track:0000000000000000000017",
+      "reason": "album",
+      "source": "MusicBrainz",
+      "label": "Aynı albüm"
+    },
+    {
+      "uri": "spotify:track:0000000000000000000018",
+      "reason": "label",
+      "source": "MusicBrainz",
+      "label": "Aynı plak şirketi"
+    },
+    {
+      "uri": "spotify:track:0000000000000000000019",
+      "reason": "label",
+      "source": "MusicBrainz",
+      "label": "Aynı plak şirketi"
+    },
+    {
+      "uri": "spotify:track:0000000000000000000020",
+      "reason": "fine",
+      "source": "Last.fm",
+      "label": null,
+      "note": "not emitted: fine is MB-only"
+    }
+  ]
+}

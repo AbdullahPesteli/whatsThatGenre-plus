@@ -1,0 +1,600 @@
+{
+  "label": "once",
+  "trOk": 7,
+  "pageOk": 8,
+  "rows": [
+    {
+      "genre": "Hip-Hop/Rap",
+      "trPage": "Hip hop (kültür)",
+      "trAsked": "Hip-Hop",
+      "trRedirect": true,
+      "trPageStatus": "tamam",
+      "shownLang": "en",
+      "definitionLang": null,
+      "descSource": "musicalyst",
+      "title": null,
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/hip-hop.json",
+      "fallbackNote": true,
+      "description": "A genre of music that originated in African American and Latino communities in the Bronx in the 1970s. It is characterized by rhythmic spoken rhymes and beats created by DJing and sampling. Hip hop has become a global phenomenon and has influenced many other g",
+      "tried": [
+        "musicalyst:miss:271",
+        "musicalyst:miss:134",
+        "wikidata-search:hit:506",
+        "musicalyst:hit:166",
+        "wikidata:hit:739"
+      ]
+    },
+    {
+      "genre": "R&B/Soul",
+      "trPage": "Rhythm and blues",
+      "trAsked": "R&B",
+      "trRedirect": true,
+      "trPageStatus": "tamam",
+      "shownLang": "en",
+      "definitionLang": null,
+      "descSource": "musicalyst",
+      "title": null,
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/rb.json",
+      "fallbackNote": true,
+      "description": "R&B, or rhythm and blues, is a genre of music that originated in African American communities in the 1940s. It combines elements of jazz, blues, and gospel music, with a focus on soulful vocals and smooth, melodic instrumentation. R&B has evolved over the year",
+      "tried": [
+        "wikidata-search:hit:295",
+        "musicalyst:miss:396",
+        "musicalyst:miss:194",
+        "musicalyst:hit:252",
+        "wikidata:hit:919"
+      ]
+    },
+    {
+      "genre": "Electronic",
+      "trPage": null,
+      "trAsked": null,
+      "trRedirect": null,
+      "trPageStatus": "yok",
+      "shownLang": "tr",
+      "definitionLang": null,
+      "descSource": "wikipedia",
+      "title": "Elektronik müzik",
+      "descUrl": "https://tr.wikipedia.org/wiki/Elektronik_m%C3%BCzik",
+      "fallbackNote": false,
+      "description": "Elektronik müzik, elektronik müzik aletleri ve teknolojik araçlar kullanılarak üretilen bir müzik türüdür. Bu müzik türünde kullanılan elektronik müzik aletleri, düşük kuvvetli sistemlerdir. Bu sistemler transistor, tümleşik devre gibi parçalar kullanırlar. El",
+      "tried": [
+        "musicalyst:miss:242",
+        "wikidata-search:hit:368",
+        "musicbrainz:hit:1622",
+        "wikidata:hit:1533",
+        "wikipedia:hit:168",
+        "wikidata-related:hit:303"
+      ]
+    },
+    {
+      "genre": "Dance",
+      "trPage": "Dans",
+      "trAsked": "Dance",
+      "trRedirect": true,
+      "trPageStatus": "tamam",
+      "shownLang": null,
+      "definitionLang": null,
+      "descSource": null,
+      "title": null,
+      "descUrl": null,
+      "fallbackNote": false,
+      "description": null,
+      "tried": [
+        "wikidata-search:error:153",
+        "wikipedia:hit:97",
+        "musicalyst:miss:305",
+        "musicbrainz:hit:187",
+        "wikipedia:error:11752"
+      ]
+    },
+    {
+      "genre": "Alternative",
+      "trPage": null,
+      "trAsked": null,
+      "trRedirect": null,
+      "trPageStatus": "yok",
+      "shownLang": null,
+      "definitionLang": null,
+      "descSource": null,
+      "title": null,
+      "descUrl": null,
+      "fallbackNote": false,
+      "description": null,
+      "tried": [
+        "wikidata-search:error:377",
+        "musicalyst:miss:472",
+        "musicbrainz:hit:1396",
+        "wikipedia:error:11624"
+      ]
+    },
+    {
+      "genre": "Indie",
+      "trPage": null,
+      "trAsked": null,
+      "trRedirect": null,
+      "trPageStatus": "yok",
+      "shownLang": null,
+      "definitionLang": null,
+      "descSource": null,
+      "title": null,
+      "descUrl": null,
+      "fallbackNote": false,
+      "description": null,
+      "tried": [
+        "musicalyst:miss:343",
+        "wikidata-search:error:347",
+        "wikipedia:hit:93",
+        "musicbrainz:hit:469",
+        "wikipedia:error:11561"
+      ]
+    },
+    {
+      "genre": "Pop",
+      "trPage": "Pop müzik",
+      "trAsked": "Pop",
+      "trRedirect": true,
+      "trPageStatus": "tamam",
+      "shownLang": "tr",
+      "definitionLang": null,
+      "descSource": "wikipedia",
+      "title": "Pop müzik",
+      "descUrl": "https://tr.wikipedia.org/wiki/Pop_m%C3%BCzik",
+      "fallbackNote": false,
+      "description": "Pop müzik, 1950'lerin ortalarında ABD ve İngiltere'de ortaya çıkmış bir popüler müzik türüdür. “Popüler müzik” ile “pop müzik” terimleri sıklıkla birbirinin yerine kullanılmasına rağmen, “popüler müzik” terimi popüler olan tüm müzikleri tanımlar ve pop müzik d",
+      "tried": [
+        "musicalyst:hit:415",
+        "wikidata-search:hit:546",
+        "wikidata:hit:1134",
+        "wikipedia:hit:191",
+        "wikidata-related:hit:521"
+      ]
+    },
+    {
+      "genre": "Rock",
+      "trPage": null,
+      "trAsked": null,
+      "trRedirect": null,
+      "trPageStatus": "yok",
+      "shownLang": "tr",
+      "definitionLang": null,
+      "descSource": "wikipedia",
+      "title": "Rock müzik",
+      "descUrl": "https://tr.wikipedia.org/wiki/Rock_m%C3%BCzik",
+      "fallbackNote": false,
+      "description": "Rock, 1950'lerde ABD'de \"rock and roll\" olarak doğan, 1960'larda ve sonrasında farklı tarzlara ayrılarak özellikle İngiltere ve ABD'de gelişen bir müzik türüdür. Kökleri 1940'ların ve 1950'lerin rock and roll'una dayanır. Rock and roll ise blues, rhythm and bl",
+      "tried": [
+        "musicalyst:hit:297",
+        "wikidata-search:hit:356",
+        "wikidata:hit:1235",
+        "wikipedia:hit:231",
+        "wikidata-related:error:585"
+      ]
+    },
+    {
+      "genre": "Jazz",
+      "trPage": null,
+      "trAsked": null,
+      "trRedirect": null,
+      "trPageStatus": "yok",
+      "shownLang": "en",
+      "definitionLang": null,
+      "descSource": "musicalyst",
+      "title": null,
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/jazz.json",
+      "fallbackNote": true,
+      "description": "Jazz is a genre of music that originated in the early 20th century in the United States. It is characterized by improvisation, syncopated rhythms, and a strong sense of swing. Jazz has evolved over the years and has incorporated elements of blues, rock, and ot",
+      "tried": [
+        "wikidata-search:error:177",
+        "musicalyst:hit:376",
+        "wikipedia:error:2199"
+      ]
+    },
+    {
+      "genre": "Classical",
+      "trPage": null,
+      "trAsked": null,
+      "trRedirect": null,
+      "trPageStatus": "yok",
+      "shownLang": "en",
+      "definitionLang": null,
+      "descSource": "musicalyst",
+      "title": null,
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/classical.json",
+      "fallbackNote": true,
+      "description": "A genre of music that originated in Europe in the 18th century, characterized by a formal structure and emphasis on instrumental music. It is typically performed by orchestras and features compositions by renowned composers such as Mozart, Beethoven, and Bach.",
+      "tried": [
+        "wikidata-search:error:347",
+        "musicalyst:hit:351",
+        "wikipedia:error:2010"
+      ]
+    },
+    {
+      "genre": "Reggae",
+      "trPage": null,
+      "trAsked": null,
+      "trRedirect": null,
+      "trPageStatus": "yok",
+      "shownLang": "en",
+      "definitionLang": null,
+      "descSource": "musicalyst",
+      "title": null,
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/reggae.json",
+      "fallbackNote": true,
+      "description": "Originating in Jamaica in the late 1960s, reggae is a genre of music that combines elements of ska, rocksteady, and R&B. It is characterized by its distinctive rhythm, known as the \"one drop,\" and its socially conscious lyrics that often address issues of pove",
+      "tried": [
+        "musicalyst:hit:413",
+        "wikidata-search:error:504",
+        "wikipedia:error:1912"
+      ]
+    },
+    {
+      "genre": "Latin",
+      "trPage": null,
+      "trAsked": null,
+      "trRedirect": null,
+      "trPageStatus": "yok",
+      "shownLang": "en",
+      "definitionLang": null,
+      "descSource": "musicalyst",
+      "title": null,
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/latin.json",
+      "fallbackNote": true,
+      "description": "Latin music encompasses a wide range of styles and genres that originated in Latin America, including salsa, reggaeton, bachata, and mariachi. It is characterized by lively rhythms, vibrant instrumentation, and a strong connection to dance and celebration. Lat",
+      "tried": [
+        "wikidata-search:error:363",
+        "musicalyst:hit:375",
+        "wikipedia:hit:76",
+        "musicbrainz:hit:1467",
+        "wikipedia:error:1937"
+      ]
+    },
+    {
+      "genre": "K-Pop",
+      "trPage": null,
+      "trAsked": null,
+      "trRedirect": null,
+      "trPageStatus": "yok",
+      "shownLang": "en",
+      "definitionLang": null,
+      "descSource": "musicalyst",
+      "title": null,
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/k-pop.json",
+      "fallbackNote": true,
+      "description": "K-pop is a genre of popular music from South Korea that incorporates a wide range of musical styles and elements, including electronic, hip-hop, R&B, and more. It is characterized by its upbeat, catchy melodies, colorful music videos, and elaborate choreograph",
+      "tried": [
+        "musicalyst:hit:324",
+        "wikidata-search:error:336",
+        "wikipedia:error:1989"
+      ]
+    },
+    {
+      "genre": "Metal",
+      "trPage": null,
+      "trAsked": null,
+      "trRedirect": null,
+      "trPageStatus": "yok",
+      "shownLang": "en",
+      "definitionLang": null,
+      "descSource": "musicalyst",
+      "title": null,
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/metal.json",
+      "fallbackNote": true,
+      "description": "A genre of heavy and aggressive music characterized by distorted guitars, fast-paced drums, and powerful vocals. It emerged in the late 1960s and has since evolved into various subgenres, including thrash metal, death metal, and black metal.",
+      "tried": [
+        "wikidata-search:error:366",
+        "musicalyst:hit:399",
+        "wikipedia:error:2034"
+      ]
+    },
+    {
+      "genre": "Country",
+      "trPage": null,
+      "trAsked": null,
+      "trRedirect": null,
+      "trPageStatus": "yok",
+      "shownLang": "en",
+      "definitionLang": null,
+      "descSource": "musicalyst",
+      "title": null,
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/country.json",
+      "fallbackNote": true,
+      "description": "Country music is a genre of popular music that originated in the southern United States. It typically features acoustic and electric guitars, fiddles, and banjos, as well as lyrics that often focus on themes of love, heartbreak, and the rural experience. Count",
+      "tried": [
+        "musicalyst:hit:283",
+        "wikidata-search:error:339",
+        "wikipedia:error:1945"
+      ]
+    },
+    {
+      "genre": "Folk",
+      "trPage": null,
+      "trAsked": null,
+      "trRedirect": null,
+      "trPageStatus": "yok",
+      "shownLang": "en",
+      "definitionLang": null,
+      "descSource": "musicalyst",
+      "title": null,
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/folk.json",
+      "fallbackNote": true,
+      "description": "Folk music is a genre that has been around for centuries and has been passed down through generations. It is characterized by its simplicity and use of acoustic instruments such as guitars, banjos, and fiddles. The lyrics often tell stories of everyday life an",
+      "tried": [
+        "wikidata-search:error:370",
+        "musicalyst:hit:378",
+        "wikipedia:error:2009"
+      ]
+    },
+    {
+      "genre": "Blues",
+      "trPage": "Blues",
+      "trAsked": "Blues",
+      "trRedirect": false,
+      "trPageStatus": "tamam",
+      "shownLang": "tr",
+      "definitionLang": null,
+      "descSource": "wikipedia",
+      "title": "Blues",
+      "descUrl": "https://tr.wikipedia.org/wiki/Blues",
+      "fallbackNote": false,
+      "description": "Blues, 400 yıllık geçmişi olan ve temeli Afrika'ya dayanan bir müzik türüdür. Blues terimi Batı Afrika kültüründe cenaze ve yas törenlerinde ''acının ifadesi'' olarak kullanılan \"çivit rengi\" üzerinden mistisizme dayanır. Kökleri Afrika'da bulunan blues, 17. y",
+      "tried": [
+        "wikidata-search:error:341",
+        "musicalyst:hit:343",
+        "wikipedia:hit:81"
+      ]
+    },
+    {
+      "genre": "Soundtrack",
+      "trPage": "Soundtrack",
+      "trAsked": "Soundtrack",
+      "trRedirect": false,
+      "trPageStatus": "tamam",
+      "shownLang": "tr",
+      "definitionLang": null,
+      "descSource": "wikipedia",
+      "title": "Soundtrack",
+      "descUrl": "https://tr.wikipedia.org/wiki/Soundtrack",
+      "fallbackNote": false,
+      "description": "Soundtrack; bir kitap, drama, dizi, sinema filmi, radyo programı, televizyon programı veya video oyununun görüntülerine eşlik eden ve bunlarla senkronize olan kayıtlı müziktir. Türkçede tam karşılığı bulunmadığı için genellikle film müziği olarak kullanılan, İ",
+      "tried": [
+        "musicalyst:hit:204",
+        "wikidata-search:hit:1473",
+        "wikipedia:hit:172"
+      ]
+    },
+    {
+      "genre": "Ambient",
+      "trPage": "Ambient müzik",
+      "trAsked": "Ambient",
+      "trRedirect": true,
+      "trPageStatus": "tamam",
+      "shownLang": "tr",
+      "definitionLang": null,
+      "descSource": "wikipedia",
+      "title": "Ambient müzik",
+      "descUrl": "https://tr.wikipedia.org/wiki/Ambient_m%C3%BCzik",
+      "fallbackNote": false,
+      "description": "Ambient, geleneksel müzik yapıları veya ritimleri üzerine koyduğu ton ve atmosferi vurgulayan bir müzik tarzı. \"Atmosferik\", \"görsel\" ve \"göze batmayan\" bir kalite uyandırmak için söylenir. Tarzın öncülerinden Brian Eno'ya göre ambient müzik, \"bir şeyi özellik",
+      "tried": [
+        "musicalyst:hit:260",
+        "wikidata-search:hit:404",
+        "wikidata:hit:1056",
+        "wikipedia:hit:184",
+        "wikidata-related:hit:792"
+      ]
+    },
+    {
+      "genre": "House",
+      "trPage": null,
+      "trAsked": null,
+      "trRedirect": null,
+      "trPageStatus": "yok",
+      "shownLang": "en",
+      "definitionLang": null,
+      "descSource": "musicalyst",
+      "title": "house müziği",
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/house.json",
+      "fallbackNote": true,
+      "description": "House is a genre of electronic dance music that originated in Chicago in the 1980s. It is characterized by its repetitive 4/4 beat, synthesized melodies, and use of samples and loops. House music is often associated with club culture and the dance floor, and h",
+      "tried": [
+        "wikidata-search:hit:260",
+        "musicalyst:hit:464",
+        "wikidata:hit:1887",
+        "wikidata-related:hit:207",
+        "wikipedia:error:318"
+      ]
+    },
+    {
+      "genre": "Techno",
+      "trPage": null,
+      "trAsked": null,
+      "trRedirect": null,
+      "trPageStatus": "yok",
+      "shownLang": "en",
+      "definitionLang": null,
+      "descSource": "musicalyst",
+      "title": null,
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/techno.json",
+      "fallbackNote": true,
+      "description": "Techno is a genre of electronic dance music that originated in Detroit in the 1980s. This genre is characterized by its repetitive beats, synthesized melodies, and use of electronic instruments. Techno often features a fast tempo and a focus on rhythm and text",
+      "tried": [
+        "wikidata-search:error:178",
+        "musicalyst:hit:398",
+        "wikipedia:error:2221"
+      ]
+    },
+    {
+      "genre": "Trap",
+      "trPage": null,
+      "trAsked": null,
+      "trRedirect": null,
+      "trPageStatus": "yok",
+      "shownLang": "en",
+      "definitionLang": null,
+      "descSource": "musicalyst",
+      "title": null,
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/trap.json",
+      "fallbackNote": true,
+      "description": "A subgenre of hip hop music that originated in the Southern United States. It is characterized by its heavy use of 808 drums, synthesizers, and dark, ominous lyrics about street life and drug culture.",
+      "tried": [
+        "musicalyst:hit:387",
+        "wikidata-search:error:508",
+        "wikipedia:error:1880"
+      ]
+    },
+    {
+      "genre": "Lo-fi",
+      "trPage": null,
+      "trAsked": null,
+      "trRedirect": null,
+      "trPageStatus": "yok",
+      "shownLang": "en",
+      "definitionLang": null,
+      "descSource": "musicalyst",
+      "title": null,
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/lo-fi.json",
+      "fallbackNote": true,
+      "description": "Lo-fi is a genre of music that is characterized by its low-fidelity sound quality. It often features distorted or muffled vocals, and uses unconventional recording techniques to create a raw and unpolished sound. Lo-fi music is often associated with indie and ",
+      "tried": [
+        "wikidata-search:error:367",
+        "musicalyst:hit:368",
+        "wikipedia:error:2001"
+      ]
+    },
+    {
+      "genre": "Disco",
+      "trPage": null,
+      "trAsked": null,
+      "trRedirect": null,
+      "trPageStatus": "yok",
+      "shownLang": "en",
+      "definitionLang": null,
+      "descSource": "musicalyst",
+      "title": null,
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/disco.json",
+      "fallbackNote": true,
+      "description": "Disco is a dance-oriented music genre that emerged in the 1970s and became popular worldwide. It is characterized by its upbeat tempo, four-on-the-floor rhythm, and use of orchestral instruments such as horns and strings. Disco music often features catchy hook",
+      "tried": [
+        "wikidata-search:error:333",
+        "musicalyst:hit:360",
+        "wikipedia:error:2028"
+      ]
+    },
+    {
+      "genre": "Funk",
+      "trPage": "Funk",
+      "trAsked": "Funk",
+      "trRedirect": false,
+      "trPageStatus": "tamam",
+      "shownLang": "tr",
+      "definitionLang": null,
+      "descSource": "wikipedia",
+      "title": "Funk",
+      "descUrl": "https://tr.wikipedia.org/wiki/Funk",
+      "fallbackNote": false,
+      "description": "Funk, groove kavramının üzerine kurulu bir müzik türüdür. Tek başına bir müzik türü değildir, belirli türlere ayrılmıştır. Özellikle 70'lerin sonunun funk müzikalitesi disco/pop/boogie izlenimi verir. İlk olarak Afrika kökenli Amerikan müzikçiler tarafından ya",
+      "tried": [
+        "musicalyst:hit:321",
+        "wikidata-search:error:323",
+        "wikipedia:hit:77"
+      ]
+    },
+    {
+      "genre": "Synth-Pop",
+      "trPage": null,
+      "trAsked": null,
+      "trRedirect": null,
+      "trPageStatus": "yok",
+      "shownLang": "en",
+      "definitionLang": null,
+      "descSource": "musicalyst",
+      "title": null,
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/synthpop.json",
+      "fallbackNote": true,
+      "description": "Synthpop is a genre that combines pop music with electronic synthesizers to create a catchy and upbeat sound. It often features bright and colorful melodies, electronic beats, and catchy hooks, creating a fun and danceable atmosphere. Synthpop is known for its",
+      "tried": [
+        "wikidata-search:error:199",
+        "musicalyst:miss:203",
+        "musicalyst:hit:265",
+        "wikipedia:error:2270"
+      ]
+    },
+    {
+      "genre": "Nu-Disco",
+      "trPage": null,
+      "trAsked": null,
+      "trRedirect": null,
+      "trPageStatus": "yok",
+      "shownLang": "en",
+      "definitionLang": null,
+      "descSource": "musicalyst",
+      "title": null,
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/nu-disco.json",
+      "fallbackNote": true,
+      "description": "Also known as disco house, nu disco is a modern take on the classic disco sound. It incorporates elements of funk, soul, and electronic music to create a groovy, danceable sound that is perfect for the club. With its funky basslines, catchy melodies, and retro",
+      "tried": [
+        "wikidata-search:error:345",
+        "musicalyst:hit:445",
+        "wikipedia:error:2101"
+      ]
+    },
+    {
+      "genre": "Indie Pop",
+      "trPage": null,
+      "trAsked": null,
+      "trRedirect": null,
+      "trPageStatus": "yok",
+      "shownLang": "en",
+      "definitionLang": null,
+      "descSource": "musicalyst",
+      "title": null,
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/indie-pop.json",
+      "fallbackNote": true,
+      "description": "Indie Pop is a genre of music that combines the catchy melodies and hooks of pop music with the DIY ethos of indie rock. The music often features jangly guitars, synthesizers, and upbeat rhythms, and the lyrics often focus on personal experiences and relations",
+      "tried": [
+        "wikidata-search:error:369",
+        "musicalyst:hit:467",
+        "wikipedia:error:2100"
+      ]
+    },
+    {
+      "genre": "Electronica",
+      "trPage": null,
+      "trAsked": null,
+      "trRedirect": null,
+      "trPageStatus": "yok",
+      "shownLang": "en",
+      "definitionLang": null,
+      "descSource": "musicalyst",
+      "title": null,
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/electronica.json",
+      "fallbackNote": true,
+      "description": "Electronica is a genre of music that utilizes electronic instruments and technology to create a wide range of sounds. It includes sub-genres like techno, house, ambient, and more. Electronica is known for its experimental and futuristic sound, often incorporat",
+      "tried": [
+        "wikidata-search:error:310",
+        "musicalyst:hit:335",
+        "wikipedia:error:2027"
+      ]
+    },
+    {
+      "genre": "World",
+      "trPage": null,
+      "trAsked": null,
+      "trRedirect": null,
+      "trPageStatus": "yok",
+      "shownLang": "en",
+      "definitionLang": null,
+      "descSource": "musicalyst",
+      "title": null,
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/world.json",
+      "fallbackNote": true,
+      "description": "This genre encompasses music from different cultures and regions around the world. It blends traditional and modern instruments, rhythms, and melodies to create a unique and diverse sound. World music can transport listeners to different parts of the globe and",
+      "tried": [
+        "musicalyst:hit:356",
+        "wikidata-search:hit:412",
+        "wikidata:error:1945"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,805 @@
+{
+  "created": "2026-12-10T00:02:42.327Z",
+  "count": 8,
+  "offset": 0,
+  "recordings": [
+    {
+      "id": "7c83908e-bc9e-4527-aaa1-d5930c6a06a5",
+      "score": 100,
+      "artist-credit-id": "8dadc862-64be-3c2a-ae5c-aaa1fdbc4739",
+      "title": "Waltz for Life Will Born",
+      "length": 292000,
+      "video": null,
+      "artist-credit": [
+        {
+          "name": "Uyama Hiroto",
+          "artist": {
+            "id": "ff139930-ec21-4c01-8737-4e4c05bdd472",
+            "name": "宇山寛人",
+            "sort-name": "Uyama, Hiroto",
+            "aliases": [
+              {
+                "sort-name": "Uyama, Hiroto",
+                "type-id": "d4dcd0c0-b341-3612-a332-c0ce797b25cf",
+                "name": "Hiroto Uyama",
+                "locale": "en",
+                "type": "Legal name",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Uyama Hiroto",
+                "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc",
+                "name": "Uyama Hiroto",
+                "locale": "en",
+                "type": "Artist name",
+                "primary": true,
+                "begin-date": null,
+                "end-date": null
+              }
+            ]
+          }
+        }
+      ],
+      "first-release-date": "2007-11-11",
+      "releases": [
+        {
+          "id": "159d6c9e-f7b4-4d6e-b910-c06508f36d34",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "artist-credit-id": "949a7fd5-fe73-3e8f-922e-01ff4ca958f7",
+          "count": 1,
+          "title": "Hydeout Productions: 2nd Collection",
+          "status": "Official",
+          "artist-credit": [
+            {
+              "name": "Various Artists",
+              "artist": {
+                "id": "89ad4ac3-39f7-470e-963a-56509c546377",
+                "name": "Various Artists",
+                "sort-name": "Various Artists",
+                "disambiguation": "add compilations to this artist"
+              }
+            }
+          ],
+          "release-group": {
+            "id": "538d9a87-fb36-3d06-a499-97594324fda9",
+            "type-id": "dd2a21e1-0c00-3729-a7a0-de60b84eb5d1",
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "title": "Hydeout Productions: 2nd Collection",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Compilation"
+            ],
+            "secondary-type-ids": [
+              "dd2a21e1-0c00-3729-a7a0-de60b84eb5d1"
+            ]
+          },
+          "date": "2017",
+          "country": "XW",
+          "release-events": [
+            {
+              "date": "2017",
+              "area": {
+                "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
+                "name": "[Worldwide]",
+                "sort-name": "[Worldwide]",
+                "iso-3166-1-codes": [
+                  "XW"
+                ]
+              }
+            }
+          ],
+          "track-count": 14,
+          "media": [
+            {
+              "id": "a029bfcd-0047-3e54-80e0-0acd12b927ed",
+              "position": 1,
+              "format": "Digital Media",
+              "track": [
+                {
+                  "id": "121d2431-8563-43cd-9b66-9a459cf86d45",
+                  "number": "3",
+                  "title": "Waltz for Life Will Born",
+                  "length": 292240
+                }
+              ],
+              "track-count": 14,
+              "track-offset": 2
+            }
+          ]
+        },
+        {
+          "id": "1468cd1c-2163-3753-89a4-f98d9125ac11",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "artist-credit-id": "949a7fd5-fe73-3e8f-922e-01ff4ca958f7",
+          "count": 1,
+          "title": "Hydeout Productions: 2nd Collection",
+          "status": "Official",
+          "artist-credit": [
+            {
+              "name": "Various Artists",
+              "artist": {
+                "id": "89ad4ac3-39f7-470e-963a-56509c546377",
+                "name": "Various Artists",
+                "sort-name": "Various Artists",
+                "disambiguation": "add compilations to this artist"
+              }
+            }
+          ],
+          "release-group": {
+            "id": "538d9a87-fb36-3d06-a499-97594324fda9",
+            "type-id": "dd2a21e1-0c00-3729-a7a0-de60b84eb5d1",
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "title": "Hydeout Productions: 2nd Collection",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Compilation"
+            ],
+            "secondary-type-ids": [
+              "dd2a21e1-0c00-3729-a7a0-de60b84eb5d1"
+            ]
+          },
+          "date": "2007-11-11",
+          "country": "JP",
+          "release-events": [
+            {
+              "date": "2007-11-11",
+              "area": {
+                "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+                "name": "Japan",
+                "sort-name": "Japan",
+                "iso-3166-1-codes": [
+                  "JP"
+                ]
+              }
+            }
+          ],
+          "track-count": 14,
+          "media": [
+            {
+              "id": "87528578-be3a-3e8e-a8c1-ada1d7d56310",
+              "position": 1,
+              "format": "Vinyl",
+              "track": [
+                {
+                  "id": "ad7c5128-cdef-3ced-9aba-e78fd2bc60f4",
+                  "number": "3",
+                  "title": "Waltz for Life Will Born",
+                  "length": 292000
+                }
+              ],
+              "track-count": 14,
+              "track-offset": 2
+            }
+          ]
+        },
+        {
+          "id": "4695eb48-98bd-411f-8dd1-f0290a106cd2",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "artist-credit-id": "949a7fd5-fe73-3e8f-922e-01ff4ca958f7",
+          "count": 1,
+          "title": "Hydeout Productions: 2nd Collection",
+          "status": "Official",
+          "artist-credit": [
+            {
+              "name": "Various Artists",
+              "artist": {
+                "id": "89ad4ac3-39f7-470e-963a-56509c546377",
+                "name": "Various Artists",
+                "sort-name": "Various Artists",
+                "disambiguation": "add compilations to this artist"
+              }
+            }
+          ],
+          "release-group": {
+            "id": "538d9a87-fb36-3d06-a499-97594324fda9",
+            "type-id": "dd2a21e1-0c00-3729-a7a0-de60b84eb5d1",
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "title": "Hydeout Productions: 2nd Collection",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Compilation"
+            ],
+            "secondary-type-ids": [
+              "dd2a21e1-0c00-3729-a7a0-de60b84eb5d1"
+            ]
+          },
+          "date": "2007-11-11",
+          "country": "JP",
+          "release-events": [
+            {
+              "date": "2007-11-11",
+              "area": {
+                "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+                "name": "Japan",
+                "sort-name": "Japan",
+                "iso-3166-1-codes": [
+                  "JP"
+                ]
+              }
+            }
+          ],
+          "track-count": 14,
+          "media": [
+            {
+              "id": "01fbba11-4f69-3f68-ab2c-ff85c3d2cee5",
+              "position": 1,
+              "format": "CD",
+              "track": [
+                {
+                  "id": "dc4063a9-32d4-3686-8a33-18d35934a123",
+                  "number": "3",
+                  "title": "Waltz for Life Will Born",
+                  "length": 292240
+                }
+              ],
+              "track-count": 14,
+              "track-offset": 2
+            }
+          ]
+        },
+        {
+          "id": "a4b6ea8b-295d-45b8-a054-4ff647e1f766",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "artist-credit-id": "8dadc862-64be-3c2a-ae5c-aaa1fdbc4739",
+          "count": 1,
+          "title": "A Son of the Sun",
+          "status": "Official",
+          "artist-credit": [
+            {
+              "name": "Uyama Hiroto",
+              "artist": {
+                "id": "ff139930-ec21-4c01-8737-4e4c05bdd472",
+                "name": "宇山寛人",
+                "sort-name": "Uyama, Hiroto"
+              }
+            }
+          ],
+          "release-group": {
+            "id": "268b369c-91a3-375c-8352-484dfd16853b",
+            "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "title": "A Son of the Sun",
+            "primary-type": "Album"
+          },
+          "date": "2008-07-16",
+          "country": "JP",
+          "release-events": [
+            {
+              "date": "2008-07-16",
+              "area": {
+                "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+                "name": "Japan",
+                "sort-name": "Japan",
+                "iso-3166-1-codes": [
+                  "JP"
+                ]
+              }
+            }
+          ],
+          "track-count": 14,
+          "media": [
+            {
+              "id": "5baa6e81-7eac-3578-a313-3aad4c94e9a9",
+              "position": 1,
+              "format": "CD",
+              "track": [
+                {
+                  "id": "99f250d7-3c6d-36d7-8105-92041678a7a3",
+                  "number": "5",
+                  "title": "Waltz for Life Will Born",
+                  "length": 291000
+                }
+              ],
+              "track-count": 14,
+              "track-offset": 4
+            }
+          ]
+        }
+      ],
+      "isrcs": [
+        "JPH491605030"
+      ],
+      "tags": [
+        {
+          "count": 1,
+          "name": "electronic"
+        },
+        {
+          "count": 1,
+          "name": "downtempo"
+        },
+        {
+          "count": 1,
+          "name": "jazz"
+        },
+        {
+          "count": 2,
+          "name": "hip hop"
+        },
+        {
+          "count": 1,
+          "name": "underground hip hop"
+        },
+        {
+          "count": 1,
+          "name": "jazz rap"
+        }
+      ]
+    },
+    {
+      "id": "7d3e9d81-43e1-4166-917c-e083c2921d7b",
+      "score": 100,
+      "artist-credit-id": "7bda71da-a502-356b-a605-d09fde0ee465",
+      "title": "Waltz for Life Will Born",
+      "length": 292000,
+      "video": null,
+      "artist-credit": [
+        {
+          "joinphrase": " feat. ",
+          "name": "Nujabes",
+          "artist": {
+            "id": "1595addf-f76b-450a-a097-af852ff35f27",
+            "name": "Nujabes",
+            "sort-name": "Nujabes",
+            "aliases": [
+              {
+                "sort-name": "Seba, Jun",
+                "type-id": "d4dcd0c0-b341-3612-a332-c0ce797b25cf",
+                "name": "瀬葉淳",
+                "locale": "ja",
+                "type": "Legal name",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Yamada, Jun",
+                "type-id": "d4dcd0c0-b341-3612-a332-c0ce797b25cf",
+                "name": "山田淳",
+                "locale": "ja",
+                "type": "Legal name",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Yamada, Jun",
+                "type-id": "d4dcd0c0-b341-3612-a332-c0ce797b25cf",
+                "name": "Jun Yamada",
+                "locale": "en",
+                "type": "Legal name",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "ヌジャベス",
+                "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc",
+                "name": "ヌジャベス",
+                "locale": "ja",
+                "type": "Artist name",
+                "primary": true,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Seba, Jun",
+                "type-id": "d4dcd0c0-b341-3612-a332-c0ce797b25cf",
+                "name": "Jun Seba",
+                "locale": "en",
+                "type": "Legal name",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              }
+            ]
+          }
+        },
+        {
+          "name": "Uyama Hiroto",
+          "artist": {
+            "id": "ff139930-ec21-4c01-8737-4e4c05bdd472",
+            "name": "宇山寛人",
+            "sort-name": "Uyama, Hiroto",
+            "aliases": [
+              {
+                "sort-name": "Uyama, Hiroto",
+                "type-id": "d4dcd0c0-b341-3612-a332-c0ce797b25cf",
+                "name": "Hiroto Uyama",
+                "locale": "en",
+                "type": "Legal name",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Uyama Hiroto",
+                "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc",
+                "name": "Uyama Hiroto",
+                "locale": "en",
+                "type": "Artist name",
+                "primary": true,
+                "begin-date": null,
+                "end-date": null
+              }
+            ]
+          }
+        }
+      ],
+      "first-release-date": "2013-06-18",
+      "releases": [
+        {
+          "id": "b9ae749f-fcb0-4c30-bdb6-4ecb67d45027",
+          "status-id": "1156806e-d06a-38bd-83f0-cf2284a808b9",
+          "artist-credit-id": "bcfbc3e5-0ded-3eb9-8e22-0ad89e3c6d2a",
+          "count": 2,
+          "title": "An Introduction: The Best of Nujabes",
+          "status": "Bootleg",
+          "artist-credit": [
+            {
+              "name": "Nujabes",
+              "artist": {
+                "id": "1595addf-f76b-450a-a097-af852ff35f27",
+                "name": "Nujabes",
+                "sort-name": "Nujabes"
+              }
+            }
+          ],
+          "release-group": {
+            "id": "c8732676-71ed-42d8-91cb-5c34d97d3ac2",
+            "type-id": "dd2a21e1-0c00-3729-a7a0-de60b84eb5d1",
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "title": "An Introduction: The Best of Nujabes",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Compilation"
+            ],
+            "secondary-type-ids": [
+              "dd2a21e1-0c00-3729-a7a0-de60b84eb5d1"
+            ]
+          },
+          "date": "2013-06-18",
+          "country": "XW",
+          "release-events": [
+            {
+              "date": "2013-06-18",
+              "area": {
+                "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
+                "name": "[Worldwide]",
+                "sort-name": "[Worldwide]",
+                "iso-3166-1-codes": [
+                  "XW"
+                ]
+              }
+            }
+          ],
+          "track-count": 30,
+          "media": [
+            {
+              "id": "659ea0c0-01a8-3b9c-a4a4-a3bc9f69bf35",
+              "position": 1,
+              "format": "CD",
+              "track": [
+                {
+                  "id": "dffe8ffb-4d7c-4429-8a1a-f6fd2ddc7e4c",
+                  "number": "12",
+                  "title": "Waltz for Life Will Born",
+                  "length": 292000
+                }
+              ],
+              "track-count": 20,
+              "track-offset": 11
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bb11d947-7850-4461-9f8e-6db02c5e1b00",
+      "score": 100,
+      "artist-credit-id": "8dadc862-64be-3c2a-ae5c-aaa1fdbc4739",
+      "title": "Waltz for Life Will Born",
+      "length": 288733,
+      "video": null,
+      "artist-credit": [
+        {
+          "name": "Uyama Hiroto",
+          "artist": {
+            "id": "ff139930-ec21-4c01-8737-4e4c05bdd472",
+            "name": "宇山寛人",
+            "sort-name": "Uyama, Hiroto",
+            "aliases": [
+              {
+                "sort-name": "Uyama, Hiroto",
+                "type-id": "d4dcd0c0-b341-3612-a332-c0ce797b25cf",
+                "name": "Hiroto Uyama",
+                "locale": "en",
+                "type": "Legal name",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Uyama Hiroto",
+                "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc",
+                "name": "Uyama Hiroto",
+                "locale": "en",
+                "type": "Artist name",
+                "primary": true,
+                "begin-date": null,
+                "end-date": null
+              }
+            ]
+          }
+        }
+      ],
+      "first-release-date": "2014-12-17",
+      "releases": [
+        {
+          "id": "1fc443b5-3854-4ad2-a645-d98bac60de56",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "artist-credit-id": "bcfbc3e5-0ded-3eb9-8e22-0ad89e3c6d2a",
+          "count": 1,
+          "title": "Free Soul Nujabes: Second Collection",
+          "status": "Official",
+          "artist-credit": [
+            {
+              "name": "Nujabes",
+              "artist": {
+                "id": "1595addf-f76b-450a-a097-af852ff35f27",
+                "name": "Nujabes",
+                "sort-name": "Nujabes"
+              }
+            }
+          ],
+          "release-group": {
+            "id": "76c0f580-9448-46ec-856a-b2604b02e48d",
+            "type-id": "dd2a21e1-0c00-3729-a7a0-de60b84eb5d1",
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "title": "Free Soul Nujabes: Second Collection",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Compilation"
+            ],
+            "secondary-type-ids": [
+              "dd2a21e1-0c00-3729-a7a0-de60b84eb5d1"
+            ]
+          },
+          "date": "2014-12-17",
+          "country": "JP",
+          "release-events": [
+            {
+              "date": "2014-12-17",
+              "area": {
+                "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+                "name": "Japan",
+                "sort-name": "Japan",
+                "iso-3166-1-codes": [
+                  "JP"
+                ]
+              }
+            }
+          ],
+          "track-count": 18,
+          "media": [
+            {
+              "id": "2008167a-e42a-34e1-b5d1-cd09974ae493",
+              "position": 1,
+              "format": "CD",
+              "track": [
+                {
+                  "id": "64a81a2b-8bda-4390-9ac5-ca5777abb5c6",
+                  "number": "13",
+                  "title": "Waltz for Life Will Born",
+                  "length": 288733
+                }
+              ],
+              "track-count": 18,
+              "track-offset": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "0305b515-7743-4df5-9cd4-2c6b7ff42047",
+      "score": 95,
+      "artist-credit-id": "8b5da723-df82-3ee4-a231-a641c40c8a16",
+      "title": "Waltz for Life Will Born (original)",
+      "length": 286000,
+      "video": null,
+      "artist-credit": [
+        {
+          "name": "宇山寛人",
+          "artist": {
+            "id": "ff139930-ec21-4c01-8737-4e4c05bdd472",
+            "name": "宇山寛人",
+            "sort-name": "Uyama, Hiroto",
+            "aliases": [
+              {
+                "sort-name": "Uyama, Hiroto",
+                "type-id": "d4dcd0c0-b341-3612-a332-c0ce797b25cf",
+                "name": "Hiroto Uyama",
+                "locale": "en",
+                "type": "Legal name",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Uyama Hiroto",
+                "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc",
+                "name": "Uyama Hiroto",
+                "locale": "en",
+                "type": "Artist name",
+                "primary": true,
+                "begin-date": null,
+                "end-date": null
+              }
+            ]
+          }
+        }
+      ],
+      "first-release-date": "2007-09-13",
+      "releases": [
+        {
+          "id": "dd466120-ea97-4f27-82d5-1163330c0a3f",
+          "artist-credit-id": "8b5da723-df82-3ee4-a231-a641c40c8a16",
+          "count": 1,
+          "title": "Waltz for Life Will Born",
+          "artist-credit": [
+            {
+              "name": "宇山寛人",
+              "artist": {
+                "id": "ff139930-ec21-4c01-8737-4e4c05bdd472",
+                "name": "宇山寛人",
+                "sort-name": "Uyama, Hiroto"
+              }
+            }
+          ],
+          "release-group": {
+            "id": "5c96e024-7267-4cf1-af66-e571eb3fe37a",
+            "type-id": "d6038452-8ee0-3f68-affc-2de9a1ede0b9",
+            "primary-type-id": "d6038452-8ee0-3f68-affc-2de9a1ede0b9",
+            "title": "Waltz for Life Will Born",
+            "primary-type": "Single"
+          },
+          "date": "2007-09-13",
+          "country": "JP",
+          "release-events": [
+            {
+              "date": "2007-09-13",
+              "area": {
+                "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+                "name": "Japan",
+                "sort-name": "Japan",
+                "iso-3166-1-codes": [
+                  "JP"
+                ]
+              }
+            }
+          ],
+          "track-count": 4,
+          "media": [
+            {
+              "id": "f8323a26-db41-3691-8d9d-9cc12c12e048",
+              "position": 1,
+              "format": "12\" Vinyl",
+              "track": [
+                {
+                  "id": "c0fd88a0-b135-487d-879d-194f399a141a",
+                  "number": "A1",
+                  "title": "Waltz for Life Will Born (original)",
+                  "length": 286000
+                }
+              ],
+              "track-count": 4,
+              "track-offset": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "5fdd1482-5573-4481-ad7b-b61df690f19d",
+      "score": 95,
+      "artist-credit-id": "8b5da723-df82-3ee4-a231-a641c40c8a16",
+      "title": "Waltz for Life Will Born (instrumental)",
+      "length": 286000,
+      "video": null,
+      "artist-credit": [
+        {
+          "name": "宇山寛人",
+          "artist": {
+            "id": "ff139930-ec21-4c01-8737-4e4c05bdd472",
+            "name": "宇山寛人",
+            "sort-name": "Uyama, Hiroto",
+            "aliases": [
+              {
+                "sort-name": "Uyama, Hiroto",
+                "type-id": "d4dcd0c0-b341-3612-a332-c0ce797b25cf",
+                "name": "Hiroto Uyama",
+                "locale": "en",
+                "type": "Legal name",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Uyama Hiroto",
+                "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc",
+                "name": "Uyama Hiroto",
+                "locale": "en",
+                "type": "Artist name",
+                "primary": true,
+                "begin-date": null,
+                "end-date": null
+              }
+            ]
+          }
+        }
+      ],
+      "first-release-date": "2007-09-13",
+      "releases": [
+        {
+          "id": "dd466120-ea97-4f27-82d5-1163330c0a3f",
+          "artist-credit-id": "8b5da723-df82-3ee4-a231-a641c40c8a16",
+          "count": 1,
+          "title": "Waltz for Life Will Born",
+          "artist-credit": [
+            {
+              "name": "宇山寛人",
+              "artist": {
+                "id": "ff139930-ec21-4c01-8737-4e4c05bdd472",
+                "name": "宇山寛人",
+                "sort-name": "Uyama, Hiroto"
+              }
+            }
+          ],
+          "release-group": {
+            "id": "5c96e024-7267-4cf1-af66-e571eb3fe37a",
+            "type-id": "d6038452-8ee0-3f68-affc-2de9a1ede0b9",
+            "primary-type-id": "d6038452-8ee0-3f68-affc-2de9a1ede0b9",
+            "title": "Waltz for Life Will Born",
+            "primary-type": "Single"
+          },
+          "date": "2007-09-13",
+          "country": "JP",
+          "release-events": [
+            {
+              "date": "2007-09-13",
+              "area": {
+                "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+                "name": "Japan",
+                "sort-name": "Japan",
+                "iso-3166-1-codes": [
+                  "JP"
+                ]
+              }
+            }
+          ],
+          "track-count": 4,
+          "media": [
+            {
+              "id": "f8323a26-db41-3691-8d9d-9cc12c12e048",
+              "position": 1,
+              "format": "12\" Vinyl",
+              "track": [
+                {
+                  "id": "a342dbc2-f865-420f-b8e4-ff244b3708ab",
+                  "number": "B2",
+                  "title": "Waltz for Life Will Born (instrumental)",
+                  "length": 286000
+                }
+              ],
+              "track-count": 4,
+              "track-offset": 3
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

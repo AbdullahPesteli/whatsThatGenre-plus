@@ -1,0 +1,79 @@
+{
+  "label": "candidate",
+  "tracks": 5,
+  "asked": 5,
+  "withGenres": 5,
+  "rowsTotal": 30,
+  "rows": [
+    {
+      "track": 1,
+      "uri": "spotify:track:0000000000000000000101",
+      "chip": "Hip-Hop/Rap · Deezer",
+      "hasGenres": true,
+      "evidenceCount": 1,
+      "lastReason": "rows",
+      "requests": {
+        "graphql": 17,
+        "fetch": 2
+      },
+      "rows": 6,
+      "firstRow": "Track 0000000000000000000009.1"
+    },
+    {
+      "track": 2,
+      "uri": "spotify:track:0000000000000000000102",
+      "chip": "Hip-Hop/Rap · Deezer",
+      "hasGenres": true,
+      "evidenceCount": 1,
+      "lastReason": "rows",
+      "requests": {
+        "graphql": 17,
+        "fetch": 2
+      },
+      "rows": 6,
+      "firstRow": "Track 0000000000000000000009.1"
+    },
+    {
+      "track": 3,
+      "uri": "spotify:track:0000000000000000000103",
+      "chip": "Hip-Hop/Rap · Deezer",
+      "hasGenres": true,
+      "evidenceCount": 1,
+      "lastReason": "rows",
+      "requests": {
+        "graphql": 17,
+        "fetch": 2
+      },
+      "rows": 6,
+      "firstRow": "Track 0000000000000000000009.1"
+    },
+    {
+      "track": 4,
+      "uri": "spotify:track:0000000000000000000104",
+      "chip": "Hip-Hop/Rap · Deezer",
+      "hasGenres": true,
+      "evidenceCount": 1,
+      "lastReason": "rows",
+      "requests": {
+        "graphql": 17,
+        "fetch": 2
+      },
+      "rows": 6,
+      "firstRow": "Track 0000000000000000000009.1"
+    },
+    {
+      "track": 5,
+      "uri": "spotify:track:0000000000000000000105",
+      "chip": "Hip-Hop/Rap · Deezer",
+      "hasGenres": true,
+      "evidenceCount": 1,
+      "lastReason": "rows",
+      "requests": {
+        "graphql": 17,
+        "fetch": 2
+      },
+      "rows": 6,
+      "firstRow": "Track 0000000000000000000009.1"
+    }
+  ]
+}

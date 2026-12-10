@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { readFileSync } from "node:fs";
 import { utils as u } from "./_load.mjs";
 
 const require = createRequire(import.meta.url);
@@ -256,6 +257,46 @@ test("clear cache removes only wtg prefixes", () => {
       "wtg:shelf-pin",
       "wtg:shelf-state",
     ].sort(),
+  );
+});
+
+test("clear cache keeps user data: user prefix is declared and skipped", () => {
+  assert.equal(st.USER_DATA_PREFIX, "wtg:user:");
+  const s = mem({
+    "wtg:genre:x": "Rock",
+    "wtg:user:bookmarks": "[]",
+    "whatsthatgenre:manual": "{}",
+    "wtg:shelf-state": "deep",
+  });
+  assert.equal(st.clearWtgCache(s), 1);
+  assert.equal(s.m.has("wtg:genre:x"), false);
+  assert.deepEqual(
+    [...s.m.keys()].sort(),
+    ["whatsthatgenre:manual", "wtg:shelf-state", "wtg:user:bookmarks"].sort(),
+  );
+});
+
+test("clear cache keeps user collections (wtg:collection:*) too", () => {
+  const s = mem({
+    "wtg:v2:a": "1",
+    "wtg:collection:favs": "[]",
+    "wtg:collection:later/shelf": "[]",
+  });
+  assert.equal(st.clearWtgCache(s), 1);
+  assert.deepEqual(
+    [...s.m.keys()].sort(),
+    ["wtg:collection:favs", "wtg:collection:later/shelf"].sort(),
+  );
+});
+
+test("clear cache never calls storage.clear()", () => {
+  const src = readFileSync(path.join(here, "../settings/store.ts"), "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\/\/.*$/gm, "");
+  assert.equal(src.includes("LocalStorage.clear"), false);
+  assert.equal(
+    /\b(?:storage|localStorage|LocalStorage)\s*\.\s*clear\s*\(/.test(src),
+    false,
   );
 });
 

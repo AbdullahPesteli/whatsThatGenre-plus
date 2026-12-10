@@ -1,0 +1,658 @@
+{
+  "created": "2026-12-10T00:07:41.716Z",
+  "count": 3,
+  "offset": 0,
+  "recordings": [
+    {
+      "id": "0dda9e95-a354-441d-953c-110dfba58608",
+      "score": 100,
+      "artist-credit-id": "ff27dc42-e36b-3a8d-a218-74fd61dd1691",
+      "title": "Wait Up",
+      "length": 262295,
+      "video": null,
+      "artist-credit": [
+        {
+          "name": "Roosevelt",
+          "artist": {
+            "id": "84825fb6-c98c-4b43-a184-c7f70619f355",
+            "name": "Roosevelt",
+            "sort-name": "Roosevelt",
+            "disambiguation": "German producer & DJ from Cologne",
+            "aliases": [
+              {
+                "sort-name": "Lauber, Marius",
+                "type-id": "d4dcd0c0-b341-3612-a332-c0ce797b25cf",
+                "name": "Marius Lauber",
+                "locale": null,
+                "type": "Legal name",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              }
+            ]
+          }
+        }
+      ],
+      "first-release-date": "2016-08-19",
+      "releases": [
+        {
+          "id": "fc2694c9-55cb-40ec-a19f-7e7137ccccdd",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "artist-credit-id": "ff27dc42-e36b-3a8d-a218-74fd61dd1691",
+          "count": 1,
+          "title": "Roosevelt",
+          "status": "Official",
+          "disambiguation": "10th anniversary edition",
+          "artist-credit": [
+            {
+              "name": "Roosevelt",
+              "artist": {
+                "id": "84825fb6-c98c-4b43-a184-c7f70619f355",
+                "name": "Roosevelt",
+                "sort-name": "Roosevelt",
+                "disambiguation": "German producer & DJ from Cologne"
+              }
+            }
+          ],
+          "release-group": {
+            "id": "d8106e0b-a0ac-46c5-b164-6ca559625f0e",
+            "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "title": "Roosevelt",
+            "primary-type": "Album"
+          },
+          "date": "2026-08-21",
+          "country": "XW",
+          "release-events": [
+            {
+              "date": "2026-08-21",
+              "area": {
+                "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
+                "name": "[Worldwide]",
+                "sort-name": "[Worldwide]",
+                "iso-3166-1-codes": [
+                  "XW"
+                ]
+              }
+            }
+          ],
+          "track-count": 21,
+          "media": [
+            {
+              "id": "139265d1-fb6c-4f38-b663-f86785c2ff2e",
+              "position": 1,
+              "format": "Digital Media",
+              "track": [
+                {
+                  "id": "b6bcdc2a-abd7-42b8-9e6d-9f7e59571170",
+                  "number": "2",
+                  "title": "Wait Up",
+                  "length": 262295
+                }
+              ],
+              "track-count": 21,
+              "track-offset": 1
+            }
+          ]
+        },
+        {
+          "id": "36c5dde3-6d13-4b68-9294-b9ffb03f545b",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "artist-credit-id": "ff27dc42-e36b-3a8d-a218-74fd61dd1691",
+          "count": 1,
+          "title": "Roosevelt",
+          "status": "Official",
+          "artist-credit": [
+            {
+              "name": "Roosevelt",
+              "artist": {
+                "id": "84825fb6-c98c-4b43-a184-c7f70619f355",
+                "name": "Roosevelt",
+                "sort-name": "Roosevelt",
+                "disambiguation": "German producer & DJ from Cologne"
+              }
+            }
+          ],
+          "release-group": {
+            "id": "d8106e0b-a0ac-46c5-b164-6ca559625f0e",
+            "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "title": "Roosevelt",
+            "primary-type": "Album"
+          },
+          "date": "2016-08-19",
+          "country": "US",
+          "release-events": [
+            {
+              "date": "2016-08-19",
+              "area": {
+                "id": "489ce91b-6658-3307-9877-795b68554c98",
+                "name": "United States",
+                "sort-name": "United States",
+                "iso-3166-1-codes": [
+                  "US"
+                ]
+              }
+            }
+          ],
+          "track-count": 12,
+          "media": [
+            {
+              "id": "642d7142-b5ff-359a-8f14-14f32f60d862",
+              "position": 1,
+              "format": "CD",
+              "track": [
+                {
+                  "id": "9e387b83-953f-4a86-83c3-e4d83177ddb2",
+                  "number": "2",
+                  "title": "Wait Up",
+                  "length": 262293
+                }
+              ],
+              "track-count": 12,
+              "track-offset": 1
+            }
+          ]
+        },
+        {
+          "id": "1070cbb2-ad74-44ce-90a4-7fa1dfd8164e",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "artist-credit-id": "ff27dc42-e36b-3a8d-a218-74fd61dd1691",
+          "count": 1,
+          "title": "Roosevelt",
+          "status": "Official",
+          "artist-credit": [
+            {
+              "name": "Roosevelt",
+              "artist": {
+                "id": "84825fb6-c98c-4b43-a184-c7f70619f355",
+                "name": "Roosevelt",
+                "sort-name": "Roosevelt",
+                "disambiguation": "German producer & DJ from Cologne"
+              }
+            }
+          ],
+          "release-group": {
+            "id": "d8106e0b-a0ac-46c5-b164-6ca559625f0e",
+            "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "title": "Roosevelt",
+            "primary-type": "Album"
+          },
+          "date": "2016-08-19",
+          "country": "XW",
+          "release-events": [
+            {
+              "date": "2016-08-19",
+              "area": {
+                "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
+                "name": "[Worldwide]",
+                "sort-name": "[Worldwide]",
+                "iso-3166-1-codes": [
+                  "XW"
+                ]
+              }
+            }
+          ],
+          "track-count": 12,
+          "media": [
+            {
+              "id": "d3b957c1-8926-3207-8bd0-1b78f406aaa0",
+              "position": 1,
+              "format": "Digital Media",
+              "track": [
+                {
+                  "id": "1c1aca7e-f068-4f79-bff8-1c42b9d46e4b",
+                  "number": "2",
+                  "title": "Wait Up",
+                  "length": 262295
+                }
+              ],
+              "track-count": 12,
+              "track-offset": 1
+            }
+          ]
+        }
+      ],
+      "isrcs": [
+        "GBRTB1600006"
+      ]
+    },
+    {
+      "id": "70fb7e42-85f6-4d64-a27a-95804b74c921",
+      "score": 88,
+      "artist-credit-id": "ff27dc42-e36b-3a8d-a218-74fd61dd1691",
+      "title": "Wait Up (Moscoman remix)",
+      "length": 450000,
+      "video": null,
+      "artist-credit": [
+        {
+          "name": "Roosevelt",
+          "artist": {
+            "id": "84825fb6-c98c-4b43-a184-c7f70619f355",
+            "name": "Roosevelt",
+            "sort-name": "Roosevelt",
+            "disambiguation": "German producer & DJ from Cologne",
+            "aliases": [
+              {
+                "sort-name": "Lauber, Marius",
+                "type-id": "d4dcd0c0-b341-3612-a332-c0ce797b25cf",
+                "name": "Marius Lauber",
+                "locale": null,
+                "type": "Legal name",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              }
+            ]
+          }
+        }
+      ],
+      "first-release-date": "2017-05-12",
+      "releases": [
+        {
+          "id": "e05f51a4-d42d-4987-b556-369fa0a9457b",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "artist-credit-id": "ff27dc42-e36b-3a8d-a218-74fd61dd1691",
+          "count": 1,
+          "title": "Remixed 2",
+          "status": "Official",
+          "artist-credit": [
+            {
+              "name": "Roosevelt",
+              "artist": {
+                "id": "84825fb6-c98c-4b43-a184-c7f70619f355",
+                "name": "Roosevelt",
+                "sort-name": "Roosevelt",
+                "disambiguation": "German producer & DJ from Cologne"
+              }
+            }
+          ],
+          "release-group": {
+            "id": "b6c3cabd-eeac-458c-a4df-ac067ffddd3a",
+            "type-id": "6d0c5bf6-7a33-3420-a519-44fc63eedebf",
+            "primary-type-id": "6d0c5bf6-7a33-3420-a519-44fc63eedebf",
+            "title": "Remixed 2",
+            "primary-type": "EP",
+            "secondary-types": [
+              "Remix"
+            ],
+            "secondary-type-ids": [
+              "0c60f497-ff81-3818-befd-abfc84a4858b"
+            ]
+          },
+          "date": "2017-05-12",
+          "country": "AU",
+          "release-events": [
+            {
+              "date": "2017-05-12",
+              "area": {
+                "id": "106e0bec-b638-3b37-b731-f53d507dc00e",
+                "name": "Australia",
+                "sort-name": "Australia",
+                "iso-3166-1-codes": [
+                  "AU"
+                ]
+              }
+            },
+            {
+              "date": "2017-05-12",
+              "area": {
+                "id": "02b60d8d-7164-339d-868d-22d147d9f74a",
+                "name": "Colombia",
+                "sort-name": "Colombia",
+                "iso-3166-1-codes": [
+                  "CO"
+                ]
+              }
+            },
+            {
+              "date": "2017-05-12",
+              "area": {
+                "id": "390b05d4-11ec-3bce-a343-703a366b34a5",
+                "name": "Ireland",
+                "sort-name": "Ireland",
+                "iso-3166-1-codes": [
+                  "IE"
+                ]
+              }
+            },
+            {
+              "date": "2017-05-12",
+              "area": {
+                "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+                "name": "Japan",
+                "sort-name": "Japan",
+                "iso-3166-1-codes": [
+                  "JP"
+                ]
+              }
+            },
+            {
+              "date": "2017-05-12",
+              "area": {
+                "id": "8524c7d9-f472-3890-a458-f28d5081d9c4",
+                "name": "New Zealand",
+                "sort-name": "New Zealand",
+                "iso-3166-1-codes": [
+                  "NZ"
+                ]
+              }
+            },
+            {
+              "date": "2017-05-12",
+              "area": {
+                "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed",
+                "name": "United Kingdom",
+                "sort-name": "United Kingdom",
+                "iso-3166-1-codes": [
+                  "GB"
+                ]
+              }
+            }
+          ],
+          "track-count": 6,
+          "media": [
+            {
+              "id": "99557c33-dcdb-37e7-a1de-c8669bc7f654",
+              "position": 1,
+              "format": "Digital Media",
+              "track": [
+                {
+                  "id": "bdd80b5f-78a0-45d7-8f6c-dc84d5d6e156",
+                  "number": "3",
+                  "title": "Wait Up (Moscoman remix)",
+                  "length": 450000
+                }
+              ],
+              "track-count": 6,
+              "track-offset": 2
+            }
+          ]
+        },
+        {
+          "id": "0ea5149a-2397-4736-b44e-ceec392275f9",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "artist-credit-id": "ff27dc42-e36b-3a8d-a218-74fd61dd1691",
+          "count": 1,
+          "title": "Remixed 2",
+          "status": "Official",
+          "artist-credit": [
+            {
+              "name": "Roosevelt",
+              "artist": {
+                "id": "84825fb6-c98c-4b43-a184-c7f70619f355",
+                "name": "Roosevelt",
+                "sort-name": "Roosevelt",
+                "disambiguation": "German producer & DJ from Cologne"
+              }
+            }
+          ],
+          "release-group": {
+            "id": "b6c3cabd-eeac-458c-a4df-ac067ffddd3a",
+            "type-id": "6d0c5bf6-7a33-3420-a519-44fc63eedebf",
+            "primary-type-id": "6d0c5bf6-7a33-3420-a519-44fc63eedebf",
+            "title": "Remixed 2",
+            "primary-type": "EP",
+            "secondary-types": [
+              "Remix"
+            ],
+            "secondary-type-ids": [
+              "0c60f497-ff81-3818-befd-abfc84a4858b"
+            ]
+          },
+          "date": "2017-05-12",
+          "country": "AR",
+          "release-events": [
+            {
+              "date": "2017-05-12",
+              "area": {
+                "id": "0df04709-c7d8-3b55-a6ea-f3e5069a947b",
+                "name": "Argentina",
+                "sort-name": "Argentina",
+                "iso-3166-1-codes": [
+                  "AR"
+                ]
+              }
+            },
+            {
+              "date": "2017-05-12",
+              "area": {
+                "id": "f45b47f8-5796-386e-b172-6c31b009a5d8",
+                "name": "Brazil",
+                "sort-name": "Brazil",
+                "iso-3166-1-codes": [
+                  "BR"
+                ]
+              }
+            },
+            {
+              "date": "2017-05-12",
+              "area": {
+                "id": "71bbafaa-e825-3e15-8ca9-017dcad1748b",
+                "name": "Canada",
+                "sort-name": "Canada",
+                "iso-3166-1-codes": [
+                  "CA"
+                ]
+              }
+            },
+            {
+              "date": "2017-05-12",
+              "area": {
+                "id": "02b60d8d-7164-339d-868d-22d147d9f74a",
+                "name": "Colombia",
+                "sort-name": "Colombia",
+                "iso-3166-1-codes": [
+                  "CO"
+                ]
+              }
+            },
+            {
+              "date": "2017-05-12",
+              "area": {
+                "id": "3e08b2cd-69f3-317c-b1e4-e71be581839e",
+                "name": "Mexico",
+                "sort-name": "Mexico",
+                "iso-3166-1-codes": [
+                  "MX"
+                ]
+              }
+            },
+            {
+              "date": "2017-05-12",
+              "area": {
+                "id": "489ce91b-6658-3307-9877-795b68554c98",
+                "name": "United States",
+                "sort-name": "United States",
+                "iso-3166-1-codes": [
+                  "US"
+                ]
+              }
+            }
+          ],
+          "track-count": 6,
+          "media": [
+            {
+              "id": "d48e6cf9-ab54-3ba6-9373-8081a0f37300",
+              "position": 1,
+              "format": "Digital Media",
+              "track": [
+                {
+                  "id": "9edd9920-416b-4a1f-95c4-0e47de78aa49",
+                  "number": "3",
+                  "title": "Wait Up (Moscoman remix)",
+                  "length": 450000
+                }
+              ],
+              "track-count": 6,
+              "track-offset": 2
+            }
+          ]
+        }
+      ],
+      "isrcs": [
+        "GBRTB1600063"
+      ]
+    },
+    {
+      "id": "97ca2617-5e50-4e20-b17e-0634651c96a2",
+      "score": 88,
+      "artist-credit-id": "ff27dc42-e36b-3a8d-a218-74fd61dd1691",
+      "title": "Wait Up (Midnight version)",
+      "length": 393000,
+      "video": null,
+      "artist-credit": [
+        {
+          "name": "Roosevelt",
+          "artist": {
+            "id": "84825fb6-c98c-4b43-a184-c7f70619f355",
+            "name": "Roosevelt",
+            "sort-name": "Roosevelt",
+            "disambiguation": "German producer & DJ from Cologne",
+            "aliases": [
+              {
+                "sort-name": "Lauber, Marius",
+                "type-id": "d4dcd0c0-b341-3612-a332-c0ce797b25cf",
+                "name": "Marius Lauber",
+                "locale": null,
+                "type": "Legal name",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              }
+            ]
+          }
+        }
+      ],
+      "first-release-date": "2017-08-18",
+      "releases": [
+        {
+          "id": "fc2694c9-55cb-40ec-a19f-7e7137ccccdd",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "artist-credit-id": "ff27dc42-e36b-3a8d-a218-74fd61dd1691",
+          "count": 1,
+          "title": "Roosevelt",
+          "status": "Official",
+          "disambiguation": "10th anniversary edition",
+          "artist-credit": [
+            {
+              "name": "Roosevelt",
+              "artist": {
+                "id": "84825fb6-c98c-4b43-a184-c7f70619f355",
+                "name": "Roosevelt",
+                "sort-name": "Roosevelt",
+                "disambiguation": "German producer & DJ from Cologne"
+              }
+            }
+          ],
+          "release-group": {
+            "id": "d8106e0b-a0ac-46c5-b164-6ca559625f0e",
+            "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "title": "Roosevelt",
+            "primary-type": "Album"
+          },
+          "date": "2026-08-21",
+          "country": "XW",
+          "release-events": [
+            {
+              "date": "2026-08-21",
+              "area": {
+                "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
+                "name": "[Worldwide]",
+                "sort-name": "[Worldwide]",
+                "iso-3166-1-codes": [
+                  "XW"
+                ]
+              }
+            }
+          ],
+          "track-count": 21,
+          "media": [
+            {
+              "id": "139265d1-fb6c-4f38-b663-f86785c2ff2e",
+              "position": 1,
+              "format": "Digital Media",
+              "track": [
+                {
+                  "id": "7d50aece-f532-43bd-8f11-bba9d6915049",
+                  "number": "20",
+                  "title": "Wait Up (Midnight version)",
+                  "length": 393000
+                }
+              ],
+              "track-count": 21,
+              "track-offset": 19
+            }
+          ]
+        },
+        {
+          "id": "13f00bca-e28b-485c-bec2-8ecc27e51ca9",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "artist-credit-id": "ff27dc42-e36b-3a8d-a218-74fd61dd1691",
+          "count": 1,
+          "title": "Midnight Versions",
+          "status": "Official",
+          "artist-credit": [
+            {
+              "name": "Roosevelt",
+              "artist": {
+                "id": "84825fb6-c98c-4b43-a184-c7f70619f355",
+                "name": "Roosevelt",
+                "sort-name": "Roosevelt",
+                "disambiguation": "German producer & DJ from Cologne"
+              }
+            }
+          ],
+          "release-group": {
+            "id": "8446b4e5-2533-4128-8254-df4e5d0e3d6d",
+            "type-id": "6d0c5bf6-7a33-3420-a519-44fc63eedebf",
+            "primary-type-id": "6d0c5bf6-7a33-3420-a519-44fc63eedebf",
+            "title": "Midnight Versions",
+            "primary-type": "EP",
+            "secondary-types": [
+              "Remix"
+            ],
+            "secondary-type-ids": [
+              "0c60f497-ff81-3818-befd-abfc84a4858b"
+            ]
+          },
+          "date": "2017-08-18",
+          "country": "US",
+          "release-events": [
+            {
+              "date": "2017-08-18",
+              "area": {
+                "id": "489ce91b-6658-3307-9877-795b68554c98",
+                "name": "United States",
+                "sort-name": "United States",
+                "iso-3166-1-codes": [
+                  "US"
+                ]
+              }
+            }
+          ],
+          "track-count": 4,
+          "media": [
+            {
+              "id": "5968ca7c-f24e-3943-b424-02e1e67813cf",
+              "position": 1,
+              "format": "Digital Media",
+              "track": [
+                {
+                  "id": "20d78c9d-0efa-4aba-9026-f88f20c8963e",
+                  "number": "4",
+                  "title": "Wait Up (Midnight version)",
+                  "length": 393000
+                }
+              ],
+              "track-count": 4,
+              "track-offset": 3
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

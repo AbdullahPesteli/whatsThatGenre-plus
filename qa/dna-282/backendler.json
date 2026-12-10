@@ -1,0 +1,1073 @@
+{
+ "olcum": "hazır backend adayları",
+ "tarih": "2026-12-09T23:51:42.131Z",
+ "kontrolSeedleri": [
+  {
+   "sanatci": "Nujabes",
+   "turler": [
+    "Hip Hop",
+    "Jazz Rap",
+    "Downtempo",
+    "Trip Hop",
+    "Instrumental Hip Hop"
+   ],
+   "not": "Jack'in canlı gözlemi"
+  },
+  {
+   "sanatci": "Uyama Hiroto",
+   "turler": [
+    "Hip Hop",
+    "Jazz Rap",
+    "Downtempo",
+    "Instrumental Hip Hop"
+   ],
+   "not": "Jack'in canlı gözlemi"
+  },
+  {
+   "sanatci": "Jay-Z",
+   "turler": [
+    "Boom Bap",
+    "Hardcore Hip-Hop",
+    "Gangsta",
+    "Jazzy Hip-Hop"
+   ],
+   "not": "sahip verisi"
+  },
+  {
+   "sanatci": "Bonobo",
+   "turler": [
+    "Downtempo",
+    "Bass Music",
+    "Future Jazz",
+    "Soul"
+   ],
+   "not": "sahip verisi"
+  },
+  {
+   "sanatci": "Roosevelt",
+   "turler": [
+    "Synth-pop",
+    "Disco",
+    "Nu-Disco",
+    "Indie Pop"
+   ],
+   "not": "sahip verisi"
+  }
+ ],
+ "genericTanimi": "Deezer nb_fan ≥ 500.000 VEYA ListenBrainz all-time ilk 1000",
+ "adaylar": [
+  {
+   "aday": "listenbrainz-similar-artists",
+   "anahtar": "gerekmez",
+   "durum": "kısmen ölçüldü",
+   "hata": "MusicBrainz kimliği bulunamadı",
+   "ozet": {
+    "ortalamaGenericOran": 0.325,
+    "ortalamaSanatciUyumu": 0.55
+   },
+   "satirlar": [
+    {
+     "sanatci": "Nujabes",
+     "durum": "ölçüldü",
+     "top10": [
+      "Pase Rock",
+      "Substantial",
+      "Akin Yai",
+      "宇山寛人",
+      "Cise Star",
+      "Shing02",
+      "Terry Callier",
+      "Apani B. Fly",
+      "Fat Jon the Ample Soul Physician",
+      "Five Deez"
+     ],
+     "komşuSayisi": 10,
+     "olculenSayi": 10,
+     "genericSayi": 0,
+     "genericOran": 0,
+     "uyum": {
+      "jaccard": 0.118,
+      "kapsama": 0.4,
+      "sanatciUyumu": 0.9,
+      "ortakTurler": [
+       "hip hop",
+       "instrumental hip hop"
+      ],
+      "olculenSanatci": 10
+     },
+     "genericTemsilciler": [],
+     "ek": {
+      "mbid": "1595addf-f76b-450a-a097-af852ff35f27",
+      "puanlar": [
+       2937,
+       2873,
+       2656,
+       2642,
+       2596,
+       2466,
+       2127,
+       2121,
+       1220,
+       1219
+      ]
+     }
+    },
+    {
+     "sanatci": "Uyama Hiroto",
+     "durum": "UNMEASURED",
+     "hata": "MusicBrainz kimliği bulunamadı"
+    },
+    {
+     "sanatci": "Jay-Z",
+     "durum": "ölçüldü",
+     "top10": [
+      "Ye",
+      "Beyoncé",
+      "Drake",
+      "Rihanna",
+      "Eminem",
+      "Kendrick Lamar",
+      "Justin Timberlake",
+      "OutKast",
+      "Linkin Park",
+      "Lil Wayne"
+     ],
+     "komşuSayisi": 10,
+     "olculenSayi": 10,
+     "genericSayi": 10,
+     "genericOran": 1,
+     "uyum": {
+      "jaccard": 0.015,
+      "kapsama": 0.5,
+      "sanatciUyumu": 0.3,
+      "ortakTurler": [
+       "hardcore hip hop",
+       "boom bap"
+      ],
+      "olculenSanatci": 10
+     },
+     "genericTemsilciler": [
+      "Ye (24268)",
+      "Beyoncé (12908237)",
+      "Drake (24163126)",
+      "Rihanna (18229473)",
+      "Eminem (19221465)",
+      "Kendrick Lamar (6222395)",
+      "Justin Timberlake (6728028)",
+      "OutKast (932277)",
+      "Linkin Park (12306974)",
+      "Lil Wayne (5854259)"
+     ],
+     "ek": {
+      "mbid": "f82bcf78-5b69-4622-a5ef-73800768d9ac",
+      "puanlar": [
+       6712,
+       5571,
+       5149,
+       5065,
+       4929,
+       4708,
+       4254,
+       3984,
+       3922,
+       3658
+      ]
+     }
+    },
+    {
+     "sanatci": "Bonobo",
+     "durum": "ölçüldü",
+     "top10": [
+      "Boards of Canada",
+      "Massive Attack",
+      "Tycho",
+      "Andreya Triana",
+      "Air",
+      "Thievery Corporation",
+      "Emancipator",
+      "Röyksopp",
+      "Zero 7",
+      "Nightmares on Wax"
+     ],
+     "komşuSayisi": 10,
+     "olculenSayi": 10,
+     "genericSayi": 1,
+     "genericOran": 0.1,
+     "uyum": {
+      "jaccard": 0.026,
+      "kapsama": 0.5,
+      "sanatciUyumu": 1,
+      "ortakTurler": [
+       "downtempo",
+       "soul"
+      ],
+      "olculenSanatci": 10
+     },
+     "genericTemsilciler": [
+      "Massive Attack (1203009)"
+     ],
+     "ek": {
+      "mbid": "9a709693-b4f8-4da9-8cc1-038c911a61be",
+      "puanlar": [
+       4451,
+       4312,
+       4099,
+       4071,
+       3969,
+       3894,
+       3813,
+       3475,
+       3427,
+       3394
+      ]
+     }
+    },
+    {
+     "sanatci": "Roosevelt",
+     "durum": "ölçüldü",
+     "top10": [
+      "Lonnie Johnson",
+      "Big Joe Williams",
+      "Lead Belly",
+      "Lightnin’ Hopkins",
+      "John Lee Hooker",
+      "Muddy Waters",
+      "Big Bill Broonzy",
+      "Memphis Slim",
+      "Jimmy Witherspoon",
+      "Arthur “Big Boy” Crudup"
+     ],
+     "komşuSayisi": 10,
+     "olculenSayi": 10,
+     "genericSayi": 2,
+     "genericOran": 0.2,
+     "uyum": {
+      "jaccard": 0,
+      "kapsama": 0,
+      "sanatciUyumu": 0,
+      "ortakTurler": [],
+      "olculenSanatci": 10
+     },
+     "genericTemsilciler": [
+      "John Lee Hooker (1379652)",
+      "Muddy Waters (1463641)"
+     ],
+     "ek": {
+      "mbid": "99ab25d6-7c8e-4f0a-b168-44e0db6860c1",
+      "puanlar": [
+       144,
+       133,
+       128,
+       120,
+       116,
+       115,
+       109,
+       108,
+       103,
+       98
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "aday": "listenbrainz-similar-recordings",
+   "anahtar": "gerekmez",
+   "durum": "ölçüldü",
+   "ozet": {
+    "ortalamaGenericOran": 0.18,
+    "ortalamaSanatciUyumu": 0.571
+   },
+   "satirlar": [
+    {
+     "sanatci": "Nujabes",
+     "durum": "ölçüldü",
+     "top10": [],
+     "komşuSayisi": 0,
+     "olculenSayi": 0,
+     "genericSayi": 0,
+     "genericOran": null,
+     "uyum": {
+      "jaccard": 0,
+      "kapsama": 0,
+      "sanatciUyumu": null,
+      "ortakTurler": [],
+      "olculenSanatci": 0
+     },
+     "genericTemsilciler": [],
+     "ek": {
+      "mbid": "20343ad1-0b49-46db-9768-39977db5d088",
+      "ornek": []
+     }
+    },
+    {
+     "sanatci": "Uyama Hiroto",
+     "durum": "ölçüldü",
+     "top10": [],
+     "komşuSayisi": 0,
+     "olculenSayi": 0,
+     "genericSayi": 0,
+     "genericOran": null,
+     "uyum": {
+      "jaccard": 0,
+      "kapsama": 0,
+      "sanatciUyumu": null,
+      "ortakTurler": [],
+      "olculenSanatci": 0
+     },
+     "genericTemsilciler": [],
+     "ek": {
+      "mbid": "9804b555-0f6b-415b-b17b-141986235f85",
+      "ornek": []
+     }
+    },
+    {
+     "sanatci": "Jay-Z",
+     "durum": "ölçüldü",
+     "top10": [
+      "Kendrick Lamar",
+      "Kendrick Lamar",
+      "Tyler, The Creator ft. Frank Ocean & Steve Lacy",
+      "Kanye West",
+      "Tyler, The Creator",
+      "Tyler, The Creator ft. A$AP Rocky",
+      "Kanye West",
+      "Tyler, The Creator feat. Kali Uchis",
+      "Kendrick Lamar",
+      "Kanye West"
+     ],
+     "komşuSayisi": 10,
+     "olculenSayi": 10,
+     "genericSayi": 9,
+     "genericOran": 0.9,
+     "uyum": {
+      "jaccard": 0.033,
+      "kapsama": 0.25,
+      "sanatciUyumu": 0.571,
+      "ortakTurler": [
+       "hardcore hip hop"
+      ],
+      "olculenSanatci": 7
+     },
+     "genericTemsilciler": [
+      "Kendrick Lamar (6222395)",
+      "Kendrick Lamar (6222395)",
+      "Tyler, The Creator ft. Frank Ocean & Steve Lacy (1660873)",
+      "Kanye West (4574158)",
+      "Tyler, The Creator (1404904)",
+      "Kanye West (4574158)",
+      "Tyler, The Creator feat. Kali Uchis (1660873)",
+      "Kendrick Lamar (6222395)",
+      "Kanye West (4574158)"
+     ],
+     "ek": {
+      "mbid": "d75571f3-0005-429e-ab44-c6b47b856dd0",
+      "ornek": [
+       "undefined — Kendrick Lamar",
+       "undefined — Kendrick Lamar",
+       "undefined — Tyler, The Creator ft. Frank Ocean & Steve Lacy"
+      ]
+     }
+    },
+    {
+     "sanatci": "Bonobo",
+     "durum": "ölçüldü",
+     "top10": [],
+     "komşuSayisi": 0,
+     "olculenSayi": 0,
+     "genericSayi": 0,
+     "genericOran": null,
+     "uyum": {
+      "jaccard": 0,
+      "kapsama": 0,
+      "sanatciUyumu": null,
+      "ortakTurler": [],
+      "olculenSanatci": 0
+     },
+     "genericTemsilciler": [],
+     "ek": {
+      "mbid": "e7e20c33-0949-4068-ae7b-bc914c9a98bc",
+      "ornek": []
+     }
+    },
+    {
+     "sanatci": "Roosevelt",
+     "durum": "ölçüldü",
+     "top10": [],
+     "komşuSayisi": 0,
+     "olculenSayi": 0,
+     "genericSayi": 0,
+     "genericOran": null,
+     "uyum": {
+      "jaccard": 0,
+      "kapsama": 0,
+      "sanatciUyumu": null,
+      "ortakTurler": [],
+      "olculenSanatci": 0
+     },
+     "genericTemsilciler": [],
+     "ek": {
+      "mbid": "e030c802-5d62-4605-998b-ebf1ce763e15",
+      "ornek": []
+     }
+    }
+   ]
+  },
+  {
+   "aday": "musicbrainz-genres-relations",
+   "anahtar": "gerekmez",
+   "durum": "kısmen ölçüldü",
+   "hata": "kimlik yok",
+   "ozet": {
+    "ortalamaGenericOran": 0.104,
+    "ortalamaSanatciUyumu": 0
+   },
+   "satirlar": [
+    {
+     "sanatci": "Nujabes",
+     "durum": "ölçüldü",
+     "top10": [
+      "Urbanforest"
+     ],
+     "komşuSayisi": 1,
+     "olculenSayi": 1,
+     "genericSayi": 0,
+     "genericOran": 0,
+     "uyum": {
+      "jaccard": 0,
+      "kapsama": 0,
+      "sanatciUyumu": 0,
+      "ortakTurler": [],
+      "olculenSanatci": 1
+     },
+     "genericTemsilciler": [],
+     "ek": {
+      "mbid": "1595addf-f76b-450a-a097-af852ff35f27",
+      "etiketler": [
+       "alternative hip hop",
+       "boom bap",
+       "chillout",
+       "downtempo",
+       "electronic",
+       "hip hop",
+       "instrumental",
+       "instrumental hip hop",
+       "jazz",
+       "jazz fusion",
+       "jazz rap",
+       "trip hop"
+      ],
+      "iliskiSayisi": 1
+     }
+    },
+    {
+     "sanatci": "Uyama Hiroto",
+     "durum": "UNMEASURED",
+     "hata": "kimlik yok"
+    },
+    {
+     "sanatci": "Jay-Z",
+     "durum": "ölçüldü",
+     "top10": [
+      "Young Guru",
+      "Chris Payton",
+      "Beyoncé",
+      "The Carter Administration",
+      "Beyoncé",
+      "THE CARTERS",
+      "Murder Inc.",
+      "Roc-A-Fella Family",
+      "High Potent",
+      "The Security Of The First World"
+     ],
+     "komşuSayisi": 10,
+     "olculenSayi": 8,
+     "genericSayi": 2,
+     "genericOran": 0.25,
+     "uyum": {
+      "jaccard": 0,
+      "kapsama": 0,
+      "sanatciUyumu": 0,
+      "ortakTurler": [],
+      "olculenSanatci": 10
+     },
+     "genericTemsilciler": [
+      "Beyoncé (12908237)",
+      "Beyoncé (12908237)"
+     ],
+     "ek": {
+      "mbid": "f82bcf78-5b69-4622-a5ef-73800768d9ac",
+      "etiketler": [
+       "boom bap",
+       "chipmunk soul",
+       "east coast hip hop",
+       "hardcore hip hop",
+       "hip hop",
+       "pop",
+       "pop rap"
+      ],
+      "iliskiSayisi": 15
+     }
+    },
+    {
+     "sanatci": "Bonobo",
+     "durum": "ölçüldü",
+     "top10": [
+      "Simon Green"
+     ],
+     "komşuSayisi": 1,
+     "olculenSayi": 1,
+     "genericSayi": 0,
+     "genericOran": 0,
+     "uyum": {
+      "jaccard": 0,
+      "kapsama": 0,
+      "sanatciUyumu": 0,
+      "ortakTurler": [],
+      "olculenSanatci": 1
+     },
+     "genericTemsilciler": [],
+     "ek": {
+      "mbid": "9a709693-b4f8-4da9-8cc1-038c911a61be",
+      "etiketler": [
+       "acid jazz",
+       "ambient",
+       "chillout",
+       "downtempo",
+       "electronic",
+       "electronica",
+       "lounge",
+       "nu jazz",
+       "trip hop"
+      ],
+      "iliskiSayisi": 1
+     }
+    },
+    {
+     "sanatci": "Roosevelt",
+     "durum": "ölçüldü",
+     "top10": [
+      "The Honeydripper",
+      "Willie Kelly",
+      "Dobby Bragg",
+      "St. Louis Johnny",
+      "The Blues Man",
+      "Roosevelt Sykes with His Original Honeydrippers"
+     ],
+     "komşuSayisi": 6,
+     "olculenSayi": 6,
+     "genericSayi": 1,
+     "genericOran": 0.167,
+     "uyum": {
+      "jaccard": 0,
+      "kapsama": 0,
+      "sanatciUyumu": 0,
+      "ortakTurler": [],
+      "olculenSanatci": 6
+     },
+     "genericTemsilciler": [
+      "St. Louis Johnny (727642)"
+     ],
+     "ek": {
+      "mbid": "99ab25d6-7c8e-4f0a-b168-44e0db6860c1",
+      "etiketler": [
+       "blues",
+       "boogie-woogie",
+       "new orleans blues",
+       "piano blues"
+      ],
+      "iliskiSayisi": 6
+     }
+    }
+   ]
+  },
+  {
+   "aday": "deezer-related",
+   "anahtar": "gerekmez",
+   "durum": "ölçüldü",
+   "ozet": {
+    "ortalamaGenericOran": 0.18,
+    "ortalamaSanatciUyumu": 0.553
+   },
+   "satirlar": [
+    {
+     "sanatci": "Nujabes",
+     "durum": "ölçüldü",
+     "top10": [
+      "Uyama Hiroto",
+      "Haruka Nakamura",
+      "Force of Nature",
+      "Tsutchie",
+      "re:plus",
+      "Nitsua",
+      "Marcus D",
+      "Pase Rock",
+      "Shing02",
+      "Fat Jon"
+     ],
+     "komşuSayisi": 10,
+     "olculenSayi": 10,
+     "genericSayi": 0,
+     "genericOran": 0,
+     "uyum": {
+      "jaccard": 0.286,
+      "kapsama": 0.4,
+      "sanatciUyumu": 0.667,
+      "ortakTurler": [
+       "hip hop",
+       "instrumental hip hop"
+      ],
+      "olculenSanatci": 9
+     },
+     "genericTemsilciler": [],
+     "ek": {
+      "deezerId": 1978,
+      "fan": 112327
+     }
+    },
+    {
+     "sanatci": "Uyama Hiroto",
+     "durum": "ölçüldü",
+     "top10": [
+      "Nujabes",
+      "Haruka Nakamura",
+      "Nitsua",
+      "Marcus D",
+      "re:plus",
+      "Nömak",
+      "YAKKLE",
+      "SERAPHINE NOIR",
+      "Shing02",
+      "Ljones"
+     ],
+     "komşuSayisi": 10,
+     "olculenSayi": 10,
+     "genericSayi": 0,
+     "genericOran": 0,
+     "uyum": {
+      "jaccard": 0.235,
+      "kapsama": 1,
+      "sanatciUyumu": 0.5,
+      "ortakTurler": [
+       "instrumental hip hop",
+       "hip hop",
+       "downtempo",
+       "jazz rap"
+      ],
+      "olculenSanatci": 10
+     },
+     "genericTemsilciler": [],
+     "ek": {
+      "deezerId": 6762547,
+      "fan": 5723
+     }
+    },
+    {
+     "sanatci": "Jay-Z",
+     "durum": "ölçüldü",
+     "top10": [
+      "Nas",
+      "Cam'ron",
+      "Busta Rhymes",
+      "Jadakiss",
+      "Ludacris",
+      "The Notorious B.I.G.",
+      "Snoop Dogg",
+      "The Game",
+      "DMX",
+      "Outkast"
+     ],
+     "komşuSayisi": 10,
+     "olculenSayi": 10,
+     "genericSayi": 9,
+     "genericOran": 0.9,
+     "uyum": {
+      "jaccard": 0.033,
+      "kapsama": 0.5,
+      "sanatciUyumu": 0.4,
+      "ortakTurler": [
+       "boom bap",
+       "hardcore hip hop"
+      ],
+      "olculenSanatci": 10
+     },
+     "genericTemsilciler": [
+      "Nas (1220055)",
+      "Cam'ron (3588725)",
+      "Busta Rhymes (1273403)",
+      "Ludacris (2213949)",
+      "The Notorious B.I.G. (1974907)",
+      "Snoop Dogg (8012793)",
+      "The Game (1936552)",
+      "DMX (1452343)",
+      "Outkast (932277)"
+     ],
+     "ek": {
+      "deezerId": 1309,
+      "fan": 3588721
+     }
+    },
+    {
+     "sanatci": "Bonobo",
+     "durum": "ölçüldü",
+     "top10": [
+      "Four Tet",
+      "Nightmares on Wax",
+      "Tycho",
+      "Maribou State",
+      "Weval",
+      "Jamie xx",
+      "Romare",
+      "Lusine",
+      "Emancipator",
+      "Caribou"
+     ],
+     "komşuSayisi": 10,
+     "olculenSayi": 10,
+     "genericSayi": 0,
+     "genericOran": 0,
+     "uyum": {
+      "jaccard": 0.016,
+      "kapsama": 0.25,
+      "sanatciUyumu": 0.8,
+      "ortakTurler": [
+       "downtempo"
+      ],
+      "olculenSanatci": 10
+     },
+     "genericTemsilciler": [],
+     "ek": {
+      "deezerId": 2108,
+      "fan": 367368
+     }
+    },
+    {
+     "sanatci": "Roosevelt",
+     "durum": "ölçüldü",
+     "top10": [
+      "Miami Horror",
+      "Poolside",
+      "Satin Jackets",
+      "Flight Facilities",
+      "Goldroom",
+      "Anoraak",
+      "The Knocks",
+      "Hot Chip",
+      "Kraak & Smaak",
+      "Holy Ghost!"
+     ],
+     "komşuSayisi": 10,
+     "olculenSayi": 10,
+     "genericSayi": 0,
+     "genericOran": 0,
+     "uyum": {
+      "jaccard": 0.077,
+      "kapsama": 1,
+      "sanatciUyumu": 0.4,
+      "ortakTurler": [
+       "disco",
+       "synth pop",
+       "nu disco",
+       "indie pop"
+      ],
+      "olculenSanatci": 10
+     },
+     "genericTemsilciler": [],
+     "ek": {
+      "deezerId": 85901,
+      "fan": 27626
+     }
+    }
+   ]
+  },
+  {
+   "aday": "musicalyst-mirror-topArtists",
+   "anahtar": "gerekmez",
+   "durum": "ölçüldü",
+   "ozet": {
+    "ortalamaGenericOran": 0,
+    "ortalamaSanatciUyumu": 0.52
+   },
+   "satirlar": [
+    {
+     "sanatci": "Nujabes",
+     "durum": "ölçüldü",
+     "top10": [
+      "A Tribe Called Quest",
+      "Nujabes",
+      "The Pharcyde",
+      "De La Soul",
+      "Digable Planets",
+      "Navy Blue",
+      "Souls Of Mischief",
+      "Count Bass D",
+      "Athletic Progression",
+      "Pete Rock"
+     ],
+     "komşuSayisi": 10,
+     "olculenSayi": 10,
+     "genericSayi": 0,
+     "genericOran": 0,
+     "uyum": {
+      "jaccard": 0.161,
+      "kapsama": 1,
+      "sanatciUyumu": 0.9,
+      "ortakTurler": [
+       "hip hop",
+       "jazz rap",
+       "instrumental hip hop",
+       "downtempo",
+       "trip hop"
+      ],
+      "olculenSanatci": 10
+     },
+     "genericTemsilciler": [],
+     "ek": {
+      "slug": "jazz-rap",
+      "genreName": "Jazz Rap"
+     }
+    },
+    {
+     "sanatci": "Uyama Hiroto",
+     "durum": "ölçüldü",
+     "top10": [
+      "A Tribe Called Quest",
+      "Nujabes",
+      "The Pharcyde",
+      "De La Soul",
+      "Digable Planets",
+      "Navy Blue",
+      "Souls Of Mischief",
+      "Count Bass D",
+      "Athletic Progression",
+      "Pete Rock"
+     ],
+     "komşuSayisi": 10,
+     "olculenSayi": 10,
+     "genericSayi": 0,
+     "genericOran": 0,
+     "uyum": {
+      "jaccard": 0.129,
+      "kapsama": 1,
+      "sanatciUyumu": 0.9,
+      "ortakTurler": [
+       "hip hop",
+       "jazz rap",
+       "instrumental hip hop",
+       "downtempo"
+      ],
+      "olculenSanatci": 10
+     },
+     "genericTemsilciler": [],
+     "ek": {
+      "slug": "jazz-rap",
+      "genreName": "Jazz Rap"
+     }
+    },
+    {
+     "sanatci": "Jay-Z",
+     "durum": "ölçüldü",
+     "top10": [
+      "A Tribe Called Quest",
+      "Nujabes",
+      "The Pharcyde",
+      "De La Soul",
+      "Digable Planets",
+      "Navy Blue",
+      "Souls Of Mischief",
+      "Count Bass D",
+      "Athletic Progression",
+      "Pete Rock"
+     ],
+     "komşuSayisi": 10,
+     "olculenSayi": 10,
+     "genericSayi": 0,
+     "genericOran": 0,
+     "uyum": {
+      "jaccard": 0.029,
+      "kapsama": 0.25,
+      "sanatciUyumu": 0.6,
+      "ortakTurler": [
+       "boom bap"
+      ],
+      "olculenSanatci": 10
+     },
+     "genericTemsilciler": [],
+     "ek": {
+      "slug": "jazz-rap",
+      "genreName": "Jazz Rap"
+     }
+    },
+    {
+     "sanatci": "Bonobo",
+     "durum": "ölçüldü",
+     "top10": [
+      "A Tribe Called Quest",
+      "Nujabes",
+      "The Pharcyde",
+      "De La Soul",
+      "Digable Planets",
+      "Navy Blue",
+      "Souls Of Mischief",
+      "Count Bass D",
+      "Athletic Progression",
+      "Pete Rock"
+     ],
+     "komşuSayisi": 10,
+     "olculenSayi": 10,
+     "genericSayi": 0,
+     "genericOran": 0,
+     "uyum": {
+      "jaccard": 0.061,
+      "kapsama": 0.5,
+      "sanatciUyumu": 0.2,
+      "ortakTurler": [
+       "downtempo",
+       "soul"
+      ],
+      "olculenSanatci": 10
+     },
+     "genericTemsilciler": [],
+     "ek": {
+      "slug": "jazz-rap",
+      "genreName": "Jazz Rap"
+     }
+    },
+    {
+     "sanatci": "Roosevelt",
+     "durum": "ölçüldü",
+     "top10": [
+      "A Tribe Called Quest",
+      "Nujabes",
+      "The Pharcyde",
+      "De La Soul",
+      "Digable Planets",
+      "Navy Blue",
+      "Souls Of Mischief",
+      "Count Bass D",
+      "Athletic Progression",
+      "Pete Rock"
+     ],
+     "komşuSayisi": 10,
+     "olculenSayi": 10,
+     "genericSayi": 0,
+     "genericOran": 0,
+     "uyum": {
+      "jaccard": 0,
+      "kapsama": 0,
+      "sanatciUyumu": 0,
+      "ortakTurler": [],
+      "olculenSanatci": 10
+     },
+     "genericTemsilciler": [],
+     "ek": {
+      "slug": "jazz-rap",
+      "genreName": "Jazz Rap"
+     }
+    }
+   ]
+  },
+  {
+   "aday": "lastfm-artist.getSimilar",
+   "anahtar": "ZORUNLU (ücretsiz kayıt, hesap açılmadı)",
+   "durum": "UNMEASURED",
+   "hata": "anahtarsız yanıt: HTTP 400 \"Invalid parameters - Your request is missing a required parameter\"",
+   "ozet": null,
+   "satirlar": [
+    {
+     "sanatci": "Nujabes",
+     "durum": "UNMEASURED",
+     "hata": "anahtarsız yanıt: HTTP 400 \"Invalid parameters - Your request is missing a required parameter\""
+    },
+    {
+     "sanatci": "Uyama Hiroto",
+     "durum": "UNMEASURED",
+     "hata": "anahtarsız yanıt: HTTP 400 \"Invalid parameters - Your request is missing a required parameter\""
+    },
+    {
+     "sanatci": "Jay-Z",
+     "durum": "UNMEASURED",
+     "hata": "anahtarsız yanıt: HTTP 400 \"Invalid parameters - Your request is missing a required parameter\""
+    },
+    {
+     "sanatci": "Bonobo",
+     "durum": "UNMEASURED",
+     "hata": "anahtarsız yanıt: HTTP 400 \"Invalid parameters - Your request is missing a required parameter\""
+    },
+    {
+     "sanatci": "Roosevelt",
+     "durum": "UNMEASURED",
+     "hata": "anahtarsız yanıt: HTTP 400 \"Invalid parameters - Your request is missing a required parameter\""
+    }
+   ]
+  },
+  {
+   "aday": "discogs-database-search-style",
+   "anahtar": "ZORUNLU (token)",
+   "durum": "UNMEASURED",
+   "hata": "anahtarsız yanıt: HTTP 401 {\"message\":\"You must authenticate to access this resource.\"}",
+   "ozet": null,
+   "satirlar": [
+    {
+     "sanatci": "Nujabes",
+     "durum": "UNMEASURED",
+     "hata": "anahtarsız yanıt: HTTP 401 {\"message\":\"You must authenticate to access this resource.\"}"
+    },
+    {
+     "sanatci": "Uyama Hiroto",
+     "durum": "UNMEASURED",
+     "hata": "anahtarsız yanıt: HTTP 401 {\"message\":\"You must authenticate to access this resource.\"}"
+    },
+    {
+     "sanatci": "Jay-Z",
+     "durum": "UNMEASURED",
+     "hata": "anahtarsız yanıt: HTTP 401 {\"message\":\"You must authenticate to access this resource.\"}"
+    },
+    {
+     "sanatci": "Bonobo",
+     "durum": "UNMEASURED",
+     "hata": "anahtarsız yanıt: HTTP 401 {\"message\":\"You must authenticate to access this resource.\"}"
+    },
+    {
+     "sanatci": "Roosevelt",
+     "durum": "UNMEASURED",
+     "hata": "anahtarsız yanıt: HTTP 401 {\"message\":\"You must authenticate to access this resource.\"}"
+    }
+   ]
+  },
+  {
+   "aday": "spotify-queryArtistOverview-relatedArtists",
+   "anahtar": "istemci token'ı (canlı Spotify oturumu)",
+   "durum": "UNMEASURED",
+   "hata": "anahtarsız yanıt: HTTP 401 {\n  \"error\": {\n    \"status\": 401,\n    \"message\": \"Missing/invalid/expired access token\"\n  }\n}\n",
+   "ozet": null,
+   "satirlar": [
+    {
+     "sanatci": "Nujabes",
+     "durum": "UNMEASURED",
+     "hata": "anahtarsız yanıt: HTTP 401 {\n  \"error\": {\n    \"status\": 401,\n    \"message\": \"Missing/invalid/expired access token\"\n  }\n}\n"
+    },
+    {
+     "sanatci": "Uyama Hiroto",
+     "durum": "UNMEASURED",
+     "hata": "anahtarsız yanıt: HTTP 401 {\n  \"error\": {\n    \"status\": 401,\n    \"message\": \"Missing/invalid/expired access token\"\n  }\n}\n"
+    },
+    {
+     "sanatci": "Jay-Z",
+     "durum": "UNMEASURED",
+     "hata": "anahtarsız yanıt: HTTP 401 {\n  \"error\": {\n    \"status\": 401,\n    \"message\": \"Missing/invalid/expired access token\"\n  }\n}\n"
+    },
+    {
+     "sanatci": "Bonobo",
+     "durum": "UNMEASURED",
+     "hata": "anahtarsız yanıt: HTTP 401 {\n  \"error\": {\n    \"status\": 401,\n    \"message\": \"Missing/invalid/expired access token\"\n  }\n}\n"
+    },
+    {
+     "sanatci": "Roosevelt",
+     "durum": "UNMEASURED",
+     "hata": "anahtarsız yanıt: HTTP 401 {\n  \"error\": {\n    \"status\": 401,\n    \"message\": \"Missing/invalid/expired access token\"\n  }\n}\n"
+    }
+   ]
+  }
+ ]
+}

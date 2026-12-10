@@ -1,0 +1,216 @@
+{
+  "sort-name": "Eko",
+  "tags": [
+    {
+      "name": "disco",
+      "count": 1
+    },
+    {
+      "count": 1,
+      "name": "funk"
+    }
+  ],
+  "genres": [
+    {
+      "name": "disco",
+      "disambiguation": "",
+      "count": 1,
+      "id": "a04d680b-b5c5-4f6a-87a3-f9f1ff98e3ea"
+    },
+    {
+      "count": 1,
+      "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+      "disambiguation": "",
+      "name": "funk"
+    }
+  ],
+  "area": {
+    "name": "Cameroon",
+    "type-id": null,
+    "id": "bf132644-e3ee-3bfc-9323-7f82824e4945",
+    "type": null,
+    "sort-name": "Cameroon",
+    "iso-3166-1-codes": [
+      "CM"
+    ],
+    "disambiguation": ""
+  },
+  "disambiguation": "Cameroonian pianist and singer Eko Louis Roosevelt",
+  "gender-id": "36d3d30a-839d-3eda-8cb3-29be4384e4a9",
+  "end-area": null,
+  "id": "5f7168c6-a6a2-4b69-a9ea-181f4044a0a3",
+  "life-span": {
+    "end": null,
+    "ended": false,
+    "begin": null
+  },
+  "country": "CM",
+  "isnis": [
+    "0000000466913822",
+    "0000000493610675"
+  ],
+  "begin-area": {
+    "type": null,
+    "type-id": null,
+    "id": "d592f6b8-7825-4c1e-bffe-c60bf1de23e4",
+    "name": "South",
+    "iso-3166-2-codes": [
+      "CM-SU"
+    ],
+    "disambiguation": "",
+    "sort-name": "South"
+  },
+  "gender": "Male",
+  "ipis": [
+    "00086400580"
+  ],
+  "name": "Eko",
+  "relations": [
+    {
+      "direction": "forward",
+      "source-credit": "Eko Roosevelt Louis",
+      "target-credit": "",
+      "attribute-values": {},
+      "attribute-ids": {},
+      "ended": false,
+      "end": null,
+      "begin": null,
+      "target-type": "url",
+      "type": "discogs",
+      "attributes": [],
+      "type-id": "04a5b104-a4c2-4bac-99a1-7b837c37d9e4",
+      "url": {
+        "id": "85a6af31-a0fe-4368-87a9-adad932c7893",
+        "resource": "https://www.discogs.com/artist/1094694"
+      }
+    },
+    {
+      "direction": "forward",
+      "source-credit": "Eko Roosevelt Louis",
+      "target-credit": "",
+      "end": null,
+      "ended": false,
+      "attribute-ids": {},
+      "attribute-values": {},
+      "url": {
+        "resource": "https://open.spotify.com/artist/7hs75D38FalYWr7BDO1WPh",
+        "id": "44bb4592-3b70-4d73-b3b2-a0b74c0d2776"
+      },
+      "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+      "attributes": [],
+      "type": "free streaming",
+      "target-type": "url",
+      "begin": null
+    },
+    {
+      "ended": false,
+      "end": null,
+      "attribute-values": {},
+      "attribute-ids": {},
+      "type": "last.fm",
+      "attributes": [],
+      "url": {
+        "resource": "https://www.last.fm/music/EKO+Roosevelt+Louis",
+        "id": "eb16cac0-9be7-4487-92c5-e47b5f3d731f"
+      },
+      "type-id": "08db8098-c0df-4b78-82c3-c8697b4bba7f",
+      "begin": null,
+      "target-type": "url",
+      "source-credit": "Eko Roosevelt Louis",
+      "target-credit": "",
+      "direction": "forward"
+    },
+    {
+      "url": {
+        "id": "d7627a37-55c6-4156-854a-23e020565476",
+        "resource": "https://d-nb.info/gnd/1063989965"
+      },
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "type": "other databases",
+      "attributes": [],
+      "target-type": "url",
+      "begin": null,
+      "end": null,
+      "ended": false,
+      "attribute-ids": {},
+      "attribute-values": {},
+      "direction": "forward",
+      "target-credit": "",
+      "source-credit": "Eko Roosevelt Louis"
+    },
+    {
+      "direction": "forward",
+      "source-credit": "Eko Roosevelt Louis",
+      "target-credit": "",
+      "target-type": "url",
+      "begin": null,
+      "url": {
+        "id": "f81440f3-590f-4b06-b9c8-90e582f5fd6e",
+        "resource": "https://rateyourmusic.com/artist/eko_roosevelt"
+      },
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "attributes": [],
+      "type": "other databases",
+      "attribute-ids": {},
+      "attribute-values": {},
+      "end": null,
+      "ended": false
+    },
+    {
+      "direction": "forward",
+      "target-credit": "",
+      "source-credit": "Eko Roosevelt Louis",
+      "end": null,
+      "ended": false,
+      "attribute-ids": {},
+      "attribute-values": {},
+      "url": {
+        "resource": "https://www.worldcat.org/identities/viaf-313252958/",
+        "id": "d96332ff-6457-4bae-ae7a-9d8d712321bf"
+      },
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "attributes": [],
+      "type": "other databases",
+      "target-type": "url",
+      "begin": null
+    },
+    {
+      "type": "VIAF",
+      "attributes": [],
+      "type-id": "e8571dcc-35d4-4e91-a577-a3382fd84460",
+      "url": {
+        "id": "121a3765-24bc-4c9d-985e-1a5e0af540b8",
+        "resource": "http://viaf.org/viaf/313252958"
+      },
+      "begin": null,
+      "target-type": "url",
+      "ended": false,
+      "end": null,
+      "attribute-values": {},
+      "attribute-ids": {},
+      "source-credit": "Eko Roosevelt Louis",
+      "target-credit": "",
+      "direction": "forward"
+    },
+    {
+      "direction": "forward",
+      "target-credit": "",
+      "source-credit": "Eko Roosevelt Louis",
+      "target-type": "url",
+      "begin": null,
+      "type-id": "689870a4-a1e4-4912-b17f-7b2664215698",
+      "url": {
+        "id": "51ead1bb-176b-4355-bc7d-2a27e39f4ff1",
+        "resource": "https://www.wikidata.org/wiki/Q48774004"
+      },
+      "type": "wikidata",
+      "attributes": [],
+      "attribute-ids": {},
+      "attribute-values": {},
+      "end": null,
+      "ended": false
+    }
+  ],
+  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+  "type": "Person"
+}

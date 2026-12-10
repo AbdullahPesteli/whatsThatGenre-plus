@@ -1,0 +1,12 @@
+{
+ "urun": "src/sources/genre-info.ts (modül, dist DEĞİL)",
+ "seeds": [
+  "Bonobo / Electronic",
+  "Roosevelt / Electronic",
+  "Nujabes / Hip-Hop/Rap"
+ ],
+ "memory": [
+  "wtg:mbid:4BqF2n7FQ6c9BHIkRSDRlr",
+  "wtg:mbtags:a5b7c1d2-1111-4222-8333-944455556666"
+ ]
+}

@@ -1,0 +1,287 @@
+[
+  {
+    "genre": "Hip-Hop/Rap",
+    "found": [
+      {
+        "title": "Hip-Hop",
+        "status": 200,
+        "type": "standard",
+        "page": "Hip hop (kültür)",
+        "redirect": "Hip hop (kültür)",
+        "description": "Amerika'da ortaya çıkmış müzik kültürü",
+        "extract": "Hip hop, 1970'li yılların sonunda Amerika'da kötü koşullarda ve azınlık olarak yaşayan siy"
+      },
+      {
+        "title": "Hip Hop",
+        "status": 200,
+        "type": "standard",
+        "page": "Hip hop (kültür)",
+        "redirect": "Hip hop (kültür)",
+        "description": "Amerika'da ortaya çıkmış müzik kültürü",
+        "extract": "Hip hop, 1970'li yılların sonunda Amerika'da kötü koşullarda ve azınlık olarak yaşayan siy"
+      },
+      {
+        "title": "Rap",
+        "status": 200,
+        "type": "standard",
+        "page": "Rap yapmak",
+        "redirect": "Rap yapmak",
+        "description": "müzik türü",
+        "extract": "Rap, \"kafiyeli ve ritmik bir şekilde sokak dili konuşmayı\" içerir ve müzikal benzeri tarzl"
+      }
+    ]
+  },
+  {
+    "genre": "R&B/Soul",
+    "found": []
+  },
+  {
+    "genre": "Electronic",
+    "found": []
+  },
+  {
+    "genre": "Dance",
+    "found": []
+  },
+  {
+    "genre": "Alternative",
+    "found": []
+  },
+  {
+    "genre": "Indie",
+    "found": [
+      {
+        "title": "Indie",
+        "status": 200,
+        "type": "disambiguation",
+        "page": "İndie",
+        "redirect": "İndie",
+        "description": "Vikimedya anlam ayrımı sayfası",
+        "extract": "İndie, İngilizce independent (bağımsız) sözcüğünden üretilmiş bir kavramdır. İndie sözcüğü"
+      }
+    ]
+  },
+  {
+    "genre": "Pop",
+    "found": [
+      {
+        "title": "Pop",
+        "status": 200,
+        "type": "standard",
+        "page": "Pop müzik",
+        "redirect": "Pop müzik",
+        "description": "bir müzik türü",
+        "extract": "Pop müzik, 1950'lerin ortalarında ABD ve İngiltere'de ortaya çıkmış bir popüler müzik türü"
+      },
+      {
+        "title": "Pop müzik",
+        "status": 200,
+        "type": "standard",
+        "page": "Pop müzik",
+        "redirect": null,
+        "description": "bir müzik türü",
+        "extract": "Pop müzik, 1950'lerin ortalarında ABD ve İngiltere'de ortaya çıkmış bir popüler müzik türü"
+      }
+    ]
+  },
+  {
+    "genre": "Rock",
+    "found": [
+      {
+        "title": "Rock müzik",
+        "status": 200,
+        "type": "standard",
+        "page": "Rock müzik",
+        "redirect": null,
+        "description": "1950'lerde Amerika Birleşik Devletleri'nde \"rock and roll\" olarak ortaya çıkan popüler müzik türü",
+        "extract": "Rock, 1950'lerde ABD'de \"rock and roll\" olarak doğan, 1960'larda ve sonrasında farklı tarz"
+      }
+    ]
+  },
+  {
+    "genre": "Jazz",
+    "found": []
+  },
+  {
+    "genre": "Classical",
+    "found": []
+  },
+  {
+    "genre": "Reggae",
+    "found": []
+  },
+  {
+    "genre": "Latin",
+    "found": [
+      {
+        "title": "Latin",
+        "status": 200,
+        "type": "disambiguation",
+        "page": "Latin",
+        "redirect": null,
+        "description": "Vikimedya anlam ayrımı sayfası",
+        "extract": "Latin şu anlamlarda kullanılabilir:"
+      }
+    ]
+  },
+  {
+    "genre": "K-Pop",
+    "found": []
+  },
+  {
+    "genre": "Metal",
+    "found": []
+  },
+  {
+    "genre": "Country",
+    "found": []
+  },
+  {
+    "genre": "Folk",
+    "found": []
+  },
+  {
+    "genre": "Blues",
+    "found": [
+      {
+        "title": "Blues",
+        "status": 200,
+        "type": "standard",
+        "page": "Blues",
+        "redirect": null,
+        "description": "bir müzik tarzı",
+        "extract": "Blues, 400 yıllık geçmişi olan ve temeli Afrika'ya dayanan bir müzik türüdür. Blues terimi"
+      }
+    ]
+  },
+  {
+    "genre": "Soundtrack",
+    "found": [
+      {
+        "title": "Soundtrack",
+        "status": 200,
+        "type": "standard",
+        "page": "Soundtrack",
+        "redirect": null,
+        "description": "müzikal konsept; film gibi bir yapıma eşlik eden kayıtlı müzik",
+        "extract": "Soundtrack; bir kitap, drama, dizi, sinema filmi, radyo programı, televizyon programı veya"
+      }
+    ]
+  },
+  {
+    "genre": "Ambient",
+    "found": [
+      {
+        "title": "Ambient",
+        "status": 200,
+        "type": "standard",
+        "page": "Ambient müzik",
+        "redirect": "Ambient müzik",
+        "description": "geleneksel müzik yapıları veya ritimleri üzerine koyduğu ton ve atmosferi vurgulayan müzik",
+        "extract": "Ambient, geleneksel müzik yapıları veya ritimleri üzerine koyduğu ton ve atmosferi vurgula"
+      },
+      {
+        "title": "Ambient müzik",
+        "status": 200,
+        "type": "standard",
+        "page": "Ambient müzik",
+        "redirect": null,
+        "description": "geleneksel müzik yapıları veya ritimleri üzerine koyduğu ton ve atmosferi vurgulayan müzik",
+        "extract": "Ambient, geleneksel müzik yapıları veya ritimleri üzerine koyduğu ton ve atmosferi vurgula"
+      }
+    ]
+  },
+  {
+    "genre": "House",
+    "found": [
+      {
+        "title": "House",
+        "status": 200,
+        "type": "disambiguation",
+        "page": "House",
+        "redirect": null,
+        "description": "Vikimedya anlam ayrımı sayfası",
+        "extract": "House ile ilgili olası ansiklopedik maddeler:"
+      },
+      {
+        "title": "House müzik",
+        "status": 200,
+        "type": "standard",
+        "page": "House müzik",
+        "redirect": null,
+        "description": null,
+        "extract": "House müzik, adını Frankie Knuckles’ın Chicago'da ilk mikslerini yaptığı “The Warehouse” a"
+      }
+    ]
+  },
+  {
+    "genre": "Techno",
+    "found": [
+      {
+        "title": "Techno",
+        "status": 200,
+        "type": "standard",
+        "page": "Tekno müzik",
+        "redirect": "Tekno müzik",
+        "description": "elektronik dans müziği türü",
+        "extract": "Tekno, elektronik dans müziğinin genellikle DJ setlerinde kullanılmak üzere üretilen kendi"
+      }
+    ]
+  },
+  {
+    "genre": "Trap",
+    "found": [
+      {
+        "title": "Trap müzik",
+        "status": 200,
+        "type": "standard",
+        "page": "Trap müzik",
+        "redirect": null,
+        "description": "müzik türü",
+        "extract": "Trap, 1990'ların başında ABD'nin güney eyaletlerinde ortaya çıkan bir müzik tarzı. Agresif"
+      }
+    ]
+  },
+  {
+    "genre": "Lo-fi",
+    "found": []
+  },
+  {
+    "genre": "Disco",
+    "found": []
+  },
+  {
+    "genre": "Funk",
+    "found": [
+      {
+        "title": "Funk",
+        "status": 200,
+        "type": "standard",
+        "page": "Funk",
+        "redirect": null,
+        "description": null,
+        "extract": "Funk, groove kavramının üzerine kurulu bir müzik türüdür. Tek başına bir müzik türü değild"
+      }
+    ]
+  },
+  {
+    "genre": "Synth-Pop",
+    "found": []
+  },
+  {
+    "genre": "Nu-Disco",
+    "found": []
+  },
+  {
+    "genre": "Indie Pop",
+    "found": []
+  },
+  {
+    "genre": "Electronica",
+    "found": []
+  },
+  {
+    "genre": "World",
+    "found": []
+  }
+]

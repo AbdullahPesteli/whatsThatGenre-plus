@@ -1,0 +1,173 @@
+{
+  "when": "2026-12-09T16:07:32.940Z",
+  "label": "candidate",
+  "rows": [
+    {
+      "name": "Hip-Hop/Rap",
+      "ms": 1436,
+      "title": null,
+      "source": "musicalyst",
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/hip-hop.json",
+      "description": "A genre of music that originated in African American and Latino communities in the Bronx in the 1970s. It is characteriz",
+      "tried": [
+        {
+          "source": "musicalyst",
+          "outcome": "miss",
+          "ms": 276
+        },
+        {
+          "source": "musicalyst",
+          "outcome": "miss",
+          "ms": 305
+        },
+        {
+          "source": "musicalyst",
+          "outcome": "hit",
+          "ms": 207
+        },
+        {
+          "source": "wikidata-search",
+          "outcome": "error",
+          "ms": 1435
+        }
+      ],
+      "requests": [
+        "https://lucasoe.github.io/spicetify-genres/api/hip-hop-rap.json -> 404",
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbsearchentities&search=Hip-Hop%2FRap&language=en&type=item&limit=6 -> 429",
+        "https://lucasoe.github.io/spicetify-genres/api/hiphoprap.json -> 404",
+        "https://lucasoe.github.io/spicetify-genres/api/hip-hop.json -> 200",
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbsearchentities&search=Hip-Hop%2FRap&language=en&type=item&limit=6 -> 429"
+      ]
+    },
+    {
+      "name": "R&B/Soul",
+      "ms": 1393,
+      "title": null,
+      "source": "musicalyst",
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/rb.json",
+      "description": "R&B, or rhythm and blues, is a genre of music that originated in African American communities in the 1940s. It combines ",
+      "tried": [
+        {
+          "source": "musicalyst",
+          "outcome": "miss",
+          "ms": 53
+        },
+        {
+          "source": "musicalyst",
+          "outcome": "miss",
+          "ms": 292
+        },
+        {
+          "source": "musicalyst",
+          "outcome": "hit",
+          "ms": 356
+        },
+        {
+          "source": "wikidata-search",
+          "outcome": "error",
+          "ms": 1393
+        }
+      ],
+      "requests": [
+        "https://lucasoe.github.io/spicetify-genres/api/r-b-soul.json -> 404",
+        "https://lucasoe.github.io/spicetify-genres/api/rbsoul.json -> 404",
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbsearchentities&search=R%26B%2FSoul&language=en&type=item&limit=6 -> 429",
+        "https://lucasoe.github.io/spicetify-genres/api/rb.json -> 200",
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbsearchentities&search=R%26B%2FSoul&language=en&type=item&limit=6 -> 429"
+      ]
+    },
+    {
+      "name": "Lo-Fi",
+      "ms": 2058,
+      "title": null,
+      "source": "musicalyst",
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/lo-fi.json",
+      "description": "Lo-fi is a genre of music that is characterized by its low-fidelity sound quality. It often features distorted or muffle",
+      "tried": [
+        {
+          "source": "musicalyst",
+          "outcome": "hit",
+          "ms": 56
+        },
+        {
+          "source": "wikidata-search",
+          "outcome": "error",
+          "ms": 1202
+        },
+        {
+          "source": "wikipedia",
+          "outcome": "error",
+          "ms": 855
+        }
+      ],
+      "requests": [
+        "https://lucasoe.github.io/spicetify-genres/api/lo-fi.json -> 200",
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbsearchentities&search=Lo-Fi&language=en&type=item&limit=6 -> 429",
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbsearchentities&search=Lo-Fi&language=en&type=item&limit=6 -> 429",
+        "https://tr.wikipedia.org/api/rest_v1/page/summary/Lo-Fi -> 429"
+      ]
+    },
+    {
+      "name": "Trip-Hop",
+      "ms": 2091,
+      "title": null,
+      "source": "musicalyst",
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/trip-hop.json",
+      "description": "A subgenre of electronic music that emerged in the 1990s. It combines elements of hip hop, jazz, and soul with downtempo",
+      "tried": [
+        {
+          "source": "musicalyst",
+          "outcome": "hit",
+          "ms": 90
+        },
+        {
+          "source": "wikidata-search",
+          "outcome": "error",
+          "ms": 1171
+        },
+        {
+          "source": "wikipedia",
+          "outcome": "error",
+          "ms": 920
+        }
+      ],
+      "requests": [
+        "https://lucasoe.github.io/spicetify-genres/api/trip-hop.json -> 200",
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbsearchentities&search=Trip-Hop&language=en&type=item&limit=6 -> 429",
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbsearchentities&search=Trip-Hop&language=en&type=item&limit=6 -> 429",
+        "https://tr.wikipedia.org/api/rest_v1/page/summary/Trip-Hop -> 429"
+      ]
+    },
+    {
+      "name": "Jazz",
+      "ms": 2107,
+      "title": null,
+      "source": "musicalyst",
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/jazz.json",
+      "description": "Jazz is a genre of music that originated in the early 20th century in the United States. It is characterized by improvis",
+      "tried": [
+        {
+          "source": "musicalyst",
+          "outcome": "hit",
+          "ms": 102
+        },
+        {
+          "source": "wikidata-search",
+          "outcome": "error",
+          "ms": 1172
+        },
+        {
+          "source": "wikipedia",
+          "outcome": "error",
+          "ms": 933
+        }
+      ],
+      "requests": [
+        "https://lucasoe.github.io/spicetify-genres/api/jazz.json -> 200",
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbsearchentities&search=Jazz&language=en&type=item&limit=6 -> 429",
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbsearchentities&search=Jazz&language=en&type=item&limit=6 -> 429",
+        "https://tr.wikipedia.org/api/rest_v1/page/summary/Jazz -> 429"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+ÖNCE zincir-278 durak  40 geri sıçrama 14 2→3(yukarı) 4→5(sola) 7→8(sola) 9→10(sola) 12→13(sola) 15→16(sola) 18→19(sola) 20→21(yukarı) 23→24(yukarı) 26→27(sola) 29→30(sola) 31→32(yukarı) 34→35(sola) 37→38(sola)
+ÖNCE 273-kirpik durak  20 geri sıçrama 6 3→4(sola) 7→8(sola) 9→10(sola) 12→13(sola) 15→16(sola) 18→19(sola)
+SONRA s2       durak  13 geri sıçrama 0 
+SONRA s3-1280  durak   9 geri sıçrama 2 4→13(yukarı) 14→16(yukarı)
+  +Çal dalı    durak  10 geri sıçrama 2 4→13(yukarı) 15→16(yukarı)
+SONRA s3-1600  durak   9 geri sıçrama 2 4→13(yukarı) 14→16(yukarı)
+  +Çal dalı    durak  10 geri sıçrama 2 4→13(yukarı) 15→16(yukarı)
+{"capWords":1,"flyWords":18,"flyWordsRaw":39} {"capWords":1,"flyWords":18,"flyWordsRaw":39,"c1Title":1,"c2Title":1}

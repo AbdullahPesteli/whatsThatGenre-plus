@@ -8,6 +8,7 @@ import {
 import { findTrackInfoHost } from "./host";
 import { bindCoverMenu, type CoverAction } from "./cover-menu";
 import { popoverPosition } from "./layout";
+import { pushLayer, popLayer } from "./layer-stack";
 import { createShelf, watchShelf, type Shelf, type ShelfTrack } from "./shelf";
 import "./styles.scss";
 import "./tasting.scss";
@@ -16,6 +17,7 @@ import "./track-family.scss";
 import "./micro-character.scss";
 import "./claude-surfaces.scss";
 import "./shelf.scss";
+import "./flyout-columns.scss";
 import { paintSourceMark, sourceMark } from "./source-mark";
 import {
   readTrackFamily,
@@ -23,11 +25,33 @@ import {
   type TrackFamily,
 } from "./sources/track-family";
 import {
+  familyReasonLabel,
   genreKey,
   type FamilyAttribution,
   type GenreEvidence,
 } from "./sources/family-evidence";
+import {
+  beginPlay,
+  isLiveSeed,
+  nextSeed,
+  resolvePlay,
+  shelfStatus,
+  type PlayIntent,
+  type ShelfStatus,
+} from "./sources/shelf-signals";
+import { sourceStatus } from "./sources/health";
+import {
+  neighborDebug,
+  publishNeighborDebug,
+  resetNeighborDebug,
+} from "./sources/neighbor-debug";
 import { readArtistPanel, type PanelArtist } from "./sources/artist-panel";
+import type {
+  ColumnArtist,
+  ColumnGenre,
+  ColumnTrack,
+  ColumnsSource,
+} from "./flyout-columns";
 import {
   artistTastingUri,
   createTasting,
@@ -115,6 +139,8 @@ let settingsButtonRegistered = false;
 let forceRefreshHook: (() => void) | undefined;
 let retryTimer: ReturnType<typeof setTimeout> | undefined;
 let genreRequestId = 0;
+/** The URI the shelf itself asked the host to play, with its operation id. */
+let shelfPlayIntent: PlayIntent | undefined;
 let disposeGenreTasting: (() => void) | undefined;
 let retireGenreCard: (() => void) | undefined;
 let reconcileGenreCard: (() => void) | undefined;
@@ -276,6 +302,14 @@ async function injectGenres(
   const artistId =
     /^spotify:artist:([A-Za-z0-9]{22})$/.exec(leadUri ?? "")?.[1] ?? "";
   const trackUri = item.uri;
+  // Was this change the shelf's own Play? Only the URI the shelf asked for,
+  // inside its window, counts. A manual skip or a device change is not ours,
+  // so nothing from the previous seed may be presented as this one's.
+  const attribution = resolvePlay(shelfPlayIntent, trackUri);
+  shelfPlayIntent = attribution.intent;
+  /** Native QA and the race test read the verdict without a debug flag. */
+  if (attribution.verdict !== "none")
+    genreContainer.dataset.playIntent = attribution.verdict;
   const albumUri =
     (item.album as { uri?: string } | undefined)?.uri ?? metadata.album_uri;
   trackLookup?.abort();
@@ -338,21 +372,45 @@ async function injectGenres(
     deps,
   );
   let painted: string | undefined;
+  // The seed's answer has arrived: until then the shelf is loading, not empty.
+  let settled = false;
+  const shelfState = (): ShelfStatus =>
+    shelfStatus({
+      inFlight: isOnline() && !settled && !manual,
+      offline: !isOnline(),
+      stale: genreContainer.dataset.genreCache === "stale",
+      // At least one genre source is unhappy: the list is real, its coverage is
+      // not whole. Health codes only, never a quality/fit claim.
+      failedSources: ["Discogs", "Apple Music", "Deezer"].filter(
+        (name) => sourceStatus(storage, name) !== "healthy",
+      ),
+    });
   const paint = (result?: GenreResult, observedAt?: number) => {
-    family.setGenres(
-      result?.genres.map((name) => ({ name, source: result.source })) ?? [],
-    );
     const chips = artistChips(track, result, deps, observedAt);
+    // The neighbour path is gated on evidence, so it gets exactly what the
+    // screen shows: the track's own answer *and* every chip row the artist /
+    // Deezer path supplies. Feeding it the track result alone left it with
+    // zero genres while the flyout showed «Hip-Hop/Rap · DEEZER», and it then
+    // refused to ask the catalog at all («no-genres», no request).
+    family.setGenres(
+      mergeGenreEvidence(
+        result?.genres.map((name) => ({ name, source: result.source })) ?? [],
+        chips.map(({ name, result }) => ({ name, source: result.source })),
+      ),
+    );
     const primary = chips[0]?.result;
     if (!primary) return;
-    const signature = JSON.stringify(
+    const state = shelfState();
+    const signature = JSON.stringify([
       chips.map(({ name, result }) => [
         name,
         result.source,
         result.confidence,
         result.corroboratedBy,
       ]),
-    );
+      state.loading,
+      state.partial,
+    ]);
     if (signature === painted) return;
     painted = signature;
     return renderGenres(
@@ -363,6 +421,7 @@ async function injectGenres(
       family,
       primary.corroboratedBy,
       chips,
+      state,
     );
   };
   const loading = () => {
@@ -373,6 +432,7 @@ async function injectGenres(
   const run = async (force = false) => {
     if (!current() || running || manual) return;
     running = true;
+    settled = false;
     const started = performance.now();
     if (
       !visible &&
@@ -393,6 +453,8 @@ async function injectGenres(
       running = false;
     }
     if (!current()) return;
+    // The answer for this seed is in, whatever it was: the shelf stops loading.
+    settled = true;
     if (
       found &&
       (!visible ||
@@ -434,6 +496,10 @@ async function injectGenres(
       painted = undefined;
       genreContainer.replaceChildren();
       layoutGenreContainer(genreContainer);
+    } else if (!genreContainer.contains(document.activeElement)) {
+      // Nothing better arrived: repaint the rows that stand, now that the
+      // seed is settled, so the shelf's loading bit does not outlive the answer.
+      await paint(visible, saved?.cachedAt);
     }
   };
   forceRefreshHook = () => void run(true);
@@ -509,13 +575,32 @@ function layoutGenreContainer(strip: HTMLDivElement) {
       tag.hidden = index >= count;
     });
     const hidden = tags.length - count;
-    chip.hidden = hidden === 0;
+    // Nothing hidden means no chip: the live panel drew a button labelled
+    // «0 hidden genres» that could never do anything. Zero hidden genres is not
+    // a counter, it is an absence — so the control is not in the DOM at all.
+    if (hidden === 0) {
+      chip.remove();
+      return;
+    }
+    if (!chip.isConnected) controls.insertBefore(chip, family);
+    chip.hidden = false;
     chip.textContent = `+${hidden}`;
     chip.title = tags
       .slice(count)
       .map((tag) => tag.textContent)
       .join(", ");
-    chip.setAttribute("aria-label", `${hidden} hidden genres`);
+    // 2.86: the counter speaks the reader's language. The Turkish wording lives
+    // in the settings dictionary — app.tsx carries no Turkish text (the cache-v2
+    // gate holds that) — and Turkish does not inflect after a number, so one
+    // form covers every count.
+    const lang = currentLang(safeStorage());
+    chip.setAttribute(
+      "aria-label",
+      tr(
+        hidden === 1 ? "{count} hidden genre" : "{count} hidden genres",
+        lang,
+      ).replace("{count}", String(hidden)),
+    );
   };
   // The capsule clips its row, so fit is decided by real overflow, not by an
   // element's rect (a shrunk flex row would report a fitting last child).
@@ -526,29 +611,53 @@ function layoutGenreContainer(strip: HTMLDivElement) {
   if (!fits() && tags.length > 1) show(1);
 }
 
+/**
+ * The open +N popover: the layer it put on the Escape stack, the list it drew,
+ * and the document it belongs to. A new document (a reload, another window)
+ * starts clean — a popover from a page that is gone cannot be "still open".
+ */
+let openGenreMore:
+  | { list: HTMLElement; close: () => void; doc: Document | undefined }
+  | undefined;
+
 function toggleHiddenGenres(
   chip: HTMLButtonElement,
   hidden: HTMLElement[],
   pick: (genre: string) => void,
 ) {
-  const previous = document.querySelector(".genre-more-popover");
+  const previous = openGenreMore;
+  openGenreMore = undefined;
   if (previous) {
-    previous.remove();
+    const same = previous.doc === globalThis.document;
+    previous.close();
     chip.setAttribute("aria-expanded", "false");
-    return;
+    if (same) return;
   }
   const list = document.createElement("div");
   list.className = "genre-more-popover";
   list.setAttribute("role", "listbox");
+  const close = (event?: Event) => {
+    if (event && list.contains(event.target as Node)) return;
+    if (event && event.target === chip) return;
+    list.remove();
+    chip.setAttribute("aria-expanded", "false");
+    release();
+    document.removeEventListener("pointerdown", onPress);
+    window.removeEventListener("resize", onViewport);
+    window.removeEventListener("scroll", onViewport, true);
+    chip.focus();
+  };
+  const onPress = (event: Event) => close(event);
+  const onViewport = () => close();
   hidden.forEach((tag) => {
     const item = document.createElement("button");
     item.type = "button";
     item.setAttribute("role", "option");
     item.textContent = tag.textContent ?? "";
     item.addEventListener("click", () => {
-      list.remove();
-      chip.setAttribute("aria-expanded", "false");
-      pick(tag.getAttribute("genre") ?? item.textContent ?? "");
+      const name = tag.getAttribute("genre") ?? item.textContent ?? "";
+      close();
+      pick(name);
     });
     list.appendChild(item);
   });
@@ -562,34 +671,14 @@ function toggleHiddenGenres(
   list.style.left = `${left}px`;
   chip.setAttribute("aria-expanded", "true");
   hidden[0] && list.querySelector<HTMLElement>("button")?.focus();
-  const close = (event: Event) => {
-    if (!list.contains(event.target as Node) && event.target !== chip) {
-      list.remove();
-      chip.setAttribute("aria-expanded", "false");
-      document.removeEventListener("pointerdown", close);
-      document.removeEventListener("keydown", key);
-    }
-  };
-  const key = (event: KeyboardEvent) => {
-    if (event.key === "Escape") {
-      list.remove();
-      chip.setAttribute("aria-expanded", "false");
-      chip.focus();
-      document.removeEventListener("pointerdown", close);
-      document.removeEventListener("keydown", key);
-    }
-  };
-  const closeOnViewportChange = (event: Event) => {
-    close(event);
-    if (!list.isConnected) {
-      window.removeEventListener("resize", closeOnViewportChange);
-      window.removeEventListener("scroll", closeOnViewportChange, true);
-    }
-  };
-  window.addEventListener("resize", closeOnViewportChange);
-  window.addEventListener("scroll", closeOnViewportChange, true);
-  document.addEventListener("pointerdown", closeOnViewportChange);
-  document.addEventListener("keydown", key);
+  // 2.82: the popover is one layer on the single Escape stack — the press that
+  // closes it is the same press that would close Spotify's modal above it and
+  // the shelf below it, in that order and one at a time.
+  const release = pushLayer("genre-more", () => close(), list);
+  openGenreMore = { list, close, doc: globalThis.document };
+  window.addEventListener("resize", onViewport);
+  window.addEventListener("scroll", onViewport, true);
+  document.addEventListener("pointerdown", onPress);
 }
 
 async function renderGenres(
@@ -600,6 +689,7 @@ async function renderGenres(
   actions?: ReturnType<typeof setupTrackActions>,
   corroboratedBy?: string[],
   evidence?: ChipEvidence[],
+  status?: ShelfStatus,
 ) {
   const controls = document.createElement("div");
   controls.className = "wtg-row-controls";
@@ -656,26 +746,43 @@ async function renderGenres(
   if (typeof requestAnimationFrame === "function")
     requestAnimationFrame(() => layoutGenreContainer(genreContainer));
   // Only fields with real data reach the shelf; it draws nothing for the rest.
+  // 2.73: the one-line definition also carries its own language (2.72's
+  // `definitionLang`), so a Turkish reader is told when the line is English.
+  // The seed dictionary is Turkish by definition.
+  const noteFor = (genre: string) => {
+    const seed = seedNoteFor(lang, genre);
+    if (seed) return { note: seed, definitionLang: "tr" as const };
+    const info = savedGenreInfo(genre, lang)?.info;
+    return {
+      note: info?.description?.split("\n")[0],
+      definitionLang: info?.definitionLang,
+    };
+  };
   shelf?.setModel({
     lang,
     track: extras?.track ?? "",
+    // The shelf's S3 list is this track's neighbors, so it can name it.
+    trackName: extras?.trackName,
     cover: rowImage,
     genres: entries.map(({ genre, chipBadge }) => ({
       name: genre,
       label: camelize(genre),
-      note:
-        seedNoteFor(lang, genre) ??
-        savedGenreInfo(genre, lang)?.info.description?.split("\n")[0],
+      ...noteFor(genre),
       source: chipBadge.text.trim() || undefined,
       count: extras?.counts.get(genreKey(genre)),
       explore: () => void clickGenreTag(genre, chipBadge),
     })),
-    describe: async (genre) =>
-      (
-        await fetchGenreInfo(genre, lang, { interactive: true }).catch(
-          () => undefined,
-        )
-      )?.description?.split("\n")[0],
+    describe: async (genre) => {
+      const info = await fetchGenreInfo(genre, lang, {
+        interactive: true,
+      }).catch(() => undefined);
+      const text = info?.description?.split("\n")[0];
+      return text ? { text, definitionLang: info?.definitionLang } : undefined;
+    },
+    // Never implied: a request in flight and a source that already fell are
+    // separate facts from the list itself.
+    loading: status?.loading,
+    partial: status?.partial,
     ...extras?.actions,
   });
 }
@@ -690,6 +797,177 @@ function hostFamilyGenres(item: Spicetify.PlayerTrack) {
     (value): value is string =>
       typeof value === "string" && Boolean(value.trim()),
   );
+}
+
+/**
+ * One evidence row per genre name, in the order the screen shows them. The
+ * neighbour path only needs names and their provenance; a chip that appears
+ * twice (track answer + artist row) must not double the evidence.
+ */
+function mergeGenreEvidence(...groups: GenreEvidence[][]): GenreEvidence[] {
+  const seen = new Set<string>();
+  const merged: GenreEvidence[] = [];
+  for (const entry of groups.flat()) {
+    const key = entry.name.trim().toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    merged.push(entry);
+  }
+  return merged;
+}
+
+/**
+ * 2.88 — the live seed shape, readable from the running client. The last five
+ * `columnsSource().genre` calls are published as `window.__wtgGenreDebug` so
+ * Jack can read what the row was actually asked with (`seedGenres`,
+ * `seedArtist`, `seedNeighbours`) on a live Nujabes seed. Names and genres
+ * only: no ids, no track history, nothing personal.
+ */
+type GenreDebugCall = {
+  at: number;
+  genre: string;
+  seedGenres: string[];
+  seedArtist?: string;
+  seedNeighbours: string[];
+  /**
+   * 2.89 — what the row decided: `broad`, the seed's proven `fineGenres`, the
+   * list it ended on (`artistSource` / `artistOrigin`) and each source's
+   * candidate pool size. Filled by `genreDebugDecision` as soon as the row's
+   * own lookup resolves.
+   */
+  decision?: {
+    broad: boolean;
+    fineGenres: string[];
+    artistSource?: string;
+    artistOrigin?: string;
+    pool: {
+      fine: number;
+      neighbours: number;
+      bucket: number;
+      musicbrainz: number;
+    };
+  };
+};
+function genreDebugCall(input: {
+  genre: string;
+  seedGenres: string[];
+  seedArtist?: string;
+  seedNeighbours: (string | { name: string; genres?: string[] })[];
+}): void {
+  try {
+    const scope = globalThis as { __wtgGenreDebug?: GenreDebugCall[] };
+    const rows = Array.isArray(scope.__wtgGenreDebug)
+      ? scope.__wtgGenreDebug
+      : [];
+    rows.push({
+      at: Date.now(),
+      genre: input.genre,
+      seedGenres: [...input.seedGenres],
+      seedArtist: input.seedArtist,
+      seedNeighbours: input.seedNeighbours.map((neighbour) =>
+        typeof neighbour === "string" ? neighbour : neighbour.name,
+      ),
+    });
+    scope.__wtgGenreDebug = rows.slice(-5);
+  } catch {
+    /* the debug hook never breaks the row */
+  }
+}
+
+/**
+ * 2.89 — the row's own decision lands on the same debug record as the seed it
+ * was asked with: `broad`, the fine genres the artist's identity proved, which
+ * list the row ended on, and the per-source candidate pool sizes. Read live as
+ * `window.__wtgGenreDebug.at(-1).decision`.
+ */
+function genreDebugDecision(info?: {
+  diagnostics?: GenreDebugCall["decision"];
+}): void {
+  try {
+    const scope = globalThis as { __wtgGenreDebug?: GenreDebugCall[] };
+    const rows = Array.isArray(scope.__wtgGenreDebug)
+      ? scope.__wtgGenreDebug
+      : [];
+    const last = rows[rows.length - 1];
+    if (last && info?.diagnostics)
+      last.decision = {
+        ...info.diagnostics,
+        pool: { ...info.diagnostics.pool },
+        fineGenres: [...info.diagnostics.fineGenres],
+      };
+  } catch {
+    /* the debug hook never breaks the row */
+  }
+}
+
+/**
+ * 2.90 — THE GENRE COLUMN'S ONE ENTRY POINT, and the only caller of
+ * `fetchGenreInfo` that a genre *column* is allowed to use.
+ *
+ * Before this, the same genre was asked from three places with three different
+ * amounts of seed (the column with its seed, the shelf's one-liner and the
+ * card's intro without one), and when the seed proved no fine genre the seeded
+ * and unseeded calls landed on the same cache key — the live defect's second
+ * half. Now the column's shape (genre + seed evidence + neighbours) is built in
+ * exactly one function, which also publishes the debug record and its decision
+ * on every call, cache hit or not: `window.__wtgGenreDebug.at(-1)` always says
+ * what the row was asked with and what it decided.
+ */
+export type GenreColumnRow = {
+  description?: string;
+  sourceNote?: string;
+  artists: { id: string; name: string; image?: string }[];
+  related: ColumnGenre[];
+};
+
+export async function genreColumnRow(input: {
+  genre: string;
+  lang: Lang;
+  seedGenres: string[];
+  seedArtist?: string;
+  seedArtistId?: string;
+  seedNeighbours: (string | { name: string; genres?: string[] })[];
+}): Promise<GenreColumnRow | undefined> {
+  genreDebugCall({
+    genre: input.genre,
+    seedGenres: input.seedGenres,
+    seedArtist: input.seedArtist,
+    seedNeighbours: input.seedNeighbours,
+  });
+  const info = await fetchGenreInfo(input.genre, input.lang, {
+    interactive: true,
+    seedGenres: input.seedGenres,
+    seedArtist: input.seedArtist,
+    seedArtistId: input.seedArtistId,
+    seedNeighbours: input.seedNeighbours,
+  }).catch(() => undefined);
+  genreDebugDecision(info);
+  if (!info) return undefined;
+  return {
+    description: info.description?.split("\n")[0],
+    // 2.88 rule 2: a row that never found a fine genre is the bucket's list,
+    // and it says so («genel liste») instead of posing as the track's family.
+    sourceNote:
+      info.artistSource === "bucket"
+        ? input.lang === "tr"
+          ? "Genel liste"
+          : "General list"
+        : undefined,
+    // Only the rows the source actually has: representative artists and
+    // related genres. A genre column never invents tracks.
+    artists: info.artists
+      .filter((artist) => Boolean(artist.name))
+      .slice(0, 5)
+      .map((artist) => ({
+        id: artist.spotifyId ?? artist.name,
+        name: artist.name,
+        image: artist.image,
+      })),
+    related: info.related.slice(0, 6).map((entry) => ({
+      name: entry.name,
+      label: camelize(entry.name),
+    })),
+  };
 }
 
 function setupTrackActions(
@@ -707,6 +985,19 @@ function setupTrackActions(
     source: "Spotify",
   }));
   let evidence = hostEvidence;
+  /**
+   * The chips the row is drawn from are evidence too. `artistChips` reads the
+   * same artist/Deezer store the screen's chips come from, so a track with no
+   * lookup answer of its own still has genres to ask the catalog about — the
+   * live case where the flyout showed «Hip-Hop/Rap · DEEZER» while the
+   * neighbour path insisted there was no genre.
+   */
+  const chipEvidence = (): GenreEvidence[] =>
+    artistChips(seed.track, undefined, deps).map(({ name, result }) => ({
+      name,
+      source: result.source,
+    }));
+  evidence = mergeGenreEvidence(hostEvidence, chipEvidence());
   let cached: TrackFamily | undefined;
   let empty = false;
   let opening = false;
@@ -720,7 +1011,16 @@ function setupTrackActions(
     Spicetify.Player.data?.item?.uri === item.uri;
   const hasGenres = () =>
     validTrack && Boolean(title && evidence.some(({ name }) => name.trim()));
-  const canDeep = () => !empty && hasGenres();
+  /**
+   * Asking the catalog is gated by the evidence alone. The previous release
+   * also gated it on `empty`, and that verdict never expired: one empty answer
+   * (from the family modal or from a timed-out shelf lookup) silenced every
+   * later ask for the same track — live: «no neighbours» with zero requests for
+   * 15 s. An answer belongs to the question that produced it, not to the seed.
+   */
+  const canAsk = () => hasGenres();
+  /** The chip and the family action step back after an empty answer. */
+  const canDeep = () => canAsk() && !empty;
   const canOpen = () =>
     canDeep() && typeof Spicetify.PopupModal?.display === "function";
   const canPlay = () =>
@@ -791,34 +1091,183 @@ function setupTrackActions(
       opening = false;
     }
   }
+  /**
+   * The live diagnosis: what this track's neighbour path knows right now.
+   * Mirrors `window.__wtgNeighborDebug` (same field names, published object).
+   */
+  const neighborReport = (reason: string) => {
+    const debug = neighborDebug();
+    debug.lastReason = reason;
+    debug.canDeep = canAsk();
+    debug.empty = empty;
+    debug.hasGenres = hasGenres();
+    debug.validTrack = validTrack;
+    debug.title = String(title ?? "");
+    debug.evidenceCount = evidence.length;
+    return publishNeighborDebug();
+  };
+  /**
+   * A question can outlive the genre lookup that gates it. When the ask arrives
+   * before the chips do, the honest answer is not «no genres» — it is to wait
+   * for the row that is about to fill. Bounded, because a track with no genre
+   * at all must still answer.
+   */
+  const GENRE_WAIT_MS = 4000;
+  let genreArrived: (() => void) | undefined;
+  const waitForGenres = (ms: number) =>
+    new Promise<boolean>((resolve) => {
+      if (canAsk()) return resolve(true);
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        genreArrived = undefined;
+        clearTimeout(timer);
+        resolve(canAsk());
+      };
+      // Node must not be kept alive by a question nobody is waiting for.
+      const timer = setTimeout(finish, ms);
+      (timer as unknown as { unref?: () => void }).unref?.();
+      genreArrived = finish;
+    });
+  /**
+   * 2.80 — one question, one flight.
+   *
+   * Every ask used to start its own `readTrackFamily`: the shelf's first paint,
+   * the deep ring, the flyout's «Buradan devam et» and every «Yeniden dene»
+   * were independent requests for the *same* seed. Live (Jack, 2.75) one
+   * opening produced 9× `overview` at 345–966 ms each — the same artist asked
+   * nine times, none of them sharing an answer.
+   *
+   * Now a lane (`neighbours`, `reference`) holds at most one flight, keyed by
+   * the seed it asks about. A caller for the same seed joins the promise
+   * already in the air; `force` only means something when nothing is in the
+   * air, so a retry while the question is pending joins it instead of opening
+   * a second one. A *new* seed in the same lane is a different question: the
+   * old flight is aborted at the request layer (an `AbortController` of its
+   * own, not the track's `lifetime`) instead of running its budget out.
+   */
+  const RETRY_DEBOUNCE_MS = 1000;
+  type FamilyLane = "neighbours" | "reference";
+  type FamilyFlight = {
+    seed: string;
+    controller: AbortController;
+    promise: Promise<TrackFamily | undefined>;
+  };
+  const flights = new Map<FamilyLane, FamilyFlight>();
+  let lastRetryAt = Number.NEGATIVE_INFINITY;
+  const familyFlight = (
+    lane: FamilyLane,
+    seedKey: string,
+    run: (signal: AbortSignal) => Promise<TrackFamily | undefined>,
+  ): Promise<TrackFamily | undefined> => {
+    const live = flights.get(lane);
+    if (live && !live.controller.signal.aborted) {
+      if (live.seed === seedKey) return live.promise;
+      live.controller.abort();
+      flights.delete(lane);
+    }
+    const controller = new AbortController();
+    const relay = () => controller.abort();
+    if (lifetime.aborted) controller.abort();
+    else lifetime.addEventListener("abort", relay, { once: true });
+    const promise = run(controller.signal).finally(() => {
+      lifetime.removeEventListener("abort", relay);
+      if (flights.get(lane)?.controller === controller) flights.delete(lane);
+    });
+    flights.set(lane, { seed: seedKey, controller, promise });
+    return promise;
+  };
+  /** The six rows the shelf draws, from a family answer (never invented). */
+  const neighborRows = (family: TrackFamily | undefined): ShelfTrack[] =>
+    (family?.tracks ?? []).slice(0, 6).map((track) => ({
+      uri: track.uri,
+      name: track.name,
+      artist: track.artistName,
+      artistId: track.artistId,
+      image: track.image,
+      duration: track.duration,
+      // The row's own attribution, never a stronger claim than that.
+      reason: familyReasonLabel(track, lang),
+    }));
   /** The shelf's neighbor rows: the nearest tracks of the same family. */
-  async function neighborTracks(): Promise<ShelfTrack[]> {
-    if (!active() || !canDeep()) return [];
+  async function neighborTracks(again = false): Promise<ShelfTrack[]> {
+    resetNeighborDebug(again ? "retry" : "ask");
+    if (!active()) {
+      neighborReport("stale");
+      return [];
+    }
+    // A retry from the flyout is real: the empty verdict and the cached family
+    // are dropped, and the catalog is asked again. A second retry inside the
+    // same second is the same click arriving twice — it is answered from what
+    // the first one has, never by a second request.
+    if (again) {
+      const now = Date.now();
+      const live = flights.get("neighbours");
+      const pending = Boolean(live && !live.controller.signal.aborted);
+      if (!pending && now - lastRetryAt < RETRY_DEBOUNCE_MS) {
+        neighborReport("retry-debounced");
+        const rows = neighborRows(cached);
+        neighborDebug().lastResultTracks = rows.length;
+        return rows;
+      }
+      lastRetryAt = now;
+      empty = false;
+      cached = undefined;
+    }
+    // The earlier verdict never outlives the question it answered: a new ask —
+    // a retry, a reopening, a first paint — starts clean.
+    empty = false;
+    if (!canAsk()) {
+      // The chips may still be on their way (this is the live shape: the track
+      // lookup answers nothing, the artist/Deezer row lands a moment later).
+      // Waiting keeps the first question alive instead of answering «no
+      // genres» to a screen that has one.
+      const ready = await waitForGenres(GENRE_WAIT_MS);
+      if (!active()) {
+        neighborReport("stale");
+        return [];
+      }
+      if (!ready) {
+        neighborReport("no-genres");
+        return [];
+      }
+    }
+    // The list belongs to one seed generation: an answer that lands after the
+    // seed changed is dropped instead of being shown as the new track's rows.
+    const seedToken = nextSeed(item.uri);
     const snapshot = evidence;
     try {
       const result =
         cached ??
-        (await readTrackFamily(
-          Spicetify.GraphQL,
-          evidence,
-          seed,
-          discoveryLocale(),
-          lifetime,
-          deps,
+        (await familyFlight("neighbours", item.uri, (signal) =>
+          readTrackFamily(
+            Spicetify.GraphQL,
+            evidence,
+            seed,
+            discoveryLocale(),
+            signal,
+            deps,
+            // A retry is a real question: the cached verdict is skipped, not
+            // re-served, so a «no neighbours» line from a timed-out lookup can
+            // never survive its own retry.
+            { force: again },
+          ),
         ));
-      if (!active()) return [];
+      if (!active() || !isLiveSeed(seedToken, item.uri)) {
+        neighborReport("stale");
+        return [];
+      }
       if (evidence === snapshot) {
         if (result?.tracks.length) cached = result;
         else dropChip();
       }
-      return (result?.tracks ?? []).slice(0, 6).map((track) => ({
-        uri: track.uri,
-        name: track.name,
-        artist: track.artistName,
-        image: track.image,
-        duration: track.duration,
-      }));
+      const rows = neighborRows(result);
+      neighborDebug().lastResultTracks = rows.length;
+      neighborReport(rows.length ? "rows" : "empty");
+      return rows;
     } catch {
+      neighborReport("error");
       return [];
     }
   }
@@ -839,6 +1288,180 @@ function setupTrackActions(
       playing = false;
     }
   }
+  /**
+   * 2.74 — the one connection object: what the flyout's child columns may ask
+   * for and what they may do. Every provider is an existing source called with
+   * the seed this row already owns; nothing is invented here.
+   */
+  const columnsSource = (): ColumnsSource => {
+    /**
+     * 2.87 — the seed's neighbours, taken from the family answer the flyout has
+     * already read (its related-artist rows). No request of its own: the names
+     * are in hand the moment the shelf draws, and the genre labels a neighbour
+     * may carry are read from the *local* artist store (the same observations
+     * the screen's chips come from), never from the network.
+     */
+    const neighbourSeeds = (): { name: string; genres?: string[] }[] =>
+      (cached?.artists ?? [])
+        .filter((artist) => artist.reason === "related")
+        .flatMap((artist) => {
+          const name = artist.name?.trim();
+          if (!name) return [];
+          const genres = artist.spotifyId
+            ? artistGenreObservations(artist.spotifyId, deps).map(
+                ([genre]) => genre,
+              )
+            : [];
+          return [genres.length ? { name, genres } : { name }];
+        });
+    const toColumnTrack = (track: {
+      uri: string;
+      name: string;
+      artist?: string;
+      artistId?: string;
+      image?: string;
+      duration?: number;
+      reason?: string;
+    }): ColumnTrack => ({
+      uri: track.uri,
+      name: track.name,
+      artist: track.artist,
+      artistId: track.artistId,
+      image: track.image,
+      duration: track.duration,
+      reason: track.reason,
+    });
+    const columnsGenre = (name: string): ColumnGenre => ({
+      name,
+      label: camelize(name),
+    });
+    return {
+      lang,
+      cover: rowImage,
+      // The chain's first ring: the playing track, so its own column can open.
+      playing: {
+        uri: item.uri,
+        name: item.name || item.metadata?.title || "",
+        artist: seed.artist?.name,
+        artistId: seed.artist?.spotifyId,
+        image: item.metadata?.image_url,
+        duration: (item as { duration?: { milliseconds?: number } }).duration
+          ?.milliseconds,
+      },
+      artist: async (id: string, name: string) => {
+        const panel = await readArtistPanel(
+          Spicetify.GraphQL,
+          { spotifyId: id, name },
+          discoveryLocale(),
+          lifetime,
+        );
+        if (!panel) return undefined;
+        return {
+          artist: {
+            id,
+            name: panel.artist.name,
+            image: panel.artist.image,
+          },
+          genres: artistGenreObservations(id, deps)
+            .slice(0, 6)
+            .map(([genre]) => columnsGenre(genre)),
+          topTracks: panel.tracks.slice(0, 5).map((track) => ({
+            uri: track.uri,
+            name: track.name,
+            artist: panel.artist.name,
+            artistId: id,
+            image: track.image,
+            duration: track.duration,
+          })),
+          similar: panel.related.slice(0, 4).map((artist) => ({
+            id: artist.spotifyId,
+            name: artist.name,
+            image: artist.image,
+          })),
+        };
+      },
+      // 2.90 — the column asks through its one entry point (`genreColumnRow`),
+      // which owns the seed shape, the debug record and the decision. This call
+      // site only says what the seed is: the track's genre evidence, the playing
+      // artist and the neighbours the flyout has already fetched.
+      genre: async (name: string) =>
+        genreColumnRow({
+          genre: name,
+          lang,
+          seedGenres: evidence.map((entry) => entry.name),
+          seedArtist: seed.artist?.name,
+          seedArtistId: seed.artist?.spotifyId,
+          seedNeighbours: neighbourSeeds(),
+        }),
+      // «Buradan devam et»: that track's neighbours, asked from its own seed.
+      // 2.80: the same seed asked twice shares one flight; a different seed in
+      // the column lane aborts the one it replaces.
+      reference: async (track: ColumnTrack) => {
+        const family = await familyFlight("reference", track.uri, (signal) =>
+          readTrackFamily(
+            Spicetify.GraphQL,
+            [],
+            {
+              track: {
+                title: track.name,
+                artist: track.artist ?? "",
+                album: "",
+                durationMs: track.duration ?? 0,
+                uri: track.uri,
+              },
+              artistIds: new Set(track.artistId ? [track.artistId] : []),
+            },
+            discoveryLocale(),
+            signal,
+            deps,
+            { force: true },
+          ),
+        ).catch(() => undefined);
+        return (family?.tracks ?? []).slice(0, 6).map((row) =>
+          toColumnTrack({
+            uri: row.uri,
+            name: row.name,
+            artist: row.artistName,
+            artistId: row.artistId,
+            image: row.image,
+            duration: row.duration,
+            reason: familyReasonLabel(row, lang),
+          }),
+        );
+      },
+      play: canPlay()
+        ? (uri: string) => {
+            shelfPlayIntent = beginPlay(uri);
+            void Spicetify.Player.playUri(uri).catch(() =>
+              notify("Could not start playback"),
+            );
+          }
+        : undefined,
+      queue:
+        typeof Spicetify.addToQueue === "function"
+          ? (uri: string) =>
+              void Promise.resolve(Spicetify.addToQueue?.([{ uri }])).catch(
+                () => notify("Could not add to queue"),
+              )
+          : undefined,
+      radio: canRadio()
+        ? (uri: string) => {
+            void Promise.resolve(
+              trackRadioContext(Spicetify.Platform?.RequestBuilder, uri),
+            )
+              .then((context) =>
+                context ? Spicetify.Player.playUri(context) : undefined,
+              )
+              .catch(() => notify("Could not start playback"));
+          }
+        : undefined,
+      profile: (artist: ColumnArtist) => {
+        if (!/^[A-Za-z0-9]{22}$/.test(artist.id)) return;
+        Spicetify.Platform?.History?.push?.(`/artist/${artist.id}`);
+      },
+      card: (name: string) => void clickGenreTag(name),
+    };
+  };
   const actions = (): CoverAction[] => {
     if (!active()) return [];
     const result: CoverAction[] = [];
@@ -900,16 +1523,27 @@ function setupTrackActions(
     },
     { once: true },
   );
+  // Publish as soon as the track is set up: a live probe must be able to read
+  // the hook before a flyout was ever opened.
+  neighborReport("idle");
   return {
     setGenres(genres: GenreEvidence[]) {
-      evidence = [...genres, ...hostEvidence];
+      // The screen's rows are the evidence: the handed-over genres plus the
+      // chips the artist/Deezer path adds, never one without the other.
+      evidence = mergeGenreEvidence(genres, chipEvidence(), hostEvidence);
       cached = undefined;
       empty = false;
+      neighborReport("genres");
+      // A question that was waiting on this evidence can now run.
+      genreArrived?.();
     },
     shelf() {
       const queue = Spicetify.addToQueue;
       return {
         track: item.uri,
+        // S3's list is this track's neighbors; the flyout names it, so the
+        // host hands over the same title the capsule already shows.
+        trackName: item.name || item.metadata?.title || "",
         counts: new Map(
           seed.artist
             ? artistGenreObservations(seed.artist.spotifyId, deps).map(
@@ -922,13 +1556,17 @@ function setupTrackActions(
             Spicetify.Player.data?.isPaused === false
               ? Spicetify.Player.data.item?.uri
               : undefined,
-          neighbors: canDeep() ? neighborTracks : undefined,
+          neighbors: (again?: boolean) => neighborTracks(again),
           radio: canRadio() ? () => void startRadio() : undefined,
           play: canPlay()
-            ? (uri: string) =>
+            ? (uri: string) => {
+                // The shelf's own request, with its own operation id: a track
+                // change inside the window is only "ours" for this exact URI.
+                shelfPlayIntent = beginPlay(uri);
                 void Spicetify.Player.playUri(uri).catch(() =>
                   notify("Could not start playback"),
-                )
+                );
+              }
             : undefined,
           queue:
             typeof queue === "function"
@@ -937,6 +1575,8 @@ function setupTrackActions(
                     notify("Could not add to queue"),
                   )
               : undefined,
+          // 2.74: the flyout's child columns — one connection object.
+          columns: columnsSource(),
         },
       };
     },
@@ -2427,6 +3067,7 @@ function attachArtistPanel(
     readyToScroll = false;
     projectNavigation();
     document.removeEventListener?.("keydown", onPanelKey, true);
+    popLayer("card");
     content.removeAttribute("aria-busy");
     content.replaceChildren();
     actions.replaceChildren();
@@ -2470,12 +3111,9 @@ function attachArtistPanel(
   });
   function onPanelKey(event: KeyboardEvent) {
     if (!isOpen() || !current()) return;
-    if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      if (closeCard) closeCard("escape");
-      else dismiss("escape", true);
-    } else if (
+    // 2.82: Escape is the layer stack's (`show` registers this panel there), so
+    // one press never closes both the panel and the shelf behind it.
+    if (
       state()?.historyIds.length &&
       !event.defaultPrevented &&
       !event.isComposing &&
@@ -2826,6 +3464,16 @@ function attachArtistPanel(
     open = true;
     projectNavigation();
     document.addEventListener?.("keydown", onPanelKey, true);
+    // 2.82: the card is the top of the one Escape stack while it stands — the
+    // host's modal owns the press above it, the shelf waits below it.
+    pushLayer(
+      "card",
+      () => {
+        if (closeCard) closeCard("escape");
+        else dismiss("escape", true);
+      },
+      panel,
+    );
   }
   function openFromGrid(artist: PanelArtist, from: HTMLElement) {
     if (!current()) return;

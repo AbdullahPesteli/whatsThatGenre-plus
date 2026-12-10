@@ -44,6 +44,13 @@ import {
   parseMbGenres,
 } from "./sources/musicbrainz";
 import {
+  mbArtistRecordingUrl,
+  mbidCacheKey,
+  readCachedIdentity,
+  resolveArtistIdentity,
+  writeCachedIdentity,
+} from "./sources/artist-identity";
+import {
   genreSearchVariants,
   splitGenreArtists,
   stripReleaseSuffix,
@@ -1513,6 +1520,50 @@ function creditMatches(track: TrackQuery, candidate: string) {
   // Match the primary credit, including an intact multi-word band name.
   return target.length > 0 && target.every((name, i) => name === credits[i]);
 }
+const SPOTIFY_ARTIST_ID = /^[A-Za-z0-9]{22}$/;
+
+/**
+ * Identity for the family album channel: the MBID of the artist who is actually
+ * playing, resolved from the Spotify artist id (or a verified name), never from
+ * the first hit of a name query — that is how «Roosevelt» (nu-disco, DE) became
+ * Roosevelt Sykes (piano blues, US) and how «Uyama Hiroto» became nothing at all
+ * (MusicBrainz credits 宇山寛人).
+ */
+async function familyArtistIdentity(track: TrackQuery, deps: LookupDeps) {
+  const spotifyId = SPOTIFY_ARTIST_ID.test(track.artistId ?? "")
+    ? track.artistId
+    : undefined;
+  const key = spotifyId ? mbidCacheKey(spotifyId) : "";
+  const cached = readCachedIdentity(deps.storage, key, nowOf(deps));
+  if (cached) return { identity: cached, offline: false };
+  let calls = 0;
+  let failed = 0;
+  const request = async (url: string) => {
+    calls += 1;
+    const outcome = await fetchJson(
+      url,
+      deps,
+      { "User-Agent": MB_USER_AGENT },
+      "MusicBrainz",
+      false,
+      "panel",
+    );
+    if (outcome.kind !== "ok") {
+      failed += 1;
+      return undefined;
+    }
+    return outcome.json;
+  };
+  const identity = await resolveArtistIdentity(
+    { name: artistNamesFor(track)[0] || track.artist, spotifyId },
+    request,
+  );
+  if (identity) writeCachedIdentity(deps.storage, key, identity, nowOf(deps));
+  // Every identity request failed: this is a transport problem, not a verdict
+  // about the artist — the caller may still try the plain name search.
+  return { identity, offline: calls > 0 && failed === calls };
+}
+
 export async function familyMusicBrainzRecording(
   track: TrackQuery,
   deps: LookupDeps,
@@ -1524,8 +1575,15 @@ export async function familyMusicBrainzRecording(
     !sourceAllowed(deps.storage, "MusicBrainz", nowOf(deps))
   )
     return;
+  const { identity, offline } = await familyArtistIdentity(track, deps);
+  const lead = artistNamesFor(track)[0] || track.artist;
+  // Unresolved identity → no row. A same-named stranger's album is worse than
+  // an empty column (spec 2.85 rule 1c).
+  if (!identity && !offline) return;
   const result = await fetchFamilyMusicBrainz(
-    mbSearchUrl(track.title, artistNamesFor(track)[0] || track.artist),
+    identity
+      ? mbArtistRecordingUrl(identity.mbid, track.title)
+      : mbSearchUrl(track.title, lead),
     deps,
   );
   const matches = parseMbSearch(result)?.filter(
@@ -1533,11 +1591,14 @@ export async function familyMusicBrainzRecording(
       r.score >= 90 &&
       identityTitle(r.title) === identityTitle(track.title) &&
       !isDerivativeName(r.title, track.title) &&
-      r.artists.some(
-        (name) =>
-          normalizeText(name) ===
-          normalizeText(artistNamesFor(track)[0] || track.artist),
-      ) &&
+      (!identity ||
+        r.artistIds.includes(identity.mbid) ||
+        r.artists.some(
+          (name) => normalizeText(name) === normalizeText(identity.name),
+        ) ||
+        r.artists.some(
+          (name) => normalizeText(name) === normalizeText(lead),
+        )) &&
       (!r.length ||
         !track.durationMs ||
         Math.abs(r.length - track.durationMs) <= 10000),

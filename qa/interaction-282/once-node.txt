@@ -1,0 +1,20 @@
+✖ 2.82 kural 1: `Açık tut` bir dış tıklamayla kapanmaz (4.837209ms)
+✖ 2.82 kural 1: sürükleme kapatmaz, 6 px'lik tık kapatır (2.3755ms)
+✖ 2.82 kural 1: Spotify menüsü açıkken dış tık yalnız menüyü kapatır (2.205542ms)
+✖ 2.82 kural 3: Esc önce sütunu, sonra flyout'u kapatır (1.27575ms)
+✖ 2.82 kural 3: host modalı açıkken Esc shelf'e dokunmaz (1.534292ms)
+✖ 2.82 kural 4: 700/900/1280/1600 → 1/2/3/3 yüzey (3.726709ms)
+✖ 2.82 kural 4: resize zinciri korur, yalnız görünen sütun sayısı değişir (2.787792ms)
+✖ 2.82: Escape'ın tek kaydı kaldı — her katman aynı yığından geçiyor (1.818542ms)
+ℹ tests 13
+ℹ pass 5
+ℹ fail 8
+✖ failing tests:
+✖ 2.82 kural 1: `Açık tut` bir dış tıklamayla kapanmaz (4.837209ms)
+✖ 2.82 kural 1: sürükleme kapatmaz, 6 px'lik tık kapatır (2.3755ms)
+✖ 2.82 kural 1: Spotify menüsü açıkken dış tık yalnız menüyü kapatır (2.205542ms)
+✖ 2.82 kural 3: Esc önce sütunu, sonra flyout'u kapatır (1.27575ms)
+✖ 2.82 kural 3: host modalı açıkken Esc shelf'e dokunmaz (1.534292ms)
+✖ 2.82 kural 4: 700/900/1280/1600 → 1/2/3/3 yüzey (3.726709ms)
+✖ 2.82 kural 4: resize zinciri korur, yalnız görünen sütun sayısı değişir (2.787792ms)
+✖ 2.82: Escape'ın tek kaydı kaldı — her katman aynı yığından geçiyor (1.818542ms)

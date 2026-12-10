@@ -1,0 +1,53 @@
+{
+  "type": "Group",
+  "disambiguation": "Emo band from Manchester, NH",
+  "area": {
+    "type-id": null,
+    "id": "489ce91b-6658-3307-9877-795b68554c98",
+    "name": "United States",
+    "sort-name": "United States",
+    "disambiguation": "",
+    "type": null,
+    "iso-3166-1-codes": [
+      "US"
+    ]
+  },
+  "end-area": null,
+  "gender": null,
+  "isnis": [],
+  "genres": [],
+  "sort-name": "Roosevelt",
+  "begin-area": null,
+  "life-span": {
+    "begin": null,
+    "ended": false,
+    "end": null
+  },
+  "ipis": [],
+  "relations": [
+    {
+      "url": {
+        "resource": "https://rateyourmusic.com/artist/roosevelt_f4",
+        "id": "5466beae-953a-43dd-b034-285ff8a51d36"
+      },
+      "attribute-values": {},
+      "ended": false,
+      "direction": "forward",
+      "target-credit": "",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "begin": null,
+      "type": "other databases",
+      "source-credit": "",
+      "attributes": [],
+      "attribute-ids": {},
+      "end": null,
+      "target-type": "url"
+    }
+  ],
+  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+  "gender-id": null,
+  "id": "63c2406c-9895-421d-ae45-6a89f76323b7",
+  "country": "US",
+  "name": "Roosevelt",
+  "tags": []
+}

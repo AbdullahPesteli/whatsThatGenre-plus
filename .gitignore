@@ -1,5 +1,22 @@
 node_modules/
 .DS_Store
 *.log
+# Born-red koşularının geçici ağaçları (git archive + build-local çıktıları).
+_tmp/
 # Generated README preview frames
 preview-src/.frames/
+
+# qa/identity-285 — 2.88 temizliği: ham ölçüm dökümleri depoda durmaz.
+# (175 bin satırlık MusicBrainz yanıt önbelleği + probe çıktıları; fixtures/,
+#  tablo.md ve README.md kalır — testler yalnız onları okur.)
+qa/identity-285/mb-onbellek.json
+qa/identity-285/probe*-sonuc.json
+
+# qa/dna-288 — ayna önbelleği kopyası ve istek log'u (qa/dna-282'den kurulur).
+qa/dna-288/onbellek.json
+qa/dna-288/istekler-mb.jsonl
+# 2.90 (hakem t_c4148fcc #10): ham MusicBrainz yanıt önbellekleri (32 KB × 2)
+# ölçümün çıktısıdır, ürünün değil — 2.88'in qa/identity-285 temizliğiyle aynı
+# sınıf. RAPOR.md, olcum.json ve betikler izlenir.
+qa/dna-288/mb-onbellek.json
+qa/dna-289/mb-onbellek.json

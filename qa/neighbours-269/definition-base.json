@@ -1,0 +1,237 @@
+{
+  "when": "2026-12-09T16:07:23.732Z",
+  "label": "base",
+  "rows": [
+    {
+      "name": "Hip-Hop/Rap",
+      "ms": 5015,
+      "title": null,
+      "source": null,
+      "descUrl": null,
+      "description": "",
+      "tried": [
+        {
+          "source": "musicalyst",
+          "outcome": "miss",
+          "ms": 300
+        },
+        {
+          "source": "musicalyst",
+          "outcome": "miss",
+          "ms": 156
+        },
+        {
+          "source": "wikidata-search",
+          "outcome": "hit",
+          "ms": 626
+        },
+        {
+          "source": "musicbrainz",
+          "outcome": "hit",
+          "ms": 267
+        },
+        {
+          "source": "wikidata",
+          "outcome": "hit",
+          "ms": 753
+        },
+        {
+          "source": "wikipedia",
+          "outcome": "miss",
+          "ms": 289
+        },
+        {
+          "source": "wikipedia",
+          "outcome": "miss",
+          "ms": 793
+        },
+        {
+          "source": "wikipedia",
+          "outcome": "miss",
+          "ms": 1317
+        },
+        {
+          "source": "wikipedia",
+          "outcome": "error",
+          "ms": 1234
+        }
+      ],
+      "requests": [
+        "https://lucasoe.github.io/spicetify-genres/api/hip-hop-rap.json -> 404",
+        "https://lucasoe.github.io/spicetify-genres/api/hiphoprap.json -> 404",
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbsearchentities&search=Hip-Hop%2FRap&language=en&type=item&limit=6 -> 200",
+        "https://musicbrainz.org/ws/2/artist?query=tag%3A%22Hip-Hop%2FRap%22&fmt=json&limit=10 -> 200",
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbgetentities&ids=Q2529400&props=labels|descriptions|claims|sitelinks&languages=en|tr&sitefilter=enwiki|trwiki -> 200",
+        "https://tr.wikipedia.org/api/rest_v1/page/summary/Hip-Hop%2FRap -> 404",
+        "https://tr.wikipedia.org/api/rest_v1/page/summary/Hip-Hop%2FRap_(m%C3%BCzik) -> 404",
+        "https://tr.wikipedia.org/api/rest_v1/page/summary/Hip-Hop%2FRap_(music_genre) -> 404"
+      ]
+    },
+    {
+      "name": "R&B/Soul",
+      "ms": 5001,
+      "title": null,
+      "source": null,
+      "descUrl": null,
+      "description": "",
+      "tried": [
+        {
+          "source": "musicalyst",
+          "outcome": "miss",
+          "ms": 340
+        },
+        {
+          "source": "wikidata-search",
+          "outcome": "hit",
+          "ms": 346
+        },
+        {
+          "source": "musicalyst",
+          "outcome": "miss",
+          "ms": 300
+        },
+        {
+          "source": "wikidata",
+          "outcome": "hit",
+          "ms": 865
+        },
+        {
+          "source": "musicbrainz",
+          "outcome": "hit",
+          "ms": 1094
+        },
+        {
+          "source": "wikipedia",
+          "outcome": "miss",
+          "ms": 891
+        },
+        {
+          "source": "wikipedia",
+          "outcome": "miss",
+          "ms": 835
+        },
+        {
+          "source": "wikipedia",
+          "outcome": "error",
+          "ms": 1443
+        },
+        {
+          "source": "wikipedia",
+          "outcome": "error",
+          "ms": 619
+        }
+      ],
+      "requests": [
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbsearchentities&search=R%26B%2FSoul&language=en&type=item&limit=6 -> 200",
+        "https://lucasoe.github.io/spicetify-genres/api/r-b-soul.json -> 404",
+        "https://lucasoe.github.io/spicetify-genres/api/rbsoul.json -> 404",
+        "https://musicbrainz.org/ws/2/artist?query=tag%3A%22R%26B%2FSoul%22&fmt=json&limit=10 -> 503",
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbgetentities&ids=Q7564364&props=labels|descriptions|claims|sitelinks&languages=en|tr&sitefilter=enwiki|trwiki -> 200",
+        "https://musicbrainz.org/ws/2/artist?query=tag%3A%22R%26B%2FSoul%22&fmt=json&limit=10 -> 200",
+        "https://tr.wikipedia.org/api/rest_v1/page/summary/R%26B%2FSoul -> 404",
+        "https://tr.wikipedia.org/api/rest_v1/page/summary/R%26B%2FSoul_(m%C3%BCzik) -> 404",
+        "https://tr.wikipedia.org/api/rest_v1/page/summary/R%26B%2FSoul_(music_genre) -> 429",
+        "https://tr.wikipedia.org/api/rest_v1/page/summary/R%26B%2FSoul_(music_genre) -> 429"
+      ]
+    },
+    {
+      "name": "Lo-Fi",
+      "ms": 2337,
+      "title": null,
+      "source": "musicalyst",
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/lo-fi.json",
+      "description": "Lo-fi is a genre of music that is characterized by its low-fidelity sound quality. It often features distorted or muffle",
+      "tried": [
+        {
+          "source": "musicalyst",
+          "outcome": "hit",
+          "ms": 334
+        },
+        {
+          "source": "wikidata-search",
+          "outcome": "error",
+          "ms": 1168
+        },
+        {
+          "source": "wikipedia",
+          "outcome": "error",
+          "ms": 1167
+        }
+      ],
+      "requests": [
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbsearchentities&search=Lo-Fi&language=en&type=item&limit=6 -> 429",
+        "https://lucasoe.github.io/spicetify-genres/api/lo-fi.json -> 200",
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbsearchentities&search=Lo-Fi&language=en&type=item&limit=6 -> 429",
+        "https://tr.wikipedia.org/api/rest_v1/page/summary/Lo-Fi -> 429"
+      ]
+    },
+    {
+      "name": "Trip-Hop",
+      "ms": 2190,
+      "title": null,
+      "source": "musicalyst",
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/trip-hop.json",
+      "description": "A subgenre of electronic music that emerged in the 1990s. It combines elements of hip hop, jazz, and soul with downtempo",
+      "tried": [
+        {
+          "source": "musicalyst",
+          "outcome": "hit",
+          "ms": 189
+        },
+        {
+          "source": "wikidata-search",
+          "outcome": "error",
+          "ms": 1157
+        },
+        {
+          "source": "wikipedia",
+          "outcome": "error",
+          "ms": 1033
+        }
+      ],
+      "requests": [
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbsearchentities&search=Trip-Hop&language=en&type=item&limit=6 -> 429",
+        "https://lucasoe.github.io/spicetify-genres/api/trip-hop.json -> 200",
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbsearchentities&search=Trip-Hop&language=en&type=item&limit=6 -> 429",
+        "https://tr.wikipedia.org/api/rest_v1/page/summary/Trip-Hop -> 429"
+      ]
+    },
+    {
+      "name": "Jazz",
+      "ms": 2518,
+      "title": null,
+      "source": "musicalyst",
+      "descUrl": "https://lucasoe.github.io/spicetify-genres/api/jazz.json",
+      "description": "Jazz is a genre of music that originated in the early 20th century in the United States. It is characterized by improvis",
+      "tried": [
+        {
+          "source": "musicalyst",
+          "outcome": "hit",
+          "ms": 516
+        },
+        {
+          "source": "wikidata-search",
+          "outcome": "error",
+          "ms": 1197
+        },
+        {
+          "source": "wikipedia",
+          "outcome": "error",
+          "ms": 1166
+        },
+        {
+          "source": "wikipedia",
+          "outcome": "error",
+          "ms": 155
+        }
+      ],
+      "requests": [
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbsearchentities&search=Jazz&language=en&type=item&limit=6 -> 429",
+        "https://lucasoe.github.io/spicetify-genres/api/jazz.json -> 200",
+        "https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbsearchentities&search=Jazz&language=en&type=item&limit=6 -> 429",
+        "https://tr.wikipedia.org/api/rest_v1/page/summary/Jazz -> 429",
+        "https://tr.wikipedia.org/api/rest_v1/page/summary/Jazz -> 429"
+      ]
+    }
+  ]
+}

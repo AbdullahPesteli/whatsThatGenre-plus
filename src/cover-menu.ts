@@ -1,4 +1,5 @@
 import { popoverPosition } from "./layout";
+import { popLayer, pushLayer } from "./layer-stack";
 
 export type CoverAction = {
   label: string;
@@ -52,10 +53,14 @@ export function bindCoverMenu(
       popup.abort();
       menu.remove();
       closeMenu = undefined;
+      popLayer("cover-menu");
       cover.setAttribute("aria-expanded", "false");
       if (restore && cover.isConnected) cover.focus({ preventScroll: true });
     };
     closeMenu = close;
+    // 2.82: one Escape stack — a menu on a cover is a layer, and Escape closes
+    // it (and only it) while the shelf waits below.
+    pushLayer("cover-menu", () => close(true), menu);
     const buttons = entries.map(({ label, run }) => {
       const button = document.createElement("button");
       button.type = "button";
@@ -104,11 +109,9 @@ export function bindCoverMenu(
     document.addEventListener(
       "keydown",
       (ev) => {
-        if (ev.key === "Escape") {
-          ev.preventDefault();
-          ev.stopPropagation();
-          close(true);
-        } else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(ev.key)) {
+        // 2.82: Escape is the layer stack's (this menu is a layer on it), so
+        // the same press can never fold the flyout behind the menu as well.
+        if (["ArrowDown", "ArrowUp", "Home", "End"].includes(ev.key)) {
           ev.preventDefault();
           ev.stopPropagation();
           const index = buttons.indexOf(

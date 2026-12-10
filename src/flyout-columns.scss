@@ -1,0 +1,482 @@
+// 2.74 — the flyout's child columns and the suggestion chain (2.83 restyle).
+//
+// The flyout is one 340 px panel; every child column is its own 280 px panel,
+// 8 px to its right, top-aligned. The chain is ONE 12/16 line above the
+// columns — never inside the flyout (Jack 1). Spacing is 4/8/12/16/24 only, the
+// only accent is #E5484D.
+.wtg-shelf-panel {
+  // The flyout and its columns are one row: the panel grows to the right.
+  display: flex;
+  // The row is bottom-anchored, not stretched: each surface is exactly as tall
+  // as its own content (2.81).
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.wtg-shelf-cols {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  // No columns, no chain: the flyout keeps its own width alone.
+  &[data-open="0"] {
+    display: none;
+  }
+}
+
+// The chain: one line above the columns, 12/16, one `›` between the rings.
+.wtg-cols-chain {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 4px;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.wtg-cols-rings {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.wtg-crumb {
+  flex: none;
+  max-width: 140px;
+  padding: 0;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  &:hover {
+    color: rgba(255, 255, 255, 0.92);
+  }
+
+  // The last ring is the one on screen.
+  &[aria-current="true"] {
+    color: rgba(255, 255, 255, 0.92);
+  }
+}
+
+// The narrow window's 28 px back ring (Jack 1).
+.wtg-cols-back {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.92);
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.wtg-crumb-sep {
+  flex: none;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.wtg-cols-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 0;
+}
+
+// One column: its own 280 px card, its own scroll.
+.wtg-col {
+  width: 280px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background: #1c1c1c;
+  overflow-y: auto;
+  // The opening is a transform only: no fade, no size animation.
+  animation: wtg-col-in 160ms ease-out;
+
+  // 2.82 — under 760 px one surface stands at a time: the column takes the
+  // flyout's place, so it gets the same 280 px and the row still fits.
+  .wtg-shelf-cols[data-narrow="true"] & {
+    width: 280px;
+  }
+}
+
+@keyframes wtg-col-in {
+  from {
+    transform: translateX(-8px);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wtg-col {
+    animation: none;
+  }
+}
+
+// The column's label: «Parça» / «Sanatçı» — one word, 11/16, sentence case.
+.wtg-cols-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wtg-cols-kind {
+  flex: none;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.wtg-cols-rule {
+  height: 1px;
+  margin: 4px 0;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.wtg-cols-sec {
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+// Track column lead: 56 px cover, name 14/20 600, artist link 12/16.
+.wtg-col-lead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.wtg-col-cover {
+  position: relative;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 4px;
+  background: #242424;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.wtg-col-avatar {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  background: #242424;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+// 2.78: the host's image is 640 px square; the box is 28–56 px. Without this
+// the <img> painted at its own size and the box showed one corner.
+.wtg-col-cover img,
+.wtg-col-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.wtg-col-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.wtg-col-h {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+
+// The artist column's own name: 20/24 600 (tipografi tablosu).
+.wtg-col-title {
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.92);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wtg-col-sub {
+  font-size: 12px;
+  line-height: 16px;
+  color: rgba(255, 255, 255, 0.62);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wtg-col-link {
+  align-self: flex-start;
+  font-size: 12px;
+  line-height: 16px;
+  color: rgba(255, 255, 255, 0.62);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.08);
+  text-underline-offset: 3px;
+
+  &:hover {
+    color: rgba(255, 255, 255, 0.92);
+  }
+}
+
+.wtg-col-reason {
+  align-self: flex-start;
+  font-size: 11px;
+  line-height: 16px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.wtg-col-desc {
+  font-size: 12px;
+  line-height: 16px;
+  color: rgba(255, 255, 255, 0.62);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+// A row: one line of truth, an optional second line.
+.wtg-col-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 8px;
+  text-align: left;
+  min-width: 0;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+// A history row is a line of the artist's own record, 36 px.
+.wtg-col-hist {
+  height: 36px;
+  padding: 0 4px;
+}
+
+.wtg-col-tx {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.wtg-col-name {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 0 1 auto;
+}
+
+.wtg-col-tail {
+  flex: none;
+  font-size: 11px;
+  line-height: 28px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.wtg-col-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wtg-col-chip {
+  height: 28px;
+  max-width: 100%;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 12px;
+  line-height: 28px;
+  color: rgba(255, 255, 255, 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+  }
+}
+
+// One primary, one `…`. Çal is the surface's only filled action.
+.wtg-col-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wtg-col-menuwrap {
+  position: relative;
+  flex: none;
+}
+
+.wtg-col-more {
+  width: 32px;
+  height: 32px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.62);
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+  }
+}
+
+.wtg-col-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 2;
+  min-width: 176px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background: #242424;
+}
+
+.wtg-col-mi {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+  white-space: nowrap;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+}
+
+.wtg-col-btn {
+  height: 32px;
+  min-width: 0;
+  padding: 0 24px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+}
+
+// The one primary action of the column: Play, filled.
+.wtg-col-primary {
+  background: #e5484d;
+  color: #fff;
+
+  &:hover {
+    background: #e5484d;
+    color: #fff;
+  }
+}
+
+.wtg-cols-none {
+  font-size: 12px;
+  line-height: 16px;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.wtg-cols-busy {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.wtg-col-retry {
+  font-size: 12px;
+  line-height: 16px;
+  color: rgba(255, 255, 255, 0.92);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.08);
+  text-underline-offset: 2px;
+}

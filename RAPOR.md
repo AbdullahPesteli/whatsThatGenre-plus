@@ -9,6 +9,73 @@
 - **CI beklentisi:** `ci.yml` iki iş — *Typecheck* (typecheck + lint + design-lint) ve *dist/ in sync with source* (build + örnek-veri taraması + `git diff --exit-code -- dist/`). Beklenen **2/2**.
 - **Bilinen sapma:** komşu satırları **30 px** (hedef 28); tür listesi satırı 26 px.
 
+## 2.62.0 — veri katmanı: tanım kimliği, «neden bu parça», yükleme durumu, playIntent (yerel aday)
+
+**HÜKÜM: VERİ KATMANI HAZIR (yalnız yerel) — kurulum, `git push`, tag yok.** Taban `43114f7`; rapor F02/F04/N24 + canlı tanım kusuru. Paralel kart 2.61 rafın **çizimini** aynı ağaçta yazıyor: bu kartın `src/shelf.ts` katkısı yalnız `ShelfTrack`/`ShelfModel` tip alanlarıdır, çizim veya ölçü iddiası yoktur.
+
+### 1. Yanlış tür tanımı — kök neden ve düzeltme
+
+**Kök neden (alias + yönlendirme, ölçüldü):** canlı çip adı `Hip-Hop/Rap` bir iTunes kovasıdır. `wbsearchentities&search=Hip-Hop/Rap` tek aday döndürür: **Q2529400 "urban contemporary"**, `match: {type: "alias", text: "hip hop/rap"}`. Öğenin `P31` listesinde **Q188451** (music genre) olduğu için eski kod öğeyi kabul ediyor, `trwiki` sitelink'i **"Urban contemporary"** sayfasına gidiyor ve tanım oradan çiziliyordu: *"Urban contemporary, bir müzik radyo formatıdır…"*. Yani kusur eşanlamlı eşleşmesi (Wikidata alias) + Wikipedia yönlendirmesiydi; iTunes/Deezer kategori adı yalnızca tetikleyiciydi.
+
+**Düzeltme (`src/sources/genre-info.ts`):**
+
+- Öğe kimliği etiketle doğrulanır: `P31 ∋ Q188451` **ve** öğenin kendi etiketi bu türün adıyla aynı olmalı (`labels.en` → `labels.tr`); başka bir türün alias'ı artık öğeyi kabul ettirmiyor. Eşleşme ad **bütünüyle** karşılaştırılır (`R&B/Soul` gibi kovalarda `/` ve `,` parçaları da tür adı sayılır; `R&B` → `Rhythm and blues` kısaltması kaynak verisinden doğrulanmış tek küçük tabloda).
+- Öğe yoksa sayfa başlığı kuralı: başlık, tür adının **tam kelime dizisi** olarak içinde geçmeli (her iki yön). `Hip-Hop/Rap → Hip-hop` geçer; `… → Urban contemporary` geçmez. Yönlendirme başka türe gidiyorsa **tanım çizilmez**.
+- Tanım yalnız türün kendi sayfasından gelir; `descUrl`/`descSource` her satırda yazılı.
+- Önbellek revizyonu **5/4** (eski yanlış tanım 30 gün boyunca servis edilmesin).
+
+**30 tür tablosu:** `qa/data-262/tanim-tablosu.md` (30 satır, kaynak URL'li; üretici `qa/data-262/genre-definitions.mjs`, gerçek Wikipedia/Wikidata/Musicalyst yanıtları). Sayım: **tamam 28, yönlendirme 2, yok 0**; 3 satır 429 sonrası yeniden denendi. Taban ölçümü (`qa/data-262/taban-30.json`): aynı 30 türde tanım yalnız **6** tanesinde vardı ve **ikisi yanlış türdendi** (`Hip-Hop/Rap → Urban contemporary`, `Dance → Elektronik dans müziği`/EDM). Adayda yanlış tür tanımı **0**.
+
+**Doğum-kırmızısı kanıtı (`qa/data-262/born-red.mjs`, çıkış 0 = kanıt tuttu):**
+
+```
+taban 43114f7 — Hip-Hop/Rap: KIRMIZI (urban contemporary döndü) — title=Urban contemporary
+aday (çalışma ağacı) — Hip-Hop/Rap: YEŞİL (tanım yok) — title=null
+taban 43114f7 — elle skip: KIRMIZI (shelf-signals yok, test koşamaz)
+aday — elle skip: YEŞİL (manual=manual, own=own)
+```
+
+Kalıcı testler: `genre-info.test.mjs` — *"Hip-Hop/Rap never borrows another genre's definition through an alias"*, *"…takes hip-hop's own page…"*, *"genre identity is decided by the whole name…"*.
+
+### 2. «Neden bu parça» etiketi (F04/N02)
+
+`src/sources/family-evidence.ts :: familyReasonLabel` satırın **kendi** kanıtını Türkçe/İngilizce kısa etikete çevirir: `Aynı albüm`, `Aynı plak şirketi` (şirket bağı, ses benzerliği değil), `Ortak ince tür · MB` (yalnız MusicBrainz), `Benzer sanatçı · Spotify` / `· Deezer` (yalnız o sağlayıcı), `Geniş tür eşleşmesi`. `seed` satırı ve kaynağı bilinmeyen kombinasyon **etiket almaz** (uydurma yok). `src/app.tsx` komşu satırlarını artık `reason` alanıyla doldurur; `ShelfTrack.reason?: string` tipi eklendi (çizim 2.61'in).
+
+`qa/data-262/reasons.json` — 20 parçalık fikstür, her satırın reason+source'u: `unknown: 2` (1 `seed` satırı + 1 desteklenmeyen `fine/Last.fm` kombinasyonu). Dağılım: `Benzer sanatçı · Spotify` 6, `Benzer sanatçı · Deezer` 3, `Ortak ince tür · MB` 3, `Geniş tür eşleşmesi` 2, `Aynı albüm` 2, `Aynı plak şirketi` 2. Testler: `family-evidence.test.mjs` (etiket kanıtı aşmıyor / kanıt yoksa sessiz).
+
+### 3. Yükleme durumu (N24) ve seed nesli
+
+`src/sources/shelf-signals.ts` (yeni, veri katmanı):
+
+- `shelfStatus({inFlight, offline, stale, failedSources})` → `{loading, partial}`. `loading` yalnız istek uçuştayken; `partial` en az bir kaynak düştüğünde / çevrimdışı / eski kayıttan boyandığında. Model alanları `src/app.tsx` model doldurmada geçirilir (`ShelfModel.loading/partial`, çizim 2.61'in); `partial` sağlık halkasından (`sourceStatus`) beslenir, öneri kalitesi iddiası değildir.
+- `nextSeed(uri)` / `isLiveSeed(seed, playing)` — **generation id**: komşu isteği hangi seed nesline aitse onunla etiketlenir; seed değiştikten sonra gelen cevap yeni parçanın listesi diye gösterilmez (`neighborTracks` içinde kontrol).
+
+### 4. playIntent (F02)
+
+`beginPlay(uri)` → `{uri, id, at}`; `resolvePlay(intent, incoming, now, 5000ms)` → `own` yalnız **aynı URI + pencere içi + en yeni işlem**; elle skip, cihaz değişimi veya pencere dışı olay `manual` döner ve intent tüketilir. `src/app.tsx` rafın kendi `play` eyleminde intent kaydeder, track değişiminde çözer ve sonucu `data-play-intent` olarak işaretler (native QA/yarış testi için; kullanıcıya metin iddiası yok).
+
+Dürüst sınır: rafın içindeki 5 sn'lik `stay` penceresi (`shelf.ts`, `startedAt`) bu ağaçta **ölü koddur** — `startedAt` hiçbir yerde atanmıyor (`grep startedAt` yalnız tanım ve okuma). Yani "elle skip'i kendi eylemi sanma" riski hâlihazırda gerçekleşemez; niyet kontrolü tek doğruluk kaynağıdır ve çizim kartı (2.61) `stay` dalını bu kararla değiştirebilir. Bu kart `src/shelf.ts` çizim/akış satırlarına dokunmadı.
+
+Test: `shelf-signals.test.mjs` — 6 test; **elle skip senaryosu** tabanda kırmızı (modül yok), adayda yeşil.
+
+### 5. Kapılar
+
+| Kapı | Sonuç |
+|---|---|
+| `npm test` | **342/348** — kalan 6: 5'i paralel kart 2.61'in aynı ağaçtaki raf yeniden yazımı (metinler `Radyo`→`Parça radyosu`, `Keşfet`→`Tür kartı`, iskelet satırları ve devre dışı `Komşular` düğmesi; `shelf-state.test.mjs` + `qa/flyout-259.mjs` beklentileri henüz güncellenmedi), 1'i tabanda da kırmızı olan `bar-layout K2` başsız yerleşim kontrolü. Bu kartın dosyalarındaki testlerin tamamı yeşil. |
+| `npm run typecheck` | 0 |
+| `npm run lint` (prettier) | temiz |
+| `npm run build-local` | başarılı (`dist/whatsThatGenre-plus.js`) |
+| `python3 scripts/generic-veri-tara.py` | 71 dosya, **0** eşleşme |
+
+Not: `src/__tests__/wtg-now-playing-dom.test.mjs` fikstürü önbellek kaydını sabit revizyonla yazıyordu (`4/3`); revizyon 5/4 olduğu için o **fikstür sabiti** güncellendi — hiçbir iddia değişmedi.
+
+### Dosyalar
+
+`src/sources/genre-info.ts`, `src/sources/family-evidence.ts`, `src/sources/shelf-signals.ts` (yeni), `src/app.tsx` (yalnız model doldurma + playIntent kaydı), `src/shelf.ts` (yalnız `ShelfTrack.reason`, `ShelfModel.loading/partial`), testler (`genre-info`, `family-evidence`, `wtg-now-playing-dom` fikstürü, yeni `shelf-signals`), `qa/data-262/*` (tanim-tablosu.md, tanim-tablosu.json, taban-30.json, reasons.json, üretici script'ler).
+
+---
+
 ## Vitrin kareleri (`qa/showcase-260/`, aynı baytlar `docs/screens/` altında)
 
 | Dosya | Piksel (2×) | Bayt | SHA-256 (ilk 16) | İçerik |
@@ -1472,3 +1539,70 @@ Kalan takipler: sanatçı düzeyinde anlamsal çip tutarlılığı (P1), öneril
 **Çip istisnaları.** Farklı albüm kimlikleri, derleme/yeniden basım ayrımı ve eksik ya da farklı sanatçı kimliği, kanıtsız tür aktarımını önlemek için ayrıdır. Açıkça belirtilmiş canlı kayıt ve DJ/continuous mix, parantezli veya tireli remix, akustik ve demo sürümleri özgün çiplerini korur. Elle girilen ve yerel sözlükten gelen etiketler ile düşük güvenli sonuçlar paylaşılmaz. Ölçümde sıcak durumda kalan 15 farklı çiftin tamamı farklı albümdedir: Barış Manço, Cem Karaca, Tarkan, Ajda Pekkan, MFÖ, Şebnem Ferah, Yalın, Daft Punk, Kendrick Lamar ve Muse. Aynı albümde kapanan çiftler Daft Punk (`Discovery`) ve Nirvana (`Nevermind (Remastered)`). Yakın zamanda edinilen çipler ilk geçişte henüz her parçaya ulaşmadığı için soğuk çift metriği bir çift kötüleşti; bu sonuç gizlenmedi.
 
 Ham ölçümler `.scratch/227/` altında. Yayımlama, commit, kurulum veya gerçek oynatma yok.
+
+---
+
+## 2.61.0 — flyout deneyim kusurları: boş gövde, kütüphaneyi örtme, eksik düğme, Keşfet/Radyo adları (yerel aday)
+
+**HÜKÜM: FLYOUT DENEYİMİ KAPANDI (yalnız yerel) — kurulum, `git push`, tag yok.** Taban `43114f7` (2.60.0). Sekiz kusurun sekizi de ölçülerek kapandı; 4 senaryo × 2 kenar çubuğu genişliği (280/72 px) başsız Chromium'da ürünün kendi `dist`'i üzerinden kare + rect ile kanıtlandı. Panel artık **ana görünümün sol iç kenarı + 16**'ya çapalı, **içeriği kadar** yüksek ve kapsülün **6 px** üstünde duruyor.
+
+- **Taban:** `43114f7` (v2.60.0). **Dist:** `a4e3d7833af56379fa81372b454083ed3afca0697421317adc7ac7fb17ade35f` — **240162 B** (iki ardışık `build-local` bayt-eş).
+- **Kapılar (bu ağaçta):** `npm test` **355/355** (2.62/2.63/2.64 kartlarının testleri dahil), `typecheck` 0, `lint` temiz, `design-lint` **0 ihlal** (9 gerekçeli izin), `build-local` başarılı. Yeni 2.61 testleri: `src/__tests__/flyout-261.test.mjs` (6 test) + `qa/flyout-261.mjs` (8 hücre) + `qa/flyout-261-born-red.mjs` (taban + 2 mutant).
+- **Kanıt dizini:** `qa/flyout-261/` — `a-komsu-var-{280,72}.png`, `b-yukleniyor-{280,72}.png`, `c-komsu-yok-{280,72}.png`, `d-s3-baska-tur-{280,72}.png` + `rects.json` (8 hücre, tüm ölçümler).
+- **Fikstür:** gerçek bir Spicetify kabuğu (`.Root__top-container` ızgarası): kütüphane sütunu **280 px** (daraltılmış **72 px**), ana görünüm, **72 px** oynatma çubuğu. Kenar çubuğu genişliği `ResizeObserver` ile izleniyor; iki durumda da panel kütüphaneye girmiyor.
+
+### Kusur → önce → sonra → kare
+
+| # | Kusur | Önce (taban 2.60, aynı sonda) | Sonra (aday 2.61) | Kare |
+|---|---|---|---|---|
+| 1 | **Boş gövde** (`Radyo`/`Keşfet` altında ~120 px boşluk, sonra `Tümünü aç →`) | (c) komşu yokken panel `min-height: 292px` ile **296 px** duruyor, son içerik ile alt satır arasında **126 px** boşluk; (b) yüklenirken 0 satır, iskelet yok, aynı 126 px boşluk | (c) **210 px**: tek satır «Bu parça için komşu bulunamadı · Yeniden dene» (gerçek retry); (b) **276 px**: 3 satır iskelet, her satır **30 px** sabit; (a) **306 px**: 4 gerçek satır. Boş dikey alan **0 px** (≤16) | `c-komsu-yok-*.png`, `b-yukleniyor-*.png`, `a-komsu-var-*.png` |
+| 2 | **`Komşular` düğmesi kaybolmuş** (3 eşit düğme sözleşmesi → karede 2) | Komşu verisi yokken düğüm hiç çizilmiyordu (2 düğme); canlı kare `qa/arastirma-1209/canli-260-nujabes.png` | Her üç durumda **3 eşit düğme** (106/106/106 px): `Parça radyosu` · `Komşular` · `Tür kartı`. Veri yokken slot **`aria-disabled` + açıklamalı** (`Komşular: Bu parça için komşu bulunamadı` / `Komşular yükleniyor…`); yarım ızgara yok | `a/b/c-*.png` |
+| 3 | **Kütüphane kenar çubuğunu örtme** (flyout x=15, kapsül bir avatarın üstünde) | `panel.left = 16` (pencere kenarı); ana görünüm 296'da başlıyor → panel kütüphane sütununa **91 392 px²** giriyor; kapsül de öyle | Panel `main.left + 16`: **312** (280 px sütun) / **104** (72 px sütun); kütüphane kesişimi **0 px²** iki durumda da. Çapa `ResizeObserver` (çubuk + ana görünüm + kütüphane) ile izlenip her boyamada yazılıyor | `*-{280,72}.png` (sol kenar farkı karede görünür) |
+| 4 | **Liste satırlarını yarım kesme + kapsülün panelden kopuk durması** | Kapsül ↔ panel **8 px**; panel arkasında hafif scrim beklentisi; panel kenarı `rgba(255,255,255,.08)` | Kapsül ↔ panel **6±0 px** (ölçüldü: 6), panel kenarı **1 px `rgba(255,255,255,.14)`**, gövde **opak `#141414`**, scrim **yok** (ölçüldü: 0 tam-ekran katman), panel dışına tıklama kapatıyor (2.59'dan korunuyor). Panelin içeriği kendi kadar olduğu için alttaki liste artık daha az satır örtüyor | tüm kareler (`capsuleGap=6`) |
+| 5 | **Tanım satırı** (yanlış tür verisi 2.62'nin) | 2 satır clamp vardı ama tanım yoksa satır çizilmemesi garanti değildi | Tanım **2 satır ellipsis** (`-webkit-line-clamp: 2`) + **`title` ile tam metin**; `note`/`describe` yoksa satır **hiç** çizilmiyor (2.61 testi kilitledi). Veri kimliği düzeltmesi 2.62'de | `a-*.png` (açıklama 2 satır) |
+| 6 | **Kontroller minik ve etiketsiz** (`⌖` ve `⌃` 12 px) | `.wtg-shelf-ib` **18×20**, tooltip `Bir kademe kapat` | Panel başlığındaki iki kontrol **24×24** isabet alanı, tooltip/`aria-label` **`Açık tut` / `Kapat`**, kırmızı 2 px odak halkası (2 px `:focus-visible`). Kapsül caret'i 240 px bütçesini bozmasın diye 18 px slot + **24×24 görünmez isabet pedi** (`::after`) | `a-*.png` (sağ üst), `rects.json` `controls` |
+| 7 | **«Keşfet» çakışması** (rapor F05) | Flyout düğmesi `Keşfet →` (modal içindeki ile aynı ad, başka hedef) | Flyout'taki ad **`Tür kartı →`**; modal içindeki `Keşfet` **değişmedi** | `a/b/c-*.png` |
+| 8 | **Radyo seed belirsizliği** (rapor F01) | Düğme adı `Radyo`; S3'te tür seçilince seed görünmüyordu | S2'de **`Parça radyosu`** (seed = çalan parça, `Player.playUri` track radyo bağlamı). S3'te radyo **yok** (tür radyosu güvenilir değil → gizli). Seçilen tür ≠ çalan parçanın türü ise başlığın altında **`Keşfedilen tür · şimdi çalan: <ad>`** satırı (ölçüldü: `d` senaryosu) | `d-s3-baska-tur-*.png` |
+
+### rects.json — kabul ölçümleri (8/8 hücre)
+
+| Senaryo | Panel | `panel.left` (main+16) | Kütüphane ∩ | Kapsül↔panel | Boş dikey alan | Satır / iskelet | Düğme |
+|---|---|---|---|---|---|---|---|
+| (a) komşu var | 360×306 | 312 / 104 | 0 | 6 | 0 | 4 gerçek satır (30 px) | 3 × 106 px |
+| (b) yükleniyor | 360×276 | 312 / 104 | 0 | 6 | 0 | 3 iskelet satır (30/30/30) | 3 (orta `aria-disabled`) |
+| (c) komşu yok | 360×210 | 312 / 104 | 0 | 6 | 0 | 0 satır + 1 satır retry | 3 (orta `aria-disabled`) |
+| (d) S3 başka tür | 560×273 | 312 / 104 | 0 | 6 | 0 | 5 komşu satırı | S3'te aksiyon satırı yok (radyo yok) |
+
+Kontrol isabet alanı: flyout içindeki **her** kontrol ≥24×24 (`24x24` pin/caret, `106x30` aksiyonlar, `334x30` satırlar, `79x24` «Tümünü aç»/«Yeniden dene»).
+
+### Born-red (taban kırmızı → aday yeşil → mutantlar kırmızı)
+
+`node qa/flyout-261-born-red.mjs` — aynı sonda, üç ayrı `dist` üzerinde:
+
+```
+base 2.60 (43114f7): KIRMIZI — a/280: the panel covers the library column (91392 px²)
+base 2.60 (43114f7): KIRMIZI — c/280: empty body 126 px > 16
+candidate: YEŞİL — Flyout 2.61: 8 cells (4 scenarios × 2 sidebars), empty ≤ 0 px
+mutant min-height 292: KIRMIZI — c/280: empty body 82 px > 16
+mutant window-left: KIRMIZI — a/280: the panel covers the library column (93568 px²)
+```
+
+### Değişen dosyalar
+
+- `src/shelf.ts` — `shelfLeft()` (ana görünüm + 16), `SHELF_GAP = 6`, `SKELETON_ROWS = 3`, `canExpand()`/`canDeep()` ayrımı, iskelet gövdesi, «komşu bulunamadı · Yeniden dene» (gerçek retry: `neighbors(true)`), üç slotlu aksiyon satırı (`aria-disabled` + açıklama), `seedLine()`, `Kapat`/`Açık tut`/`Parça radyosu`/`Tür kartı` adları, `ResizeObserver` çubuğu+ana görünüm+kütüphane.
+- `src/shelf.scss` — panel `min-height`/sabit `height` kaldırıldı (içerik kadar), `1 px` net kenar, 6 px oturma, 24×24 başlık kontrolleri, iskelet/`none`/`retry`/`seed` yüzeyleri, kapsül caret isabet pedi.
+- `src/app.tsx` — yalnız raf bağlantısı: `neighbors(again)` (retry `empty`/`cached` temizler). (2.62'nin `ShelfTrack.reason` alanı korundu.)
+- `qa/design-lint.mjs` — `.wtg-shelf { gap: 6px }` için gerekçeli izin (kartın 6 px şartı).
+- `qa/discovery-headless.mjs` — `WTG_QA_FLYOUT_261` koşucusu.
+- `qa/track-family.mjs` — `slow` senaryosu (yükleniyor gövdesi ölçülebilsin diye katalog 9 s gecikir).
+- `qa/flyout-259.mjs` — **taban çizgisi güncellendi**: çapa `main.left+16`, kapsül boşluğu 6, yükseklik "içerik kadar" (200–420) + boş gövde ≤16 kapısı, `settled()` iskelet satırlarını saymıyor, kaydırılan liste satırları "kontrol çakışması" sayılmıyor (klip içinde, boyanmıyor), düğme adları yeni sözleşme.
+- `src/__tests__/shelf-state.test.mjs`, `anchor-resize-regression.test.mjs`, `shelf-harness.mjs` — yeni sözleşme (3 slot, `aria-disabled`, boş satır, `flush()` sonrası `deep()`, `ResizeObserver` stub'ı ile çubuk/ana görünüm/kütüphane izleme iddiası).
+- **Yeni:** `src/__tests__/flyout-261.test.mjs`, `qa/flyout-261.mjs`, `qa/flyout-261-born-red.mjs`, `qa/flyout-261/`.
+
+### Dürüst notlar
+
+1. **Gölge yok.** Kart «panel kenarı net (1 px + gölge)» diyor; `design-lint` `box-shadow`'u mutlak olarak yasaklıyor (kural «shadow: box-shadow must be none»). Bu yüzden kenar **1 px `rgba(255,255,255,.14)` + opak `#141414`** ile netleştirildi, **scrim eklenmedi**; ölçüm `box-shadow: none` ve tam-ekran katman sayısı 0 olduğunu doğruluyor.
+2. **Kapsül caret'i.** 24×24 kutu kapsülü 240 px sınırının dışına itip sağlayıcı mikro satırını düşürüyordu; bu yüzden caret kapsülde **18 px slot** koruyup **24×24 görünmez isabet pedi** ile genişliyor (görsel ve satır düzeni 2.59 ile aynı, isabet alanı şartı sağlanıyor).
+3. **`lint` için tek satırlık biçim düzeltmesi:** HEAD'deki 2.62 commit'i `src/sources/genre-info.ts`'i prettier'a uymayan biçimde bırakmıştı (`npm run lint` kırmızı). Kapıyı yeşile almak için o dosyada **yalnız biçimlendirme** yapıldı (satır sarma); anlam değişmedi.
+4. **Sürüm artırılmadı.** `package.json` 2.60.0'da bırakıldı; sürüm/README/CHANGELOG yayın kartının işi (2.60'ta olduğu gibi). Dist bu ağaçtan üretildi.
+5. **Eşzamanlı kartlar.** 2.61–2.67 aynı ağaçta koşuyor (2.62/2.63/2.64 bu arada commit etti). Bu kartın ölçümleri, 2.62 commit'i sonrası ağaçta yeniden üretildi (355/355 yeşil, 8/8 hücre); kareler ve `rects.json` o ağaçtan.
