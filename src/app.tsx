@@ -47,9 +47,12 @@ import {
 } from "./sources/shelf-signals";
 import { sourceStatus } from "./sources/health";
 import {
+  createNeighborRead,
   neighborDebug,
   publishNeighborDebug,
+  readIncomplete,
   resetNeighborDebug,
+  type NeighborReadStages,
 } from "./sources/neighbor-debug";
 import { readArtistPanel, type PanelArtist } from "./sources/artist-panel";
 import type {
@@ -1018,6 +1021,13 @@ export async function genreColumnRow(input: {
   seedArtist?: string;
   seedArtistId?: string;
   seedNeighbours: (string | { name: string; genres?: string[] })[];
+  /**
+   * 2.98 — the neighbour source failed or was cut (the flyout's family read
+   * published an `err` step), so a row without neighbours is a weak list, not
+   * this seed's family: the record is written provisional (1 hour) instead of
+   * 30 days.
+   */
+  neighboursIncomplete?: boolean;
 }): Promise<GenreColumnRow | undefined> {
   genreDebugCall({
     genre: input.genre,
@@ -1031,6 +1041,7 @@ export async function genreColumnRow(input: {
     seedArtist: input.seedArtist,
     seedArtistId: input.seedArtistId,
     seedNeighbours: input.seedNeighbours,
+    neighboursIncomplete: input.neighboursIncomplete === true,
   }).catch(() => undefined);
   genreDebugDecision(info);
   if (!info) return undefined;
@@ -1133,6 +1144,23 @@ function setupTrackActions(
   };
   const notify = (message: string) =>
     Spicetify.showNotification(tr(message, lang), true);
+  /**
+   * 2.98.1 — the neighbour verdict belongs to the read that produced it.
+   *
+   * 2.98 read `neighborDebug().steps` back (`app.tsx:1416`): one process-wide
+   * array every read appends to, which `resetNeighborDebug` empties on each
+   * ask. Two parts in the air at once — the seed's neighbour shelf and a
+   * flyout's «Buradan devam et» flight — write into the same array, so one
+   * part's cut stage made the OTHER part's row look provisional (and a fresh
+   * ask could wipe the record of the answer that was just drawn). The verdict
+   * now travels with this part's own read: the sink is created here, handed to
+   * that read, and read back beside the answer it belongs to.
+   */
+  let neighbourRead: NeighborReadStages | undefined;
+  const beginNeighbourRead = (): NeighborReadStages["steps"] => {
+    neighbourRead = createNeighborRead(item.uri);
+    return neighbourRead.steps;
+  };
   async function openFamily(from: HTMLElement) {
     const debug = artistPanelDebug()?.family;
     if (debug) debug.calls++;
@@ -1163,6 +1191,8 @@ function setupTrackActions(
           discoveryLocale(),
           lifetime,
           deps,
+          // 2.98.1 — this read's own diagnosis (see `neighbourRead`).
+          { stages: beginNeighbourRead() },
         ));
       if (!active() || request !== genreRequestId) {
         if (debug) debug.last = "stale";
@@ -1346,8 +1376,12 @@ function setupTrackActions(
             deps,
             // A retry is a real question: the cached verdict is skipped, not
             // re-served, so a «no neighbours» line from a timed-out lookup can
-            // never survive its own retry.
-            { force: again },
+            // never survive its own retry. 2.98.1: this flight owns its own
+            // diagnosis — `beginNeighbourRead` is only reached when a NEW
+            // flight starts (a joined flight keeps the sink of the read it
+            // joins), so this part's verdict never mixes with the reference
+            // lane's.
+            { force: again, stages: beginNeighbourRead() },
           ),
         ));
       if (!active() || !isLiveSeed(seedToken, item.uri)) {
@@ -1397,6 +1431,21 @@ function setupTrackActions(
      * may carry are read from the *local* artist store (the same observations
      * the screen's chips come from), never from the network.
      */
+    /**
+     * 2.98 — did the neighbour source answer at all? A stage that was cut by
+     * its budget or failed carries `err` (2.71's contract: `rows: 0,
+     * err: undefined` is an empty answer, `err` is a failure). That is the only
+     * difference between «this seed has no neighbours» and «this attempt could
+     * not read them» — the second may not lock the row in for 30 days.
+     *
+     * 2.98.1 — the verdict is read from THIS part's read (`neighbourRead`), not
+     * from the shared `neighborDebug().steps`: that array also holds a
+     * concurrent flyout flight's stages, so its failures used to make this
+     * seed's row provisional (and vice versa). Same seed key or it is not this
+     * part's answer.
+     */
+    const neighboursIncomplete = (): boolean =>
+      neighbourRead?.seed === item.uri && readIncomplete(neighbourRead);
     const neighbourSeeds = (): { name: string; genres?: string[] }[] =>
       (cached?.artists ?? [])
         .filter((artist) => artist.reason === "related")
@@ -1496,6 +1545,13 @@ function setupTrackActions(
           seedArtist: seed.artist?.name,
           seedArtistId: seed.artist?.spotifyId,
           seedNeighbours: neighbourSeeds(),
+          // 2.98 — the flyout's own verdict on the neighbour source: an empty
+          // list after a failed/cut family read is «could not read them», not
+          // «this seed has no neighbours». The row is drawn either way; the
+          // difference is that the record only lives an hour (provisional) and
+          // the next opening asks again (live Bonobo: MusicBrainz 503 → the
+          // fine page's general list kept for 30 days).
+          neighboursIncomplete: neighboursIncomplete(),
         }),
       // «Buradan devam et»: that track's neighbours, asked from its own seed.
       // 2.80: the same seed asked twice shares one flight; a different seed in

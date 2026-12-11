@@ -7,7 +7,6 @@ import {
 } from "./genre-discovery";
 import {
   artistNeighbourTrack,
-  familyStage,
   readFamilyCatalog,
   resolveFamilyRecording,
 } from "./family-catalog";
@@ -25,6 +24,7 @@ import {
   type TrackQuery,
 } from "../utils";
 import { neighborDebugStep, stageRows } from "./neighbor-debug";
+import type { NeighborDebugStep } from "./neighbor-debug";
 
 type Overview = NonNullable<Awaited<ReturnType<typeof readArtistPanel>>>;
 export type TrackFamily = {
@@ -57,6 +57,13 @@ export const SPARE_TRACK_BUDGET_MS = 3600;
 export type FamilyOptions = {
   /** `Yeniden dene`: ignore the cached verdict, ask the catalog again. */
   force?: boolean;
+  /**
+   * 2.98.1 — the caller's own diagnosis of THIS read (`createNeighborRead`).
+   * Every stage below records itself here as well as on the process-wide live
+   * surface, so two reads in the air at once each know their own failures and
+   * a caller never has to read another read's error out of a shared array.
+   */
+  stages?: NeighborDebugStep[];
 };
 
 /**
@@ -86,7 +93,13 @@ export async function readTrackFamily(
       deps,
       options,
     );
-    neighborDebugStep("family", Date.now() - started, stageRows(family));
+    neighborDebugStep(
+      "family",
+      Date.now() - started,
+      stageRows(family),
+      undefined,
+      options?.stages,
+    );
     return family;
   } catch (error) {
     neighborDebugStep(
@@ -94,6 +107,7 @@ export async function readTrackFamily(
       Date.now() - started,
       0,
       String((error as { message?: string })?.message ?? error),
+      options?.stages,
     );
     throw error;
   }
@@ -118,18 +132,55 @@ async function readTrackFamilyStages(
     work: (signal: AbortSignal) => Promise<T>,
   ) => {
     const at = Date.now();
-    const pending = familyStage(lifetime, ms, work);
+    /**
+     * 2.98.1 — a stage that was CUT is not an answer.
+     *
+     * 2.71's contract already says so (`rows: 0, err: undefined` is «answered,
+     * nothing to show», `err` is a failure), but the budget wrapper this used
+     * to call (`familyStage`) swallowed both outcomes into `undefined`, so a
+     * timed-out seed read published `rows: 0` and no error. The caller then
+     * could not tell «this seed has no neighbours» from «the provider did not
+     * answer» — which is exactly the difference 2.98's provisional row is
+     * built on. The wrapper is now local: same budget, same abort semantics,
+     * same `undefined` answer downstream, but the cut is recorded as an error
+     * on this read's own diagnosis.
+     */
+    const clock = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let cut: string | undefined;
+    const expiry = new Promise<undefined>((resolve) => {
+      timer = setTimeout(() => {
+        cut = "timeout";
+        clock.abort(new DOMException("Stage timed out", "TimeoutError"));
+        resolve(undefined);
+      }, ms);
+    });
+    const signal = AbortSignal.any([lifetime, clock.signal]);
+    const run = (async () => {
+      try {
+        // The track changed under the read: that is not this stage's failure.
+        if (signal.aborted) return undefined;
+        return await work(signal);
+      } catch (error) {
+        cut ??= String((error as { message?: string })?.message ?? error);
+        return undefined;
+      }
+    })();
+    const pending = Promise.race([run, expiry]).finally(() =>
+      clearTimeout(timer),
+    );
     // A late answer still describes a stage that ran: the record is the
-    // timeline, not a claim about the panel.
-    void pending.then(
-      (value) => neighborDebugStep(name, Date.now() - at, stageRows(value)),
-      (error) =>
-        neighborDebugStep(
-          name,
-          Date.now() - at,
-          0,
-          String((error as { message?: string })?.message ?? error),
-        ),
+    // timeline, not a claim about the panel. 2.98.1: the same step goes to the
+    // caller's own sink, so this read's verdict never depends on whose stage
+    // was recorded first on the shared surface.
+    void pending.then((value) =>
+      neighborDebugStep(
+        name,
+        Date.now() - at,
+        stageRows(value),
+        cut,
+        options?.stages,
+      ),
     );
     return pending;
   };

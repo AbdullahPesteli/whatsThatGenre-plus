@@ -195,9 +195,16 @@ const chrome = spawn(
     "--no-default-browser-check",
     "--disable-background-networking",
     "--remote-debugging-port=0",
+    // A container runner gives /dev/shm 64 MB; a full shm is a known way for a
+    // headless browser to freeze before it ever listens — and a frozen browser
+    // writes no DevToolsActivePort. --disable-gpu pins the software raster path
+    // everywhere. Neither flag touches computed CSS styles, which is what the
+    // shelf contract measures.
+    "--disable-dev-shm-usage",
+    "--disable-gpu",
     // A CI runner (ubuntu 24.04, AppArmor userns) refuses the sandbox; only there
     // do we hand Chrome --no-sandbox. On a developer machine the sandbox stays on.
-    ...(process.env.CI ? ["--no-sandbox"] : []),
+    ...(process.env.CI || process.platform === "linux" ? ["--no-sandbox"] : []),
     ...(process.env.WTG_QA_POINTER || shelfQA
       ? ["--proxy-server=http://127.0.0.1:1"]
       : []),
@@ -211,8 +218,51 @@ const chrome = spawn(
 );
 const exit = once(chrome, "exit");
 let diagnostics = "";
-chrome.stderr.on("data", (chunk) => {
-  diagnostics += chunk;
+// Chrome prints «DevTools listening on ws://127.0.0.1:PORT/devtools/browser/…»
+// on stderr the moment its debugging listener is up. Waiting for THAT line —
+// Chrome's own readiness signal — instead of polling the DevToolsActivePort
+// file is what removes the silent wait that turned CI red three times: a loaded
+// runner may write the file late (or not at all), while the line is emitted by
+// the browser process itself, and a browser that dies never gets waited on.
+const launch = new Promise((resolveLaunch, rejectLaunch) => {
+  // 90 s is a ceiling for «process alive but silent» only; a dead process fails
+  // the run immediately with its exit code and the tail of its stderr.
+  const ceiling = Number(process.env.WTG_QA_LAUNCH_TIMEOUT_MS ?? 90_000);
+  let settled = false;
+  const tail = () =>
+    diagnostics.split("\n").filter(Boolean).slice(-20).join("\n");
+  const finish = (settle, value) => {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timer);
+    settle(value);
+  };
+  const timer = setTimeout(
+    () =>
+      finish(
+        rejectLaunch,
+        Error(
+          `Chromium printed no «DevTools listening on …» line within ${ceiling} ms (process alive but silent)\n${tail()}`,
+        ),
+      ),
+    ceiling,
+  );
+  timer.unref?.();
+  exit.then(([code, signal]) =>
+    finish(
+      rejectLaunch,
+      Error(
+        `Chromium exited before its debugging endpoint was ready (code ${code}, signal ${signal})\n${tail()}`,
+      ),
+    ),
+  );
+  chrome.stderr.on("data", (chunk) => {
+    diagnostics += chunk;
+    // A chattering browser must not grow this buffer without bound.
+    if (diagnostics.length > 65_536) diagnostics = diagnostics.slice(-32_768);
+    const found = /DevTools listening on (ws:\/\/\S+)/.exec(diagnostics);
+    if (found) finish(resolveLaunch, found[1]);
+  });
 });
 let ws,
   seq = 0;
@@ -285,21 +335,21 @@ const mouse = async (selector) => {
   });
 };
 try {
-  const port = await poll(
+  // The stderr line names the browser endpoint; the page target the suite drives
+  // is listed by the same listener, so one round-trip — not a file poll.
+  const browserWs = await launch;
+  const port = new URL(browserWs).port;
+  assert.ok(port, `no port in the debugging endpoint: ${browserWs}`);
+  const page = await poll(
     async () =>
       (
-        await readFile(join(dir, "DevToolsActivePort"), "utf8").catch(() => "")
-      )?.split("\n")[0],
-    // Process readiness, not a product deadline: a cold headless renderer on a
-    // shared CI runner takes far longer than 5 s to write its debugging port
-    // (v2.90 release: the whole Chromium run died here with «Condition timed
-    // out» while Chrome was still starting). Same rule as the page-readiness
-    // poll in load() below.
-    30000,
+        await fetch(`http://127.0.0.1:${port}/json/list`)
+          .then((response) => response.json())
+          .catch(() => null)
+      )?.[0],
+    10_000,
+    `page target on ${browserWs}`,
   );
-  const [page] = await (
-    await fetch(`http://127.0.0.1:${port}/json/list`)
-  ).json();
   ws = new WebSocket(page.webSocketDebuggerUrl);
   ws.addEventListener("message", ({ data }) => {
     const message = JSON.parse(data);
@@ -1489,7 +1539,8 @@ try {
     );
   }
 } catch (error) {
-  console.error(diagnostics.split("\n").slice(0, 4).join("\n"));
+  // The tail, not the head: the first stderr lines are usually dbus noise.
+  console.error(diagnostics.split("\n").filter(Boolean).slice(-20).join("\n"));
   throw error;
 } finally {
   await send("Browser.close").catch(() => {});

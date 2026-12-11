@@ -77,12 +77,20 @@ export function publishNeighborDebug(): NeighborDebugState {
  * Record one stage of a lookup. `rows` is the number of candidates the stage
  * produced — 0 with no `err` means "answered, nothing to show", which is the
  * difference between a timeout and an empty answer.
+ *
+ * 2.98.1 — `sink` is that READ's own list (`createNeighborRead`). The live
+ * surface above is one process-wide array of every stage every read ran, so
+ * two reads in the air at once (the seed's neighbours and a flyout's
+ * «Buradan devam et» flight) interleave: reading the shared array back cannot
+ * say whose failure it was. A caller that needs the verdict of ITS read passes
+ * the sink it owns and reads that.
  */
 export function neighborDebugStep(
   name: string,
   ms: number,
   rows: number,
   err?: string,
+  sink?: NeighborDebugStep[],
 ): NeighborDebugState {
   const step: NeighborDebugStep = {
     name,
@@ -93,7 +101,35 @@ export function neighborDebugStep(
   state.steps.push(step);
   if (state.steps.length > MAX_STEPS)
     state.steps.splice(0, state.steps.length - MAX_STEPS);
+  if (sink) {
+    sink.push(step);
+    if (sink.length > MAX_STEPS) sink.splice(0, sink.length - MAX_STEPS);
+  }
   return publishNeighborDebug();
+}
+
+/**
+ * 2.98.1 — one read's diagnosis: the seed it was asked for and the stages THAT
+ * read ran. It is created by the caller, handed to the read, and read back
+ * next to the answer it belongs to — never picked out of the shared surface.
+ */
+export type NeighborReadStages = {
+  seed: string;
+  steps: NeighborDebugStep[];
+};
+
+export function createNeighborRead(seed: string): NeighborReadStages {
+  return { seed, steps: [] };
+}
+
+/**
+ * Did this read miss an input? A stage that answered `rows: 0` without `err`
+ * is an answer («this seed has no neighbours»); a stage that was cut or failed
+ * carries `err` («could not read them»). The difference is the whole point of
+ * 2.71's record, and 2.98 spends it on the row's lifetime.
+ */
+export function readIncomplete(read: NeighborReadStages | undefined): boolean {
+  return Boolean(read?.steps.some((step) => Boolean(step.err)));
 }
 
 /** Reset for a fresh question; keeps one record of what the previous one did. */

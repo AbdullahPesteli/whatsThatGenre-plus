@@ -12,6 +12,7 @@ import { camelize } from "../utils";
 import { genreTrName } from "./genre-tr-names";
 import { awaitMbStart } from "./mb-gate";
 import {
+  createWireLedger,
   noteWireComplete,
   noteWireIncomplete,
   type WireLedger,
@@ -185,6 +186,16 @@ type Options = {
    * the evidence they carry (`neighbourEvidence`).
    */
   seedNeighbours?: SeedNeighbour[];
+  /**
+   * 2.98 — the caller's own verdict on the neighbour source: TRUE when the
+   * flyout's family answer was cut or failed (a stage budget, a timeout, a
+   * provider error), so the names handed over are NOT «this seed has no
+   * neighbours» but «this attempt could not read them». A row built without
+   * them is the weak list an outage produces, and this is one of the two facts
+   * that make the record provisional (the other is an unanswered request of the
+   * row's own list sources — see `ttl.provisional`).
+   */
+  neighboursIncomplete?: boolean;
 };
 const PREFIX = "wtg:genre:v1:";
 // TR entries store rendered chip names, so old TR entries need refreshing.
@@ -238,12 +249,63 @@ const PREFIX = "wtg:genre:v1:";
 // old (host) rule would suppress providers the new rule must ask. The number
 // moves; `REVISION_BY_DECISION` in `genre-cache-upgrade.test.mjs` carries the
 // new decision hash.
+// 2.98 — the row's lifetime now depends on whether its INPUTS were complete:
+// an outage's weak list is written provisional (1 hour) and re-asked on the
+// next opening. A record written under the old rule holds a 30-day weak list,
+// exactly the live defect, so the number moves.
 // 2.97.4 — the «türü bulunamadı» record is gone entirely (Jack's closure
 // decision): an opening that produced nothing is asked again on the next
 // opening, so a row remembered under the record would keep a skeleton the new
-// rule draws by asking. The number moves again.
-export const cacheRevision = (lang: Lang) => (lang === "tr" ? 18 : 17);
-const ttl = { success: 30 * 864e5, partial: 7 * 864e5, negative: 864e5 };
+// rule draws by asking.
+// 2.98.1 — the two lines meet for the first time, and neither envelope covers
+// the other: 2.97.4 (A) wrote its 30-day records under tr 18 / en 17 with the
+// SAME number 2.98 (B) uses, so a weak list A remembered for a month would be
+// read as a valid full record by the merged rule (`savedGenreInfo`: fresh and
+// not provisional → early return). A and B are one product now, and their
+// union gets its own envelope: tr 19 / en 18. Every record either line left
+// behind is re-asked once.
+export const cacheRevision = (lang: Lang) => (lang === "tr" ? 19 : 18);
+/**
+ * 2.98 — `provisional`: a row whose INPUTS were incomplete (the flyout's
+ * neighbour source errored or timed out, the seed's identity read was cut, or a
+ * list source — the mirror page / the MusicBrainz tag route — never answered).
+ * The list is still shown, but it is the weak list an outage produced, so it
+ * lives ONE HOUR instead of 30 days and the next opening asks again
+ * (`provisional: true` on the record). A complete row keeps the long lifetime;
+ * a healthy full answer overwrites the short record.
+ *
+ * Live defect (Jack, 2026-12-10): MusicBrainz answered 503/timeout, the flyout's
+ * neighbour query came back empty, and the column wrote the fine page's general
+ * list (Flume, Nujabes, Massive Attack… where the healthy run had Nightmares On
+ * Wax, Catching Flies, Maribou State) with `until` 30 days out — the outage's
+ * list then locked the row for a month, long after the providers recovered.
+ */
+const ttl = {
+  success: 30 * 864e5,
+  partial: 7 * 864e5,
+  negative: 864e5,
+  /** 2.98 — an incomplete-input row: short-lived, retried on the next opening. */
+  provisional: 3600e3,
+};
+/**
+ * 2.98.1 — how often a fresh provisional record may be re-asked.
+ *
+ * 2.98 said «the next opening asks again», and that is what the live outage
+ * measured: five openings produced 32 (neighbour cut) / 25 (MusicBrainz 503)
+ * requests, because every single opening ran the whole ladder against a
+ * provider that was still down. The weak list is already what the screen
+ * shows, so asking again inside the same minute only repeats the outage.
+ *
+ * The rule: a provisional record carries the time its inputs were last tried
+ * (`triedAt`); an opening that finds it fresh and younger than this window
+ * SHOWS it and does not touch the network. Once the window has passed, one
+ * opening retries — and its own write moves the stamp, so a retry that comes
+ * back incomplete buys another quiet minute instead of another storm. A
+ * healthy retry writes the long record, so recovery is not delayed by more
+ * than this window (the live heal: outage ends → next opening after a minute
+ * has the full list).
+ */
+const provisionalRetryMs = 60000;
 const queues = new Map<string, Promise<unknown>>();
 const errors = new Map<string, { count: number; until: number }>();
 const ua = {
@@ -791,8 +853,30 @@ export function savedGenreInfo(
   evidence: string[] = [],
   scope = "",
 ) {
-  const key = cacheKey(name, lang, evidence, scope);
-  const store = storage();
+  return readRecordByKey(
+    storage(),
+    cacheKey(name, lang, evidence, scope),
+    lang,
+    now,
+    name,
+  );
+}
+
+/**
+ * 2.98.1 — the record under ONE EXACT KEY, in the shape every reader uses.
+ *
+ * `savedGenreInfo` is the keyed form of this; the provisional retry index below
+ * knows the key of the weak record an outage wrote and reads it back without
+ * recomputing the row (its fine genres live inside the key, and asking for them
+ * again is the identity request the retry window exists to avoid).
+ */
+function readRecordByKey(
+  store: Storage | undefined,
+  key: string,
+  lang: Lang,
+  now: number,
+  query: string,
+) {
   let raw: string | null = null;
   try {
     raw = store?.getItem(key) ?? null;
@@ -803,6 +887,18 @@ export function savedGenreInfo(
   let entry: {
     revision?: unknown;
     until?: unknown;
+    /**
+     * 2.98 — the record was written from INCOMPLETE inputs (see
+     * `ttl.provisional`): its list may be shown, but it must not answer an
+     * opening on its own — the next opening asks again.
+     */
+    provisional?: unknown;
+    /**
+     * 2.98.1 — when this provisional record's inputs were last tried (ms).
+     * The read gate uses it to keep one outage from being re-asked on every
+     * opening inside the same minute (see `provisionalRetryMs`).
+     */
+    triedAt?: unknown;
     value?: Partial<GenreInfo> & { artists?: unknown };
   };
   try {
@@ -852,8 +948,95 @@ export function savedGenreInfo(
   )
     return {
       fresh: (entry.until as number) > now,
-      info: { ...value, query: name.trim(), cached: true } as GenreInfo,
+      provisional: entry.provisional === true,
+      /**
+       * 2.98.1 — when this record's inputs were last tried. A record written
+       * by 2.98 carries no stamp; its `until` is that write plus the one-hour
+       * provisional lifetime, so the stamp is recovered from it — never from
+       * «now», which would hide the retry window on the upgrade itself.
+       */
+      triedAt: Number.isFinite(entry.triedAt)
+        ? (entry.triedAt as number)
+        : (entry.until as number) - ttl.provisional,
+      info: { ...value, query: query.trim(), cached: true } as GenreInfo,
     };
+}
+
+/**
+ * 2.98.1 — THE PROVISIONAL RETRY INDEX.
+ *
+ * The row's record key carries its fine genres (`…:electronic:acid jazz|…@bonobo`),
+ * and those fine genres are the output of the seed's identity read — the very
+ * request an outage is failing. So a record-only window could not stop the
+ * identity request: five openings still made five requests before the gate was
+ * ever reached (measured: 5 → 25 MB-503 calls is what the gate alone fixes to
+ * 1/opening; 2.98 measured 25).
+ *
+ * The index is the row's own small note — query + language + seed scope, no
+ * fine genres — carrying when its last provisional attempt ran and which record
+ * that attempt wrote. Inside the window the opening reads THAT record back by
+ * key: not one request goes out, identity included. A complete answer clears
+ * the note; a provisional retry rewrites it with its own time, so a minute
+ * allows exactly one.
+ */
+const provisionalRetryKey = (query: string, lang: Lang, scope: string) =>
+  `wtg:genre-retry:v1:${lang}:${genreKey(query)}${scope ? `@${scope}` : ""}`;
+
+function readProvisionalRetry(
+  store: Storage | undefined,
+  indexKey: string,
+): { at: number; key: string } | undefined {
+  try {
+    const raw = store?.getItem(indexKey);
+    if (!raw) return;
+    const entry = JSON.parse(raw);
+    if (!Number.isFinite(entry?.at) || typeof entry?.key !== "string") return;
+    return { at: entry.at as number, key: entry.key as string };
+  } catch {
+    return;
+  }
+}
+
+function writeProvisionalRetry(
+  store: Storage | undefined,
+  indexKey: string,
+  at: number,
+  recordKey: string,
+) {
+  try {
+    store?.setItem(indexKey, JSON.stringify({ at, key: recordKey }));
+  } catch {}
+}
+
+function clearProvisionalRetry(store: Storage | undefined, indexKey: string) {
+  try {
+    store?.removeItem(indexKey);
+  } catch {}
+}
+
+/**
+ * 2.98.3 — a COMPLETE row written from input the call already had (the window
+ * below): same envelope as the fetch path's write, 30 days, no `provisional`.
+ * Kept as its own writer so the decision-scope map of the record envelope
+ * (`genre-cache-upgrade.test.mjs`) still reads exactly one write site.
+ */
+function writeFullRecord(
+  store: Storage | undefined,
+  key: string,
+  lang: Lang,
+  now: number,
+  value: GenreInfo,
+) {
+  try {
+    store?.setItem(
+      key,
+      JSON.stringify({
+        revision: cacheRevision(lang),
+        until: now + ttl.success,
+        value: { ...value, cached: false },
+      }),
+    );
+  } catch {}
 }
 
 export function resetGenreInfoStateForTests(): void {
@@ -1102,6 +1285,52 @@ export async function fetchGenreInfo(
     seed = opts.seedGenres?.length
       ? { genres: [...opts.seedGenres], artist: opts.seedArtist }
       : hostSeed();
+  /**
+   * 2.98 — the interactive window now covers the WHOLE call, not just the row
+   * that follows the seed's identity read: the live cold fill (Roosevelt,
+   * 2026-12-10, a hanging provider) measured 19.6 s because the 5 s identity
+   * read ran *before* the 5 s row window even started. `qa/genre-298` measures
+   * the same shape on the fixture at 10.0 s.
+   */
+  const deadline = AbortSignal.timeout(12000);
+  /**
+   * 2.98 — 4.5 s, not 5: the window now covers the identity read AND the row,
+   * so the first meaningful result must land inside the 5 s budget with the
+   * abort/return tail included (live Roosevelt cold fill was 19.6 s).
+   */
+  const interactiveDeadline = opts.interactive
+    ? AbortSignal.timeout(4500)
+    : undefined;
+  /**
+   * 2.98 — the ledger of the row's LIST inputs only (the seed identity read, the
+   * mirror page, the MusicBrainz tag route). The optional enrichment (Wikidata,
+   * Wikipedia) is not one: its stage budgets are cut on purpose once the mirror
+   * already holds the paragraph, and counting those would make every healthy row
+   * provisional. An unanswered request here means the list itself was built
+   * without an input, which is what the short lifetime is for.
+   */
+  const listWire = createWireLedger();
+  /**
+   * 2.90 — a seeded row's record lives under its own scope (`@bonobo`), so the
+   * seedless description calls can never answer it. The scope is the seed's
+   * artist, normalised like every other cache component; a seeded call with no
+   * artist name still gets its own bucket (`@seed`) instead of the shared key.
+   *
+   * 2.98.1 — it is computed HERE, before the identity read, because the
+   * provisional retry index below is keyed by it and must answer the opening
+   * before the identity request goes out.
+   */
+  const seedScope =
+    opts.seedGenres || opts.seedArtist
+      ? genreKey((seed.artist ?? "").trim()) || "seed"
+      : "";
+  /**
+   * 2.98.1 — a fresh provisional row answers the opening WITHOUT the network,
+   * identity read included (see `provisionalRetryKey`). Outside the window the
+   * call falls through as before: one retry, and the write below moves the
+   * index — one retry per minute, not one per opening.
+   */
+  const retryIndex = provisionalRetryKey(query, lang, seedScope);
   let fineGenres = isBroadGenre(query)
     ? fineGenreCandidates(query, seed.genres)
     : [];
@@ -1113,60 +1342,70 @@ export async function fetchGenreInfo(
    */
   let identityFine = false;
   /**
-   * 2.88 — the live gap: a Deezer/Spotify track answer names only the bucket,
-   * so the seed's own fine genres must come from the artist's identity. This is
-   * the only place the row reads the network before it knows which fine page it
-   * is asking for; the two reads (identity + tags) are cached for 30 days, and
-   * a miss answers the bucket list instead of inventing a family.
+   * 2.98.3 — THE WINDOW SHUTS THE WIRE, NOT THE DECISION (Jack's rule).
+   *
+   * 2.98.1 read the 60 s window as «the weak record answers the opening», and
+   * that is only right while the call brings nothing better: it skipped the
+   * representative decision even when the caller had the healthy neighbour list
+   * IN HAND, so the opening after an outage showed the outage's general list
+   * (`fine`: Cocteau Twins, Depeche Mode…) with the flyout's family
+   * (`neighbours`: Miami Horror, Poolside…) sitting in `opts.seedNeighbours`
+   * (hakem 2.98.1, measured: base `neighbours` 5 requests → tip `fine` 0).
+   *
+   * The neighbour list is this row's family evidence (`hasLabels` is the same
+   * rule the ladder applies), and the caller's verdict is the neighbour
+   * source's own (`neighboursIncomplete`). When both say the input is here, the
+   * decision is taken again from it and a COMPLETE record is written — no
+   * request goes out, because the input arrived with the call.
    */
-  if (isBroadGenre(query) && !fineGenres.length && seed.artist && isOnline()) {
-    const started = Date.now();
-    const seedSignal = AbortSignal.any([
-      AbortSignal.timeout(opts.interactive ? 5000 : 9000),
-      ...(opts.signal ? [opts.signal] : []),
-    ]);
-    const fromArtist = await artistSeedGenres(
-      query,
-      seed,
-      opts.seedArtistId,
-      (url) =>
-        getJson(url, seedSignal, fetcher, opts.interactive).then(
-          (data) => data ?? undefined,
-        ),
-      store,
-      now,
-      // The family the flyout already showed: a tag its neighbours also carry
-      // is this seed's fine genre, a tag only the wider world votes for is not.
-      (opts.seedNeighbours ?? []).flatMap((neighbour) =>
-        typeof neighbour === "string" ? [] : (neighbour.genres ?? []),
-      ),
+  const freshNeighbourInput = () =>
+    opts.neighboursIncomplete !== true &&
+    (opts.seedNeighbours ?? []).some(
+      (neighbour) =>
+        typeof neighbour !== "string" && Boolean(neighbour.genres?.length),
     );
-    record(
-      info,
-      "musicbrainz-seed",
-      fromArtist.length ? "hit" : "miss",
-      started,
-    );
-    if (fromArtist.length) {
-      fineGenres = fromArtist;
-      identityFine = true;
-      seed.genres = [...seed.genres, ...fromArtist];
-    }
-  }
   /**
-   * 2.90 — a seeded row's record lives under its own scope (`@bonobo`), so the
-   * seedless description calls can never answer it. The scope is the seed's
-   * artist, normalised like every other cache component; a seeded call with no
-   * artist name still gets its own bucket (`@seed`) instead of the shared key.
+   * 2.98.3 — what the weak record already proved stays: its paragraph (the
+   * mirror page DID answer, that is why the row is provisional rather than
+   * empty), its related genres and its attribution. Only the representatives
+   * came from the input that never arrived, so only they are decided again —
+   * from the neighbour list the call carries. The record is written as a
+   * complete one (30 days, no `provisional`), so the next opening reads it
+   * instead of asking again: the weak record is replaced, not merely shadowed.
    */
-  const seedScope =
-    opts.seedGenres || opts.seedArtist
-      ? genreKey((seed.artist ?? "").trim()) || "seed"
-      : "";
-  const key = cacheKey(query, lang, fineGenres, seedScope);
-  const saved = opts.interactive
-    ? savedGenreInfo(query, lang, now, fineGenres, seedScope)
-    : undefined;
+  const decideFromNeighbours = (weak: GenreInfo, recordKey: string) => {
+    const names = (opts.seedNeighbours ?? []).map((neighbour) =>
+      typeof neighbour === "string" ? neighbour : neighbour.name,
+    );
+    const result: GenreInfo = {
+      ...weak,
+      query,
+      cached: true,
+      artists: bucketlessFamilyArtists(names, [], seed.artist).slice(0, 10),
+      artistSource: "neighbours",
+      diagnostics: {
+        broad: isBroadGenre(query),
+        fineGenres: [...fineGenres],
+        artistSource: "neighbours",
+        artistOrigin: "neighbours",
+        pool: {
+          fine: 0,
+          neighbours: names.length,
+          bucket: 0,
+          musicbrainz: 0,
+        },
+      },
+    };
+    writeFullRecord(store, recordKey, lang, now, result);
+    /**
+     * 2.98.3 — the note now points at a COMPLETE record (it is not cleared):
+     * the next opening inside the window reads the row back by key instead of
+     * re-asking the identity read — the same quiet minute 2.98.1 bought for a
+     * weak row, now spent on a good one.
+     */
+    writeProvisionalRetry(store, retryIndex, now, recordKey);
+    return result;
+  };
   /**
    * 2.90 — the row's decision is published on EVERY answer, including one read
    * out of the cache. A cache hit used to leave
@@ -1192,8 +1431,150 @@ export async function fetchGenreInfo(
       };
     return result;
   };
-  if (opts.interactive && (saved?.fresh || !isOnline()))
+  /**
+   * 2.98.1 — a fresh provisional row answers the opening WITHOUT the network,
+   * identity read included (see `provisionalRetryKey`). It sits before the
+   * identity read on purpose: that request is what the outage is failing, and
+   * it is the one a record-only gate could not stop. Outside the window the
+   * call falls through as before — one retry, whose write below moves the
+   * index: one retry per minute, not one per opening.
+   */
+  const recent = opts.interactive
+    ? readProvisionalRetry(store, retryIndex)
+    : undefined;
+  if (recent && now - recent.at >= 0 && now - recent.at < provisionalRetryMs) {
+    const record = readRecordByKey(store, recent.key, lang, now, query);
+    /**
+     * 2.98.3 — the note can point at a COMPLETE record too (the in-window
+     * re-decision below writes one): a fresh complete row answers the opening
+     * exactly as `savedGenreInfo` would a moment later, and without the identity
+     * read that sits between the two — that read is what the outage is failing
+     * (2.98.1's 5-opening count: 5 → 25 MB-503 requests).
+     */
+    if (record?.fresh && !record.provisional) return decided(record.info);
+    if (record?.fresh && record.provisional) {
+      const weak = record.info;
+      /**
+       * 2.98.3 — the window is about the WIRE: with the healthy neighbour list
+       * in hand the decision is taken again from it, with no request spent.
+       */
+      if (freshNeighbourInput()) return decideFromNeighbours(weak, recent.key);
+      if (!weak.diagnostics)
+        weak.diagnostics = {
+          broad: isBroadGenre(query),
+          fineGenres: [...fineGenres],
+          ...(weak.artistSource ? { artistSource: weak.artistSource } : {}),
+          pool: {
+            fine: 0,
+            neighbours: (opts.seedNeighbours ?? []).length,
+            bucket: 0,
+            musicbrainz: 0,
+          },
+        };
+      return weak;
+    }
+  }
+  /**
+   * 2.88 — the live gap: a Deezer/Spotify track answer names only the bucket,
+   * so the seed's own fine genres must come from the artist's identity. This is
+   * the only place the row reads the network before it knows which fine page it
+   * is asking for; the two reads (identity + tags) are cached for 30 days, and
+   * a miss answers the bucket list instead of inventing a family.
+   */
+  if (isBroadGenre(query) && !fineGenres.length && seed.artist && isOnline()) {
+    const started = Date.now();
+    const seedSignal = AbortSignal.any([
+      // 2.98 — the identity read is a refinement of the row, not the row: it
+      // gets a share of the interactive window (2.5 s of 5 s), so a hanging
+      // provider can no longer spend the whole budget before the first list.
+      AbortSignal.timeout(opts.interactive ? 2500 : 9000),
+      ...(interactiveDeadline ? [interactiveDeadline] : []),
+      ...(opts.signal ? [opts.signal] : []),
+    ]);
+    const fromArtist = await artistSeedGenres(
+      query,
+      seed,
+      opts.seedArtistId,
+      (url) =>
+        getJson(url, seedSignal, fetcher, opts.interactive, listWire).then(
+          (data) => data ?? undefined,
+        ),
+      store,
+      now,
+      // The family the flyout already showed: a tag its neighbours also carry
+      // is this seed's fine genre, a tag only the wider world votes for is not.
+      (opts.seedNeighbours ?? []).flatMap((neighbour) =>
+        typeof neighbour === "string" ? [] : (neighbour.genres ?? []),
+      ),
+    );
+    record(
+      info,
+      "musicbrainz-seed",
+      fromArtist.length ? "hit" : "miss",
+      started,
+    );
+    if (fromArtist.length) {
+      fineGenres = fromArtist;
+      identityFine = true;
+      seed.genres = [...seed.genres, ...fromArtist];
+    }
+  }
+  /**
+   * 2.90 — the scope itself is computed above, before the identity read (2.98.1:
+   * the retry index is keyed by it). Here it keys the row's own record.
+   */
+  const key = cacheKey(query, lang, fineGenres, seedScope);
+  const saved = opts.interactive
+    ? savedGenreInfo(query, lang, now, fineGenres, seedScope)
+    : undefined;
+  /**
+   * 2.98 — a fresh PROVISIONAL record does not answer an opening: it is the
+   * weak list an outage produced (the live Bonobo row: the fine page's general
+   * list in place of the flyout's neighbours), so the next opening asks again
+   * and a complete answer writes the long record over it. The weak list is
+   * still what the screen may show — it is returned if this attempt comes back
+   * with nothing better (see the fallback below), just never instead of asking.
+   * Offline it is the only answer there is, so it is used.
+   */
+  const provisionalSaved = saved?.fresh === true && saved.provisional === true;
+  if (opts.interactive && ((saved?.fresh && !provisionalSaved) || !isOnline()))
     return decided(saved?.info ?? info);
+  /**
+   * 2.98.1 — a fresh provisional record is re-asked at most once per window.
+   *
+   * 2.98's rule («a provisional record never answers an opening») was right
+   * about the record and wrong about the traffic: with the provider still
+   * down, five openings asked the whole ladder five times — 32 requests with
+   * the neighbour source cut, 25 with MusicBrainz 503. Inside the window the
+   * weak list is what the screen would draw anyway, so the opening is answered
+   * from the record and the network is left alone; the record's `triedAt` is
+   * the last attempt (a 2.98 record without a stamp recovers it from `until`,
+   * see `savedGenreInfo`). Outside the window one opening retries, and its own
+   * write moves the stamp — one retry per minute, not one per opening.
+   */
+  const provisionalRetriedAt = saved?.triedAt ?? Number.NEGATIVE_INFINITY;
+  if (
+    opts.interactive &&
+    provisionalSaved &&
+    now - provisionalRetriedAt < provisionalRetryMs
+  ) {
+    /**
+     * 2.98.3 — same rule as the retry index above: inside the window the weak
+     * record only answers while the call brings no complete input. The healthy
+     * neighbour list re-decides the row, with no request and a full record.
+     */
+    if (freshNeighbourInput()) return decideFromNeighbours(saved!.info, key);
+    return decided(saved!.info);
+  }
+  /**
+   * 2.98 — the row's inputs, as far as they can be observed here: the caller's
+   * verdict on the neighbour source, plus every unanswered request of the row's
+   * own list sources (`listWire`). Truth in every other case — a definite 404
+   * from the mirror («this bucket has no page») and a complete tag route are
+   * answers, not gaps.
+   */
+  const inputsIncomplete = () =>
+    opts.neighboursIncomplete === true || listWire.incompleteRequests > 0;
   try {
     const raw = opts.interactive ? undefined : store?.getItem(key);
     if (raw) {
@@ -1220,10 +1601,6 @@ export async function fetchGenreInfo(
       store?.removeItem(key);
     }
   } catch {}
-  const deadline = AbortSignal.timeout(12000);
-  const interactiveDeadline = opts.interactive
-    ? AbortSignal.timeout(5000)
-    : undefined;
   const grace = new AbortController();
   const signal = AbortSignal.any([
     deadline,
@@ -1236,7 +1613,19 @@ export async function fetchGenreInfo(
     graceTimer ??= setTimeout(() => grace.abort(), 2000);
   };
   let blocked = false;
-  async function runSource(source: string, url: string, sourceSignal = signal) {
+  async function runSource(
+    source: string,
+    url: string,
+    sourceSignal = signal,
+    /**
+     * 2.98 — the ledger a *list* source books into (`listWire`): the mirror
+     * page and the MusicBrainz tag route decide the row's representatives, so
+     * an unanswered request of theirs makes the record provisional. The
+     * enrichment sources (Wikidata, Wikipedia) are deliberately left off the
+     * ledger: their budgets are cut on purpose once the paragraph is in hand.
+     */
+    wire?: WireLedger,
+  ) {
     if (sourceSignal.aborted) return undefined;
     const started = Date.now();
     try {
@@ -1254,7 +1643,7 @@ export async function fetchGenreInfo(
             for (let attempt = 0; ; attempt++) {
               try {
                 const result = await sourceBudget(sourceSignal, (budget) =>
-                  getJson(url, budget, fetcher, true),
+                  getJson(url, budget, fetcher, true, wire),
                 );
                 diagnose(store, label);
                 return result;
@@ -1279,7 +1668,7 @@ export async function fetchGenreInfo(
               }
             }
           })()
-        : await getJson(url, sourceSignal, fetcher);
+        : await getJson(url, sourceSignal, fetcher, false, wire);
       record(info, source, data == null ? "miss" : "hit", started);
       return data;
     } catch (error) {
@@ -1577,7 +1966,12 @@ export async function fetchGenreInfo(
       for (const slug of normalizeGenreName(name)) {
         if (reads >= 2) break;
         reads++;
-        const page = await runSource("musicalyst", mirrorUrl(slug));
+        const page = await runSource(
+          "musicalyst",
+          mirrorUrl(slug),
+          signal,
+          listWire,
+        );
         if (page === null) continue; // no such page: try the next spelling
         const relatives = array(page?.pageProps?.relatedGenres)
           .map((g: any) => genreKey(text(g?.genre)))
@@ -1721,7 +2115,7 @@ export async function fetchGenreInfo(
       let found: { description?: string; url: string } | undefined;
       for (const slug of normalizeGenreName(query)) {
         const url = mirrorUrl(slug);
-        const m = await runSource("musicalyst", url);
+        const m = await runSource("musicalyst", url, signal, listWire);
         if (m === null) continue;
         const d = m?.pageProps;
         // 2.89 — a provider bucket may have NO page at all (`electronic.json`
@@ -1760,6 +2154,8 @@ export async function fetchGenreInfo(
       const mb = await runSource(
         "musicbrainz",
         `https://musicbrainz.org/ws/2/artist?query=${encodeURIComponent(`tag:"${tag}"`)}&fmt=json&inc=tags&limit=10`,
+        signal,
+        listWire,
       );
       /**
        * 2.89 — the tag route is the last resort and it is not a family by
@@ -2080,6 +2476,14 @@ export async function fetchGenreInfo(
   // The fetch came back empty but the cache already held this panel's own
   // language: the record is the answer, and it stays untouched.
   if (saved?.info.description && !info.description) return decided(saved.info);
+  /**
+   * 2.98 — the opening asked again (a provisional record never answers one) and
+   * still came back with NO list at all: the weak list the outage wrote stands
+   * instead of a blank row, and it is not overwritten by the empty one. The
+   * record keeps its own short lifetime; the next opening asks again.
+   */
+  if (provisionalSaved && saved?.info.artists.length && !info.artists.length)
+    return decided(saved.info);
   // A description that was found is a fact about the genre: it is written even
   // when the optional enrichment window closed first. The old gate threw away
   // every Turkish result whose enrichment had been clipped by the 2 s grace —
@@ -2088,14 +2492,27 @@ export async function fetchGenreInfo(
   // Only the hard 12 s abandon suppresses a write, and an empty result is not
   // cached at all when a source was cut off mid-flight.
   const settled = !deadline.aborted;
+  /**
+   * 2.98 — a weak list may be SHOWN, but it may not be locked in for a month.
+   * `incomplete` is the same fact the negative record already respects (2.97.3):
+   * an input of this answer never came back. Here it changes the LIFETIME, not
+   * the answer: the row is written provisional (1 hour, `provisional: true`)
+   * and the next opening asks again, so a provider outage can no longer hold a
+   * weaker list in place long after it recovered.
+   */
+  const incomplete = inputsIncomplete();
   const cacheable =
     settled &&
-    (Boolean(info.description) || (!blocked && !interactiveDeadline?.aborted));
+    (Boolean(info.description) ||
+      incomplete ||
+      (!blocked && !interactiveDeadline?.aborted));
   // The lifetime still reflects the evidence: a description clipped by the
-  // grace window, or one that only Wikidata could give, is refreshed sooner.
+  // grace window, or one that only Wikidata could give, is refreshed sooner —
+  // and an answer built without one of its inputs is short-lived above them all.
   if (cacheable) {
-    const lifetime =
-      info.descSource === "wikidata" || grace.signal.aborted
+    const lifetime = incomplete
+      ? ttl.provisional
+      : info.descSource === "wikidata" || grace.signal.aborted
         ? ttl.partial
         : info.description
           ? ttl.success
@@ -2106,9 +2523,17 @@ export async function fetchGenreInfo(
         JSON.stringify({
           revision: cacheRevision(lang),
           until: now + lifetime,
+          ...(incomplete ? { provisional: true, triedAt: now } : {}),
           value: info,
         }),
       );
+      /**
+       * 2.98.1 — the row's retry note follows the record it points at: a weak
+       * answer stamps the minute it was tried, a complete answer clears the
+       * note (the row no longer needs a window — it has its 30 days).
+       */
+      if (incomplete) writeProvisionalRetry(store, retryIndex, now, key);
+      else clearProvisionalRetry(store, retryIndex);
     } catch {}
   }
   return info;

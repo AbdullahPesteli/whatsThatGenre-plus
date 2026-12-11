@@ -5,6 +5,14 @@ All notable changes to **What's That Genre? Plus** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.98.0] - 2026-12-11
+
+### Düzeltmeler
+
+- **Kaynak kesintisinde gelen zayıf benzer sanatçı listesi artık 30 gün boyunca tutulmuyor.** O an cevap veremeyen kaynak yüzünden ekrana gelen liste kısa süreli: kaynak düzelir düzelmez yerini doğru listeye bırakıyor.
+- **Kesinti sırasında aynı parçayı tekrar tekrar açmak kaynakları istekle boğmuyor.** Kısa süre içinde aynı parçaya dönüldüğünde istek yağmuru olmuyor.
+- **Hızlı geçişte iki parçanın bilgisi karışmıyor.** Bir parçadan diğerine hızla geçildiğinde ekranda önceki parçanın türü ya da benzer sanatçıları kalmıyor.
+
 ## [2.97.0] - 2026-12-10
 
 ### Düzeltmeler

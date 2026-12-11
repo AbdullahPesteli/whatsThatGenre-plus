@@ -717,6 +717,31 @@ const DECISION_SCOPE = [
     start: "export async function lookupChipGenre(",
     end: "/* --- end of the full-entry ladder",
   },
+  // --- 2.98: eksik girdili satır KISA ömürlü (provisional) ----------------
+  // (Jack, 2026-12-10: kesintide üretilen zayıf liste 30 gün kalıyordu.
+  // Kapılar kapsam dışı kalırsa ÖMÜR kararı sessizce 30 güne dönebilirdi:
+  // 2.96 hakemi #3'ün TTL dersi burada da geçerli.)
+  {
+    name: "provisionalLifetime",
+    file: "genre-info.ts",
+    start: "  const provisionalSaved = saved?.fresh === true",
+    end: "  try {\n    const raw = opts.interactive ? undefined : store?.getItem(key);",
+  },
+  // 2.98.1 — RETRY PENCERESİ: taze provisional satır, penceresi dolmadan ağa
+  // çıkmaz (kimlik okuması dahil). Bu blok kapsam dışı kalırsa pencere
+  // sessizce kaldırılabilir ve 5 açılış yeniden 32/25 istek olurdu.
+  {
+    name: "provisionalRetryWindow",
+    file: "genre-info.ts",
+    start: "  const recent = opts.interactive",
+    end: "  /**\n   * 2.88 — the live gap",
+  },
+  {
+    name: "provisionalWrite",
+    file: "genre-info.ts",
+    start: "  const settled = !deadline.aborted;",
+    end: "  return info;\n}",
+  },
 ];
 
 const scopeNames = new Set(DECISION_SCOPE.map((entry) => entry.name));
@@ -734,6 +759,12 @@ const RECORD_FIELD_PRODUCER = {
   // zarf (genre-info.ts `store?.setItem(...)`)
   revision: { revisionTable: true },
   until: { covered: ["ttl"] },
+  // 2.98 — `provisional: true` zarf alanı: ömrü KISALTAN kararın işareti.
+  provisional: { covered: ["provisionalWrite"] },
+  // 2.98.1 — `triedAt`: provisional kaydın son DENENME zamanı. Açılışın ağa
+  // çıkıp çıkmayacağını belirleyen okuma kapısı (`provisionalLifetime`) onu
+  // okur, yazma anı ise `provisionalWrite`dır; ikisi de kapsamda.
+  triedAt: { covered: ["provisionalWrite", "provisionalLifetime"] },
   value: {
     unscoped: "kaydın gövdesi; alanları aşağıda tek tek sınıflandırılır",
   },
@@ -784,7 +815,7 @@ test("kayda yazılan her alanın üreticisi kapsam listesinde (şema ↔ kapsam)
   const source = hashedSource("genre-info.ts");
   const envelope = recordShape(
     source,
-    "store?.setItem(",
+    "JSON.stringify({\n          revision: cacheRevision(lang),",
     "value: info,",
     "cache write envelope",
   );
@@ -876,12 +907,39 @@ test("karar mantığı değiştiyse cacheRevision artmalı (hash ↔ revizyon ta
     // `decideConsensus`) değişti; eski host kuralıyla yazılmış kayıt yeni
     // kuralın sorması gereken sağlayıcıları sustururdu.
     b0aa7b4810d9948b: { tr: 17, en: 16 },
+    // 2.98 — tr 18 / en 17: satırın ÖMRÜ artık girdilerinin bütünlüğüne bağlı.
+    // Kesintide (komşu kaynağı hata/zaman aşımı, cevapsız liste isteği) yazılan
+    // zayıf liste `provisional` ve 1 SAAT yaşar; taze provisional kayıt bir
+    // açılışı CEVAPLAMAZ, sonraki açılış yeniden sorar ve sağlıklı tam sonuç
+    // 30 günlük kaydı üstüne yazar. Kapsam: `provisionalLifetime` +
+    // `provisionalWrite` (+ `ttl`, `savedGenreInfo`). Eski kuralın 30 günlük
+    // zayıf kaydı canlıdaki kusurun ta kendisi (Bonobo → Flume/Massive Attack).
+    "43e7fbe08b8723f3": { tr: 18, en: 17 },
     // 2.97.4 — tr 18 / en 17: «türü bulunamadı» (negatif) kaydı TÜMDEN
     // kaldırıldı (Jack'in kapanış kararı, hakem 2.97.3): `lookupChipGenre` ve
     // `decideConsensus` artık boş sonucu ne yazıyor ne okuyor, 2. açılış her
     // durumda yeniden soruyor. Eski sürümlerin bıraktığı negatif kayıtlar da
     // dikkate alınmaz; o yüzden satırların yeniden hesaplanması gerekir.
     c23939af0724e7f9: { tr: 18, en: 17 },
+    // 2.98.1 — tr 19 / en 18: 2.97.4 (A) ve 2.98 (B) AYNI zarfı (18/17)
+    // kullanıyordu; birleşik karar yeni bir zarfa geçiyor ki A'nın 30 günlük
+    // zayıf kaydı birleşik uçta «taze ve provisional değil» diye tam kayıt
+    // sayılmasın. Hash, A'nın negatif kayıt kaldırması + B'nin değişken ömür
+    // kararının BİRLEŞİK metnidir (hakem 2.97.4+2.98 §B).
+    df3d309ac0d2f6fa: { tr: 19, en: 18 },
+    // 2.98.1 (düzeltme turu) — aynı zarf (tr 19 / en 18): birleşik karara
+    // kesinti fırtınasını kesen RETRY PENCERESİ eklendi (`provisionalRetryWindow`
+    // + `triedAt` alanı + `savedGenreInfo`nun anahtar-bazlı okuyucusu). Karar
+    // değişti ama zarf aynı sürümün içinde: ilk hash birleşimin, bu hash
+    // düzeltilmiş birleşimin metnidir.
+    ef1e0acdc729b1b4: { tr: 19, en: 18 },
+    // 2.98.3 — AYNI zarf (tr 19 / en 18): pencere artık yalnız ağı kısıyor,
+    // kararı da tazeliyor. Pencere içinde SAĞLIKLI komşu girdisi çağrıyla
+    // geldiyse temsilciler ondan yeniden seçilir ve TAM (30 gün, provisional
+    // değil) kayıt yazılır; girdi yoksa eski davranış (geçici liste, 0 istek).
+    // Kayıt ŞEMASI ve okuma kuralı değişmedi — 19/18 ile yazılmış bir kayıt
+    // 2.98.3'te de aynı okunur —, o yüzden revizyon artmaz.
+    "95f05a9ac5ae898c": { tr: 19, en: 18 },
   };
   const expected = REVISION_BY_DECISION[hash];
   assert.ok(
