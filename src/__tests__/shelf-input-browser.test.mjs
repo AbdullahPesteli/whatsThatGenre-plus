@@ -45,7 +45,7 @@ async function browser(t) {
   const page = pathToFileURL(`${dir}/index.html`).href;
   await writeFile(
     `${dir}/index.html`,
-    `<!doctype html><meta charset=utf-8><style>body{background:#121212;color:white;font:14px system-ui}button{border:0;background:transparent;color:inherit} ${css} .wtg-shelf .wtg-shelf-open{width:340px;box-sizing:border-box}</style><div class="Root__top-container"></div><button id="cover" style="position:fixed;top:10px;left:10px">Cover</button><button id="outside" style="position:fixed;top:10px;left:600px">Outside</button><script>${js}</script>`,
+    `<!doctype html><meta charset=utf-8><style>body{background:#121212;color:white;font:14px system-ui}button{border:0;background:transparent;color:inherit} ${css} .wtg-shelf .wtg-shelf-open{width:340px;box-sizing:border-box}</style><div class="Root__top-container"></div><button id="cover" style="position:fixed;bottom:10px;left:10px">Cover</button><button id="outside" style="position:fixed;top:10px;left:600px">Outside</button><script>${js}</script>`,
   );
   const child = spawn(
     chrome,
@@ -131,12 +131,19 @@ async function browser(t) {
     );
     return result.result.value;
   };
-  for (let i = 0; i < 100; i++) {
-    if (await evaluate(`!!document.querySelector('.wtg-shelf-nbrs button')`))
-      return { send, evaluate };
-    await sleep(50);
-  }
-  assert.fail("Shelf recommendations did not load");
+  // An input command's CDP reply is not a readiness signal for the DOM.
+  const waitFor = async (condition, message = condition) => {
+    for (let i = 0; i < 100; i++) {
+      if (await evaluate(condition)) return;
+      await sleep(50);
+    }
+    assert.fail(`Timed out waiting for: ${message}`);
+  };
+  await waitFor(
+    `!!document.querySelector('.wtg-shelf-nbrs button')`,
+    "shelf recommendations",
+  );
+  return { send, evaluate, waitFor };
 }
 
 async function key(
@@ -161,7 +168,7 @@ for (const [name, value, num, text] of [
   ["Space", " ", 32, " "],
 ]) {
   test(`real ${name} activates segment, branch and radio at 200% zoom`, async (t) => {
-    const { send, evaluate } = await browser(t);
+    const { send, evaluate, waitFor } = await browser(t);
     await send("Emulation.setDeviceMetricsOverride", {
       width: 1000,
       height: 1000,
@@ -181,6 +188,9 @@ for (const [name, value, num, text] of [
       await key(send, value, name, num, text);
     };
     await activate(".wtg-shelf-segment button:last-child");
+    await waitFor(
+      `document.querySelector('.wtg-shelf-segment button:last-child')?.getAttribute('aria-pressed') === 'true'`,
+    );
     assert.equal(
       await evaluate(
         `document.querySelector('.wtg-shelf-segment button:last-child').getAttribute('aria-pressed')`,
@@ -188,6 +198,7 @@ for (const [name, value, num, text] of [
       "true",
     );
     await activate(".wtg-shelf-row[aria-expanded=false]");
+    await waitFor(`!!document.querySelector('.wtg-shelf-branch button')`);
     assert.equal(
       await evaluate(
         `document.querySelector('.wtg-shelf-branch button').textContent`,
@@ -201,6 +212,7 @@ for (const [name, value, num, text] of [
       "rgb(229, 72, 77)",
     );
     await activate(".wtg-shelf-radio");
+    await waitFor("window.radios > 0");
     assert.equal(await evaluate("window.radios"), 1);
     assert.equal(
       await evaluate(
@@ -219,7 +231,24 @@ for (const [name, value, num, text] of [
 
 for (const method of ["keyboard", "mouse"]) {
   test(`outside pointer dismissal after ${method} cover-menu opening`, async (t) => {
-    const { send, evaluate } = await browser(t);
+    const { send, evaluate, waitFor } = await browser(t);
+    // Finish the initial viewport resize before opening a menu that dismisses
+    // on resize. Keep the fixture targets clear of the shelf at this size.
+    await send("Emulation.setDeviceMetricsOverride", {
+      width: 1000,
+      height: 700,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await waitFor(
+      `document.readyState === 'complete' && innerWidth === 1000 && innerHeight === 700`,
+    );
+    const frame = await send("Runtime.evaluate", {
+      expression:
+        "new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))",
+      awaitPromise: true,
+    });
+    assert.ok(!frame.exceptionDetails, JSON.stringify(frame.exceptionDetails));
     const click = async (selector, button) => {
       const [x, y] = await evaluate(
         `(()=>{const r=document.querySelector('${selector}').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2];})()`,
@@ -237,11 +266,17 @@ for (const method of ["keyboard", "mouse"]) {
       await evaluate(`document.querySelector('#cover').focus()`);
       await key(send, "F10", "F10", 121, undefined, 8);
     } else await click("#cover", "right");
+    await waitFor(
+      `document.activeElement?.getAttribute('role') === 'menuitem'`,
+    );
     assert.equal(
       await evaluate(`document.activeElement.getAttribute('role')`),
       "menuitem",
     );
     await click("#outside", "left");
+    await waitFor(
+      `!document.querySelector('.wtg-cover-menu') && document.activeElement?.id === ${JSON.stringify(method === "keyboard" ? "cover" : "outside")}`,
+    );
     assert.deepEqual(
       await evaluate(
         `[!!document.querySelector('.wtg-cover-menu'),document.querySelector('#cover').getAttribute('aria-expanded'),document.activeElement.id]`,
