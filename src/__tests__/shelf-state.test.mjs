@@ -297,7 +297,7 @@ test("shelf data: S2 draws only what the model carries", async (t) => {
   // No neighbor capability at all: one honest line, no retry to offer.
   assert.equal(
     root.find("wtg-shelf-none").textContent,
-    "Bu parça için komşu bulunamadı · ",
+    "Bu parçaya yakın sonuç bulunamadı · ",
   );
   assert.equal(root.find("wtg-shelf-retry"), undefined);
   // 2.83: one `…` menu; with no radio the only item is the (disabled) neighbour
@@ -416,7 +416,7 @@ test("2.74/2.83: no neighbors still opens S3 — the slot explains itself", asyn
   // The neighbour body is one honest line with a real retry — never a void.
   assert.equal(
     f.shelf.root.find("wtg-shelf-none").textContent,
-    "Bu parça için komşu bulunamadı · Yeniden dene",
+    "Bu parçaya yakın sonuç bulunamadı · Yeniden dene",
   );
   assert.ok(f.shelf.root.find("wtg-shelf-retry"), "the retry stays live");
   // The menu keeps saying why the neighbour item cannot run.

@@ -59,6 +59,9 @@ export function bindActionMenu(
     event.stopPropagation();
     if (shelf && closeMenu) return closeMenu(true);
     closeMenu?.();
+    const keyboardOpened =
+      event.type === "keydown" ||
+      (event.type === "click" && (event as MouseEvent).detail === 0);
     const popup = new AbortController();
     const menu = document.createElement("div");
     menu.className = shelf ? "wtg-cover-menu wtg-shelf-menu" : "wtg-cover-menu";
@@ -129,8 +132,11 @@ export function bindActionMenu(
         if (
           !menu.contains(ev.target as Node) &&
           (!shelf || !cover.contains(ev.target as Node))
-        )
-          close(shelf);
+        ) {
+          // Keep native pointer focus from overwriting the keyboard return.
+          if (keyboardOpened) ev.preventDefault();
+          close(keyboardOpened || shelf);
+        }
       },
       options,
     );

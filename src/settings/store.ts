@@ -330,7 +330,7 @@ const TR: Record<string, string> = {
   "Similar tracks": "Benzer parçalar",
   "Broad genre": "Geniş tür",
   "Fine genre": "Alt tür",
-  neighbors: "komşu",
+  neighbors: "yakın sonuç",
   "Nearest tracks": "Yakın parçalar",
   "Show more": "Daha fazla göster",
   Neighbors: "Yakın parçalar",
@@ -396,7 +396,7 @@ export function familyChipLabel(storage: KV | undefined, lang: Lang): string {
 
 /** Translate a user-visible message (EN in, EN/TR out). */
 export function tr(text: string, lang: Lang): string {
-  if (lang !== "tr") return text;
+  if (lang !== "tr") return text === "neighbors" ? "nearby results" : text;
   if (TR[text]) return TR[text];
   const m = /^Offline - last known genre \((\d+) days? ago\)$/.exec(text);
   if (m) return `Çevrimdışı - bilinen son tür (${m[1]} gün önce)`;

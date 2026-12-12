@@ -82,8 +82,8 @@ export async function testChipHierarchy({send,evaluate,poll,load,mouse,key,dest}
     await load('pointer-family-chips-album','Electronic');
     await evaluate('new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))');
     const m = await evaluate(`(${measure})()`);
-    assert.equal(m.chip.fontSize,'12px','chip hierarchy: Komşular must be 12px');
-    assert.deepEqual(m.labels,['Electronic','Komşular','ALBÜM · DEEZER']);
+    assert.equal(m.chip.fontSize,'12px','chip hierarchy: Yakın parçalar must be 12px');
+    assert.deepEqual(m.labels,['Electronic','Yakın parçalar','ALBÜM · DEEZER']);
     assert.deepEqual(m.viewport,[width,800]);
     assert.deepEqual(m.tag,{fontSize:'14px',lineHeight:'18px',fontWeight:'600',color:'rgba(255, 255, 255, 0.92)'});
     assert.deepEqual(m.chip,{fontSize:'12px',lineHeight:'16px',fontWeight:'500',color:'rgba(255, 255, 255, 0.88)',borderTopColor:neutral,borderTopStyle:'solid',borderTopWidth:'1px',borderRadius:'999px',padding:'4px 10px',height:'24px'});

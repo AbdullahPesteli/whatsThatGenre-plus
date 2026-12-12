@@ -977,7 +977,7 @@ export async function testFlyout({ send, evaluate, poll, load, key, dest }) {
         0,
         2,
         null,
-        "Bu parça için komşu bulunamadı · Yeniden dene",
+        "Bu parçaya yakın sonuç bulunamadı · Yeniden dene",
         true,
         "open",
       ],

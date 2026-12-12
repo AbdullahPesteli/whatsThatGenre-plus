@@ -110,7 +110,6 @@ const TEXT = {
     pin: "Keep open",
     source: "Source",
     radio: "Start track radio",
-    neighbors: "Neighbors",
     explore: "Genre card",
     nearest: "Nearby tracks",
     genres: "Genres",
@@ -119,8 +118,8 @@ const TEXT = {
     play: "Play",
     queue: "Add to queue",
     all: "Open all",
-    pending: "Loading neighbors…",
-    missing: "No neighbors for this track",
+    missing: "No nearby results for this track",
+    sameArtist: "Same artist",
     retry: "Try again",
     explored: "Explored genre",
     nowPlaying: "now playing",
@@ -144,7 +143,6 @@ const TEXT = {
     pin: "Açık tut",
     source: "Kaynak",
     radio: "Parça radyosunu başlat",
-    neighbors: "Komşular",
     explore: "Tür kartı",
     nearest: "Yakın parçalar",
     genres: "Türler",
@@ -153,8 +151,8 @@ const TEXT = {
     play: "Çal",
     queue: "Sıraya ekle",
     all: "Tümünü aç",
-    pending: "Komşular yükleniyor…",
-    missing: "Bu parça için komşu bulunamadı",
+    missing: "Bu parçaya yakın sonuç bulunamadı",
+    sameArtist: "Aynı sanatçı",
     retry: "Yeniden dene",
     explored: "Keşfedilen tür",
     nowPlaying: "şimdi çalan",
@@ -593,14 +591,19 @@ export function createShelf(
       item.setAttribute("aria-current", "true");
     const parts = [track.name];
     if (track.artist) parts.push(track.artist);
-    if (track.reason) parts.push(`${t.why}: ${track.reason}`);
+    const reason =
+      track.reason ??
+      (track.artistId && track.artistId === model?.seedArtistId
+        ? t.sameArtist
+        : undefined);
+    if (reason) parts.push(`${t.why}: ${reason}`);
     item.setAttribute("aria-label", parts.join(" — "));
     const text = el("span", "wtg-shelf-tx");
     text.append(el("b", "", track.name));
     const sub = el("span", "wtg-shelf-sub");
     if (track.artist) sub.append(el("span", "wtg-shelf-by", track.artist));
     // 2.83: the evidence, shortened — the source name lives in the why line.
-    const why = shortReason(track.reason);
+    const why = shortReason(reason);
     if (why) {
       if (sub.children.length) sub.append(el("span", "wtg-shelf-dot", " · "));
       sub.append(el("span", "wtg-shelf-reason", why));
@@ -772,9 +775,12 @@ export function createShelf(
         const near = button("wtg-col-row");
         near.append(el("span", "wtg-col-name", track.name));
         near.title = track.name;
-        near.addEventListener("click", () =>
-          openDetail(track, `n:${track.uri}`),
-        );
+        near.addEventListener("click", () => {
+          const selected = model?.genres.find(({ name }) => name === genre);
+          if (selected) cols.openGenre(selected);
+          cols.openArtist({ id, name });
+          openDetail(track, `n:${track.uri}`, true);
+        });
         keys.set(`n:${track.uri}`, near);
         child.append(label(t.nearbyTrack), near);
         group.append(child);
@@ -784,9 +790,9 @@ export function createShelf(
     return list;
   }
 
-  function openDetail(track: ShelfTrack, key: string) {
+  function openDetail(track: ShelfTrack, key: string, showFullPath = false) {
     detailOrigin = key;
-    cols.openTrack(track);
+    cols.openTrack(track, showFullPath);
   }
 
   /** «Tür kartı →», bottom right: the flyout's one secondary link. */

@@ -92,7 +92,7 @@ test("2.61 retry: the line asks the host again, with the retry flag", async (t) 
   assert.equal(calls.length, 1);
   assert.equal(
     f.shelf.root.find("wtg-shelf-none").textContent,
-    "Bu parça için komşu bulunamadı · Yeniden dene",
+    "Bu parçaya yakın sonuç bulunamadı · Yeniden dene",
   );
   rows = tracks(4);
   f.shelf.root.find("wtg-shelf-retry").click();

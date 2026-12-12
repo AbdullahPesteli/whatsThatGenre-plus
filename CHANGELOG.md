@@ -5,6 +5,15 @@ All notable changes to **What's That Genre? Plus** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.1] - 2026-12-12
+
+### Düzeltmeler
+
+- Yol satırı artık **Tür › Sanatçı › Parça** sırasını gösterir.
+- Çalan parçanın sanatçısına ait öneride **Aynı sanatçı** etiketi görünür. Seçili sanatçının solunda bir vurgu çubuğu belirir.
+- Klavyeyle açtığınız menüyü kapatınca odak açtığınız düğmeye döner. Enter ve Boşluk her düğmede çalışır.
+- «Komşu bulunamadı» yerine «Bu parçaya yakın sonuç bulunamadı» mesajı gösterilir.
+
 ## [3.0.0] - 2026-12-12
 
 ### Yenilikler

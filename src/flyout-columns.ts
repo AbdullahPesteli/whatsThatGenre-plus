@@ -163,7 +163,7 @@ const clock = (ms: number) => {
 type Stage = "idle" | "loading" | "ready" | "empty" | "error";
 
 type Column =
-  | { kind: "track"; key: string; track: ColumnTrack }
+  | { kind: "track"; key: string; track: ColumnTrack; showFullPath?: boolean }
   | {
       kind: "artist";
       key: string;
@@ -382,8 +382,8 @@ export function createColumns(
     void fill(column);
   }
 
-  function openTrack(track: ColumnTrack) {
-    push({ kind: "track", key: key("t", track.uri), track });
+  function openTrack(track: ColumnTrack, showFullPath = false) {
+    push({ kind: "track", key: key("t", track.uri), track, showFullPath });
   }
 
   /** «Buradan devam et»: this track becomes the reference — play untouched. */
@@ -819,10 +819,15 @@ export function createColumns(
       (entry, index) =>
         !entries.slice(index + 1).some((next) => next.label === entry.label),
     );
-    const rings = wideChain ? unique : unique.slice(-2);
+    const leaf = columns.at(-1);
+    const fullPath = leaf?.kind === "track" && leaf.showFullPath;
+    const rings = wideChain || fullPath ? unique : unique.slice(-2);
+    if (!wideChain && fullPath) list.style.flex = "1";
     rings.forEach((entry, index) => {
       if (index) list.append(separator());
-      list.append(ring(entry.label, entry.at, entry.active));
+      const item = ring(entry.label, entry.at, entry.active);
+      if (!wideChain && fullPath) item.style.flexShrink = "1";
+      list.append(item);
     });
     chain.append(list);
     chain.setAttribute("role", "navigation");

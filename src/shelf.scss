@@ -328,7 +328,8 @@
   }
 
   // The selected row's 2 px accent rail: where the flow stepped into a column.
-  &[aria-selected="true"]::before {
+  &[aria-selected="true"]::before,
+  &[aria-expanded="true"]::before {
     content: "";
     position: absolute;
     left: 0;
@@ -336,7 +337,7 @@
     bottom: 16px;
     width: 2px;
     border-radius: 1px;
-    background: #e5484d;
+    background: var(--wtg-accent, #e5484d);
   }
 
   &[aria-current="true"]::after {
