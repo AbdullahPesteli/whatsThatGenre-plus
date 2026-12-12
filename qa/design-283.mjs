@@ -338,21 +338,27 @@ export async function testDesign283({ send, evaluate, poll, dest, base }) {
       await frame();
       seen.ring = (await state()).crumbs;
     }
-    // Flyout `…` → Komşular and Parça radyosu.
+    // The radio is independent; changing lists does not open a detail.
     await go(1280, "open");
-    await clickEl(".wtg-shelf-mm");
-    seen.flyoutMenu = await evaluate(
-      `[...document.querySelectorAll('.wtg-shelf-mi')].map((b) => b.title)`,
+    assert.equal(
+      await evaluate(`document.querySelector('.wtg-shelf-mm')`),
+      null,
     );
-    assert.deepEqual(seen.flyoutMenu, ["Parça radyosu", "Komşular"]);
+    seen.flyoutViews = await evaluate(
+      `[...document.querySelectorAll('.wtg-shelf-segment button')].map(b=>b.textContent)`,
+    );
+    assert.deepEqual(seen.flyoutViews, ["Parçalar", "Sanatçılar"]);
     const radio2 = await evaluate(`qa.familyRadioRequests.length`);
-    await clickEl('.wtg-shelf-mi[title="Parça radyosu"]');
-    await wait(() => evaluate(`qa.familyRadioRequests.length > ${radio2}`));
-    await clickEl(".wtg-shelf-mm");
-    await clickEl('.wtg-shelf-mi[title^="Komşular"]');
+    await clickEl(".wtg-shelf-radio");
     await wait(() =>
-      evaluate(`document.querySelectorAll('.wtg-col').length >= 1`),
+      evaluate(`qa.familyRadioRequests.length === ${radio2 + 1}`),
     );
+    await clickEl(".wtg-shelf-segment button:last-child");
+    assert.equal((await state()).cols.includes("track"), false);
+    assert.equal(await evaluate(`qa.familyRadioRequests.length`), radio2 + 1);
+    await clickEl(".wtg-shelf-segment button:first-child");
+    await clickEl(".wtg-shelf-nbrs .wtg-shelf-row[title]");
+    await wait(async () => (await state()).cols.includes("track"));
     seen.neighbors = (await state()).cols.join(",");
     // Tür kartı → the genre card (a host modal).
     await go(1280, "open");

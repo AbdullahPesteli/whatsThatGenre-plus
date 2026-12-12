@@ -51,12 +51,18 @@ test("2.61 loading: three fixed skeleton rows, no empty body", async (t) => {
   assert.equal(skel.length, SKELETON_ROWS, "three skeleton rows");
   assert.equal(root.find("wtg-shelf-nbrs").getAttribute("aria-busy"), "true");
   assert.equal(root.find("wtg-shelf-none"), undefined, "no line while pending");
-  // The `…` menu is present, and the neighbour item says why it cannot run.
-  const near = root
-    .all("wtg-shelf-mi")
-    .find((b) => b.title.startsWith("Komşular"));
-  assert.equal(near.getAttribute("aria-disabled"), "true");
-  assert.equal(near.title, "Komşular yükleniyor…");
+  const segment = () => root.find("wtg-shelf-segment").children;
+  segment()[1].click();
+  assert.equal(segment()[1].getAttribute("aria-pressed"), "true");
+  assert.equal(
+    root.find("wtg-shelf-nbrs").getAttribute("aria-label"),
+    "Yakın sanatçılar",
+  );
+  assert.equal(
+    root.all("wtg-col").filter((el) => el.dataset.kind === "track").length,
+    0,
+  );
+  segment()[0].click();
   settle(tracks(4));
   await flush();
   assert.equal(
@@ -115,10 +121,8 @@ test("2.83: another genre in the flyout heads with it — no seed line", async (
     "2.83: the genre IS the heading — no second seed line",
   );
   // S3 carries no radio at all: a genre-seeded radio is not offered.
-  assert.deepEqual(
-    root.all("wtg-shelf-mi").map((b) => b.title),
-    ["Komşular"],
-  );
+  assert.equal(root.find("wtg-shelf-radio"), undefined);
+  assert.equal(root.find("wtg-shelf-mm"), undefined);
 });
 
 test("2.83 stylesheet: 340 px panel, 12 px corner, 8 px seat, 24 px controls", () => {

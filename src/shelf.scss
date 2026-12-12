@@ -224,46 +224,75 @@
   padding: 8px 16px 4px;
 }
 
-.wtg-shelf-menuwrap {
-  position: relative;
-  flex: none;
-}
+.wtg-shelf-open {
+  max-width: 100%;
+  max-height: calc(100vh - 120px);
+  overflow: auto;
 
-.wtg-shelf-menu {
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
-  z-index: 2;
-  min-width: 176px;
-  padding: 4px;
-  display: flex;
-  flex-direction: column;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  background: #242424;
-}
-
-.wtg-shelf-mi {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  height: 40px;
-  padding: 0 12px;
-  border-radius: 8px;
-  text-align: left;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.92);
-  white-space: nowrap;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.06);
+  .wtg-shelf-lbl {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.72);
   }
 
-  &[aria-disabled="true"] {
-    opacity: 0.4;
-    cursor: default;
+  > .wtg-shelf-scope {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+.wtg-shelf-segment {
+  display: flex;
+  flex: none;
+  margin: 8px 16px 0;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 8px;
+  background: #242424;
+
+  button {
+    flex: 1;
+    min-height: 28px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.72);
+
+    &[aria-pressed="true"] {
+      background: rgba(255, 255, 255, 0.14);
+      color: white;
+    }
+  }
+}
+
+.wtg-shelf-open > .wtg-shelf-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  flex: none;
+  align-self: flex-start;
+  margin: 4px 16px 0;
+  min-height: 28px;
+  font-size: 12px;
+  color: white;
+}
+
+.wtg-shelf-row[aria-expanded] .wtg-shelf-cov {
+  border-radius: 50%;
+}
+
+.wtg-shelf-row[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.wtg-shelf-branch {
+  margin: 0 0 4px 28px;
+  padding-left: 12px;
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
+
+  .wtg-col-row {
+    height: 36px;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -533,7 +562,8 @@
     .wtg-shelf-ib,
     .wtg-shelf-row,
     .wtg-shelf-mi,
-    .wtg-shelf-card
+    .wtg-shelf-card,
+    .wtg-shelf-radio
   ):hover {
   outline: 1px solid #e5484d;
   outline-offset: -1px;

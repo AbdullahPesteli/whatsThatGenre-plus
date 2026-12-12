@@ -3,6 +3,9 @@ import { popLayer, pushLayer } from "./layer-stack";
 
 export type CoverAction = {
   label: string;
+  title?: string;
+  icon?: string;
+  disabled?: boolean;
   run: (cover: HTMLElement) => void;
 };
 
@@ -13,6 +16,17 @@ export function bindCoverMenu(
   actions: () => CoverAction[],
   lifetime: AbortSignal,
 ) {
+  return bindActionMenu(cover, label, actions, lifetime);
+}
+
+export function bindActionMenu(
+  cover: HTMLElement,
+  label: string,
+  actions: () => CoverAction[],
+  lifetime: AbortSignal,
+  shelf = false,
+) {
+  const layer = shelf ? "shelf-menu" : "cover-menu";
   const binding = new AbortController();
   const { signal } = binding;
   const original = new Map<string, string | null>();
@@ -26,7 +40,7 @@ export function bindCoverMenu(
   if (cover.tabIndex < 0) set("tabindex", "0");
   if (!cover.hasAttribute("aria-label")) set("aria-label", label);
   set("aria-haspopup", "menu");
-  set("aria-keyshortcuts", "Shift+F10");
+  if (!shelf) set("aria-keyshortcuts", "Shift+F10");
   set("aria-expanded", "false");
   let closeMenu: ((restore?: boolean) => void) | undefined;
   signal.addEventListener("abort", () => {
@@ -43,30 +57,43 @@ export function bindCoverMenu(
     if (!entries.length) return;
     event.preventDefault();
     event.stopPropagation();
+    if (shelf && closeMenu) return closeMenu(true);
     closeMenu?.();
     const popup = new AbortController();
     const menu = document.createElement("div");
-    menu.className = "wtg-cover-menu";
+    menu.className = shelf ? "wtg-cover-menu wtg-shelf-menu" : "wtg-cover-menu";
     menu.setAttribute("role", "menu");
     menu.setAttribute("aria-label", label);
     const close = (restore = false) => {
       popup.abort();
       menu.remove();
       closeMenu = undefined;
-      popLayer("cover-menu");
+      popLayer(layer);
       cover.setAttribute("aria-expanded", "false");
       if (restore && cover.isConnected) cover.focus({ preventScroll: true });
     };
     closeMenu = close;
     // 2.82: one Escape stack — a menu on a cover is a layer, and Escape closes
     // it (and only it) while the shelf waits below.
-    pushLayer("cover-menu", () => close(true), menu);
-    const buttons = entries.map(({ label, run }) => {
+    pushLayer(layer, () => close(true), menu);
+    const buttons = entries.map(({ label, run, icon, title, disabled }) => {
       const button = document.createElement("button");
       button.type = "button";
       button.setAttribute("role", "menuitem");
       button.textContent = label;
+      if (shelf) {
+        button.className = "wtg-shelf-mi";
+        button.title = title ?? label;
+      }
+      if (icon) {
+        const glyph = document.createElement("span");
+        glyph.setAttribute("aria-hidden", "true");
+        glyph.innerHTML = icon;
+        button.insertBefore(glyph, button.firstChild);
+      }
+      if (disabled) button.setAttribute("aria-disabled", "true");
       button.addEventListener("click", () => {
+        if (disabled) return;
         close(true);
         run(cover);
       });
@@ -76,8 +103,12 @@ export function bindCoverMenu(
     document.body.append(menu);
     const rect = cover.getBoundingClientRect();
     const anchor =
-      event instanceof MouseEvent && event.button === 2
-        ? { left: event.clientX, top: rect.top, bottom: rect.bottom }
+      (event as MouseEvent).button === 2
+        ? {
+            left: (event as MouseEvent).clientX,
+            top: rect.top,
+            bottom: rect.bottom,
+          }
         : rect;
     const { top, left } = popoverPosition(
       anchor,
@@ -95,14 +126,22 @@ export function bindCoverMenu(
     document.addEventListener(
       "pointerdown",
       (ev) => {
-        if (!menu.contains(ev.target as Node)) close();
+        if (
+          !menu.contains(ev.target as Node) &&
+          (!shelf || !cover.contains(ev.target as Node))
+        )
+          close(shelf);
       },
       options,
     );
     document.addEventListener(
       "focusin",
       (ev) => {
-        if (!menu.contains(ev.target as Node)) close();
+        if (
+          !menu.contains(ev.target as Node) &&
+          (!shelf || ev.target !== cover)
+        )
+          close();
       },
       options,
     );
@@ -147,6 +186,10 @@ export function bindCoverMenu(
     );
   }
 
+  if (shelf) {
+    cover.addEventListener("click", open, { signal });
+    return dispose;
+  }
   cover.addEventListener("contextmenu", open, { capture: true, signal });
   cover.addEventListener(
     "keydown",

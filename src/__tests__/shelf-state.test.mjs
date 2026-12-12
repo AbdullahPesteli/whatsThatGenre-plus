@@ -302,12 +302,8 @@ test("shelf data: S2 draws only what the model carries", async (t) => {
   assert.equal(root.find("wtg-shelf-retry"), undefined);
   // 2.83: one `…` menu; with no radio the only item is the (disabled) neighbour
   // entry — still labelled, never a dead click.
-  assert.deepEqual(
-    root
-      .all("wtg-shelf-mi")
-      .map((b) => [b.title, b.getAttribute("aria-disabled")]),
-    [["Komşular: Bu parça için komşu bulunamadı", "true"]],
-  );
+  assert.equal(root.find("wtg-shelf-mm"), undefined);
+  assert.equal(root.find("wtg-shelf-radio"), undefined);
   // «Tür kartı →» is the flyout's one secondary link and it opens the card.
   assert.equal(root.find("wtg-shelf-card").title, "Tür kartı");
   root.find("wtg-shelf-card").click();
@@ -339,15 +335,19 @@ test("shelf data: the why line, one `…` menu and exactly five neighbor rows", 
     root.find("wtg-shelf-why").textContent,
     "Deezer etiketi · geçmişinde 4 parça",
   );
+  assert.equal(
+    root.find("wtg-shelf-radio").textContent,
+    "Parça radyosunu başlat",
+  );
   assert.deepEqual(
-    root.all("wtg-shelf-mi").map((b) => b.title),
-    ["Parça radyosu", "Komşular"],
+    root.find("wtg-shelf-segment").children.map((b) => b.textContent),
+    ["Parçalar", "Sanatçılar"],
   );
   assert.deepEqual(
     root.all("wtg-shelf-row").map((r) => r.title),
     ["Neighbor 1", "Neighbor 2", "Neighbor 3", "Neighbor 4", "Neighbor 5"],
   );
-  root.all("wtg-shelf-mi")[0].click();
+  root.find("wtg-shelf-radio").click();
   assert.deepEqual(plays, ["radio"]);
   // 2.77: the row body opens the column; its own ▶ is the play affordance.
   root.all("wtg-shelf-row")[1].click();
@@ -420,10 +420,14 @@ test("2.74/2.83: no neighbors still opens S3 — the slot explains itself", asyn
   );
   assert.ok(f.shelf.root.find("wtg-shelf-retry"), "the retry stays live");
   // The menu keeps saying why the neighbour item cannot run.
+  const root = f.shelf.root;
+  root.find("wtg-shelf-segment").children[1].click();
   assert.equal(
-    f.shelf.root.find("wtg-shelf-mi").getAttribute("aria-disabled"),
+    root.find("wtg-shelf-segment").children[1].getAttribute("aria-pressed"),
     "true",
   );
+  assert.ok(root.find("wtg-shelf-retry"));
+  assert.equal(root.all("wtg-col").filter((el) => el.dataset.kind).length, 0);
 });
 
 test("shelf data: the playing neighbor carries the accent mark, others do not", async (t) => {
@@ -467,7 +471,10 @@ test("2.83: the flyout heads with its genre, and a genre switch changes no rows"
   assert.equal(f.at(), "deep");
   // The flyout's one heading is the genre it is showing.
   assert.equal(heading(), "Reggae");
-  assert.equal(root.find("wtg-shelf-seed"), undefined);
+  assert.equal(
+    root.find("wtg-shelf-scope").textContent,
+    "Bu parçaya yakın: All I Need (feat. Beth Hirsch)",
+  );
   const before = listed();
   assert.equal(before.length, 5);
   assert.deepEqual(calls.length, 1);
@@ -478,11 +485,8 @@ test("2.83: the flyout heads with its genre, and a genre switch changes no rows"
   assert.deepEqual(listed(), before, "the rows do not follow the genre");
   assert.equal(calls.length, 1, "a genre click is never a network request");
   // No genre radio appears here: the only radio is the track's own.
-  assert.deepEqual(
-    root.all("wtg-shelf-mi").map((b) => b.title),
-    ["Komşular"],
-    "no radio capability in this model → no radio item",
-  );
+  assert.equal(root.find("wtg-shelf-mm"), undefined);
+  assert.equal(root.find("wtg-shelf-radio"), undefined);
 });
 
 test("2.66 F01: the radio keeps 2.61's name — never a genre radio", async (t) => {
@@ -501,11 +505,15 @@ test("2.66 F01: the radio keeps 2.61's name — never a genre radio", async (t) 
   // The flyout heads with the genre it is showing…
   assert.equal(root.find("wtg-shelf-title").textContent, "Dub");
   // …and the radio is the track's, from the one `…` menu.
-  assert.deepEqual(
-    root.all("wtg-shelf-mi").map((b) => b.title),
-    ["Parça radyosu", "Komşular"],
+  assert.equal(
+    root.find("wtg-shelf-radio").textContent,
+    "Parça radyosunu başlat",
   );
-  root.all("wtg-shelf-mi")[0].click();
+  assert.deepEqual(
+    root.find("wtg-shelf-segment").children.map((b) => b.textContent),
+    ["Parçalar", "Sanatçılar"],
+  );
+  root.find("wtg-shelf-radio").click();
   assert.deepEqual(fired, ["radio"]);
   assert.doesNotMatch(root.textContent, /Tür radyosu|Radyo(?!su)/u);
 });

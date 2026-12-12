@@ -80,12 +80,14 @@ test("2.83 flyout: five 52 px rows, artist · shortened evidence, no duration", 
   assert.deepEqual(parts, [
     "wtg-shelf-head",
     "wtg-shelf-why",
+    "wtg-shelf-why wtg-shelf-scope",
+    "wtg-shelf-segment",
     "wtg-shelf-lbl",
     "wtg-shelf-nbrs",
     "wtg-shelf-foot",
   ]);
-  assert.equal(flyout.children[2].className, "wtg-shelf-lbl");
-  assert.equal(flyout.children[2].textContent, "Yakınlar");
+  assert.equal(flyout.children[4].className, "wtg-shelf-lbl");
+  assert.equal(flyout.children[4].textContent, "Yakın parçalar");
 });
 
 test("2.83 flyout `…`: radio and neighbours keep their jobs", async (t) => {
@@ -105,15 +107,18 @@ test("2.83 flyout `…`: radio and neighbours keep their jobs", async (t) => {
 
   await flush();
   const root = f.shelf.root;
-  const menu = root.all("wtg-shelf-mi");
-  assert.deepEqual(
-    menu.map((el) => el.title),
-    ["Parça radyosu", "Komşular"],
-  );
-  menu[0].click();
+  assert.equal(root.find("wtg-shelf-mm"), undefined);
+  const radio = root.find("wtg-shelf-radio");
+  assert.equal(radio.textContent, "Parça radyosunu başlat");
+  radio.click();
   assert.deepEqual(fired, ["radio"]);
-  // «Komşular» grows S3 and opens the nearest neighbour's column.
-  menu[1].click();
+  const segment = () => root.find("wtg-shelf-segment").children;
+  segment()[1].click();
+  assert.equal(root.all("wtg-col").filter((el) => el.dataset.kind).length, 0);
+  assert.equal(segment()[1].getAttribute("aria-pressed"), "true");
+  segment()[0].click();
+  assert.equal(root.all("wtg-col").filter((el) => el.dataset.kind).length, 0);
+  root.all("wtg-shelf-row")[0].click();
   await flush();
   assert.equal(
     root.all("wtg-col").filter((el) => el.dataset.kind === "track").length,
@@ -179,21 +184,21 @@ test("2.83 narrow chain: the back ring and the last two rings", async (t) => {
   );
   cols.setReference("Now Playing");
   cols.setWidths({ available: 684, flyout: 340, width: 700 });
-  cols.openTrack(track(1));
-  cols.openArtist({ id: "a1", name: "Artist 1" });
   cols.openGenre({ name: "Dub", label: "Dub" });
+  cols.openArtist({ id: "a1", name: "Artist 1" });
+  cols.openTrack(track(1));
   assert.equal(cols.count(), 3);
   const chain = cols.root.find("wtg-cols-chain");
   assert.ok(chain.find("wtg-cols-back"), "the 28 px back ring is drawn");
   assert.deepEqual(
     chain.all("wtg-crumb").map((el) => el.textContent),
-    ["Artist 1", "Dub"],
+    ["Artist 1", "Track 1"],
     "only the last two rings",
   );
   // …and the wide chain drops the back ring and keeps every ring.
   cols.setWidths({ available: 1200, flyout: 340, width: 1400 });
   assert.equal(cols.root.find("wtg-cols-back"), undefined);
-  assert.equal(cols.root.all("wtg-crumb").length, 4);
+  assert.equal(cols.root.all("wtg-crumb").length, 3);
   assert.ok(MAX_CHAIN >= 3);
   assert.ok(NARROW_WIDTH > 0);
 });
@@ -286,4 +291,14 @@ test("2.83 artist column: Geçmişinde rows, Türler chips, no avatar/profile", 
     true,
   );
   assert.equal(column.all("wtg-col-btn").length, 0, "no «Profile git»");
+});
+
+test("the breadcrumb is a hierarchy, not five successive track selections", async (t) => {
+  const rows = Array.from({ length: 5 }, (_, i) => track(i + 1));
+  const { shelf } = mount(t, { extra: { neighbors: async () => rows } });
+  await flush();
+  for (const row of shelf.root.all("wtg-shelf-row")) row.click();
+  const crumbs = shelf.root.all("wtg-crumb").map((node) => node.textContent);
+  assert.deepEqual(crumbs, ["Track 5"]);
+  assert.equal(new Set(crumbs).size, crumbs.length);
 });

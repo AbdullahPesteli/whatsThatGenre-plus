@@ -103,12 +103,12 @@ const TEXT = {
     profile: "Open profile",
     card: "Genre card",
     top: "Top tracks",
-    similar: "Similar artists",
+    similar: "Nearby artists",
     genres: "Genres",
     artists: "Representative artists",
     related: "Related genres",
     tracks: "Tracks",
-    neighbors: "Neighbors",
+    neighbors: "Nearby tracks",
     loading: "Loading…",
     empty: "Nothing to show here",
     retry: "Try again",
@@ -131,12 +131,12 @@ const TEXT = {
     profile: "Profile git",
     card: "Tür kartı",
     top: "En çok dinlenen",
-    similar: "Benzer sanatçılar",
+    similar: "Yakın sanatçılar",
     genres: "Türler",
     artists: "Temsilci sanatçılar",
     related: "İlgili türler",
     tracks: "Parçalar",
-    neighbors: "Komşular",
+    neighbors: "Yakın parçalar",
     loading: "Yükleniyor…",
     empty: "Burada gösterilecek bir şey yok",
     retry: "Yeniden dene",
@@ -791,22 +791,35 @@ export function createColumns(
       return item;
     };
     const entries: Array<{ label: string; at: number; active: boolean }> = [];
-    const first = reference.trim();
-    if (first) entries.push({ label: first, at: 0, active: false });
+    // The back stack and the displayed ancestry have different jobs.
+    // A sibling replaces its level; selecting an ancestor drops descendants.
+    const path = new Map<number, (typeof entries)[number]>();
     columns.forEach((column, index) => {
+      const level =
+        column.kind === "genre" ? 0 : column.kind === "artist" ? 1 : 2;
+      for (const existing of path.keys())
+        if (existing >= level) path.delete(existing);
       const label =
-        column.kind === "track" || column.kind === "reference"
-          ? column.track.name
+        column.kind === "genre"
+          ? column.genre.label
           : column.kind === "artist"
             ? column.artist.name
-            : column.genre.label;
-      entries.push({
+            : column.track.name;
+      path.set(level, {
         label,
         at: index + 1,
         active: index === columns.length - 1,
       });
     });
-    const rings = wideChain ? entries : entries.slice(-2);
+    const first = reference.trim();
+    if (first && path.size === 1 && path.has(2) && path.get(2)?.label !== first)
+      entries.push({ label: first, at: 0, active: false });
+    entries.push(...path.values());
+    const unique = entries.filter(
+      (entry, index) =>
+        !entries.slice(index + 1).some((next) => next.label === entry.label),
+    );
+    const rings = wideChain ? unique : unique.slice(-2);
     rings.forEach((entry, index) => {
       if (index) list.append(separator());
       list.append(ring(entry.label, entry.at, entry.active));

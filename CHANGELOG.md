@@ -5,6 +5,16 @@ All notable changes to **What's That Genre? Plus** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0] - 2026-12-12
+
+### Yenilikler
+
+- Rafta **Parçalar | Sanatçılar** seçimi artık görünür; iki liste arasında doğrudan geçebilirsiniz.
+- Sanatçıya tıkladığınızda parçası hemen altında açılır. Çalan parçanın sanatçısı artık sanatçı listesinde tekrarlanmaz.
+- **Parça radyosunu başlat** ayrı bir düğme oldu; raftaki üç nokta kaldırıldı.
+- Parça detayı artık kendiliğinden açılmaz. Yol satırı gezinme geçmişini biriktirmek yerine **Tür › Parça** sırasını gösterir.
+- Menüler rafın dışında açılır, böylece seçenekler daha rahat okunur.
+
 ## [2.98.0] - 2026-12-11
 
 ### Düzeltmeler

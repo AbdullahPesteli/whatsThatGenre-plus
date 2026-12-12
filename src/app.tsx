@@ -857,6 +857,7 @@ async function renderGenres(
     track: extras?.track ?? "",
     // The shelf's S3 list is this track's neighbors, so it can name it.
     trackName: extras?.trackName,
+    seedArtistId: extras?.seedArtistId,
     cover: rowImage,
     genres: entries.map(({ genre, chipBadge }) => ({
       name: genre,
@@ -1707,6 +1708,7 @@ function setupTrackActions(
         // S3's list is this track's neighbors; the flyout names it, so the
         // host hands over the same title the capsule already shows.
         trackName: item.name || item.metadata?.title || "",
+        seedArtistId: seed.artist?.spotifyId,
         counts: new Map(
           seed.artist
             ? artistGenreObservations(seed.artist.spotifyId, deps).map(

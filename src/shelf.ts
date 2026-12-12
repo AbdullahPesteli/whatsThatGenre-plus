@@ -77,6 +77,7 @@ export type ShelfModel = {
   track: string;
   /** The playing track's own name: S3's list is that track's, so it says so. */
   trackName?: string;
+  seedArtistId?: string;
   genres: ShelfGenre[];
   cover(image: string | undefined, fallback: string, css: string): HTMLElement;
   describe?(genre: string): Promise<string | ShelfNote | undefined>;
@@ -108,10 +109,10 @@ const TEXT = {
     close: "Close",
     pin: "Keep open",
     source: "Source",
-    radio: "Track radio",
+    radio: "Start track radio",
     neighbors: "Neighbors",
     explore: "Genre card",
-    nearest: "Nearest neighbors",
+    nearest: "Nearby tracks",
     genres: "Genres",
     observed: "Observed tracks in memory",
     detail: "Detail",
@@ -127,7 +128,11 @@ const TEXT = {
     listByTrack: "list follows the playing track",
     why: "why",
     english: "English definition",
-    near: "Nearby",
+    tracks: "Tracks",
+    artists: "Artists",
+    nearbyArtists: "Nearby artists",
+    nearbyTrack: "Nearby track",
+    noArtists: "No nearby artists for this track",
     more: "More",
     sourceTag: "tag",
     inHistory: "{n} tracks in its history",
@@ -138,10 +143,10 @@ const TEXT = {
     close: "Kapat",
     pin: "Açık tut",
     source: "Kaynak",
-    radio: "Parça radyosu",
+    radio: "Parça radyosunu başlat",
     neighbors: "Komşular",
     explore: "Tür kartı",
-    nearest: "En yakın komşular",
+    nearest: "Yakın parçalar",
     genres: "Türler",
     observed: "Hafızada gözlenen parça sayısı",
     detail: "Detay",
@@ -157,7 +162,11 @@ const TEXT = {
     listByTrack: "liste çalan parçaya göre",
     why: "neden",
     english: "İngilizce tanım",
-    near: "Yakınlar",
+    tracks: "Parçalar",
+    artists: "Sanatçılar",
+    nearbyArtists: "Yakın sanatçılar",
+    nearbyTrack: "Yakın parça",
+    noArtists: "Bu parçaya yakın sanatçı bulunamadı",
     more: "Daha fazla",
     sourceTag: "etiketi",
     inHistory: "geçmişinde {n} parça",
@@ -307,7 +316,9 @@ export function createShelf(
   let { state, pinned } = readShelf(storage());
   let model: ShelfModel | undefined;
   let genre = "";
-  let picked = 0;
+  let mode: "tracks" | "artists" = "tracks";
+  let branch: string | undefined;
+  let detailOrigin: string | undefined;
   let neighbors: ShelfTrack[] | undefined;
   let fresh = false;
   let loading = false;
@@ -336,6 +347,11 @@ export function createShelf(
     const cut = count > 0 && viewWidth > 0 && viewWidth < NARROW_WIDTH;
     if (flyoutNode) flyoutNode.hidden = cut;
     root.dataset.cut = cut ? "1" : "0";
+    if (!count && detailOrigin) {
+      const origin = detailOrigin;
+      detailOrigin = undefined;
+      keys.get(origin)?.focus();
+    }
     if (count > 0) pushLayer("columns", () => void cols.closeOne());
     else popLayer("columns");
   };
@@ -383,13 +399,6 @@ export function createShelf(
   const ready = () => fresh && !loading && !model?.loading;
   const rowsOf = () => neighbors ?? [];
   const hasRows = () => rowsOf().length > 0;
-  /** The S2 neighbor slot needs real rows; until they exist it stays inert. */
-  const canDeep = () => hasRows();
-  /**
-   * The deep level is reachable while the lookup runs (the capsule's Komşular
-   * chip opens S3 straight away, with the skeleton), but never once the answer
-   * came back empty.
-   */
   /**
    * The deep level no longer depends on neighbours (2.74): the genre list and
    * the child columns are useful on their own, so a track whose neighbours are
@@ -647,7 +656,10 @@ export function createShelf(
     const list = el("div", css);
     list.setAttribute("aria-busy", "true");
     list.setAttribute("role", "list");
-    list.setAttribute("aria-label", t.neighbors);
+    list.setAttribute(
+      "aria-label",
+      mode === "artists" ? t.nearbyArtists : t.nearest,
+    );
     for (let index = 0; index < count; index++) {
       const row = el("div", "wtg-shelf-row wtg-shelf-sk");
       row.setAttribute("aria-hidden", "true");
@@ -660,14 +672,14 @@ export function createShelf(
   }
 
   /** The one line a track with no neighbors gets — with a real retry. */
-  function missingRow(t: (typeof TEXT)["en"] | (typeof TEXT)["tr"]) {
+  function missingRow(t: (typeof TEXT)[Lang], message: string = t.missing) {
     const box = el("div", "wtg-shelf-none");
-    box.append(el("span", "wtg-shelf-none-tx", `${t.missing} · `));
+    box.append(el("span", "wtg-shelf-none-tx", `${message} · `));
     if (!canLoad()) return box;
     const again = button("wtg-shelf-retry");
     again.append(el("span", "", t.retry));
     again.title = t.retry;
-    again.setAttribute("aria-label", `${t.retry}: ${t.missing}`);
+    again.setAttribute("aria-label", `${t.retry}: ${message}`);
     again.addEventListener("click", retry);
     keys.set("retry", again);
     box.append(again);
@@ -689,10 +701,9 @@ export function createShelf(
         .slice(0, count)
         .map((track) =>
           trackRow(track, false, () => {
-            picked = 0;
             // 2.77: the body opens the column; playing is the ▶ and the
             // column's own `Çal`. Never both from one click.
-            cols.openTrack(track);
+            openDetail(track, `n:${track.uri}`);
           }),
         ),
       0,
@@ -719,69 +730,63 @@ export function createShelf(
     );
   }
 
-  /**
-   * 2.83 — one secondary menu per surface (`…`). Its items are the actions 2.82
-   * drew as separate buttons (radio, neighbours), still labelled and still doing
-   * the same job: nothing was removed, only folded away.
-   */
-  function moreMenu(current: ShelfModel) {
-    const t = TEXT[current.lang];
-    const wrap = el("div", "wtg-shelf-menuwrap");
-    const trigger = button("wtg-shelf-ib wtg-shelf-mm");
-    trigger.innerHTML = ICON.more;
-    trigger.title = t.more;
-    trigger.setAttribute("aria-label", t.more);
-    trigger.setAttribute("aria-haspopup", "menu");
-    trigger.setAttribute("aria-expanded", "false");
-    const menu = el("div", "wtg-shelf-menu");
-    menu.setAttribute("role", "menu");
-    menu.setAttribute("aria-label", t.more);
-    menu.hidden = true;
-    let release: (() => void) | undefined;
-    const close = () => {
-      if (menu.hidden) return;
-      menu.hidden = true;
-      trigger.setAttribute("aria-expanded", "false");
-      release?.();
-      release = undefined;
-    };
-    const item = (key: string, text: string, run: () => void) => {
-      const node = button("wtg-shelf-mi");
-      node.append(el("span", "wtg-shelf-lbl", text));
-      node.title = text;
-      node.setAttribute("role", "menuitem");
-      node.addEventListener("click", (event) => {
-        (event as MouseEvent).stopPropagation?.();
-        close();
-        run();
-      });
-      keys.set(key, node);
-      menu.append(node);
-      return node;
-    };
-    if (current.radio) item("radio", t.radio, current.radio);
-    // «Komşular» keeps its 2.82 meaning — the neighbour list — and now acts on
-    // it: the flyout grows to S3 and the nearest neighbour's column opens.
-    const near = item("deep", t.neighbors, () => {
-      const first = rowsOf()[0];
-      set("deep");
-      if (first) cols.openTrack(first);
-    });
-    if (!canDeep()) {
-      near.setAttribute("aria-disabled", "true");
-      near.title = ready() ? `${t.neighbors}: ${t.missing}` : t.pending;
+  // The projection uses only the current seed’s already-loaded rows.
+
+  function artistBody(t: (typeof TEXT)[Lang], count: number) {
+    if (!ready()) return skeleton(t);
+    const artists = new Map<string, ShelfTrack>();
+    for (const track of rowsOf().slice(0, count)) {
+      if (
+        track.artistId &&
+        track.artist &&
+        track.artistId !== model?.seedArtistId &&
+        !artists.has(track.artistId)
+      )
+        artists.set(track.artistId, track);
     }
-    trigger.addEventListener("click", (event) => {
-      (event as MouseEvent).stopPropagation?.();
-      if (!menu.hidden) return close();
-      menu.hidden = false;
-      trigger.setAttribute("aria-expanded", "true");
-      release = pushLayer("shelf-menu", close);
-      (menu.children[0] as HTMLElement | undefined)?.focus?.();
-    });
-    wrap.append(trigger, menu);
-    keys.set("more", trigger);
-    return wrap;
+    if (!artists.size) return missingRow(t, t.noArtists);
+    const list = el("div", "wtg-shelf-nbrs");
+    list.setAttribute("role", "group");
+    list.setAttribute("aria-label", t.nearbyArtists);
+    for (const [id, track] of artists) {
+      const group = el("div", "");
+      const item = button("wtg-shelf-row");
+      const open = id === branch;
+      const name = track.artist!;
+      item.setAttribute("aria-expanded", String(open));
+      item.append(
+        model!.cover(undefined, Array.from(name)[0] ?? "", "wtg-shelf-cov"),
+      );
+      const text = el("span", "wtg-shelf-tx");
+      text.append(el("b", "", name));
+      item.append(text);
+      item.addEventListener("click", () => {
+        branch = open ? undefined : id;
+        paint();
+        keys.get(`a:${id}`)?.focus();
+      });
+      keys.set(`a:${id}`, item);
+      group.append(item);
+      if (open) {
+        const child = el("div", "wtg-shelf-branch");
+        const near = button("wtg-col-row");
+        near.append(el("span", "wtg-col-name", track.name));
+        near.title = track.name;
+        near.addEventListener("click", () =>
+          openDetail(track, `n:${track.uri}`),
+        );
+        keys.set(`n:${track.uri}`, near);
+        child.append(label(t.nearbyTrack), near);
+        group.append(child);
+      }
+      list.append(group);
+    }
+    return list;
+  }
+
+  function openDetail(track: ShelfTrack, key: string) {
+    detailOrigin = key;
+    cols.openTrack(track);
   }
 
   /** «Tür kartı →», bottom right: the flyout's one secondary link. */
@@ -808,9 +813,40 @@ export function createShelf(
     const t = TEXT[current.lang];
     const wrap = el("div", "wtg-shelf-open");
     const head = titleRow(selected.label);
-    head.append(moreMenu(current));
-    wrap.append(head, whyLine(selected), label(t.near));
-    wrap.append(neighborBody(t, state === "deep" ? DEEP_ROWS : OPEN_ROWS));
+    const scope = el(
+      "div",
+      "wtg-shelf-why wtg-shelf-scope",
+      `${t.nearTrack}${current.trackName?.trim() ? `: ${current.trackName.trim()}` : ""}`,
+    );
+    scope.setAttribute("aria-label", `${t.listByTrack}: ${scope.textContent}`);
+    const segment = el("div", "wtg-shelf-segment");
+    segment.setAttribute("role", "group");
+    segment.setAttribute("aria-label", t.listByTrack);
+    for (const view of ["tracks", "artists"] as const) {
+      const tab = button("");
+      tab.textContent = t[view];
+      tab.setAttribute("aria-pressed", String(mode === view));
+      tab.addEventListener("click", () => {
+        mode = view;
+        paint();
+        keys.get(view)?.focus();
+      });
+      keys.set(view, tab);
+      segment.append(tab);
+    }
+    wrap.append(head, whyLine(selected), scope, segment);
+    if (current.radio) {
+      const radio = button("wtg-shelf-radio");
+      radio.append(glyph(ICON.radio), el("span", "", t.radio));
+      radio.addEventListener("click", current.radio);
+      keys.set("radio", radio);
+      wrap.append(radio);
+    }
+    const count = state === "deep" ? DEEP_ROWS : OPEN_ROWS;
+    wrap.append(label(mode === "tracks" ? t.nearest : t.nearbyArtists));
+    wrap.append(
+      mode === "tracks" ? neighborBody(t, count) : artistBody(t, count),
+    );
     wrap.append(cardLink(selected));
     return wrap;
   }
@@ -830,6 +866,13 @@ export function createShelf(
         // The chain's own layer is above; this is only reached with no
         // column standing.
         if (cols.closeOne()) return;
+        if (mode === "artists" && branch) {
+          const previous = branch;
+          branch = undefined;
+          paint();
+          keys.get(`a:${previous}`)?.focus();
+          return;
+        }
         set(closeOne(state), true);
       });
     const label = state === "collapsed" ? t.open : t.close;
@@ -960,7 +1003,9 @@ export function createShelf(
       root.remove();
       return;
     }
-    if (root.parentElement !== doc?.body) doc?.body?.append(root);
+    if (root.parentElement !== doc?.body) {
+      doc?.body?.append(root);
+    }
     position();
   };
 
@@ -999,7 +1044,8 @@ export function createShelf(
         }
         // Either way the previous seed's rows no longer describe the new
         // track: the body is a skeleton until the new neighbors arrive.
-        picked = 0;
+        branch = undefined;
+        detailOrigin = undefined;
         neighbors = undefined;
         fresh = false;
         loading = false;

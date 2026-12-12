@@ -90,6 +90,9 @@ class Node extends EventTarget {
   setAttribute(name, value) {
     this.attrs.set(name, String(value));
   }
+  hasAttribute(name) {
+    return this.attrs.has(name);
+  }
   getAttribute(name) {
     return this.attrs.get(name) ?? null;
   }
@@ -131,6 +134,16 @@ class Node extends EventTarget {
   }
   contains(el) {
     return el === this || [...this.descendants()].includes(el);
+  }
+  get isConnected() {
+    return document.body.contains(this);
+  }
+  getBoundingClientRect() {
+    return { left: 0, top: 0, bottom: 24, width: 24, height: 24 };
+  }
+  style = {};
+  removeAttribute(name) {
+    this.attrs.delete(name);
   }
   focus() {
     document.activeElement = this;
@@ -182,6 +195,7 @@ export function shelfDom(t, { shell = true, saved = {} } = {}) {
       typeof options === "boolean" ? options : Boolean(options.capture);
     if (!docked.has(type)) docked.set(type, new Map());
     docked.get(type).set(fn, capturePhase);
+    options.signal?.addEventListener("abort", () => docUnlisten(type, fn));
   };
   const docUnlisten = (type, fn) => docked.get(type)?.delete(fn);
   const globals = {
@@ -204,6 +218,8 @@ export function shelfDom(t, { shell = true, saved = {} } = {}) {
       },
     },
     window: {
+      innerWidth: 1280,
+      innerHeight: 900,
       addEventListener: listeners.set.bind(listeners),
       removeEventListener: listeners.delete.bind(listeners),
     },

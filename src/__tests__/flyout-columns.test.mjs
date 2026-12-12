@@ -250,7 +250,7 @@ test("2.74 folding: four clicks keep three columns, the oldest folds", (t) => {
   assert.equal(shown.length, 2);
   assert.equal(columns(cols)[0].getAttribute("hidden"), "");
   // The chain still names every level.
-  assert.deepEqual(rings(cols), ["Now Playing", "Track 1", "Artist 2", "Dub"]);
+  assert.deepEqual(rings(cols), ["Dub"]);
 });
 
 test("2.74 narrow window: fewer columns, the chain stays", (t) => {
@@ -288,14 +288,14 @@ test("2.74 Esc: one column at a time, then the chain is empty", (t) => {
 test("2.74 chain ring: going back to a level keeps the ones before it", (t) => {
   const { cols } = mount(t, source());
   cols.setReference("Now Playing");
-  cols.openTrack(track(1));
-  cols.openArtist(artist(2));
   cols.openGenre({ name: "Dub", label: "Dub" });
-  const ring = cols.root.all("wtg-crumb")[2];
+  cols.openArtist(artist(2));
+  cols.openTrack(track(1));
+  const ring = cols.root.all("wtg-crumb")[1];
   assert.equal(ring.textContent, "Artist 2");
   ring.click();
   assert.equal(cols.count(), 2);
-  assert.deepEqual(rings(cols), ["Now Playing", "Track 1", "Artist 2"]);
+  assert.deepEqual(rings(cols), ["Dub", "Artist 2"]);
 });
 
 test("2.74 chain: ten rings, never eleven", (t) => {
@@ -303,14 +303,14 @@ test("2.74 chain: ten rings, never eleven", (t) => {
   cols.setReference("Now Playing");
   for (let index = 1; index <= 11; index++) cols.openTrack(track(index));
   assert.equal(cols.count(), MAX_CHAIN);
-  assert.equal(rings(cols).length, MAX_CHAIN + 1);
+  assert.deepEqual(rings(cols), ["Now Playing", "Track 11"]);
 });
 
 test("2.74 first ring: the playing track opens its own column", (t) => {
   const { cols } = mount(t, source());
   cols.setReference("Now Playing");
-  // The chain's first ring is drawn once a column exists.
-  cols.openGenre({ name: "Dub", label: "Dub" });
+  // Seed-track recommendations retain the playing track as scope.
+  cols.openTrack(track(2));
   const first = cols.root.all("wtg-crumb")[0];
   assert.equal(first.textContent, "Now Playing");
   first.click();

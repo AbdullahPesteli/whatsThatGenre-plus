@@ -415,7 +415,7 @@ export async function testFlyout({ send, evaluate, poll, load, key, dest }) {
           `${at}: flyout left edge is the capsule's`,
         );
         assert.ok(
-          cell.flyout.height >= 200 && cell.flyout.height <= 460,
+          cell.flyout.height >= 200 && cell.flyout.height <= 520,
           `${at}: content-sized flyout height ${cell.flyout.height}`,
         );
         assert.ok(
@@ -472,7 +472,7 @@ export async function testFlyout({ send, evaluate, poll, load, key, dest }) {
         // 11/16 sentence-case section label («Yakınlar»).
         assert.deepEqual(
           cell.typography.micro?.slice(0, 4),
-          ["11px", "16px", "500", "normal"],
+          ["12px", "16px", "500", "normal"],
           at,
         );
         // 14/20 500 name, 12/16 62 % artist · evidence; no duration column.
@@ -643,8 +643,14 @@ export async function testFlyout({ send, evaluate, poll, load, key, dest }) {
     await open();
     assert.equal(await stateOf(), "open", "open survives reload");
     log.push("open→reload→open");
-    await click(".wtg-shelf-mm");
-    await click('.wtg-shelf-mi[title^="Komşular"]');
+    await settled("open");
+    await click(".wtg-shelf-segment button:last-child");
+    assert.equal(
+      await evaluate(`document.querySelector('.wtg-col[data-kind=track]')`),
+      null,
+    );
+    await store("deep", false);
+    await open();
     await settled("deep");
     await open();
     await settled("deep");
@@ -754,7 +760,7 @@ export async function testFlyout({ send, evaluate, poll, load, key, dest }) {
       for (let i = 0; i < 28; i++) {
         await key("Tab", "Tab", 9);
         const stop = await evaluate(
-          `(() => { const el=document.activeElement, s=document.querySelector('.wtg-shelf'); if (!s.contains(el)) return null; const c=getComputedStyle(el); return {name:['genre-tag','wtg-shelf-toggle','wtg-shelf-pin','wtg-shelf-mm','wtg-shelf-mi','wtg-shelf-card','wtg-shelf-row','wtg-crumb','wtg-col-primary','wtg-col-more','wtg-col-chip'].find(k => el.classList.contains(k)) ?? el.className, visible:el.matches(':focus-visible'), outline:[c.outlineStyle,c.outlineWidth,c.outlineColor]}; })()`,
+          `(() => { const el=document.activeElement, s=document.querySelector('.wtg-shelf'); if (!s.contains(el)) return null; const c=getComputedStyle(el); return {name:['genre-tag','wtg-shelf-toggle','wtg-shelf-pin','wtg-shelf-radio','wtg-shelf-card','wtg-shelf-row','wtg-crumb','wtg-col-primary','wtg-col-more','wtg-col-chip'].find(k => el.classList.contains(k)) ?? (el.closest('.wtg-shelf-segment') ? el.textContent : el.className), visible:el.matches(':focus-visible'), outline:[c.outlineStyle,c.outlineWidth,c.outlineColor]}; })()`,
         );
         if (stop) stops.push(stop);
         else if (stops.length) break;
@@ -769,7 +775,9 @@ export async function testFlyout({ send, evaluate, poll, load, key, dest }) {
       collapsed: ["genre-tag", "wtg-shelf-toggle"],
       open: [
         "wtg-shelf-pin",
-        "wtg-shelf-mm",
+        "Parçalar",
+        "Sanatçılar",
+        "wtg-shelf-radio",
         "wtg-shelf-row",
         "wtg-shelf-card",
         "genre-tag",
@@ -777,7 +785,9 @@ export async function testFlyout({ send, evaluate, poll, load, key, dest }) {
       ],
       deep: [
         "wtg-shelf-pin",
-        "wtg-shelf-mm",
+        "Parçalar",
+        "Sanatçılar",
+        "wtg-shelf-radio",
         "wtg-shelf-row",
         "wtg-shelf-card",
         "genre-tag",
@@ -838,7 +848,7 @@ export async function testFlyout({ send, evaluate, poll, load, key, dest }) {
     await open();
     await settled("open");
     const s2 = await evaluate(
-      `(() => { const s=document.querySelector('.wtg-shelf'); const t=x=>s.querySelector(x)?.textContent ?? null; return {title:t('.wtg-shelf-title'), why:t('.wtg-shelf-why'), actions:[...s.querySelectorAll('.wtg-shelf-mi')].map(b=>b.title), more:s.querySelector('.wtg-shelf-mm')?.title, card:s.querySelector('.wtg-shelf-card')?.title, rows:[...s.querySelectorAll('.wtg-shelf-nbrs .wtg-shelf-row')].map(r=>r.innerText.replaceAll('\\n',' | ')), source:s.querySelector('.wtg-shelf-bar .genre-source-badge')?.checkVisibility() ?? null}; })()`,
+      `(() => { const s=document.querySelector('.wtg-shelf'); const t=x=>s.querySelector(x)?.textContent ?? null; return {title:t('.wtg-shelf-title'), why:t('.wtg-shelf-why'), actions:[...s.querySelectorAll('.wtg-shelf-segment button')].map(b=>b.textContent), more:s.querySelector('.wtg-shelf-mm')?.title, card:s.querySelector('.wtg-shelf-card')?.title, rows:[...s.querySelectorAll('.wtg-shelf-nbrs .wtg-shelf-row')].map(r=>r.innerText.replaceAll('\\n',' | ')), source:s.querySelector('.wtg-shelf-bar .genre-source-badge')?.checkVisibility() ?? null}; })()`,
     );
     assert.equal(s2.title, "Reggae");
     /**
@@ -858,8 +868,8 @@ export async function testFlyout({ send, evaluate, poll, load, key, dest }) {
       /^Discogs etiketi(?: · geçmişinde [\d.]+ parça)?$/,
       s2.why,
     );
-    assert.deepEqual(s2.actions, ["Parça radyosu", "Komşular"]);
-    assert.equal(s2.more, "Daha fazla");
+    assert.deepEqual(s2.actions, ["Parçalar", "Sanatçılar"]);
+    assert.equal(s2.more, undefined);
     assert.equal(s2.card, "Tür kartı");
     assert.equal(s2.rows.length, 5);
     assert.equal(s2.source, false, "the capsule carries no source micro");
@@ -879,19 +889,22 @@ export async function testFlyout({ send, evaluate, poll, load, key, dest }) {
     );
     assert.match(await evaluate("qa.familyPlays[0]"), /^spotify:track:/);
     // Radio → real radio context (from the one `…` menu); Komşular → S3 + column.
-    await click(".wtg-shelf-mm");
-    await click('.wtg-shelf-mi[title="Parça radyosu"]');
+    await click(".wtg-shelf-radio");
     await poll(() => evaluate(`qa.familyRadioRequests.length === 1`));
-    await click(".wtg-shelf-mm");
-    await click('.wtg-shelf-mi[title^="Komşular"]');
-    await settled("deep");
+    await click(".wtg-shelf-segment button:last-child");
+    assert.equal(
+      await evaluate(`!!document.querySelector('.wtg-col[data-kind=track]')`),
+      false,
+    );
+    await click(".wtg-shelf-segment button:first-child");
+    await click(".wtg-shelf-nbrs .wtg-shelf-row[title]");
     const s3 = await evaluate(
       `(() => { const s=document.querySelector('.wtg-shelf'); return {title:s.querySelector('.wtg-shelf-title')?.textContent ?? null, rows:[...s.querySelectorAll('.wtg-shelf-nbrs .wtg-shelf-row')].map(r=>r.title), kind:s.querySelector('.wtg-col .wtg-cols-kind')?.textContent ?? null, genres:s.querySelectorAll('.wtg-shelf-g').length, columns:[...document.querySelectorAll('.wtg-col')].filter(c=>c.checkVisibility()).length, crumbs:[...s.querySelectorAll('.wtg-crumb')].map(c=>c.textContent)}; })()`,
     );
     assert.equal(s3.title, "Reggae");
     assert.equal(s3.rows.length, 5);
     assert.equal(s3.genres, 0, "the flyout has no genre list");
-    assert.equal(s3.columns, 1, "Komşular opens the nearest neighbour column");
+    assert.equal(s3.columns, 1, "An explicit track click opens the detail");
     assert.equal(s3.kind, "Parça", "the column is labelled in one word");
     assert.deepEqual(
       s3.crumbs,
@@ -949,7 +962,7 @@ export async function testFlyout({ send, evaluate, poll, load, key, dest }) {
       throw Error(`${error.message} (empty turn): ${JSON.stringify(dump)}`);
     }
     const bare = await evaluate(
-      `(() => { const s=document.querySelector('.wtg-shelf'); const n=s.querySelector('.wtg-shelf-mi[aria-disabled]'); return {rows:s.querySelectorAll('.wtg-shelf-row[title]').length, actions:[...s.querySelectorAll('.wtg-shelf-mi')].map(b=>b.title), neighbor:n?.title ?? null, line:s.querySelector('.wtg-shelf-none')?.textContent ?? null, retry:!!s.querySelector('.wtg-shelf-retry'), saved:localStorage.getItem('wtg:shelf-state')}; })()`,
+      `(() => { const s=document.querySelector('.wtg-shelf'); const n=document.querySelector('body > .wtg-shelf-menu .wtg-shelf-mi[aria-disabled]'); return {rows:s.querySelectorAll('.wtg-shelf-row[title]').length, actions:[...s.querySelectorAll('.wtg-shelf-segment button')].map(b=>b.textContent), neighbor:n?.title ?? null, line:s.querySelector('.wtg-shelf-none')?.textContent ?? null, retry:!!s.querySelector('.wtg-shelf-retry'), saved:localStorage.getItem('wtg:shelf-state')}; })()`,
     );
     assert.deepEqual(
       [
@@ -963,7 +976,7 @@ export async function testFlyout({ send, evaluate, poll, load, key, dest }) {
       [
         0,
         2,
-        "Komşular: Bu parça için komşu bulunamadı",
+        null,
         "Bu parça için komşu bulunamadı · Yeniden dene",
         true,
         "open",
